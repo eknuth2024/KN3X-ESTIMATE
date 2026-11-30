@@ -1295,7 +1295,11 @@
 #estimateContainer #tablaPresupuesto thead tr,
 #estimateContainer[data-estimate-mode="handyman"] #tablaPresupuesto thead tr{background:#c62828;color:#fff}
 #estimateContainer #tablaPresupuesto thead .estimate-column-title{color:#fff}
-</style><style>#estimateContainer #tablaPresupuesto thead tr th{background:#c62828!important;color:#fff!important}#estimateContainer #tablaPresupuesto thead tr th .estimate-column-title{color:#fff!important}</style></head>
+</style><style>#estimateContainer #tablaPresupuesto thead tr th{background:#c62828!important;color:#fff!important}#estimateContainer #tablaPresupuesto thead tr th .estimate-column-title{color:#fff!important}</style><style>
+#estimateContainer[data-estimate-mode="handyman"] #estimatePaymentPanels{display:none!important}
+#estimateContainer[data-estimate-mode="handyman"] .estimate-summary-grid{grid-template-columns:minmax(0,1fr)!important}
+</style>
+</head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -1450,7 +1454,7 @@
                                 </div>
         
                                 <div class="estimate-summary-grid px-3 md:px-0 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 print:grid-cols-2 print:gap-4 pt-2 md:pt-4 border-t border-gray-200 print:border-t-2">
-                                    <div class="flex flex-col gap-3 md:gap-4">
+                                    <div id="estimatePaymentPanels" class="flex flex-col gap-3 md:gap-4">
                                         <div id="paymentPlanPanel" class="workspace-dark-panel no-print bg-slate-50 p-3 md:p-4 rounded-lg border border-slate-200">
                                             <label for="pagoSelect" class="block text-[9px] md:text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5" data-i18n="select_plan">Select Payment Plan</label>
                                             <select id="pagoSelect" onchange="actualizarDesglosePago()" class="w-full text-xs md:text-sm font-medium text-slate-700 bg-white border border-gray-300 rounded p-1.5 md:p-2 focus:outline-none focus:border-orange-500 cursor-pointer"></select>
@@ -2925,7 +2929,7 @@ function calcularTotales() {
                 estNum: document.getElementById('inputEstNum').value, clientName: document.getElementById('inputClientName').value.trim(),
                 fecha: document.getElementById('fechaActual').value, email: document.getElementById('inputClientEmail').value.trim(),
                 phone: document.getElementById('inputPhone').value.trim(), address: document.getElementById('inputAddress').value.trim(),
-                validez: document.getElementById('validezSelect').value, pagoPlan: document.getElementById('pagoSelect').value,
+                validez: document.getElementById('validezSelect').value, pagoPlan: estimateServiceMode === 'handyman' ? 'same-day' : document.getElementById('pagoSelect').value,
                 duration: document.getElementById('inputDuration').value.trim(), printedName: document.getElementById("printedClientName").textContent, printedNameManual: false, items: [], photos: Array.from(document.querySelectorAll('#photoGrid > div')).map(card => ({src: card.querySelector('img').src, title: card.querySelector('.photo-title-input').value, description: card.querySelector('.photo-desc-input').value})), signatures: Array.from(document.querySelectorAll('#estimateContainer .signature-img')).map(img => img.getAttribute('src') || '')
             };
             document.querySelectorAll('#listaItems tr').forEach(fila => {
@@ -4458,7 +4462,7 @@ const d=estimate.document;
 const items=d.items.map(item=>{const catalog=catalogoPrecios.find(x=>x.id===item.serviceId);return {group:item.group||'',description_en:catalog?.nom_en||item.nota||'Service',description_es:catalog?.nom_es||item.nota||'Servicio',note:item.nota,quantity:Number(item.qty),unit:item.unit||inferEstimateUnit(item.serviceId),price:Number(item.price)};});
 if(!items.length||items.some(x=>!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isFinite(x.price)||x.price<0))throw Error('Invalid line items');
 const subtotal=items.reduce((sum,x)=>sum+Math.round(x.quantity*x.price*100),0),tax=Math.round(subtotal*.0825);
-invoice=await reserve({id:estimate.id,number:'INV-'+String(estimate.number),estimateNumber:formatEstimateNumber(estimate.number),approvedAt:new Date().toISOString(),clientName:d.clientName,email:d.email,phone:d.phone,address:d.address,items,paymentPlan:d.pagoPlan,payments:[],subtotal,tax,total:subtotal+tax,currency:'USD'});
+invoice=await reserve({id:estimate.id,number:'INV-'+String(estimate.number),estimateNumber:formatEstimateNumber(estimate.number),approvedAt:new Date().toISOString(),clientName:d.clientName,email:d.email,phone:d.phone,address:d.address,items,paymentPlan:resolveEstimateServiceMode(d)==='handyman'?'same-day':d.pagoPlan,payments:[],subtotal,tax,total:subtotal+tax,currency:'USD'});
 invoices=await records();renderIssued();
 }
 show(invoice);button.textContent=t('Open invoice','Abrir factura');
@@ -4482,15 +4486,15 @@ function meta(label,value){return '<div class="kn-doc-meta"><span>'+label+'</spa
 function documentFooter(){return '<footer class="kn-doc-footer"><span>'+t('Thank you for trusting KN3X Project.','Gracias por confiar en KN3X Project.')+'</span><span>KN3X PROJECT LLC · USD</span></footer>';}
 function markup(r){
  const paid=paidFor(r),balance=r.total-paid;
- return '<article class="kn-document">'+documentHeader(t('INVOICE','FACTURA'),r.number)+'<div class="kn-doc-grid">'+clientBox(r)+'<section class="kn-doc-box"><h3>'+t('DOCUMENT DETAILS','DATOS DEL DOCUMENTO')+'</h3>'+meta(t('Invoice date','Fecha de emisión'),r.approvedAt.slice(0,10))+meta(t('Estimate','Presupuesto'),r.estimateNumber)+meta(t('Payment plan','Plan de pago'),paymentPlans[planFor(r)]?.join(' / ')+'%')+'</section></div><div class="kn-doc-table-wrap"><table><thead><tr>'+[t('DESCRIPTION','DESCRIPCIÓN'),t('QTY','CANT.'),t('UNIT','UNIDAD'),t('UNIT PRICE','PRECIO UNIT.'),'TOTAL'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+(x.group?'<strong>'+escape(x.group)+'</strong><br>':'')+escape(en()?x.description_en:x.description_es)+(x.note?'<span class="kn-doc-note">'+escape(x.note)+'</span>':'')+'</td>'+[x.quantity,escape(x.unit),money(Math.round(x.price*100)),money(Math.round(x.quantity*x.price*100))].map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><section class="kn-doc-totals"><div class="kn-doc-total"><span>Subtotal</span><strong>'+money(r.subtotal)+'</strong></div><div class="kn-doc-total"><span>'+t('Tax','Impuesto')+' · 8.25%</span><strong>'+money(r.tax)+'</strong></div><div class="kn-doc-total grand"><span>Total USD</span><strong>'+money(r.total)+'</strong></div><div class="kn-doc-total"><span>'+t('Payments received','Pagos recibidos')+'</span><strong>'+money(paid)+'</strong></div><div class="kn-doc-total"><span>'+t('Balance due','Saldo pendiente')+'</span><strong>'+money(balance)+'</strong></div></section><p class="kn-doc-note">'+t('Each payment is documented by a separate receipt.','Cada pago se documenta mediante un recibo separado.')+'</p>'+documentFooter()+'</article>';
+ return '<article class="kn-document">'+documentHeader(t('INVOICE','FACTURA'),r.number)+'<div class="kn-doc-grid">'+clientBox(r)+'<section class="kn-doc-box"><h3>'+t('DOCUMENT DETAILS','DATOS DEL DOCUMENTO')+'</h3>'+meta(t('Invoice date','Fecha de emisión'),r.approvedAt.slice(0,10))+meta(t('Estimate','Presupuesto'),r.estimateNumber)+meta(t('Payment plan','Plan de pago'),(planFor(r)==='same-day'?t('Full payment on service day','Pago completo el día del servicio'):paymentPlans[planFor(r)]?.join(' / ')+'%'))+'</section></div><div class="kn-doc-table-wrap"><table><thead><tr>'+[t('DESCRIPTION','DESCRIPCIÓN'),t('QTY','CANT.'),t('UNIT','UNIDAD'),t('UNIT PRICE','PRECIO UNIT.'),'TOTAL'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+(x.group?'<strong>'+escape(x.group)+'</strong><br>':'')+escape(en()?x.description_en:x.description_es)+(x.note?'<span class="kn-doc-note">'+escape(x.note)+'</span>':'')+'</td>'+[x.quantity,escape(x.unit),money(Math.round(x.price*100)),money(Math.round(x.quantity*x.price*100))].map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><section class="kn-doc-totals"><div class="kn-doc-total"><span>Subtotal</span><strong>'+money(r.subtotal)+'</strong></div><div class="kn-doc-total"><span>'+t('Tax','Impuesto')+' · 8.25%</span><strong>'+money(r.tax)+'</strong></div><div class="kn-doc-total grand"><span>Total USD</span><strong>'+money(r.total)+'</strong></div><div class="kn-doc-total"><span>'+t('Payments received','Pagos recibidos')+'</span><strong>'+money(paid)+'</strong></div><div class="kn-doc-total"><span>'+t('Balance due','Saldo pendiente')+'</span><strong>'+money(balance)+'</strong></div></section><p class="kn-doc-note">'+t('Each payment is documented by a separate receipt.','Cada pago se documenta mediante un recibo separado.')+'</p>'+documentFooter()+'</article>';
 }
 function show(r){
 const preview=view.querySelector('#invoicePreview');preview.innerHTML='<div class="invoice-paper">'+markup(r)+'</div><button id="invoicePrint">'+t('Print / Save PDF','Imprimir / Guardar PDF')+'</button>';
 preview.querySelector('#invoicePrint').onclick=()=>printDocument(r.number,markup(r));
 }
 
-const paymentPlans={'50-50':[50,50],thirds:[33,33,34],milestones:[20,30,30,20]};
-function planFor(r){return r.paymentPlan||readEstimateStore().estimates.find(x=>x.id===r.id)?.document.pagoPlan;}
+const paymentPlans={'same-day':[100],'50-50':[50,50],thirds:[33,33,34],milestones:[20,30,30,20]};
+function planFor(r){if(r.paymentPlan)return r.paymentPlan;const d=readEstimateStore().estimates.find(x=>x.id===r.id)?.document;return d&&resolveEstimateServiceMode(d)==='handyman'?'same-day':d?.pagoPlan;}
 function stages(total,plan){let allocated=0;return paymentPlans[plan].map((percent,i,a)=>{const amount=i===a.length-1?total-allocated:Math.round(total*percent/100);allocated+=amount;return {percent,amount};});}
 function paidFor(r,stage){return (r.payments||[]).filter(p=>stage===undefined||p.stage===stage).reduce((sum,p)=>sum+p.amount,0);}
 function parseCents(value){if(!/^\d+(?:\.\d{1,2})?$/.test(value))return NaN;const parts=value.split('.');return Number(parts[0])*100+Number((parts[1]||'').padEnd(2,'0'));}
