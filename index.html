@@ -1278,6 +1278,15 @@
 </style><style>
 #estimateContainer:not(.pdf-export) #estimateMaterialsButton{background:#60a5fa;color:#10233e;border:1px solid #93c5fd}
 #estimateContainer:not(.pdf-export) #estimateMaterialsButton:hover{background:#93c5fd}
+</style><style>
+.estimate-mode-picker{display:grid;grid-template-columns:auto minmax(180px,280px);align-items:center;gap:10px 18px;margin:0 0 18px;padding:16px 20px;border:1px solid #8791a0;border-radius:22px;background:#2c3038;color:#fff}
+.estimate-mode-picker label{font-size:14px;font-weight:750}
+#estimateServiceMode{width:100%;min-height:44px;font-size:16px;border-radius:999px;padding:8px 16px;background:#fff;color:#17202d}
+#estimateServiceModeHint{grid-column:1/-1;font-size:12px;line-height:1.5;color:#d4dae4;margin:0}
+#estimateContainer[data-estimate-mode="handyman"] .service-editor-panel{border-color:#ff924d;box-shadow:0 0 0 1px rgba(255,146,77,.25)}
+#estimateContainer[data-estimate-mode="handyman"] #tablaPresupuesto thead tr{background:#cf5309}
+@media(max-width:639px){.estimate-mode-picker{grid-template-columns:1fr;gap:8px;padding:14px;margin-bottom:14px}.estimate-mode-picker p{grid-column:auto}}
+@media print{.estimate-mode-picker{display:none!important}#estimateContainer[data-estimate-mode="handyman"] .service-editor-panel{box-shadow:none}}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -1411,7 +1420,8 @@
                         <!-- TABLA DE ITEMS CON BUSCADOR INTELIGENTE -->
                         <tr>
                             <td class="estimate-services-section px-2 md:px-8 print:px-0 align-top">
-                                <div class="service-editor-panel overflow-x-auto mb-4 md:mb-6 min-h-[100px] print:mb-2 overflow-visible">
+                                <div class="estimate-mode-picker no-print"><label id="estimateServiceModeLabel" for="estimateServiceMode">Estimate type</label><select id="estimateServiceMode" onchange="changeEstimateServiceMode(this)"><option value="general">General services</option><option value="handyman">Handyman</option></select><p id="estimateServiceModeHint">Select the service items for your project.</p></div>
+<div class="service-editor-panel overflow-x-auto mb-4 md:mb-6 min-h-[100px] print:mb-2 overflow-visible">
                                     <table class="w-full text-left border-collapse" id="tablaPresupuesto">
                                         <thead>
                                             <tr class="bg-orange-500 text-white text-[9px] md:text-[11px] uppercase tracking-wider">
@@ -2001,6 +2011,50 @@
         const pagoOptions = [{ id: 'thirds', en: '3-Part Plan (33/33/34)', es: 'Plan en Tercios (33/33/34)' }, { id: '50-50', en: '2-Part Plan (50/50)', es: 'Plan 50 / 50' }, { id: 'milestones', en: 'Milestones (20/30/30/20)', es: 'Por Etapas (20/30/30/20)' }];
 
         // CATÁLOGO COMPLETO DE SERVICIOS
+
+        let estimateServiceMode = 'general';
+        function resolveEstimateServiceMode(data = {}) {
+            if (data.estimateMode === 'handyman' || data.estimateMode === 'general') return data.estimateMode;
+            const ids = (data.items || []).map(item => item.serviceId).filter(Boolean);
+            return ids.length && ids.every(id => id.startsWith('hm_')) ? 'handyman' : 'general';
+        }
+        function syncEstimateServiceModeUI() {
+            const es = currentLang === 'es', handyman = estimateServiceMode === 'handyman';
+            const picker = document.getElementById('estimateServiceMode');
+            if (!picker) return;
+            picker.value = estimateServiceMode;
+            picker.options[0].textContent = es ? 'Servicios generales' : 'General services';
+            picker.options[1].textContent = 'Handyman';
+            document.getElementById('estimateServiceModeLabel').textContent = es ? 'Tipo de presupuesto' : 'Estimate type';
+            document.getElementById('estimateServiceModeHint').textContent = handyman
+                ? (es ? 'Servicios Handyman con precios automáticos. Finaliza el presupuesto para guardarlo y crear su factura al aprobarlo.' : 'Handyman services with automatic pricing. Finalize to save the estimate and create its invoice after approval.')
+                : (es ? 'Selecciona las partidas de tu proyecto.' : 'Select the service items for your project.');
+            document.getElementById('estimateContainer').dataset.estimateMode = estimateServiceMode;
+            document.querySelector('#tablaPresupuesto thead [data-i18n="service"]').textContent = handyman ? (es ? 'SERVICIOS HANDYMAN' : 'HANDYMAN SERVICES') : i18n[currentLang].service;
+            document.querySelectorAll('#listaItems .service-select-field > .service-field-label').forEach(label => label.textContent = handyman ? (es ? 'Servicio Handyman' : 'Handyman service') : (es ? 'Servicio / Material' : 'Service / Material'));
+            document.getElementById('addServiceButton').textContent = handyman ? (es ? '+ Añadir servicio Handyman' : '+ Add Handyman service') : i18n[currentLang].add_item;
+        }
+        function changeEstimateServiceMode(picker) {
+            const next = picker.value === 'handyman' ? 'handyman' : 'general';
+            if (next === estimateServiceMode) return;
+            const hasItems = Array.from(document.querySelectorAll('#listaItems tr')).some(row =>
+                row.querySelector('.catalogo-select')?.selectedOptions[0]?.dataset.id ||
+                row.querySelector('.qty')?.value || row.querySelector('.nota-input')?.value.trim() ||
+                row.querySelector('.estimate-group-input')?.value.trim());
+            if (hasItems && !confirm(currentLang === 'es'
+                ? 'Cambiar el tipo vaciará las partidas actuales. Los datos del cliente se conservarán. ¿Continuar?'
+                : 'Changing the type will clear the current service items. Customer details will stay. Continue?')) {
+                picker.value = estimateServiceMode; return;
+            }
+            estimateServiceMode = next;
+            activeEstimateGroup = null;
+            document.getElementById('listaItems').replaceChildren();
+            agregarFila();
+            syncEstimateServiceModeUI();
+            calcularTotales();
+            refreshEstimateControls();
+        }
+
         const catalogoPrecios = [
             { cat_en: 'Painting', cat_es: 'Pintura', id: 'ptg_int', nom_en: 'Interior Walls/Ceilings Painting - SqFt', nom_es: 'Pintura Paredes/Techos Interiores - SqFt', precio: 2.50 },
             { cat_en: 'Painting', cat_es: 'Pintura', id: 'ptg_ext', nom_en: 'Exterior Siding/Stucco Painting - SqFt', nom_es: 'Pintura Fachadas Exterior - SqFt', precio: 3.00 },
@@ -2452,7 +2506,7 @@
 ];
         catalogoPrecios.push(...handymanCatalog);
         function estimateDocumentFingerprint(data) {
-            return JSON.stringify({...data, items: (data.items || []).map(item => {
+            return JSON.stringify({...data, estimateMode: resolveEstimateServiceMode(data), items: (data.items || []).map(item => {
                 if (!item.serviceId) return item;
                 const {selectIndex, unit, ...stableItem} = item;
                 return {...stableItem, unit: unit ?? inferEstimateUnit(item.serviceId)};
@@ -2674,6 +2728,7 @@
             `;
             tr.querySelector('.estimate-group-input').value=previousGroup;
             tbody.appendChild(tr);
+            syncEstimateServiceModeUI();
             calcularTotales();
         }
 
@@ -2765,11 +2820,12 @@ function calcularTotales() {
             const catKey = currentLang === 'en' ? 'cat_en' : 'cat_es';
             const nomKey = currentLang === 'en' ? 'nom_en' : 'nom_es';
             const paintingCategories = currentLang === 'en' ? ['Interior Painting · Vacant home','Interior Painting · Occupied home'] : ['Pintura interior · Casa vacía','Pintura interior · Casa habitada'];
-            const categorias = [...paintingCategories, ...new Set(catalogoPrecios.map(item => item[catKey]).filter(cat => !paintingCategories.includes(cat)))];
+            const modeCatalog = catalogoPrecios.filter(item => (estimateServiceMode === 'handyman' ? item.id.startsWith('hm_') : !item.id.startsWith('hm_')) || item.id === selectedId);
+            const categorias = [...paintingCategories.filter(cat => modeCatalog.some(item => item[catKey] === cat)), ...new Set(modeCatalog.map(item => item[catKey]).filter(cat => !paintingCategories.includes(cat)))];
             let html = '';
             categorias.forEach(cat => {
                 html += `<optgroup label="${cat}">`;
-                const items = catalogoPrecios.filter(i => i[catKey] === cat);
+                const items = modeCatalog.filter(i => i[catKey] === cat);
                 items.forEach(item => {
                     const isSelected = item.id === selectedId ? 'selected' : '';
                     html += `<option value="${item.precio}" data-id="${item.id}" ${item.legacy && item.id !== selectedId ? 'hidden disabled data-legacy="true"' : ''} ${isSelected}>${item[nomKey]}</option>`;
@@ -2857,6 +2913,7 @@ function calcularTotales() {
         function collectEstimateDocument() {
             syncPrintedName();
             const data = {
+                estimateMode: estimateServiceMode,
                 estNum: document.getElementById('inputEstNum').value, clientName: document.getElementById('inputClientName').value.trim(),
                 fecha: document.getElementById('fechaActual').value, email: document.getElementById('inputClientEmail').value.trim(),
                 phone: document.getElementById('inputPhone').value.trim(), address: document.getElementById('inputAddress').value.trim(),
@@ -3681,6 +3738,7 @@ function validEstimateForFinalizing() {
             syncContractLanguage();
             syncLedgerLanguage();
             renderLedgerTable();
+            syncEstimateServiceModeUI();
         }
 
         // VALIDACIÓN PARA EXPORTAR (GUARDAR JSON)
@@ -3716,6 +3774,8 @@ function validEstimateForFinalizing() {
                     if (!data || !Array.isArray(data.items) || data.items.length > 1000 || data.items.some(item => !item || !Number.isFinite(Number(item.qty)) || Number(item.qty) < 0 || !Number.isFinite(Number(item.price)) || Number(item.price) < 0)) throw new Error('Invalid estimate');
                     if (data.photos && (!Array.isArray(data.photos) || data.photos.some(p => !p || !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.src)))) throw new Error('Invalid photos');
                     if (data.signatures && (!Array.isArray(data.signatures) || data.signatures.some(src => src && !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src)))) throw new Error('Invalid signatures');
+                    estimateServiceMode = resolveEstimateServiceMode(data);
+                    syncEstimateServiceModeUI();
                     estimatePhotoContext++;
                     document.getElementById('inputEstNum').value = data.estNum || ''; document.querySelectorAll('.est-display').forEach(el => el.innerText = data.estNum || '');
                     document.getElementById('inputClientName').value = data.clientName || '';
@@ -3767,6 +3827,7 @@ function validEstimateForFinalizing() {
             const project = window.radarProjects?.find(p => p.id === id); if (!project) return;
             if (!confirm(currentLang === 'es' ? 'Cargar este ejemplo reemplazará el presupuesto en pantalla. ¿Continuar?' : 'Load this demo and replace the current estimate?')) return;
             activeEstimateId = null;
+            estimateServiceMode = 'general'; syncEstimateServiceModeUI();
             document.getElementById('inputClientName').value = project.client;
             syncPrintedName();
             document.getElementById('inputAddress').value = project.address;
