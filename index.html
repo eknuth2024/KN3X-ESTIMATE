@@ -1344,6 +1344,12 @@
 }
 </style>
 <style>@media screen{#mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel input::placeholder{color:#d1d1d6!important;opacity:1!important}}</style>
+<style>@media screen{
+#mainContent #estimateContainer:not(.pdf-export) :is(#estimatePaymentSchedule,#estimateTotalsPanel){background:#d1d1d6!important;border-color:#aeaeb2!important}
+#mainContent #estimateContainer:not(.pdf-export) :is(#estimatePaymentSchedule,#estimateTotalsPanel),
+#mainContent #estimateContainer:not(.pdf-export) :is(#estimatePaymentSchedule,#estimateTotalsPanel) *{color:#242426!important}
+#mainContent #estimateContainer:not(.pdf-export) :is(#estimatePaymentSchedule,#estimateTotalsPanel) .border-b{border-color:#aeaeb2!important}
+}</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -1504,13 +1510,13 @@
                                             <label for="pagoSelect" class="block text-[9px] md:text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5" data-i18n="select_plan">Select Payment Plan</label>
                                             <select id="pagoSelect" onchange="actualizarDesglosePago()" class="w-full text-xs md:text-sm font-medium text-slate-700 bg-white border border-gray-300 rounded p-1.5 md:p-2 focus:outline-none focus:border-orange-500 cursor-pointer"></select>
                                         </div>
-                                        <div class="workspace-dark-panel bg-gray-200 border border-gray-300 rounded-lg p-3 md:p-4 print:bg-gray-200 print:border-gray-300 print:p-3 shadow-sm print:shadow-none w-full">
+                                        <div id="estimatePaymentSchedule" class="workspace-dark-panel bg-gray-200 border border-gray-300 rounded-lg p-3 md:p-4 print:bg-gray-200 print:border-gray-300 print:p-3 shadow-sm print:shadow-none w-full">
                                             <h4 class="text-[9px] md:text-[10px] font-bold text-slate-600 uppercase tracking-widest mb-2" data-i18n="payment_schedule">Payment Schedule</h4>
                                             <div id="pagoDesglose" class="text-[10px] md:text-sm text-slate-800 flex flex-col print:text-xs"></div>
                                         </div>
                                     </div>
                                     <div class="flex flex-col gap-3 md:gap-4">
-                                        <div class="workspace-dark-panel space-y-1.5 md:space-y-2 bg-slate-50 p-3 md:p-4 rounded-lg border border-slate-200 print:border-gray-300 print:bg-slate-50 print:p-3 shadow-sm print:shadow-none w-full">
+                                        <div id="estimateTotalsPanel" class="workspace-dark-panel space-y-1.5 md:space-y-2 bg-slate-50 p-3 md:p-4 rounded-lg border border-slate-200 print:border-gray-300 print:bg-slate-50 print:p-3 shadow-sm print:shadow-none w-full">
                                             <div class="flex justify-between text-slate-600 text-[11px] md:text-sm">
                                                 <span class="font-medium" data-i18n="subtotal">Subtotal:</span>
                                                 <span id="subtotal" class="font-semibold">$0.00</span>
