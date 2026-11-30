@@ -2385,6 +2385,72 @@
         catalogoPrecios.push(...interiorPaintingCatalog);
         catalogoPrecios.find(item=>item.id==='plm_faucet').legacy=true;
         catalogoPrecios.push(...[{"cat_en":"Plumbing","cat_es":"Plomería","id":"plm_faucet_only","nom_en":"Faucet installation / replacement — Each","nom_es":"Instalación / cambio de grifería — unidad","precio":150},{"cat_en":"Plumbing","cat_es":"Plomería","id":"plm_toilet_house","nom_en":"House: toilet replacement · Labor only; toilet and materials separate — Each","nom_es":"Casa: cambio de WC / inodoro · Solo mano de obra; WC y materiales aparte — unidad","precio":250,"laborOnly":true,"propertyType":"house"},{"cat_en":"Carpentry & Floors","cat_es":"Carpintería y Pisos","id":"crp_entry_door_house","nom_en":"House: main entry door replacement · Labor only; door and materials separate — Each","nom_es":"Casa: cambio de puerta principal · Solo mano de obra; puerta y materiales aparte — unidad","precio":600,"laborOnly":true,"propertyType":"house"},{"cat_en":"Carpentry & Floors","cat_es":"Carpintería y Pisos","id":"crp_window_house","nom_en":"House: window replacement · Labor only; window and materials separate — Each","nom_es":"Casa: cambio de ventana · Solo mano de obra; ventana y materiales aparte — unidad","precio":550,"laborOnly":true,"propertyType":"house"}]);
+        const handymanCatalog = [
+  {
+    "cat_en": "Handyman",
+    "cat_es": "Handyman",
+    "id": "hm_tv_mount",
+    "nom_en": "TV wall mount installation - Each",
+    "nom_es": "Instalación de soporte de pared para TV - unidad",
+    "precio": 150,
+    "unit": "each"
+  },
+  {
+    "cat_en": "Handyman",
+    "cat_es": "Handyman",
+    "id": "hm_doors_cabinets",
+    "nom_en": "Door and cabinet adjustments - Service",
+    "nom_es": "Ajuste de puertas y gabinetes - servicio",
+    "precio": 150,
+    "unit": "service"
+  },
+  {
+    "cat_en": "Handyman",
+    "cat_es": "Handyman",
+    "id": "hm_shelves_accessories",
+    "nom_en": "Shelving and accessory installation - Service",
+    "nom_es": "Instalación de repisas y accesorios - servicio",
+    "precio": 150,
+    "unit": "service"
+  },
+  {
+    "cat_en": "Handyman",
+    "cat_es": "Handyman",
+    "id": "hm_wall_repair",
+    "nom_en": "Wall hole and surface repairs - Service",
+    "nom_es": "Reparación de huecos y daños en paredes - servicio",
+    "precio": 250,
+    "unit": "service"
+  },
+  {
+    "cat_en": "Handyman",
+    "cat_es": "Handyman",
+    "id": "hm_caulk_weatherstrip",
+    "nom_en": "Caulking and weatherstripping - Service",
+    "nom_es": "Sellado de juntas y burletes - servicio",
+    "precio": 250,
+    "unit": "service"
+  },
+  {
+    "cat_en": "Handyman",
+    "cat_es": "Handyman",
+    "id": "hm_ceiling_lights",
+    "nom_en": "Ceiling light fixture installation - Each",
+    "nom_es": "Instalación de lámparas de techo - unidad",
+    "precio": 250,
+    "unit": "each"
+  },
+  {
+    "cat_en": "Handyman",
+    "cat_es": "Handyman",
+    "id": "hm_wifi_setup",
+    "nom_en": "Wi-Fi network installation and setup - Service",
+    "nom_es": "Instalación y configuración de red Wi-Fi - servicio",
+    "precio": 300,
+    "unit": "service"
+  }
+];
+        catalogoPrecios.push(...handymanCatalog);
         function estimateDocumentFingerprint(data) {
             return JSON.stringify({...data, items: (data.items || []).map(item => {
                 if (!item.serviceId) return item;
@@ -2516,6 +2582,7 @@
         // ==========================================
         
         const estimateUnits = [
+            {id:'service',en:'Service',es:'Servicio',descriptionEn:'Per agreed service',descriptionEs:'Por servicio acordado'},
             {id:'sqft',en:'SqFt',es:'SqFt',descriptionEn:'Square feet',descriptionEs:'Pies cuadrados'},
             {id:'linft',en:'LinFt',es:'LinFt',descriptionEn:'Linear feet',descriptionEs:'Pies lineales'},
             {id:'each',en:'Each',es:'Und.',descriptionEn:'Each unit',descriptionEs:'Unidad'},
@@ -2526,6 +2593,8 @@
         ];
         function inferEstimateUnit(serviceId) {
             if (serviceId === 'custom') return 'each';
+            const configuredUnit = catalogoPrecios.find(item => item.id === serviceId)?.unit;
+            if (configuredUnit) return configuredUnit;
             const name = catalogoPrecios.find(item => item.id === serviceId)?.nom_en || '';
             if (/SqFt/i.test(name)) return 'sqft';
             if (/LinFt/i.test(name)) return 'linft';
