@@ -1287,6 +1287,14 @@
 #estimateContainer[data-estimate-mode="handyman"] #tablaPresupuesto thead tr{background:#cf5309}
 @media(max-width:639px){.estimate-mode-picker{grid-template-columns:1fr;gap:8px;padding:14px;margin-bottom:14px}.estimate-mode-picker p{grid-column:auto}}
 @media print{.estimate-mode-picker{display:none!important}#estimateContainer[data-estimate-mode="handyman"] .service-editor-panel{box-shadow:none}}
+</style><style>
+/* Estimate-type selector and service section color hierarchy. */
+#estimateContainer .estimate-mode-picker{background:#f56500;border-color:#ffb276;color:#fff}
+#estimateContainer .estimate-mode-picker label,
+#estimateContainer #estimateServiceModeHint{color:#fff}
+#estimateContainer #tablaPresupuesto thead tr,
+#estimateContainer[data-estimate-mode="handyman"] #tablaPresupuesto thead tr{background:#c62828;color:#fff}
+#estimateContainer #tablaPresupuesto thead .estimate-column-title{color:#fff}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
