@@ -1307,6 +1307,17 @@
 #mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel select#selectCustomerDir option{background:#f5e5bb;color:#30291b}
 }
 </style>
+<style>
+@media screen {
+#mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel{background:#2563eb!important}
+#mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #tablaPresupuesto thead tr,
+#mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #tablaPresupuesto thead tr th{background:#2c2c2e!important;color:#fff!important}
+#mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #listaItems select.catalogo-select,
+#mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #listaItems .mobile-service-trigger{background-color:#f5e5bb!important;color:#30291b!important;--field-solid-tint:#f5e5bb;--field-glass-tint:#f5e5bb}
+#mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #listaItems select.catalogo-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2330291b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")!important}
+#mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #listaItems select.catalogo-select option{background:#f5e5bb;color:#30291b}
+}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -1441,7 +1452,7 @@
                         <tr>
                             <td class="estimate-services-section px-2 md:px-8 print:px-0 align-top">
                                 <div class="estimate-mode-picker no-print"><label id="estimateServiceModeLabel" for="estimateServiceMode">Estimate type</label><select id="estimateServiceMode" onchange="changeEstimateServiceMode(this)"><option value="general">General services</option><option value="handyman">Handyman</option></select><p id="estimateServiceModeHint">Select the service items for your project.</p></div>
-<div class="service-editor-panel overflow-x-auto mb-4 md:mb-6 min-h-[100px] print:mb-2 overflow-visible">
+<div id="estimateServicePanel" class="service-editor-panel overflow-x-auto mb-4 md:mb-6 min-h-[100px] print:mb-2 overflow-visible">
                                     <table class="w-full text-left border-collapse" id="tablaPresupuesto">
                                         <thead>
                                             <tr class="bg-orange-500 text-white text-[9px] md:text-[11px] uppercase tracking-wider">
