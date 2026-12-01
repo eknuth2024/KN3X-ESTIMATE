@@ -3358,32 +3358,7 @@ function validEstimateForFinalizing() {
             document.body.appendChild(frame);
             try {
                 const doc = frame.contentDocument;
-                doc.open(); doc.write('<!doctype html><html><head><meta charset="UTF-8"></head><body><script>
-/* Match dropdown chevrons to each field's actual text color. */
-(()=>{
- let pending=false;
- function sync(){
-  pending=false;
-  document.querySelectorAll('select').forEach(field=>{
-   if(field.closest('.pdf-export'))return;
-   const color=getComputedStyle(field).color;
-   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 20" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 3-3 3 3M5 13l3 3 3-3"/></svg>';
-   field.style.setProperty('background-image','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")','important');
-   field.style.setProperty('background-size','16px 20px','important');
-   field.style.setProperty('background-position','right 12px center','important');
-   field.style.setProperty('background-repeat','no-repeat','important');
-   field.style.setProperty('appearance','none');
-   field.style.setProperty('-webkit-appearance','none');
-   field.style.setProperty('padding-right','36px','important');
-  });
- }
- function schedule(){if(!pending){pending=true;requestAnimationFrame(sync);}}
- document.addEventListener('change',schedule);document.addEventListener('input',schedule);
- new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
- schedule();
-})();
-</script>
-</body></html>');doc.close();
+                doc.open(); doc.write('<!doctype html><html><head><meta charset="UTF-8"></head><body></body></html>');doc.close();
                 let styles = '';
                 function copyRules(rules) {
                     for (const rule of rules) {
@@ -4907,6 +4882,31 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});language();
  window.addEventListener('pagehide',()=>{if(url)URL.revokeObjectURL(url);});
 })();
-</script><dialog id="estimateGroupDialog" class="no-print"><form onsubmit="createEstimateGroup(event)"><h2 data-i18n="group_title">New room / area</h2><p data-i18n="group_help">Examples: Kitchen, Dining room, Master room. New services will use this group until you add another.</p><label for="newEstimateGroupName" data-i18n="group_name">Room / area name</label><input type="text" id="newEstimateGroupName" maxlength="100" required list="estimateGroupNames" autocomplete="off" oninput="this.setCustomValidity('')"><div><button type="button" onclick="document.getElementById('estimateGroupDialog').close()" data-i18n="group_cancel">Cancel</button><button type="submit" data-i18n="group_create">Create group</button></div></form></dialog></body>
+</script><dialog id="estimateGroupDialog" class="no-print"><form onsubmit="createEstimateGroup(event)"><h2 data-i18n="group_title">New room / area</h2><p data-i18n="group_help">Examples: Kitchen, Dining room, Master room. New services will use this group until you add another.</p><label for="newEstimateGroupName" data-i18n="group_name">Room / area name</label><input type="text" id="newEstimateGroupName" maxlength="100" required list="estimateGroupNames" autocomplete="off" oninput="this.setCustomValidity('')"><div><button type="button" onclick="document.getElementById('estimateGroupDialog').close()" data-i18n="group_cancel">Cancel</button><button type="submit" data-i18n="group_create">Create group</button></div></form></dialog><script>
+/* Match dropdown chevrons to each field's actual text color. */
+(()=>{
+ let pending=false;
+ function sync(){
+  pending=false;
+  document.querySelectorAll('select').forEach(field=>{
+   if(field.closest('.pdf-export'))return;
+   const color=getComputedStyle(field).color;
+   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 20" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 3-3 3 3M5 13l3 3 3-3"/></svg>';
+   field.style.setProperty('background-image','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")','important');
+   field.style.setProperty('background-size','16px 20px','important');
+   field.style.setProperty('background-position','right 12px center','important');
+   field.style.setProperty('background-repeat','no-repeat','important');
+   field.style.setProperty('appearance','none');
+   field.style.setProperty('-webkit-appearance','none');
+   field.style.setProperty('padding-right','36px','important');
+  });
+ }
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(sync);}}
+ document.addEventListener('change',schedule);document.addEventListener('input',schedule);
+ new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+ schedule();
+})();
+</script>
+</body>
 </html>
 
