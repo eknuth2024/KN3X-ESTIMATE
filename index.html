@@ -3332,6 +3332,10 @@ function validEstimateForFinalizing() {
                 });
                 root.querySelectorAll('.no-print').forEach(el=>el.remove());
                 applyEstimatePdfGroups(root,source);
+                root.querySelectorAll('#listaItems .service-row-tools').forEach(tools => {
+                    if (!tools.textContent.trim()) tools.remove();
+                    else tools.parentElement.appendChild(tools);
+                });
                 root.querySelectorAll('.signature-img').forEach(img=>{if(!img.getAttribute('src'))img.remove();});
                 await Promise.all(Array.from(root.querySelectorAll('img')).map(img=>img.decode().catch(()=>{throw new Error('An estimate image could not load');})));
                 await doc.fonts.ready;
