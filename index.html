@@ -1422,6 +1422,14 @@ background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-col
 #mainContent #invoiceContainer > h2{font-size:14px}
 }
 </style>
+<style>
+#invoiceContainer #invoiceRecent{margin-top:24px;padding:16px;background:#2c2c2e;border:1px solid #777;border-radius:24px;color:#fff}
+#invoiceContainer #invoiceRecent h3{text-align:center;font-size:16px;font-weight:800;margin-bottom:12px}
+#invoiceContainer #invoiceRecent .invoice-recent-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:8px 0;text-align:left;background:#3a3a3c}
+#invoiceContainer #invoiceRecent .invoice-recent-item strong{overflow-wrap:anywhere}
+#invoiceContainer #invoiceRecent .invoice-recent-item span{flex-shrink:0;font-size:13px;color:#ddd}
+@media(max-width:600px){#invoiceContainer #invoiceRecent .invoice-recent-item{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -4605,7 +4613,7 @@ view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Loading…','Cargando
 try{
 await estimateDocumentStorage.initialize();invoices=await records();
 const estimates=readEstimateStore().estimates;
-view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Choose a finalized estimate. Record client approval to issue its invoice. Approval is recorded by you; it is not a client digital signature or a payment receipt.','Selecciona un presupuesto finalizado. Registra la aprobación del cliente para emitir su factura. Tú registras la aprobación; no es una firma digital del cliente ni un recibo de pago.')+'</p><label for="invoiceEstimate">'+t('Finalized estimate','Presupuesto finalizado')+'</label><select id="invoiceEstimate"><option value="">'+t('Select estimate…','Seleccionar presupuesto…')+'</option>'+estimates.map(r=>'<option value="'+escape(r.id)+'">'+escape(formatEstimateNumber(r.number)+' — '+r.document.clientName)+'</option>').join('')+'</select><button id="approveInvoice" disabled>'+t('Approved by client','Aprobado por el cliente')+'</button><p id="invoiceStatus" role="status"></p><div id="invoicePreview"></div>';
+view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Choose a finalized estimate. Record client approval to issue its invoice. Approval is recorded by you; it is not a client digital signature or a payment receipt.','Selecciona un presupuesto finalizado. Registra la aprobación del cliente para emitir su factura. Tú registras la aprobación; no es una firma digital del cliente ni un recibo de pago.')+'</p><label for="invoiceEstimate">'+t('Finalized estimate','Presupuesto finalizado')+'</label><select id="invoiceEstimate"><option value="">'+t('Select estimate…','Seleccionar presupuesto…')+'</option>'+estimates.map(r=>'<option value="'+escape(r.id)+'">'+escape(formatEstimateNumber(r.number)+' — '+r.document.clientName)+'</option>').join('')+'</select><button id="approveInvoice" disabled>'+t('Approved by client','Aprobado por el cliente')+'</button><p id="invoiceStatus" role="status"></p><section id="invoiceRecent" class="no-print" aria-label="'+t('Recent invoices','Facturas recientes')+'"></section><div id="invoicePreview"></div>';
 const select=view.querySelector('#invoiceEstimate'),button=view.querySelector('#approveInvoice');
 select.onchange=()=>{button.disabled=!select.value||busy;const existing=invoices.find(x=>x.id===select.value);button.textContent=existing?t('Open invoice','Abrir factura'):t('Approved by client','Aprobado por el cliente');};
 button.onclick=async()=>{
@@ -4632,7 +4640,20 @@ finally{busy=false;button.disabled=!select.value;}
 renderIssued();
 }catch(error){console.error(error);view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Unable to open local storage. Please reload and try again.','No se pudo abrir el almacenamiento local. Recarga e inténtalo de nuevo.')+'</p>';}
 }
-function renderIssued(){}
+function renderIssued(){
+ const section=view.querySelector('#invoiceRecent');if(!section)return;
+ section.replaceChildren();
+ const title=document.createElement('h3');title.textContent=t('RECENT INVOICES','FACTURAS RECIENTES');section.append(title);
+ const list=[...invoices].sort((a,b)=>String(b.approvedAt||'').localeCompare(String(a.approvedAt||'')));
+ if(!list.length){const empty=document.createElement('p');empty.textContent=t('Your issued invoices will appear here.','Aquí aparecerán tus facturas emitidas.');section.append(empty);return;}
+ list.forEach(invoice=>{
+  const button=document.createElement('button');button.type='button';button.className='invoice-recent-item';
+  const label=document.createElement('strong');label.textContent=invoice.number+' — '+invoice.clientName;
+  const detail=document.createElement('span');detail.textContent=(invoice.approvedAt||'').slice(0,10)+' · '+money(invoice.total);
+  button.append(label,detail);button.onclick=()=>{if(busy)return;show(invoice);view.querySelector('#invoicePreview').scrollIntoView({block:'start',behavior:'smooth'});};
+  section.append(button);
+ });
+}
 const money=n=>'$'+(n/100).toFixed(2);
 
 const closeoutPrintStyles='@media print{.kn-closeout-break{height:0;margin:0;border:0;break-before:page;page-break-before:always}}';
