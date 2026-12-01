@@ -3348,6 +3348,23 @@ function validEstimateForFinalizing() {
                     #estimateContainer.pdf-export .estimate-column-title {min-height:26px!important;transform:none!important;color:transparent!important}
                     #estimateContainer .pdf-field {border:0!important;box-shadow:none!important;background:transparent!important;white-space:pre-wrap}
                     #estimateContainer > table > tfoot {display:none!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto{display:table!important;table-layout:fixed!important;width:100%!important;border-collapse:collapse!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto thead{display:table-header-group!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto tbody{display:table-row-group!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto tr{display:table-row!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto :is(th,td){display:table-cell!important;box-sizing:border-box!important;vertical-align:top!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto thead th{height:30px!important;vertical-align:middle!important;padding:0 6px!important;border-radius:0!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto th:nth-child(1){width:50%!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto th:nth-child(2){width:10%!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto th:nth-child(3){width:12%!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto th:nth-child(4),
+                    #estimateContainer.pdf-export #tablaPresupuesto th:nth-child(5){width:14%!important}
+                    #estimateContainer.pdf-export #tablaPresupuesto thead tr th .estimate-column-title{color:transparent!important;-webkit-text-fill-color:transparent!important;min-height:30px!important;height:30px!important;margin:0!important;padding:0!important}
+                    #estimateContainer.pdf-export #listaItems td:first-child > .service-select-field{display:block!important}
+                    #estimateContainer.pdf-export #listaItems :is(.qty,.unit-display,.price,.row-total){margin-top:0!important;min-height:0!important;height:auto!important;line-height:16px!important;font-size:12px!important}
+                    #estimateContainer.pdf-export #listaItems td{padding:8px 6px!important}
+                    #estimateContainer.pdf-export #listaItems td:nth-child(n+2) > div{margin-top:0!important}
+                    #estimateContainer.pdf-export #listaItems .service-row-tools{margin:4px 0 0!important}
                 `;
                 doc.head.appendChild(printStyle);
                 const pdf=new window.jspdf.jsPDF({unit:'mm',format:'letter'});
