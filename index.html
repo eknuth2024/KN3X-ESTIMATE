@@ -1375,6 +1375,14 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.2);
 }
 </style>
 <style>@media screen{#mainContent #estimateContainer:not(.pdf-export) #estimateServiceModeHint{color:#fff}}</style>
+<style>
+@media screen{
+#estimateContainer[data-estimate-mode=""] :is(#estimateServicePanel,.estimate-summary-grid,.estimate-project-panel){display:none!important}
+#mainContent #estimateContainer:not(.pdf-export) #estimateServiceModeLabel::after{content:" *";color:#ff7668;font-size:1.25em;margin-left:6px}
+#mainContent #estimateContainer:not(.pdf-export) select#estimateServiceMode{border:2px solid #ff924d!important}
+#mainContent #estimateContainer:not(.pdf-export) select#estimateServiceMode[aria-invalid="true"]{border-color:#ef4444!important}
+}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -1508,7 +1516,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.2);
                         <!-- TABLA DE ITEMS CON BUSCADOR INTELIGENTE -->
                         <tr>
                             <td class="estimate-services-section px-2 md:px-8 print:px-0 align-top">
-                                <div class="estimate-mode-picker no-print"><label id="estimateServiceModeLabel" for="estimateServiceMode">Estimate type</label><select id="estimateServiceMode" onchange="changeEstimateServiceMode(this)"><option value="general">General services</option><option value="handyman">Handyman</option></select><p id="estimateServiceModeHint">Select the service items for your project.</p></div>
+                                <div class="estimate-mode-picker no-print"><label id="estimateServiceModeLabel" for="estimateServiceMode">Estimate type</label><select id="estimateServiceMode" required aria-required="true" onchange="changeEstimateServiceMode(this)"><option value="" disabled selected>Select estimate type</option><option value="general">General services</option><option value="handyman">Handyman</option></select><p id="estimateServiceModeHint">Select the service items for your project.</p></div>
 <div id="estimateServicePanel" class="service-editor-panel overflow-x-auto mb-4 md:mb-6 min-h-[100px] print:mb-2 overflow-visible">
                                     <table class="w-full text-left border-collapse" id="tablaPresupuesto">
                                         <thead>
@@ -2100,7 +2108,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.2);
 
         // CATÁLOGO COMPLETO DE SERVICIOS
 
-        let estimateServiceMode = 'general';
+        let estimateServiceMode = '';
         function resolveEstimateServiceMode(data = {}) {
             if (data.estimateMode === 'handyman' || data.estimateMode === 'general') return data.estimateMode;
             const ids = (data.items || []).map(item => item.serviceId).filter(Boolean);
@@ -2111,10 +2119,11 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.2);
             const picker = document.getElementById('estimateServiceMode');
             if (!picker) return;
             picker.value = estimateServiceMode;
-            picker.options[0].textContent = es ? 'Servicios generales' : 'General services';
-            picker.options[1].textContent = 'Handyman';
+            picker.options[0].textContent = es ? 'Seleccionar tipo de presupuesto' : 'Select estimate type';
+            picker.options[1].textContent = es ? 'Servicios generales' : 'General services';
+            picker.options[2].textContent = 'Handyman';
             document.getElementById('estimateServiceModeLabel').textContent = es ? 'Tipo de presupuesto' : 'Estimate type';
-            document.getElementById('estimateServiceModeHint').textContent = handyman
+            document.getElementById('estimateServiceModeHint').textContent = !estimateServiceMode ? (es ? 'Selecciona el tipo de presupuesto para continuar.' : 'Select the estimate type to continue.') : handyman
                 ? (es ? 'Servicios Handyman con precios automáticos. Finaliza el presupuesto para guardarlo y crear su factura al aprobarlo.' : 'Handyman services with automatic pricing. Finalize to save the estimate and create its invoice after approval.')
                 : (es ? 'Selecciona las partidas de tu proyecto.' : 'Select the service items for your project.');
             document.getElementById('estimateContainer').dataset.estimateMode = estimateServiceMode;
@@ -2123,7 +2132,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.2);
             document.getElementById('addServiceButton').textContent = handyman ? (es ? '+ Añadir servicio Handyman' : '+ Add Handyman service') : i18n[currentLang].add_item;
         }
         function changeEstimateServiceMode(picker) {
-            const next = picker.value === 'handyman' ? 'handyman' : 'general';
+            const next = picker.value;
+            if (!['handyman','general'].includes(next)) return;
             if (next === estimateServiceMode) return;
             const hasItems = Array.from(document.querySelectorAll('#listaItems tr')).some(row =>
                 row.querySelector('.catalogo-select')?.selectedOptions[0]?.dataset.id ||
@@ -2135,6 +2145,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.2);
                 picker.value = estimateServiceMode; return;
             }
             estimateServiceMode = next;
+            updateRequiredFieldError(picker);
             activeEstimateGroup = null;
             document.getElementById('listaItems').replaceChildren();
             agregarFila();
@@ -3060,7 +3071,7 @@ function updateRequiredFieldError(field,show=false) {
 
 function validEstimateForFinalizing() {
             if (!photosReadyForEstimate()) return false;
-            const required = ['inputClientName','fechaActual','inputClientEmail','inputPhone','inputAddress','inputDuration'];
+            const required = ['estimateServiceMode','inputClientName','fechaActual','inputClientEmail','inputPhone','inputAddress','inputDuration'];
             const invalidFields = required.filter(id => !updateRequiredFieldError(document.getElementById(id),true));
             if (invalidFields.length) {
                 const first = document.getElementById(invalidFields[0]);
@@ -3166,6 +3177,7 @@ function validEstimateForFinalizing() {
                 '¿Borrar este formulario e iniciar un presupuesto nuevo? Se perderán los cambios no finalizados. Los presupuestos finalizados y sus números reservados se conservarán.'))) return;
             let number; try { number = nextEstimateNumber(readEstimateStore()); } catch { alert(estimateMessage('Cannot read local numbering. Save a JSON backup before clearing.','No se puede leer la numeración local. Guarda una copia JSON antes de borrar.')); return; }
             activeEstimateId = null;
+            estimateServiceMode = '';
             estimatePhotoContext++;
             ['inputClientName','inputClientEmail','inputPhone','inputAddress','inputDuration'].forEach(id => document.getElementById(id).value = '');
             syncPrintedName();
@@ -3222,6 +3234,7 @@ function validEstimateForFinalizing() {
         }
 
         function validarEImprimirPresupuesto() {
+            if (!validateRequiredGroup(['estimateServiceMode'])) return;
             if (!photosReadyForEstimate()) return;
             const name = document.getElementById('inputClientName').value.trim();
             const email = document.getElementById('inputClientEmail').value.trim();
