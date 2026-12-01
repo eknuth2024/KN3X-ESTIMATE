@@ -1439,6 +1439,13 @@ background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-col
 #mainContent #invoiceContainer{padding-bottom:16px}
 }
 </style>
+<style>
+#mainContent #invoiceContainer #approveInvoice,
+#mainContent #invoiceContainer #approveInvoice:disabled{opacity:1;background:#f59e0b;color:#211a0d;filter:none}
+#mainContent #invoiceContainer #approveInvoice:disabled{cursor:not-allowed}
+#mainContent #invoiceContainer #approveInvoice:enabled:hover{background:#fbb024}
+#mainContent #invoiceContainer #approveInvoice:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
