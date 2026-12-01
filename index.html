@@ -1446,6 +1446,26 @@ background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-col
 #mainContent #invoiceContainer #approveInvoice:enabled:hover{background:#fbb024}
 #mainContent #invoiceContainer #approveInvoice:focus-visible{outline:2px solid #fff;outline-offset:3px}
 </style>
+<style>
+/* Constrain Safari's intrinsic date-control width in every workspace. */
+@media screen and (max-width:1023px){
+#mainWrapper #mainContent :is(div,section,label,td):has(> input[type="date"]){min-width:0;min-inline-size:0;box-sizing:border-box}
+#mainContent#mainContent#mainContent input[type="date"]{
+display:block!important;box-sizing:border-box!important;
+width:100%!important;min-width:0!important;max-width:100%!important;
+inline-size:100%!important;min-inline-size:0!important;max-inline-size:100%!important;
+-webkit-appearance:none!important;appearance:none!important;
+overflow:hidden!important;font-size:16px!important;
+}
+#mainContent#mainContent#mainContent input[type="date"]::-webkit-date-and-time-value{
+display:block;min-width:0;width:100%;max-width:100%;text-align:left;overflow:hidden;
+}
+#mainContent#mainContent#mainContent input[type="date"]::-webkit-datetime-edit{
+display:inline-flex;min-width:0;max-width:100%;padding:0;
+}
+#mainContent#mainContent#mainContent input[type="date"]::-webkit-datetime-edit-fields-wrapper{min-width:0;max-width:100%;padding:0}
+}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
