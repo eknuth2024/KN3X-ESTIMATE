@@ -3382,6 +3382,15 @@ function validEstimateForFinalizing() {
                     const rect=th.getBoundingClientRect(), rr=root.getBoundingClientRect();
                     return {text:th.textContent.trim(),left:rect.left-rr.left,top:rect.top-rr.top,width:rect.width,height:rect.height,index};
                 });
+                // Keep the measured heading geometry, but remove its raster text.
+                // html2canvas can paint transparent text when vendor text-fill styles win.
+                root.querySelectorAll('#tablaPresupuesto thead .estimate-column-title').forEach(title => {
+                    const rect = title.getBoundingClientRect();
+                    title.style.width = rect.width + 'px';
+                    title.style.height = rect.height + 'px';
+                    title.style.minHeight = rect.height + 'px';
+                    title.replaceChildren();
+                });
                 const forced=Array.from(root.querySelectorAll('.page-break-before')).filter(el=>el.getBoundingClientRect().height>0).map(el=>Math.round(el.getBoundingClientRect().top-rootTop)).filter(y=>y>0);
                 const safe=Array.from(root.querySelectorAll('#listaItems tr:not(.estimate-group-first), #trFotos #photoGrid > div, [data-i18n$="_title"]')).map(el=>Math.floor(el.getBoundingClientRect().top-rootTop)).filter(y=>y>0);
                 const contacts=Array.from(root.querySelectorAll('.estimate-contact-details .pdf-contact-text')).map(span=>{
