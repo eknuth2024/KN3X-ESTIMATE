@@ -1401,6 +1401,16 @@ background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-col
 }
 }
 </style>
+<style>
+@media screen{
+#invoiceContainer,#invoiceContainer :is(#closeoutEditor,.payment-entry,.installment-row){min-width:0;max-width:100%;box-sizing:border-box}
+#invoiceContainer #closeoutEditor input,
+#invoiceContainer .payment-entry input{display:block;width:100%;max-width:100%;min-width:0;height:44px;min-height:44px;box-sizing:border-box}
+#invoiceContainer input[type="date"]{-webkit-appearance:none;appearance:none;overflow:hidden;font-size:16px;line-height:22px}
+#invoiceContainer input[type="date"]::-webkit-date-and-time-value{min-width:0;width:100%;text-align:left}
+#invoiceContainer input[type="date"]::-webkit-datetime-edit{min-width:0;padding:0}
+}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
