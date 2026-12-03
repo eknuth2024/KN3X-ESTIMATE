@@ -27,8 +27,8 @@ function buildPdf(api,invoice,details){
   pdf.setFont('helvetica','normal');const est=lines(body,statutory?10:9.5).length*(statutory?12.2:11.59)+24;
   if(est<610)room(est);heading(title,10);para(body,{size:statutory?10:9.5,bold:statutory});
  }
- function signature(label,name,fieldName){
-  room(50);y+=25;pdf.setDrawColor(90,98,110);pdf.line(L,y,R,y);y+=12;para(label+(name?' - '+name:''),{size:8,after:3});
+ function signature(label,name,fieldName,{size=8,bold=false}={}){
+  room(50);y+=25;pdf.setDrawColor(90,98,110);pdf.line(L,y,R,y);y+=12;para(label+(name?' - '+name:''),{size,bold,after:3});
   const Field=api.AcroFormTextField||api.jsPDF.AcroFormTextField;
   if(Field){const f=new Field();f.fieldName=fieldName;f.Rect=[L,y-47,W,24];f.fontSize=10;f.value='';pdf.addField(f);}
  }
@@ -84,12 +84,12 @@ function buildPdf(api,invoice,details){
    const estimated=lines(SOURCE.cancellation,10).length*12.2+175;
    if(copy===2){if(y+estimated>B)next();else{y+=8;pdf.setLineDashPattern([3,3],0);pdf.line(L,y,R,y);pdf.setLineDashPattern([],0);y+=18;}}
    heading('NOTICE OF CANCELLATION - COPY '+copy+' OF 2',11);
-   field('Date of transaction',details.transactionDate);
+   para('Date of transaction: '+details.transactionDate,{size:10,bold:true,after:5});
    para(SOURCE.cancellation,{size:10,bold:true,after:7});
    para('To cancel this transaction, mail or deliver a signed and dated copy of this cancellation notice or any other written notice, or send a telegram, to KN3X Project LLC at '+details.businessAddress+', not later than midnight of '+details.cancellationDeadline+'.',{size:10,bold:true});
-   field('Cancellation deadline',details.cancellationDeadline);
+   para('Cancellation deadline: '+details.cancellationDeadline,{size:10,bold:true,after:5});
    para('I HEREBY CANCEL THIS TRANSACTION.',{size:10,bold:true});
-   signature("Date of cancellation / buyer's signature",'','CancellationBuyer'+copy);
+   signature("Date of cancellation / buyer's signature",'','CancellationBuyer'+copy,{size:10,bold:true});
   }
  }
  // The blank change authorization is an optional working form, not part of acceptance.
