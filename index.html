@@ -1506,14 +1506,14 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 <style>
 .estimate-action-divider{display:none}
 @media screen and (max-width:767px){
- #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr));align-items:center;gap:5px;margin:0 -8px}
- #mainContent #estimateActionToolbar :is(.estimate-file-actions,.estimate-file-actions>div,.estimate-final-actions,.plan-material-actions){display:contents!important}
- #mainContent #estimateActionToolbar .estimate-action-divider{display:block;height:30px;width:1px;background:rgba(210,216,225,.55)}
- #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button{width:100%!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:13px!important;display:flex!important;align-items:center;justify-content:center;gap:0!important;font-size:0!important;line-height:0!important;transform:none!important;position:relative}
- #mainContent #estimateActionToolbar button :is(svg,span){display:none!important}
- #mainContent #estimateActionToolbar button::before{content:"";display:block;width:23px;height:23px;flex:none;background:currentColor;mask:var(--action-symbol) center/contain no-repeat;-webkit-mask:var(--action-symbol) center/contain no-repeat}
- #mainContent #estimateActionToolbar button:focus-visible{outline:2px solid white;outline-offset:3px}
- #mainContent #estimateActionToolbar button:active{filter:brightness(1.18)}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr));align-items:center;gap:5px;margin:0 -8px}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) :is(.estimate-file-actions,.estimate-file-actions>div,.estimate-final-actions,.plan-material-actions){display:contents!important}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) .estimate-action-divider{display:block;height:30px;width:1px;background:rgba(210,216,225,.55)}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{width:100%!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:13px!important;display:flex!important;align-items:center;justify-content:center;gap:0!important;font-size:0!important;line-height:0!important;transform:none!important;position:relative}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button :is(svg,span){display:none!important}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button::before{content:"";display:block;width:23px;height:23px;flex:none;background:currentColor;mask:var(--action-symbol) center/contain no-repeat;-webkit-mask:var(--action-symbol) center/contain no-repeat}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button:focus-visible{outline:2px solid white;outline-offset:3px}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button:active{filter:brightness(1.18)}
  #mainContent .estimate-local-file-help{display:none}
 }
 #saveLocalEstimateFile{--action-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h12l4%204v14H3V3h2Zm2%200v6h10V3M7%2021v-8h10v8%22%2F%3E%3C%2Fsvg%3E")}
@@ -1528,17 +1528,23 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 @media screen {
  #mainContent #estimateContainer:not(.pdf-export) #estimateTopActions{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid #647184}
  #mainContent #estimateTopActions #estimateWorkflowStatus{margin-bottom:8px}
- #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr));align-items:center;gap:7px;max-width:520px;margin:0 auto}
- #mainContent #estimateActionToolbar :is(.estimate-file-actions,.estimate-file-actions>div,.estimate-final-actions,.plan-material-actions){display:contents!important}
- #mainContent #estimateActionToolbar .estimate-action-divider{display:block;height:30px;width:1px;background:rgba(210,216,225,.55)}
- #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button{width:100%!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:13px!important;display:flex!important;align-items:center;justify-content:center;gap:0!important;font-size:0!important;line-height:0!important;transform:none!important;position:relative}
- #mainContent #estimateActionToolbar button :is(svg,span){display:none!important}
- #mainContent #estimateActionToolbar button::before{content:"";display:block;width:23px;height:23px;flex:none;background:currentColor;mask:var(--action-symbol) center/contain no-repeat;-webkit-mask:var(--action-symbol) center/contain no-repeat}
- #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar #generateEstimatePdfButton::before{content:"PDF";font-size:12px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr));align-items:center;gap:7px;max-width:520px;margin:0 auto}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) :is(.estimate-file-actions,.estimate-file-actions>div,.estimate-final-actions,.plan-material-actions){display:contents!important}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) .estimate-action-divider{display:block;height:30px;width:1px;background:rgba(210,216,225,.55)}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{width:100%!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:13px!important;display:flex!important;align-items:center;justify-content:center;gap:0!important;font-size:0!important;line-height:0!important;transform:none!important;position:relative}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button :is(svg,span){display:none!important}
+ #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button::before{content:"";display:block;width:23px;height:23px;flex:none;background:currentColor;mask:var(--action-symbol) center/contain no-repeat;-webkit-mask:var(--action-symbol) center/contain no-repeat}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) #generateEstimatePdfButton::before{content:"PDF";font-size:12px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
  #mainContent #estimateTopActions .estimate-local-file-help{display:none}
 }
 @media screen and (max-width:767px){
- #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{gap:5px;margin:0 -8px}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){gap:5px;margin:0 -8px}
+}
+</style>
+<style>
+@media screen {
+ #mainContent #estimateContainer:not(.pdf-export) #estimateBottomToolbar #generateEstimatePdfButtonBottom::before{content:"PDF";font-size:12px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
+ #mainContent #estimateBottomActions{padding-bottom:12px}
 }
 </style>
 </head>
@@ -1829,6 +1835,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
                                         <span data-i18n="add_photo">Add Photo</span>
                                     </button>
                                 </div>
+                                <div id="estimateBottomActions" class="no-print mt-4 pt-4 border-t border-slate-500"><div id="estimateBottomToolbar" class="no-print"></div></div>
 
                             </td>
                         </tr>
@@ -5046,6 +5053,29 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  const labels={saveLocalEstimateFile:['Save on this device','Guardar en este equipo'],openLocalEstimateFileButton:['Open file','Abrir archivo'],finalizeEstimateButton:['Finalize estimate','Finalizar presupuesto'],generateEstimatePdfButton:['Generate PDF','Generar PDF'],clearEstimateContentButton:['Clear content','Borrar contenido'],estimateMaterialsButton:['Materials','Materiales'],uploadPlanButton:['Upload plan','Subir plano']};
  function sync(){const es=document.documentElement.lang==='es';for(const [id,text]of Object.entries(labels)){const button=document.getElementById(id);if(button){button.setAttribute('aria-label',text[es?1:0]);button.title=text[es?1:0];}}}
  sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
+<script>
+(function(){
+ const top=document.getElementById('estimateActionToolbar'),bottom=document.getElementById('estimateBottomToolbar');
+ if(!top||!bottom)return;
+ const copy=top.cloneNode(true);
+ for(const element of copy.querySelectorAll('[id]'))element.removeAttribute('id');
+ bottom.replaceChildren(...Array.from(copy.childNodes));
+ const originals=Array.from(top.querySelectorAll('button')),mirrors=Array.from(bottom.querySelectorAll('button'));
+ originals.forEach((original,index)=>{
+  const mirror=mirrors[index];mirror.id=original.id+'Bottom';mirror.type='button';mirror.removeAttribute('onclick');
+  mirror.addEventListener('click',()=>{if(!original.disabled)original.click();});
+  function sync(){
+   mirror.disabled=original.disabled;
+   const label=original.getAttribute('aria-label')||original.title||original.textContent.trim();
+   mirror.setAttribute('aria-label',label);mirror.title=label;
+   const style=getComputedStyle(original);
+   mirror.style.setProperty('--action-symbol',style.getPropertyValue('--action-symbol'));
+   mirror.style.backgroundColor=style.backgroundColor;mirror.style.color=style.color;mirror.style.borderColor=style.borderColor;
+  }
+  sync();new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['disabled','aria-label','title'],childList:true,subtree:true,characterData:true});
+ });
 })();
 </script>
 </body>
