@@ -1568,6 +1568,16 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
  #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){width:calc(100% + 16px);margin:0 -8px;gap:3px}
 }
 </style>
+<style>
+@media screen and (min-width:768px){
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){max-width:366px;margin:0 auto;gap:7px}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button::before{width:23px;height:23px}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) :is(#generateEstimatePdfButton,#generateEstimatePdfButtonBottom,#clearEstimateContentButton,#clearEstimateContentButtonBottom)::before{width:auto;height:auto}
+}
+@media screen{
+ #uploadPlanButton{--action-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203h18v18H3V3Zm0%208h7V3m0%208v5H3m7%200h5v5m0-10h6m-6-8v4M7%2021v-2m14-4h-3%22%2F%3E%3Cpath%20d%3D%22M10%2011h2m3-2v4%22%2F%3E%3C%2Fsvg%3E")}
+}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
