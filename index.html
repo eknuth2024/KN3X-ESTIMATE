@@ -1558,6 +1558,16 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
  #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){max-width:350px}
 }
 </style>
+<style>
+@media screen{
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){max-width:none;width:100%;margin:0;box-sizing:border-box}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button::before{width:clamp(23px,3vw,32px);height:clamp(23px,3vw,32px)}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) :is(#generateEstimatePdfButton,#generateEstimatePdfButtonBottom,#clearEstimateContentButton,#clearEstimateContentButtonBottom)::before{width:auto;height:auto}
+}
+@media screen and (max-width:767px){
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){width:calc(100% + 16px);margin:0 -8px;gap:3px}
+}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
