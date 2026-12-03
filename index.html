@@ -1478,6 +1478,19 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 }
 @media print{.estimate-terms-clauses{font-size:11px}.estimate-terms-notice{font-size:10px}}
 </style>
+<style>
+#invoiceContainer .agreement-workflow{margin:24px 0;padding:16px;background:#2c2c2e;color:#f5f5f7;border:1px solid #777;border-radius:24px}
+#invoiceContainer .agreement-workflow h3{font-size:16px;font-weight:800}
+#invoiceContainer .agreement-workflow label{display:block;margin:12px 0 6px}
+#invoiceContainer .agreement-workflow input:not([type="checkbox"]){display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:44px;padding:10px 12px;background:#3a3a3c;color:#fff;border:1px solid #999;border-radius:18px;font-size:16px}
+#invoiceContainer .agreement-workflow .agreement-check{display:flex;gap:10px;align-items:flex-start}
+#invoiceContainer .agreement-workflow input[type="checkbox"]{width:20px;height:20px;flex-shrink:0;margin-top:3px;accent-color:#f59e0b}
+#invoiceContainer .agreement-workflow .agreement-warning{font-size:13px;color:#f5dfa5}
+#invoiceContainer .agreement-workflow button{background:#f59e0b;color:#211a0d}
+#invoiceContainer .agreement-file{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;border-top:1px solid #777;margin-top:12px}
+#invoiceContainer .agreement-file a{display:inline-block;background:#3a3a3c;color:#fff;border:1px solid #aaa;border-radius:999px;padding:10px 14px;text-decoration:none}
+#invoiceContainer .agreement-file strong{width:100%}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -4852,7 +4865,7 @@ function renderCloseout(r){
 }
 
 const originalShow=show;
-show=function(r){originalShow(r);renderPayments(r);renderCloseout(r);};
+show=function(r){originalShow(r);window.KN3XAgreements?.mount(view.querySelector('#invoicePreview'),r);renderPayments(r);renderCloseout(r);};
 function renderPayments(r){
  const preview=view.querySelector('#invoicePreview'),section=document.createElement('section');
  section.className='invoice-payments';preview.append(section);
@@ -4941,6 +4954,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  schedule();
 })();
 </script>
+<script src="agreement-workflow.js?v=20261202-1" defer></script>
 </body>
 </html>
 
