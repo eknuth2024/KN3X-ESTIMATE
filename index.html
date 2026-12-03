@@ -1599,6 +1599,13 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 #openLocalEstimateFileButton{--action-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%209V5h6l3%203h8v3M3%209v11h16l3-9H7l-4%209%22%2F%3E%3C%2Fsvg%3E")}
 #finalizeEstimateButton{--action-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.25%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%204H4v17h16V4h-4M8%203h8v4H8V3ZM8%2014l3%203%206-7%22%2F%3E%3C%2Fsvg%3E")}
 }</style>
+<style>
+@media screen{
+ #mainContent #estimateContainer:not(.pdf-export) :is(#openLocalEstimateFileButton,#openLocalEstimateFileButtonBottom){background:#f59e0b!important;color:#172033!important;border-color:#d68a05!important}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateMaterialsButton,#estimateMaterialsButtonBottom){background:#0e7490!important;color:#fff!important;border-color:#0891b2!important}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) :is(#estimateMaterialsButton,#estimateMaterialsButtonBottom)::before{filter:drop-shadow(.65px 0 0 currentColor) drop-shadow(-.65px 0 0 currentColor) drop-shadow(0 .65px 0 currentColor) drop-shadow(0 -.65px 0 currentColor)}
+}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -1703,8 +1710,8 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
                                     <div id="estimateActionToolbar" class="no-print">
                                     <div class="estimate-file-actions mb-4" role="group" aria-label="Files / Archivos">
                                       <div class="flex flex-col md:flex-row justify-center gap-3">
-                                        <button type="button" id="saveLocalEstimateFile" onclick="saveLocalEstimateFile()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="save_local_file">Save on this device</button>
                                         <button type="button" id="openLocalEstimateFileButton" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open file</button>
+                                        <button type="button" id="saveLocalEstimateFile" onclick="saveLocalEstimateFile()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="save_local_file">Save on this device</button>
                                       </div>
                                       
                                     </div>
