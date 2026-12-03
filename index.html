@@ -1750,6 +1750,13 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
                                     <p id="estimateWorkflowStatus" role="status" class="text-xs text-slate-600 mb-3 text-center"></p>
                                     <label class="sr-only" for="savedLocalEstimates">Open finalized estimate / Abrir presupuesto finalizado</label>
                                     <select id="savedLocalEstimates" onchange="openFinalizedLocalEstimate()" class="w-full border border-slate-300 rounded-lg p-2 mb-4 text-sm"></select>
+                                    <div class="no-print mb-4">
+                                      <div class="flex flex-col md:flex-row justify-center gap-3">
+                                        <button type="button" id="saveLocalEstimateFile" onclick="saveLocalEstimateFile()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="save_local_file">Save on this device</button>
+                                        <button type="button" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open file</button>
+                                      </div>
+                                      <p class="text-xs text-slate-400 mt-3" data-i18n="local_file_help">Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.</p>
+                                    </div>
                                     <div class="estimate-final-actions flex flex-col md:flex-row justify-center gap-3">
                                     <button id="finalizeEstimateButton" onclick="finalizeEstimate()" class="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-lg w-full md:w-auto" data-i18n="finalize_estimate">Finalize estimate</button>
 
@@ -2174,7 +2181,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
                 digital_sign_note: "* Please return this approved document physically or digitally (e.g., via DocuSign).",
                 sign_signature: "Client Signature", sign_name: "Printed Name", sign_date: "Date",
                 doc_estimate: "Estimate", page_continuation: "Continued Document", valid_doc: "Official Document",
-                finalize_estimate: "Finalize estimate", clear_estimate: "Clear content", btn_save: "Save", btn_open: "Load", btn_radar: "Demo Radar", radar_title: "Demo Bid Radar - Austin Area", toast_saved: "File downloaded successfully!",
+                save_local_file: "Save on this device", open_local_file: "Open file", local_file_help: "Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.", finalize_estimate: "Finalize estimate", clear_estimate: "Clear content", btn_save: "Save", btn_open: "Load", btn_radar: "Demo Radar", radar_title: "Demo Bid Radar - Austin Area", toast_saved: "File downloaded successfully!",
                 btn_lang: "🌐 ES", btn_contract: "Subcontractor Doc", btn_estimate_view: "Estimate Tool", btn_ledger: "1099 Ledger",
                 customer_picker: "Customer", menu_customers: "Customers", menu_team: "Vendors & Team", btn_customer_dir: "Directory"
             },
@@ -2200,7 +2207,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
                 digital_sign_note: "* Por favor, devuelva este documento aprobado en físico o vía digital (ej. DocuSign).",
                 sign_signature: "Firma del Cliente", sign_name: "Nombre en Letra de Molde", sign_date: "Fecha",
                 doc_estimate: "Presupuesto", page_continuation: "Documento Continuo", valid_doc: "Documento Oficial",
-                finalize_estimate: "Finalizar presupuesto", clear_estimate: "Borrar contenido", btn_save: "Guardar", btn_open: "Cargar", btn_radar: "Radar de demostración", radar_title: "Radar de demostración - Austin", toast_saved: "¡Archivo descargado con éxito!",
+                save_local_file: "Guardar en este equipo", open_local_file: "Abrir archivo", local_file_help: "Guardar descarga una copia editable con el número y nombre del cliente. Abrir archivo permite recuperarla. Las copias de diferentes equipos no se sincronizan.", finalize_estimate: "Finalizar presupuesto", clear_estimate: "Borrar contenido", btn_save: "Guardar", btn_open: "Cargar", btn_radar: "Radar de demostración", radar_title: "Radar de demostración - Austin", toast_saved: "¡Archivo descargado con éxito!",
                 btn_lang: "🌐 EN", btn_contract: "Contrato 1099", btn_estimate_view: "Presupuesto", btn_ledger: "Directorio 1099",
                 customer_picker: "Cliente", menu_customers: "Clientes", menu_team: "Proveedores", btn_customer_dir: "Directorio"
             }
@@ -3247,8 +3254,29 @@ function validEstimateForFinalizing() {
                 status.textContent = estimateMessage('Local storage unavailable. Keep a JSON backup; a draft PDF is still available.','Almacenamiento local no disponible. Conserva una copia JSON; puedes generar un PDF borrador.');
             }
         }
+        async function saveLocalEstimateFile() {
+            const button = document.getElementById('saveLocalEstimateFile');
+            if (estimateFinalizing || button.disabled || !photosReadyForEstimate()) return;
+            button.disabled = true;
+            try {
+                let saved = false;
+                try {
+                    const record = readEstimateStore().estimates.find(r => r.id === activeEstimateId);
+                    saved = !!record && estimateDocumentFingerprint(record.document) === estimateDocumentFingerprint(collectEstimateDocument());
+                } catch {}
+                if (!saved && !await finalizeEstimate()) return;
+                exportarArchivo();
+            } finally { button.disabled = false; }
+        }
+        function openLocalEstimateFile() {
+            if (estimateFinalizing) return;
+            if (!confirm(estimateMessage('Open a saved estimate file? It will replace the current form. Save your current changes first.','¿Abrir un archivo de presupuesto guardado? Reemplazará el formulario actual. Guarda antes los cambios pendientes.'))) return;
+            const input = document.getElementById('fileImport');
+            input.value = '';
+            input.click();
+        }
         async function finalizeEstimate() {
-            if (estimateFinalizing || !validEstimateForFinalizing()) return;
+            if (estimateFinalizing || !validEstimateForFinalizing()) return false;
             estimateFinalizing = true;
             const button = document.getElementById('finalizeEstimateButton'); button.disabled = true;
             try {
@@ -3279,11 +3307,13 @@ function validEstimateForFinalizing() {
                 refreshEstimateControls();
                 alert(estimateMessage(savedRecord.document.estNum+' finalized and saved on this device, including photos. This does not mean client approval.',
                     savedRecord.document.estNum+' finalizado y guardado en este dispositivo, incluidas las fotos. Esto no significa aprobación del cliente.'));
+                return true;
             } catch(error) {
                 console.error('Estimate finalization failed',error);
                 refreshEstimateControls();
                 alert(estimateMessage('Could not save or reserve the estimate. Your information is still on screen. Save a JSON backup; Generate PDF can create a clearly marked draft without saving.',
                     'No se pudo guardar ni reservar el presupuesto. Tus datos siguen en pantalla. Guarda una copia JSON; Generar PDF permite crear un borrador identificado sin guardar.')+'\n'+error.message);
+                return false;
             } finally { estimateFinalizing = false; button.disabled = false; }
         }
         function finalizedEstimateReadyForPdf() {
