@@ -1524,6 +1524,23 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 #estimateMaterialsButton{--action-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m3%207%209-4%209%204v10l-9%204-9-4V7Zm0%200%209%204%209-4M12%2011v10M7%205l10%204%22%2F%3E%3C%2Fsvg%3E")}
 #uploadPlanButton{--action-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h10l4%204v14H5V3Zm10%200v5h4M12%2018v-7m-3%203%203-3%203%203%22%2F%3E%3C%2Fsvg%3E")}
 </style>
+<style>
+@media screen {
+ #mainContent #estimateContainer:not(.pdf-export) #estimateTopActions{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid #647184}
+ #mainContent #estimateTopActions #estimateWorkflowStatus{margin-bottom:8px}
+ #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr));align-items:center;gap:7px;max-width:520px;margin:0 auto}
+ #mainContent #estimateActionToolbar :is(.estimate-file-actions,.estimate-file-actions>div,.estimate-final-actions,.plan-material-actions){display:contents!important}
+ #mainContent #estimateActionToolbar .estimate-action-divider{display:block;height:30px;width:1px;background:rgba(210,216,225,.55)}
+ #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button{width:100%!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:13px!important;display:flex!important;align-items:center;justify-content:center;gap:0!important;font-size:0!important;line-height:0!important;transform:none!important;position:relative}
+ #mainContent #estimateActionToolbar button :is(svg,span){display:none!important}
+ #mainContent #estimateActionToolbar button::before{content:"";display:block;width:23px;height:23px;flex:none;background:currentColor;mask:var(--action-symbol) center/contain no-repeat;-webkit-mask:var(--action-symbol) center/contain no-repeat}
+ #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar #generateEstimatePdfButton::before{content:"PDF";font-size:12px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
+ #mainContent #estimateTopActions .estimate-local-file-help{display:none}
+}
+@media screen and (max-width:767px){
+ #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{gap:5px;margin:0 -8px}
+}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -1621,6 +1638,39 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
                                 </div>
         
                                 <div class="px-3 md:px-8 pt-3 md:pt-6 print:px-0 print:pt-4">
+                                <div id="estimateTopActions" class="mb-4 no-print">
+                                    <p id="estimateWorkflowStatus" role="status" class="text-xs text-slate-600 mb-3 text-center"></p>
+                                    <label class="sr-only" for="savedLocalEstimates">Open finalized estimate / Abrir presupuesto finalizado</label>
+                                    <select id="savedLocalEstimates" onchange="openFinalizedLocalEstimate()" class="w-full border border-slate-300 rounded-lg p-2 mb-4 text-sm"></select>
+                                    <div id="estimateActionToolbar" class="no-print">
+                                    <div class="estimate-file-actions mb-4" role="group" aria-label="Files / Archivos">
+                                      <div class="flex flex-col md:flex-row justify-center gap-3">
+                                        <button type="button" id="saveLocalEstimateFile" onclick="saveLocalEstimateFile()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="save_local_file">Save on this device</button>
+                                        <button type="button" id="openLocalEstimateFileButton" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open file</button>
+                                      </div>
+                                      
+                                    </div>
+                                    <span class="estimate-action-divider" aria-hidden="true"></span>
+                                    <div class="estimate-final-actions flex flex-col md:flex-row justify-center gap-3" role="group" aria-label="Estimate / Presupuesto">
+                                    <button id="finalizeEstimateButton" onclick="finalizeEstimate()" class="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-lg w-full md:w-auto" data-i18n="finalize_estimate">Finalize estimate</button>
+
+                                    <button id="generateEstimatePdfButton" onclick="validarEImprimirPresupuesto()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 md:py-3 px-8 md:px-10 rounded-lg shadow-lg transition transform hover:-translate-y-0.5 w-full md:w-auto text-sm md:text-lg flex items-center justify-center gap-2" data-i18n="generate_pdf">
+                                        <svg class="w-4 md:w-5 h-4 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                        Generate PDF
+                                    </button>
+                                    <button id="clearEstimateContentButton" onclick="clearEstimateContent()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-5 rounded-lg w-full md:w-auto" data-i18n="clear_estimate">Clear content</button>
+                                    </div>
+                                    <span class="estimate-action-divider" aria-hidden="true"></span>
+                                    <div class="plan-material-actions flex flex-col md:flex-row justify-end gap-3 mt-3 pt-4 border-t border-slate-500 no-print" role="group" aria-label="Materials and plans / Materiales y planos">
+                                      <button type="button" id="estimateMaterialsButton" onclick="cambiarSeccion('materials')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto flex items-center justify-center gap-2">
+                                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4M12 11v10M7 5l10 4"/></svg>
+                                        <span data-dock-label="materials">Materials</span>
+                                      </button>
+                                      <button type="button" id="uploadPlanButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto flex items-center justify-center gap-2"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5V3Zm10 0v5h4M12 18v-7m-3 3 3-3 3 3"/></svg><span data-plan-label="upload">Upload plan</span></button>
+                                    </div>
+                                    </div>
+                                    <p class="estimate-local-file-help text-xs text-slate-400 mt-3" data-i18n="local_file_help">Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.</p>
+                                </div>
                                     <div id="estimateCustomerPanel" class="workspace-dark-panel flex flex-wrap bg-slate-50 p-3 md:p-4 rounded-lg print:bg-transparent print:p-0 print-border-none">
                                         <div id="customerPickerBar" class="w-full mb-2 pb-2 border-b border-gray-200 print:hidden flex justify-between items-center">
                                             <label for="selectCustomerDir" class="text-[9px] md:text-xs font-bold text-slate-500 uppercase" data-i18n="customer_picker">Customer</label>
@@ -1779,39 +1829,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
                                         <span data-i18n="add_photo">Add Photo</span>
                                     </button>
                                 </div>
-                                <div class="mt-4 border-t border-gray-200 pt-4 md:pt-6 no-print">
-                                    <p id="estimateWorkflowStatus" role="status" class="text-xs text-slate-600 mb-3 text-center"></p>
-                                    <label class="sr-only" for="savedLocalEstimates">Open finalized estimate / Abrir presupuesto finalizado</label>
-                                    <select id="savedLocalEstimates" onchange="openFinalizedLocalEstimate()" class="w-full border border-slate-300 rounded-lg p-2 mb-4 text-sm"></select>
-                                    <div id="estimateActionToolbar" class="no-print">
-                                    <div class="estimate-file-actions mb-4" role="group" aria-label="Files / Archivos">
-                                      <div class="flex flex-col md:flex-row justify-center gap-3">
-                                        <button type="button" id="saveLocalEstimateFile" onclick="saveLocalEstimateFile()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="save_local_file">Save on this device</button>
-                                        <button type="button" id="openLocalEstimateFileButton" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open file</button>
-                                      </div>
-                                      
-                                    </div>
-                                    <span class="estimate-action-divider" aria-hidden="true"></span>
-                                    <div class="estimate-final-actions flex flex-col md:flex-row justify-center gap-3" role="group" aria-label="Estimate / Presupuesto">
-                                    <button id="finalizeEstimateButton" onclick="finalizeEstimate()" class="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-lg w-full md:w-auto" data-i18n="finalize_estimate">Finalize estimate</button>
 
-                                    <button id="generateEstimatePdfButton" onclick="validarEImprimirPresupuesto()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2.5 md:py-3 px-8 md:px-10 rounded-lg shadow-lg transition transform hover:-translate-y-0.5 w-full md:w-auto text-sm md:text-lg flex items-center justify-center gap-2" data-i18n="generate_pdf">
-                                        <svg class="w-4 md:w-5 h-4 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                        Generate PDF
-                                    </button>
-                                    <button id="clearEstimateContentButton" onclick="clearEstimateContent()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-5 rounded-lg w-full md:w-auto" data-i18n="clear_estimate">Clear content</button>
-                                    </div>
-                                    <span class="estimate-action-divider" aria-hidden="true"></span>
-                                    <div class="plan-material-actions flex flex-col md:flex-row justify-end gap-3 mt-3 pt-4 border-t border-slate-500 no-print" role="group" aria-label="Materials and plans / Materiales y planos">
-                                      <button type="button" id="estimateMaterialsButton" onclick="cambiarSeccion('materials')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto flex items-center justify-center gap-2">
-                                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4M12 11v10M7 5l10 4"/></svg>
-                                        <span data-dock-label="materials">Materials</span>
-                                      </button>
-                                      <button type="button" id="uploadPlanButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto flex items-center justify-center gap-2"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5V3Zm10 0v5h4M12 18v-7m-3 3 3-3 3 3"/></svg><span data-plan-label="upload">Upload plan</span></button>
-                                    </div>
-                                    </div>
-                                    <p class="estimate-local-file-help text-xs text-slate-400 mt-3" data-i18n="local_file_help">Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.</p>
-                                </div>
                             </td>
                         </tr>
                     </tbody>
