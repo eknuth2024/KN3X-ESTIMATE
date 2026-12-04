@@ -490,3 +490,12 @@
  html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(input,textarea).field-has-value:not(#inputEstNum){background-color:rgba(245,229,187,.26)!important}
  html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(input,select,textarea)[aria-invalid="true"]{border-color:#bc3042!important;outline:1px solid #bc3042!important}
 }
+
+@media screen{
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(select,.mobile-service-trigger),html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(select,.mobile-service-trigger).field-has-value{
+ background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-color:#30291b!important;border:1px solid #cdbc91!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.6),0 1px 3px rgba(99,88,61,.1)!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent select[aria-invalid="true"]{border-color:#bc3042!important}
+}
