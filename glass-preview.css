@@ -440,3 +440,28 @@
   background:linear-gradient(180deg,rgba(193,222,250,.40),rgba(155,198,237,.48) 55%,rgba(140,188,232,.52))!important
  }
 }
+
+/* One shared optical surface for every action shape. No outer white outline. */
+@media screen{
+ html.glass-preview{
+  --action-glass-surface:linear-gradient(180deg,rgba(181,211,243,.52) 0%,rgba(147,187,231,.60) 55%,rgba(131,174,224,.64) 100%);
+  --action-glass-depth:0 15px 24px -8px rgba(45,62,92,.25),0 5px 10px -4px rgba(45,62,92,.18),inset 0 3px 5px rgba(255,255,255,.42),inset 0 -4px 7px rgba(210,231,255,.45),inset 0 -1px 2px rgba(72,98,142,.24)
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent button:not(#addServiceButton):not(.mobile-service-list button):not(.leaflet-control button),html.glass-preview dialog button,html.glass-preview #estimate-team-panel button,html.glass-preview #topHeader #langBtn{
+  background:var(--action-glass-surface)!important;
+  box-shadow:var(--action-glass-depth)!important;border:0!important;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+  position:relative;isolation:isolate;overflow:hidden;color:#0a0a0a!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent button:not(#addServiceButton):not(.mobile-service-list button):not(.leaflet-control button)::after,
+ html.glass-preview dialog button::after,html.glass-preview #estimate-team-panel button::after,html.glass-preview #topHeader #langBtn::after{
+  content:""!important;display:block!important;position:absolute;
+  top:3px!important;left:3px!important;right:3px!important;bottom:auto!important;
+  width:auto!important;max-width:none!important;height:46%!important;
+  border-radius:inherit!important;border:0!important;box-shadow:none!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.46) 0%,rgba(255,255,255,.10) 55%,rgba(255,255,255,0) 100%)!important;
+  z-index:-1;pointer-events:none
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent button:not(#addServiceButton):not(.mobile-service-list button):not(.leaflet-control button):hover:not(:disabled){background:var(--action-glass-surface)!important;box-shadow:var(--action-glass-depth)!important;filter:brightness(1.045)}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent button:not(#addServiceButton):not(.mobile-service-list button):not(.leaflet-control button):active:not(:disabled){background:var(--action-glass-surface)!important;box-shadow:inset 0 2px 5px rgba(65,95,138,.20),inset 0 -2px 4px rgba(231,245,255,.5),0 4px 7px rgba(45,62,92,.16)!important}
+}
