@@ -1624,7 +1624,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 if(new URLSearchParams(location.search).get('design')!=='classic'){
  document.documentElement.classList.add('glass-preview');
  const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.content='#d3d5d8';
- const theme=document.createElement('link');theme.rel='stylesheet';theme.href='glass-preview.css?v=20261204-01';document.head.append(theme);
+ const theme=document.createElement('link');theme.rel='stylesheet';theme.href='glass-preview.css?v=20261204-02';document.head.append(theme);
 }
 </script>
 <style>
@@ -1982,7 +1982,7 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
                             <td class="px-4 md:px-8 pb-6 md:pb-8 align-top">
                                 <div class="mb-4 mt-6 flex justify-center md:justify-start">
                                     <input type="file" id="imageUpload" accept="image/*" class="hidden" onchange="procesarImagen(event)">
-                                    <button id="addEstimatePhotoButton" onclick="document.getElementById('imageUpload').click()" class="text-xs md:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 md:py-2.5 px-4 md:px-5 rounded md:rounded-lg transition duration-200 border border-slate-300 w-full md:w-auto flex items-center justify-center gap-2 shadow-sm">
+                                    <button id="addEstimatePhotoButton" aria-label="Add Photo" title="Add Photo" onclick="document.getElementById('imageUpload').click()" class="text-xs md:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 md:py-2.5 px-4 md:px-5 rounded md:rounded-lg transition duration-200 border border-slate-300 w-full md:w-auto flex items-center justify-center gap-2 shadow-sm">
                                         <svg class="w-4 md:w-5 h-4 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                         <span data-i18n="add_photo">Add Photo</span>
                                     </button>
@@ -5288,6 +5288,17 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
   sync();
   new MutationObserver(sync).observe(toolbar,{childList:true,subtree:true});
  }
+})();
+</script>
+<script>
+(()=>{
+ const button=document.getElementById('addEstimatePhotoButton');
+ function syncPhotoLabel(){
+  const label=button.querySelector('[data-i18n="add_photo"]').textContent;
+  button.setAttribute('aria-label',label);button.title=label;
+ }
+ syncPhotoLabel();
+ new MutationObserver(syncPhotoLabel).observe(button.querySelector('[data-i18n="add_photo"]'),{childList:true,subtree:true,characterData:true});
 })();
 </script>
 </body>

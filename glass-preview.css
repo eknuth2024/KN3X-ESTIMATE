@@ -694,3 +694,13 @@
  html.glass-preview.kn3x-workspace-shell .estimate-mobile-dock > :is(button,a):not([aria-current="page"]):not([aria-expanded="true"]) {color:#f2f3f5!important}
  html.glass-preview.kn3x-workspace-shell .estimate-mobile-dock > :is(button,a):not([aria-current="page"]):not([aria-expanded="true"]) :is(svg,span) {color:inherit!important}
 }
+
+@media screen {
+ html.glass-preview #mainContent #addEstimatePhotoButton {
+  width:56px!important; height:56px!important; min-width:56px!important; min-height:56px!important;
+  padding:0!important; border-radius:50%!important; gap:0!important;
+  display:flex!important; align-items:center!important; justify-content:center!important;
+ }
+ html.glass-preview #addEstimatePhotoButton > span {display:none!important}
+ html.glass-preview #addEstimatePhotoButton > svg {display:block!important;width:28px!important;height:28px!important}
+}
