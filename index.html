@@ -1624,7 +1624,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 if(new URLSearchParams(location.search).get('design')!=='classic'){
  document.documentElement.classList.add('glass-preview');
  const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.content='#d3d5d8';
- const theme=document.createElement('link');theme.rel='stylesheet';theme.href='glass-preview.css?v=20261203-27';document.head.append(theme);
+ const theme=document.createElement('link');theme.rel='stylesheet';theme.href='glass-preview.css?v=20261203-28';document.head.append(theme);
 }
 </script>
 <style>
@@ -5171,6 +5171,13 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
   }
   sync();new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['disabled','aria-label','title'],childList:true,subtree:true,characterData:true});
  });
+})();
+</script>
+<script>
+(function(){
+ const toolbar=document.getElementById('estimateActionToolbar');if(!toolbar)return;
+ function sync(){for(const button of toolbar.querySelectorAll('button')){if(!button.querySelector('i.action-cast-shadow')){const shadow=document.createElement('i');shadow.className='action-cast-shadow';shadow.setAttribute('aria-hidden','true');button.append(shadow);}}}
+ sync();new MutationObserver(sync).observe(toolbar,{childList:true,subtree:true});
 })();
 </script>
 </body>
