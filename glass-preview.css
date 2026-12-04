@@ -653,6 +653,16 @@
   }
   html.glass-preview #invoiceRecent .invoice-recent-item :is(strong,span) {color:inherit!important}
   html.glass-preview #invoiceRecent .invoice-recent-item::after {content:none!important}
+  html.glass-preview #addServiceButton {
+   display:inline-flex!important; align-items:center!important; justify-content:center!important;
+   font-size:14px!important; font-weight:700; line-height:1.25rem!important;
+   padding-block:0!important; min-height:40px;
+  }
+  @media (max-width:1023px) {
+   html.glass-preview #addServiceButton {
+    font-size:13px!important; line-height:1.15!important; min-height:36px;
+   }
+  }
   html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,.mobile-add-room) {
    position:relative; isolation:isolate; overflow:visible!important;
    background:transparent!important; border:0!important; box-shadow:none!important;
