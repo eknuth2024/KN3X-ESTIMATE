@@ -3362,7 +3362,7 @@ function calcularTotales() {
         function readEstimateStore() { return estimateDocumentStorage.snapshot(); }
         function formatEstimateNumber(number) { return number >= 100001 ? 'PN-' + String(number) : '#' + String(number).padStart(6,'0'); }
         function nextEstimateNumber(store) {
-            const number = store.estimates.reduce((max, record) => Math.max(max, record.number), 100000) + 1;
+            const number = store.estimates.reduce((max, record) => Math.max(max, record.number), Math.max(100000,store.lastReservedNumber || 0)) + 1;
             if (!Number.isSafeInteger(number)) throw new Error('Sequence exhausted');
             return number;
         }
@@ -3526,6 +3526,7 @@ function validEstimateForFinalizing() {
                     savedRecord = {id,number,finalizedAt:record?.finalizedAt || now,updatedAt:now,document:documentData};
                     if (record) store.estimates[store.estimates.indexOf(record)] = savedRecord;
                     else store.estimates.push(savedRecord);
+                    store.lastReservedNumber = Math.max(store.lastReservedNumber || 100000,savedRecord.number);
                     return store;
                 });
                 // Only announce a reservation after the whole document, including photos, commits.
@@ -5326,16 +5327,20 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
    const open=document.createElement('button');open.type='button';open.textContent=option.textContent;
    open.onclick=()=>{select.value=option.value;menu.open=false;openFinalizedLocalEstimate();};
    const remove=document.createElement('button');remove.type='button';remove.textContent='×';
-   remove.setAttribute('aria-label',estimateMessage('Remove ','Quitar ')+option.textContent);
+   remove.setAttribute('aria-label',estimateMessage('Permanently delete ','Eliminar definitivamente ')+option.textContent);
    remove.onclick=async()=>{
-    if(!confirm(estimateMessage('Remove this estimate from the list? Its number and invoice records will be preserved.','¿Quitar este presupuesto del listado? Se conservarán su número y los registros de factura.')))return;
+    if(!confirm(estimateMessage('Permanently delete '+option.textContent+' and its saved photos from this browser? This cannot be undone. Existing invoices and exported files remain separate.','¿Eliminar definitivamente '+option.textContent+' y sus fotos guardadas de este navegador? No se puede deshacer. Las facturas existentes y los archivos exportados se conservan por separado.')))return;
     remove.disabled=true;
     try{
      await estimateDocumentStorage.update(store=>{
-      const record=store.estimates.find(record=>record.id===option.value);
-      if(record)record.hiddenFromPicker=true;
+      store.lastReservedNumber=store.estimates.reduce((max,record)=>Math.max(max,record.number),Math.max(100000,store.lastReservedNumber||0));
+      store.estimates=store.estimates.filter(record=>record.id!==option.value);
       return store;
      });
+     if(activeEstimateId===option.value){
+      activeEstimateId=null;
+      setEstimateNumber(nextEstimateNumber(readEstimateStore()));
+     }
      estimateStorageChannel?.postMessage('updated');refreshEstimateControls();
     }catch{alert(estimateMessage('Unable to remove estimate.','No se pudo quitar el presupuesto.'));remove.disabled=false;}
    };
