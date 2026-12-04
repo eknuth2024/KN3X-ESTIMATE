@@ -596,3 +596,16 @@
  }
  html.glass-preview .estimate-mobile-dock .dock-touch-lens::before{background:var(--touch-lens-rim)!important}
 }
+
+@media screen{
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button,html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:hover:not(:disabled),html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:active:not(:disabled){
+  background-color:transparent!important;
+  background-image:linear-gradient(180deg,rgba(146,174,216,.17),rgba(113,159,219,.22) 55%,rgba(146,190,241,.12))!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  color:#163754!important;border:0!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.56),inset 0 -1px 2px rgba(173,213,255,.42),0 7px 7px rgba(59,85,120,.25),0 14px 18px rgba(69,98,139,.18)!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button::after{content:none!important;display:none!important;box-shadow:none!important;background:none!important}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:hover:not(:disabled){filter:brightness(1.06)}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:active:not(:disabled){box-shadow:inset 0 2px 4px rgba(68,104,151,.18),0 3px 6px rgba(59,85,120,.22)!important}
+}
