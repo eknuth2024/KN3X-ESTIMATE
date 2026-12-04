@@ -350,3 +350,32 @@
  }
 }
 @media(prefers-reduced-motion:reduce){html.glass-preview #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button{transition:none!important}}
+
+/* Owner-provided .glass-pill-btn blue recipe. Square size and icon layer retained. */
+@media screen{
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  border:none!important;border-radius:15px!important;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
+  color:#0a0a0a!important;
+  background:linear-gradient(180deg,rgba(173,196,232,.85) 0%,rgba(139,168,214,.92) 55%,rgba(126,157,207,.96) 100%)!important;
+  backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;
+  box-shadow:0 22px 34px -8px rgba(45,62,92,.34),0 8px 16px -4px rgba(45,62,92,.18),0 0 0 1px rgba(255,255,255,.35),inset 0 4px 6px rgba(255,255,255,.72),inset 0 1px 2px rgba(255,255,255,.95),inset 0 -5px 8px rgba(210,226,250,.55),inset 0 -2px 3px rgba(72,98,142,.35)!important;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1),filter .2s ease
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button::after{
+  content:""!important;display:block!important;position:absolute;top:4px!important;left:6px!important;right:6px!important;bottom:auto!important;height:38%!important;
+  border-radius:9999px!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 100%)!important;
+  pointer-events:none;box-shadow:none!important;z-index:-1
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button:hover:not(:disabled){
+  transform:translateY(-2px)!important;filter:brightness(1.04);
+  box-shadow:0 26px 40px -8px rgba(45,62,92,.38),0 10px 20px -4px rgba(45,62,92,.22),0 0 0 1px rgba(255,255,255,.5),inset 0 5px 8px rgba(255,255,255,.82),inset 0 1px 2px rgba(255,255,255,1),inset 0 -5px 8px rgba(210,226,250,.65),inset 0 -2px 3px rgba(72,98,142,.3)!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button:active:not(:disabled){
+  transform:translateY(2px) scale(.985)!important;filter:brightness(.98);
+  background:linear-gradient(180deg,rgba(173,196,232,.85) 0%,rgba(139,168,214,.92) 55%,rgba(126,157,207,.96) 100%)!important;
+  box-shadow:0 10px 18px -4px rgba(45,62,92,.3),0 4px 8px -2px rgba(45,62,92,.2),0 0 0 1px rgba(255,255,255,.3),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -3px 6px rgba(210,226,250,.4),inset 0 2px 6px rgba(60,84,125,.25)!important
+ }
+}
+@media(prefers-reduced-motion:reduce){html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{transition:none!important}}
