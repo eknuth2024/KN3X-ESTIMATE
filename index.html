@@ -1693,6 +1693,13 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
  #estimateContainer #estimateTermsClauses h4 {margin:0 0 2px!important}
  #estimateContainer #estimateTermsClauses p {margin:0!important}
 }
+</style><style>
+@media print {
+ #estimateTermsPage {break-before:page!important;page-break-before:always!important;break-inside:avoid!important}
+ #estimateContainer #estimateTermsPage>td {padding:16px 0 0!important}
+ #estimateContainer #estimateTermsClauses p {text-align:justify!important}
+ #estimateContainer #estimateTermsPage [data-i18n="tc_main_title"] {font-size:12pt!important;margin:0 0 12px!important}
+}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -1928,7 +1935,7 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
                         </tr>
         
                         <!-- TÉRMINOS Y FIRMA DIGITAL -->
-                        <tr class="page-break-before">
+                        <tr id="estimateTermsPage" class="page-break-before">
                             <td class="px-4 md:px-8 print:px-0 align-top pt-6 md:pt-8 print:pt-4">
                                 <div class="w-full">
                                     <h2 class="text-base md:text-lg font-black text-slate-800 uppercase tracking-widest mb-4 md:mb-6 border-b-2 border-orange-500 pb-1.5 md:pb-2 inline-block" data-i18n="tc_main_title">Standard Terms & Conditions</h2>
@@ -3765,9 +3772,15 @@ function validEstimateForFinalizing() {
                 const headerCanvas=await html2canvas(root,{backgroundColor:'#ffffff',scale:1.5,useCORS:true,logging:false,width:744,height:headerHeight,x:0,y:0,windowWidth:816,windowHeight:1056,scrollX:0,scrollY:0});
                 const headerImage=headerCanvas.toDataURL('image/jpeg',.95);
                 headerCanvas.width=headerCanvas.height=0;
+                const termsRow=root.querySelector('#estimateTermsPage');
+                const termsTop=termsRow ? Math.round(termsRow.getBoundingClientRect().top-rootTop) : -1;
+                const termsBottom=termsRow ? Math.ceil(termsRow.getBoundingClientRect().bottom-rootTop) : -1;
+                if(termsBottom>termsTop) forced.push(termsBottom);
+                forced.sort((a,b)=>a-b);
                 const pageHeight=950;let start=0,page=0;
                 while(start<height) {
-                    const continuation=page>0;
+                    const termsPage=termsTop>=0 && Math.abs(start-termsTop)<=2;
+                    const continuation=page>0 && !termsPage;
                     const bodyOffset=continuation ? headerHeight+14 : 0;
                     const available=pageHeight-bodyOffset;
                     let end=Math.min(start+available,height);
@@ -3775,7 +3788,8 @@ function validEstimateForFinalizing() {
                     if(nextForced)end=nextForced;
                     else if(end<height){const candidates=safe.filter(y=>y>start+available*.55&&y<end);if(candidates.length)end=Math.max(...candidates);}
                     const canvas=await html2canvas(root,{backgroundColor:'#ffffff',scale:1.5,useCORS:true,logging:false,width:744,height:end-start,x:0,y:start,windowWidth:816,windowHeight:1056,scrollX:0,scrollY:0});
-                    if(continuation){pdf.addPage();pdf.addImage(headerImage,'JPEG',10,10,195.9,headerHeight*factor);}
+                    if(page>0)pdf.addPage();
+                    if(continuation)pdf.addImage(headerImage,'JPEG',10,10,195.9,headerHeight*factor);
                     pdf.addImage(canvas.toDataURL('image/jpeg',.95),'JPEG',10,10+bodyOffset*factor,195.9,(end-start)*factor);
                     pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(255,255,255);
                     for(const heading of headings) {
