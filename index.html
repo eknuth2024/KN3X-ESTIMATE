@@ -1627,6 +1627,16 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
  const theme=document.createElement('link');theme.rel='stylesheet';theme.href='glass-preview.css?v=20261203-23';document.head.append(theme);
 }
 </script>
+<style>
+@media screen{
+ body>.mobile-service-list:not([hidden]){display:block!important;position:fixed!important;margin:0!important;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;max-height:460px;border:1px solid #a0afc2;border-radius:16px;background:#e0e6ef;color:#25374e;box-shadow:0 12px 28px rgba(44,59,81,.24);z-index:2200!important;-webkit-overflow-scrolling:touch}
+ body>.mobile-service-list[hidden]{display:none!important}
+ body>.mobile-service-list .service-group-heading{background:#fff;color:#000;font-size:12px;font-weight:800;padding:10px 12px;position:sticky;top:0;z-index:1}
+ body>.mobile-service-list button{display:block;width:100%;text-align:left;white-space:normal;font:14px/1.5 Arial,sans-serif;padding:12px!important;border:0;border-bottom:1px solid #bac6d5;border-radius:0!important;background:#e5eaf1;color:#25374e;box-shadow:none!important}
+ body>.mobile-service-list button[aria-selected="true"]{background:#f5e5bb!important;color:#30291b!important}
+}
+@media print{body>.mobile-service-list{display:none!important}}
+</style>
 </head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -4734,17 +4744,19 @@ window.addEventListener('kn3x:viewchange',e=>{if(e.detail==='materials'){syncFro
 const listRoot=document.getElementById('listaItems');
 if(!listRoot)return;
 let pending=false;
+const pickers=new Set();
 function sync(){
  pending=false;
+ for(const picker of pickers){if(!picker.select.isConnected){picker.list.remove();pickers.delete(picker);}}
  listRoot.querySelectorAll('select.catalogo-select').forEach(select=>{
  let trigger=select.parentElement.querySelector('.mobile-service-trigger');
  if(!trigger){
  trigger=document.createElement('button');trigger.type='button';trigger.className='mobile-service-trigger no-print';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
  const list=document.createElement('div');list.className='mobile-service-list no-print';list.hidden=true;list.setAttribute('role','listbox');
- select.after(trigger,list);select.classList.add('mobile-picker-ready');
+ select.after(trigger);document.body.append(list);pickers.add({select,trigger,list});select.classList.add('mobile-picker-ready');
  trigger.addEventListener('click',()=>{
  const opening=list.hidden;
- listRoot.querySelectorAll('.mobile-service-list').forEach(x=>x.hidden=true);
+ document.querySelectorAll('.mobile-service-list').forEach(x=>x.hidden=true);
  listRoot.querySelectorAll('.mobile-service-trigger').forEach(x=>x.setAttribute('aria-expanded','false'));
  if(!opening)return;
  list.replaceChildren();
@@ -4789,13 +4801,16 @@ function sync(){
  trigger.classList.toggle('has-selection',!!select.selectedOptions[0]?.dataset.id);
  });
 }
-function closeServiceMenus(){listRoot.querySelectorAll('.mobile-service-list').forEach(x=>x.hidden=true);listRoot.querySelectorAll('.mobile-service-trigger').forEach(x=>x.setAttribute('aria-expanded','false'));}
+function closeServiceMenus(){document.querySelectorAll('.mobile-service-list').forEach(x=>x.hidden=true);listRoot.querySelectorAll('.mobile-service-trigger').forEach(x=>x.setAttribute('aria-expanded','false'));}
 document.getElementById('mainContent').addEventListener('scroll',closeServiceMenus,{passive:true});
 window.addEventListener('resize',closeServiceMenus,{passive:true});
+window.visualViewport?.addEventListener('resize',closeServiceMenus,{passive:true});
+window.visualViewport?.addEventListener('scroll',closeServiceMenus,{passive:true});
+window.addEventListener('kn3x:viewchange',closeServiceMenus);
 function schedule(){if(!pending){pending=true;requestAnimationFrame(sync);}}
 new MutationObserver(schedule).observe(listRoot,{childList:true,subtree:true});
 listRoot.addEventListener('change',schedule);listRoot.addEventListener('input',schedule);listRoot.addEventListener('keyup',schedule);
-document.addEventListener('click',e=>{if(!e.target.closest('.service-select-field')){listRoot.querySelectorAll('.mobile-service-list').forEach(x=>x.hidden=true);listRoot.querySelectorAll('.mobile-service-trigger').forEach(x=>x.setAttribute('aria-expanded','false'));}});
+document.addEventListener('click',e=>{if(!e.target.closest('.service-select-field,.mobile-service-list')){document.querySelectorAll('.mobile-service-list').forEach(x=>x.hidden=true);listRoot.querySelectorAll('.mobile-service-trigger').forEach(x=>x.setAttribute('aria-expanded','false'));}});
 sync();
 })();
 </script>
