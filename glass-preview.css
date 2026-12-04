@@ -108,3 +108,9 @@
  html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #estimateServiceMode:focus-visible{outline:2px solid #6f98cc!important;outline-offset:2px}
  html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #estimateServiceMode[aria-invalid="true"]{border-color:#bc3042!important}
 }
+
+@media screen{
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #tablaPresupuesto thead{background:linear-gradient(135deg,#c7dcef,#acc5e3)!important;border-radius:999px!important;overflow:hidden}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #tablaPresupuesto thead :is(tr,th,.estimate-column-title){background:transparent!important;color:#263e5c!important;border-color:transparent!important}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #listaItems :is(.service-field-label,label){color:#40536c!important;-webkit-text-fill-color:#40536c!important}
+}
