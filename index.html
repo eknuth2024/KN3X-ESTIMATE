@@ -1710,6 +1710,14 @@ html.glass-preview #mainContent .saved-estimate-option button{background:transpa
 html.glass-preview #mainContent .saved-estimate-option button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 html.glass-preview #mainContent .saved-estimate-option button:last-child{flex:0 0 44px;color:#b42323!important;font-size:26px!important;text-align:center}
 html.glass-preview #mainContent .saved-estimate-option button::after{display:none!important}
+</style><style>
+.accounting-panel{margin-top:20px;padding:18px;border:1px solid #aab1bb;border-radius:20px}
+.accounting-panel[hidden]{display:none!important}
+.accounting-expense-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.accounting-expense-form label{display:flex;flex-direction:column;gap:5px}
+.accounting-list{overflow:auto;margin:16px 0}
+.accounting-list table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
+.accounting-list :is(th,td){padding:8px;border-bottom:1px solid #adb4bf;text-align:left}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -3361,13 +3369,19 @@ function calcularTotales() {
         function estimateMessage(en, es) { return currentLang === 'es' ? es : en; }
         function readEstimateStore() { return estimateDocumentStorage.snapshot(); }
         function formatEstimateNumber(number) { return number >= 100001 ? 'PN-' + String(number) : '#' + String(number).padStart(6,'0'); }
+
+        function monthlyDocumentNumber(prefix,date,sequence) {
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isInteger(sequence)||sequence<1||sequence>9999)throw Error('Invalid document sequence');
+            return prefix+'-'+date.slice(5,7)+date.slice(8,10)+date.slice(2,4)+'-'+String(sequence).padStart(4,'0');
+        }
+        function estimateRecordNumber(record) {return record.document.estNum||formatEstimateNumber(record.number);}
         function nextEstimateNumber(store) {
             const number = store.estimates.reduce((max, record) => Math.max(max, record.number), Math.max(100000,store.lastReservedNumber || 0)) + 1;
             if (!Number.isSafeInteger(number)) throw new Error('Sequence exhausted');
             return number;
         }
         function setEstimateNumber(number) {
-            document.getElementById('inputEstNum').value = typeof number === 'number' ? formatEstimateNumber(number) : number;
+            document.getElementById('inputEstNum').value = typeof number === 'number' ? monthlyDocumentNumber('PN',localDate(),(readEstimateStore().monthlySequences?.[localDate().slice(0,7)]||0)+1) : number;
             document.querySelectorAll('.est-display').forEach(el => el.textContent = document.getElementById('inputEstNum').value);
         }
         function collectEstimateDocument() {
@@ -3468,14 +3482,14 @@ function validEstimateForFinalizing() {
                 selector.appendChild(empty);
                 [...store.estimates].filter(record => !record.hiddenFromPicker).sort((a,b) => b.number-a.number).forEach(record => {
                     const option = document.createElement('option'); option.value = record.id;
-                    option.textContent = formatEstimateNumber(record.number) + ' — ' + record.document.clientName;
+                    option.textContent = estimateRecordNumber(record) + ' — ' + record.document.clientName;
                     selector.appendChild(option);
                 });
                 selector.value = selectedId;
                 const changed = record && estimateDocumentFingerprint(record.document) !== estimateDocumentFingerprint(collectEstimateDocument());
                 status.textContent = record ? estimateMessage(
-                    formatEstimateNumber(record.number) + (changed ? ' reserved — changes pending. Finalize to save, or generate a draft PDF.' : ' finalized and reserved.'),
-                    formatEstimateNumber(record.number) + (changed ? ' reservado — cambios pendientes. Finaliza para guardar o genera un PDF borrador.' : ' finalizado y reservado.')
+                    estimateRecordNumber(record) + (changed ? ' reserved — changes pending. Finalize to save, or generate a draft PDF.' : ' finalized and reserved.'),
+                    estimateRecordNumber(record) + (changed ? ' reservado — cambios pendientes. Finaliza para guardar o genera un PDF borrador.' : ' finalizado y reservado.')
                 ) : estimateMessage('Draft — number reserved only when you finalize. Saved on this device only.','Borrador — el número se reserva al finalizar. Se guarda solo en este dispositivo.');
             } catch {
                 status.textContent = estimateMessage('Local storage unavailable. Keep a JSON backup; a draft PDF is still available.','Almacenamiento local no disponible. Conserva una copia JSON; puedes generar un PDF borrador.');
@@ -3516,13 +3530,16 @@ function validEstimateForFinalizing() {
                     }
                     const now = new Date().toISOString();
                     const id = record?.id || crypto.randomUUID();
-                    let number = record?.number;
-                    if (!number) {
-                        const candidate = Number(documentData.estNum.replace(/^(?:PN-|#)/i,''));
-                        number = Number.isSafeInteger(candidate) && candidate > 0 && !store.estimates.some(r => r.number === candidate)
-                            ? Math.max(candidate,nextEstimateNumber(store)) : nextEstimateNumber(store);
+                    const number=record?.number||nextEstimateNumber(store);
+                    const issuedDate=localDate(),period=issuedDate.slice(0,7);
+                    let code=record ? estimateRecordNumber(record) : null;
+                    if(!record){
+                        store.monthlySequences=store.monthlySequences||{};
+                        const sequence=(store.monthlySequences[period]||0)+1;
+                        code=monthlyDocumentNumber('PN',issuedDate,sequence);
+                        store.monthlySequences[period]=sequence;
                     }
-                    documentData.estNum = formatEstimateNumber(number); documentData.localEstimateId = id;
+                    documentData.estNum=code;documentData.localEstimateId=id;
                     savedRecord = {id,number,finalizedAt:record?.finalizedAt || now,updatedAt:now,document:documentData};
                     if (record) store.estimates[store.estimates.indexOf(record)] = savedRecord;
                     else store.estimates.push(savedRecord);
@@ -3530,7 +3547,7 @@ function validEstimateForFinalizing() {
                     return store;
                 });
                 // Only announce a reservation after the whole document, including photos, commits.
-                activeEstimateId = savedRecord.id; setEstimateNumber(savedRecord.number);
+                activeEstimateId = savedRecord.id; setEstimateNumber(savedRecord.document.estNum);
                 estimateStorageChannel?.postMessage('updated');
                 refreshEstimateControls();
                 alert(estimateMessage(savedRecord.document.estNum+' finalized and saved on this device, including photos. This does not mean client approval.',
@@ -3594,7 +3611,7 @@ function validEstimateForFinalizing() {
         function restoreEstimateWorkflow(data) {
             activeEstimateId = null;
             try {
-                const record = readEstimateStore().estimates.find(r => r.id === data.localEstimateId && formatEstimateNumber(r.number) === data.estNum);
+                const record = readEstimateStore().estimates.find(r => r.id === data.localEstimateId && estimateRecordNumber(r) === data.estNum);
                 if (record) activeEstimateId = record.id;
             } catch {}
             document.querySelectorAll('.est-display').forEach(el => el.textContent = document.getElementById('inputEstNum').value);
@@ -4988,14 +5005,32 @@ const hub=document.getElementById('customerHubContainer'),view=document.getEleme
 let invoices=[],busy=false;
 function db(){return new Promise((resolve,reject)=>{const req=indexedDB.open('kn3x-invoices',1);req.onupgradeneeded=()=>req.result.createObjectStore('invoices',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Storage blocked'));});}
 async function records(){const database=await db();try{return await new Promise((resolve,reject)=>{const tx=database.transaction('invoices');const req=tx.objectStore('invoices').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}finally{database.close();}}
-async function reserve(record){const database=await db();return new Promise((resolve,reject)=>{const tx=database.transaction('invoices','readwrite'),store=tx.objectStore('invoices');let result;const req=store.get(record.id);req.onsuccess=()=>{result=req.result||record;if(!req.result)store.add(record);};tx.oncomplete=()=>{database.close();resolve(result);};tx.onerror=()=>{database.close();reject(tx.error);};tx.onabort=()=>{database.close();reject(tx.error);};});}
+async function reserve(record){
+ const database=await db();
+ return new Promise((resolve,reject)=>{
+  const tx=database.transaction('invoices','readwrite'),store=tx.objectStore('invoices');let result,failure;
+  const req=store.getAll();
+  req.onsuccess=()=>{
+   try{
+    const all=req.result;result=all.find(item=>item.id===record.id);
+    if(result)return;
+    const date=localDate(),period=date.slice(0,7);
+    const sequence=all.reduce((max,item)=>item.numberPeriod===period?Math.max(max,item.numberSequence||0):max,0)+1;
+    result={...record,number:monthlyDocumentNumber('I',date,sequence),issueDate:date,numberPeriod:period,numberSequence:sequence,status:'issued'};
+    store.add(result);
+   }catch(error){failure=error;tx.abort();}
+  };
+  tx.oncomplete=()=>{database.close();resolve(result);};
+  tx.onabort=()=>{database.close();reject(failure||tx.error||Error('Invoice not saved'));};tx.onerror=()=>{};
+ });
+}
 function hubRender(){hub.innerHTML='<h2>'+t('CUSTOMER','CLIENTES')+'</h2><div class="customer-actions"><button data-go="customerLedger">☷ '+t('Directory','Directorio')+'</button></div>';hub.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>cambiarSeccion(b.dataset.go));}
 async function render(){
 view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Loading…','Cargando…')+'</p>';
 try{
 await estimateDocumentStorage.initialize();invoices=await records();
-const estimates=readEstimateStore().estimates;
-view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Choose a finalized estimate. Record client approval to issue its invoice. Approval is recorded by you; it is not a client digital signature or a payment receipt.','Selecciona un presupuesto finalizado. Registra la aprobación del cliente para emitir su factura. Tú registras la aprobación; no es una firma digital del cliente ni un recibo de pago.')+'</p><label for="invoiceEstimate">'+t('Finalized estimate','Presupuesto finalizado')+'</label><select id="invoiceEstimate"><option value="">'+t('Select estimate…','Seleccionar presupuesto…')+'</option>'+estimates.map(r=>'<option value="'+escape(r.id)+'">'+escape(formatEstimateNumber(r.number)+' — '+r.document.clientName)+'</option>').join('')+'</select><button id="approveInvoice" disabled>'+t('Approved by client','Aprobado por el cliente')+'</button><p id="invoiceStatus" role="status"></p><section id="invoiceRecent" class="no-print" aria-label="'+t('Recent invoices','Facturas recientes')+'"></section><div id="invoicePreview"></div>';
+const estimates=readEstimateStore().estimates.filter(record=>!record.hiddenFromPicker);
+view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Choose a finalized estimate. Record client approval to issue its invoice. Approval is recorded by you; it is not a client digital signature or a payment receipt.','Selecciona un presupuesto finalizado. Registra la aprobación del cliente para emitir su factura. Tú registras la aprobación; no es una firma digital del cliente ni un recibo de pago.')+'</p><label for="invoiceEstimate">'+t('Finalized estimate','Presupuesto finalizado')+'</label><select id="invoiceEstimate"><option value="">'+t('Select estimate…','Seleccionar presupuesto…')+'</option>'+estimates.map(r=>'<option value="'+escape(r.id)+'">'+escape(estimateRecordNumber(r)+' — '+r.document.clientName)+'</option>').join('')+'</select><button id="approveInvoice" disabled>'+t('Approved by client','Aprobado por el cliente')+'</button><p id="invoiceStatus" role="status"></p><section id="invoiceRecent" class="no-print" aria-label="'+t('Recent invoices','Facturas recientes')+'"></section><div id="invoicePreview"></div>';
 const select=view.querySelector('#invoiceEstimate'),button=view.querySelector('#approveInvoice');
 select.onchange=()=>{button.disabled=!select.value||busy;const existing=invoices.find(x=>x.id===select.value);button.textContent=existing?t('Open invoice','Abrir factura'):t('Approved by client','Aprobado por el cliente');};
 button.onclick=async()=>{
@@ -5011,7 +5046,7 @@ const d=estimate.document;
 const items=d.items.map(item=>{const catalog=catalogoPrecios.find(x=>x.id===item.serviceId);return {group:item.group||'',description_en:catalog?.nom_en||item.nota||'Service',description_es:catalog?.nom_es||item.nota||'Servicio',note:item.nota,quantity:Number(item.qty),unit:item.unit||inferEstimateUnit(item.serviceId),price:Number(item.price)};});
 if(!items.length||items.some(x=>!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isFinite(x.price)||x.price<0))throw Error('Invalid line items');
 const subtotal=items.reduce((sum,x)=>sum+Math.round(x.quantity*x.price*100),0),tax=Math.round(subtotal*.0825);
-invoice=await reserve({id:estimate.id,number:'INV-'+String(estimate.number),estimateNumber:formatEstimateNumber(estimate.number),approvedAt:new Date().toISOString(),clientName:d.clientName,email:d.email,phone:d.phone,address:d.address,items,paymentPlan:resolveEstimateServiceMode(d)==='handyman'?'same-day':d.pagoPlan,payments:[],subtotal,tax,total:subtotal+tax,currency:'USD'});
+invoice=await reserve({id:estimate.id,estimateNumber:estimateRecordNumber(estimate),approvedAt:new Date().toISOString(),clientName:d.clientName,email:d.email,phone:d.phone,address:d.address,items,paymentPlan:resolveEstimateServiceMode(d)==='handyman'?'same-day':d.pagoPlan,payments:[],subtotal,tax,total:subtotal+tax,currency:'USD'});
 invoices=await records();renderIssued();
 }
 show(invoice);button.textContent=t('Open invoice','Abrir factura');
@@ -5019,8 +5054,102 @@ view.querySelector('#invoiceStatus').textContent='';
 }catch(error){console.error(error);view.querySelector('#invoiceStatus').textContent=t('Unable to save invoice. No approval confirmed; try again.','No se pudo guardar la factura. No se confirmó la aprobación; inténtalo de nuevo.');}
 finally{busy=false;button.disabled=!select.value;}
 };
-renderIssued();
+renderIssued();mountAccounting();
 }catch(error){console.error(error);view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Unable to open local storage. Please reload and try again.','No se pudo abrir el almacenamiento local. Recarga e inténtalo de nuevo.')+'</p>';}
+}
+
+async function mountInvoiceCancellation(r){
+ const preview=view.querySelector('#invoicePreview');
+ const section=document.createElement('section');preview.append(section);
+ if(r.status==='void'){
+  section.textContent=t('Voided invoice retained for the accounting history.','Factura anulada conservada en el historial contable.');return;
+ }
+ const button=document.createElement('button');button.type='button';button.textContent=t('Void invoice','Anular factura');section.append(button);
+ button.onclick=async()=>{
+  const reason=prompt(t('Reason for voiding this invoice:','Motivo de la anulación de esta factura:'));
+  if(!reason?.trim())return;
+  if(!confirm(t('Void this invoice and retain its number and history?','¿Anular esta factura conservando su número e historial?')))return;
+  button.disabled=true;
+  try{
+   const database=await db();
+   const result=await new Promise((resolve,reject)=>{
+    const tx=database.transaction('invoices','readwrite'),store=tx.objectStore('invoices');let updated;
+    store.get(r.id).onsuccess=event=>{
+     updated=event.target.result;
+     if(!updated||paidFor(updated)>0){tx.abort();return;}
+     if(updated.status!=='void'){
+      updated.status='void';updated.voidReason=reason.trim();updated.voidedAt=new Date().toISOString();store.put(updated);
+     }
+    };
+    tx.oncomplete=()=>{database.close();resolve(updated);};
+    tx.onabort=()=>{database.close();reject(Error(t('Invoices with payments require a refund or adjustment first.','Las facturas con pagos requieren primero un reembolso o ajuste.')));};
+    tx.onerror=()=>{};
+   });
+   invoices=await records();renderIssued();show(result);
+  }catch(error){alert(error.message);button.disabled=false;}
+ };
+}
+async function expenseDatabase(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('kn3x-accounting',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('expenses',{keyPath:'id'});
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function expenses(saved){
+ const database=await expenseDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=database.transaction('expenses',saved?'readwrite':'readonly'),store=tx.objectStore('expenses');let result=[];
+  if(saved)store.add(saved);
+  const req=store.getAll();req.onsuccess=()=>result=req.result;
+  tx.oncomplete=()=>{database.close();resolve(result);};
+  tx.onabort=()=>{database.close();reject(tx.error||Error('Expense not saved'));};tx.onerror=()=>{};
+ });
+}
+function mountAccounting(){
+ const button=document.createElement('button');button.type='button';button.textContent=t('Accounting report','Reporte contable');
+ view.querySelector('#invoiceRecent').before(button);
+ const panel=document.createElement('section');panel.className='accounting-panel';panel.hidden=true;button.after(panel);
+ button.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)renderAccounting(panel);};
+}
+async function renderAccounting(panel,month=localDate().slice(0,7)){
+ try{
+  const [all,expenseRows]=await Promise.all([records(),expenses()]);
+  panel.innerHTML='<h3>'+t('MONTHLY ACCOUNTING REPORT','REPORTE CONTABLE MENSUAL')+'</h3><label>'+t('Month','Mes')+' <input type="month" id="accountingMonth" value="'+escape(month)+'"></label><div class="accounting-summary"></div><div class="accounting-list"></div><button type="button" data-account-export>'+t('Download CSV','Descargar CSV')+'</button> <button type="button" data-account-print>'+t('Print report / PDF','Imprimir reporte / PDF')+'</button><h4>'+t('Record a paid business expense','Registrar gasto del negocio pagado')+'</h4><form class="accounting-expense-form"><label>'+t('Payment date','Fecha de pago')+'<input name="date" type="date" required value="'+localDate()+'"></label><label>'+t('Supplier / worker','Proveedor / trabajador')+'<input name="payee" required maxlength="150"></label><label>'+t('Description','Descripción')+'<input name="description" required maxlength="300"></label><label>'+t('Amount USD','Importe USD')+'<input name="amount" type="number" step=".01" min=".01" required></label><label>'+t('Invoice / project (optional)','Factura / proyecto (opcional)')+'<select name="invoiceId"><option value="">—</option>'+all.map(r=>'<option value="'+escape(r.id)+'">'+escape(r.number+' — '+r.clientName)+'</option>').join('')+'</select></label><label>'+t('Payment method','Método de pago')+'<input name="method" required maxlength="60"></label><label>'+t('Receipt / payment reference','Referencia del comprobante / pago')+'<input name="reference" required maxlength="200"></label><button>'+t('Save expense','Guardar gasto')+'</button></form><p>'+t('Keep purchase receipts and proof of payment separately. This report summarizes recorded activity; expense tax treatment is reviewed by your accountant.','Conserva los comprobantes y pruebas de pago por separado. Este reporte resume la actividad registrada; tu contador revisará el tratamiento fiscal de los gastos.')+'</p>';
+  panel.querySelector('#accountingMonth').onchange=event=>{if(event.target.value)renderAccounting(panel,event.target.value);};
+  const invoiceDate=r=>r.issueDate||r.approvedAt.slice(0,10);
+  const issued=all.filter(r=>invoiceDate(r).startsWith(month)&&r.status!=='void');
+  const voided=all.filter(r=>invoiceDate(r).startsWith(month)&&r.status==='void');
+  const movements=all.flatMap(r=>(r.payments||[]).filter(p=>p.date.startsWith(month)).map(p=>({kind:t('Payment','Cobro'),date:p.date,document:p.number,invoice:r.number,party:r.clientName,description:p.reference||'',method:p.method||'',received:p.amount,spent:0})));
+  for(const e of expenseRows.filter(e=>e.date.startsWith(month)))movements.push({kind:t('Expense','Gasto'),date:e.date,document:e.reference,invoice:all.find(r=>r.id===e.invoiceId)?.number||'',party:e.payee,description:e.description,method:e.method,received:0,spent:e.amount});
+  movements.sort((a,b)=>a.date.localeCompare(b.date));
+  const collected=movements.reduce((n,m)=>n+m.received,0),spent=movements.reduce((n,m)=>n+m.spent,0);
+  const outstanding=all.filter(r=>r.status!=='void').reduce((n,r)=>n+Math.max(0,r.total-paidFor(r)),0);
+  const summary=meta(t('Issued invoices incl. tax','Facturado con impuestos'),money(issued.reduce((n,r)=>n+r.total,0)))+meta(t('Tax on issued invoices','Impuesto facturado'),money(issued.reduce((n,r)=>n+r.tax,0)))+meta(t('Payments received in month','Cobros del mes'),money(collected))+meta(t('Recorded paid expenses','Gastos pagados registrados'),money(spent))+meta(t('Cash movement difference','Diferencia de movimientos de caja'),money(collected-spent))+meta(t('Current outstanding balance — all months','Saldo pendiente actual — todos los meses'),money(outstanding));
+  panel.querySelector('.accounting-summary').innerHTML=summary;
+  const headers=[t('Date','Fecha'),t('Type','Tipo'),t('Document','Documento'),t('Invoice','Factura'),t('Client / supplier','Cliente / proveedor'),t('Description / reference','Descripción / referencia'),t('Method','Método'),t('Received USD','Cobrado USD'),t('Paid USD','Pagado USD')];
+  const values=m=>[m.date,m.kind,m.document,m.invoice,m.party,m.description,m.method,(m.received/100).toFixed(2),(m.spent/100).toFixed(2)];
+  const table='<table><thead><tr>'+headers.map(h=>'<th>'+escape(h)+'</th>').join('')+'</tr></thead><tbody>'+movements.map(m=>'<tr>'+values(m).map(v=>'<td>'+escape(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  const invoiceTable='<h4>'+t('Invoices issued in month (including voided)','Facturas emitidas en el mes (incluye anuladas)')+'</h4><table><thead><tr>'+[t('Invoice','Factura'),t('Client','Cliente'),t('Status','Estado'),'Total USD',t('Paid to date','Cobrado a la fecha'),t('Current balance','Saldo actual'),t('Void reason','Motivo de anulación')].map(label=>'<th>'+escape(label)+'</th>').join('')+'</tr></thead><tbody>'+[...issued,...voided].map(r=>'<tr><td>'+escape(r.number)+'</td><td>'+escape(r.clientName)+'</td><td>'+t(r.status==='void'?'Void':'Issued',r.status==='void'?'Anulada':'Emitida')+'</td><td>'+money(r.total)+'</td><td>'+money(paidFor(r))+'</td><td>'+money(r.status==='void'?0:Math.max(0,r.total-paidFor(r)))+'</td><td>'+escape(r.voidReason||'')+'</td></tr>').join('')+'</tbody></table>';
+  panel.querySelector('.accounting-list').innerHTML=table+invoiceTable;
+  panel.querySelector('[data-account-print]').onclick=()=>printDocument('KN3X '+month,'<article class="kn-document">'+documentHeader(t('ACCOUNTING REPORT','REPORTE CONTABLE'),month)+summary+table+invoiceTable+documentFooter()+'</article>');
+  panel.querySelector('[data-account-export]').onclick=()=>{
+   const csvCell=value=>'"'+String(value).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';
+   const rows=[headers,...movements.map(values),[],[t('INVOICES','FACTURAS'),t('Client','Cliente'),t('Status','Estado'),'Total USD',t('Paid to date','Cobrado a la fecha'),t('Current balance','Saldo actual'),t('Void reason','Motivo de anulación')],...[...issued,...voided].map(r=>[r.number,r.clientName,r.status||'issued',(r.total/100).toFixed(2),(paidFor(r)/100).toFixed(2),((r.status==='void'?0:Math.max(0,r.total-paidFor(r)))/100).toFixed(2),r.voidReason||''])];
+   const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='KN3X-accounting-'+month+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  panel.querySelector('form').onsubmit=async event=>{
+   event.preventDefault();const form=event.target;if(!form.reportValidity())return;
+   const data=new FormData(form),amount=parseCents(data.get('amount'));
+   if(!Number.isSafeInteger(amount)||amount<=0)return;
+   const button=form.querySelector('button');button.disabled=true;
+   try{
+    await expenses({id:crypto.randomUUID(),date:data.get('date'),payee:data.get('payee').trim(),description:data.get('description').trim(),amount,invoiceId:data.get('invoiceId'),method:data.get('method').trim(),reference:data.get('reference').trim(),recordedAt:new Date().toISOString()});
+    await renderAccounting(panel,month);
+   }catch(error){alert(t('Expense could not be saved.','No se pudo guardar el gasto.'));button.disabled=false;}
+  };
+ }catch(error){console.error(error);panel.textContent=t('Unable to load report.','No se pudo cargar el reporte.');}
 }
 function renderIssued(){
  const section=view.querySelector('#invoiceRecent');if(!section)return;
@@ -5030,7 +5159,7 @@ function renderIssued(){
  if(!list.length){const empty=document.createElement('p');empty.textContent=t('Your issued invoices will appear here.','Aquí aparecerán tus facturas emitidas.');section.append(empty);return;}
  list.forEach(invoice=>{
   const button=document.createElement('button');button.type='button';button.className='invoice-recent-item';
-  const label=document.createElement('strong');label.textContent=invoice.number+' — '+invoice.clientName;
+  const label=document.createElement('strong');label.textContent=invoice.number+' — '+invoice.clientName+(invoice.status==='void'?t(' — VOID',' — ANULADA'):'');
   const detail=document.createElement('span');detail.textContent=(invoice.approvedAt||'').slice(0,10)+' · '+money(invoice.total);
   button.append(label,detail);button.onclick=()=>{if(busy)return;show(invoice);view.querySelector('#invoicePreview').scrollIntoView({block:'start',behavior:'smooth'});};
   section.append(button);
@@ -5047,8 +5176,8 @@ function clientBox(r){return '<section class="kn-doc-box"><h3>'+t('BILL TO','FAC
 function meta(label,value){return '<div class="kn-doc-meta"><span>'+label+'</span><strong>'+escape(value)+'</strong></div>';}
 function documentFooter(){return '<footer class="kn-doc-footer"><span>'+t('Thank you for trusting KN3X Project.','Gracias por confiar en KN3X Project.')+'</span><span>KN3X PROJECT LLC · USD</span></footer>';}
 function markup(r){
- const paid=paidFor(r),balance=r.total-paid;
- return '<article class="kn-document">'+documentHeader(t('INVOICE','FACTURA'),r.number)+'<div class="kn-doc-grid">'+clientBox(r)+'<section class="kn-doc-box"><h3>'+t('DOCUMENT DETAILS','DATOS DEL DOCUMENTO')+'</h3>'+meta(t('Invoice date','Fecha de emisión'),r.approvedAt.slice(0,10))+meta(t('Estimate','Presupuesto'),r.estimateNumber)+meta(t('Payment plan','Plan de pago'),(planFor(r)==='same-day'?t('Full payment on service day','Pago completo el día del servicio'):paymentPlans[planFor(r)]?.join(' / ')+'%'))+'</section></div><div class="kn-doc-table-wrap"><table><thead><tr>'+[t('DESCRIPTION','DESCRIPCIÓN'),t('QTY','CANT.'),t('UNIT','UNIDAD'),t('UNIT PRICE','PRECIO UNIT.'),'TOTAL'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+(x.group?'<strong>'+escape(x.group)+'</strong><br>':'')+escape(en()?x.description_en:x.description_es)+(x.note?'<span class="kn-doc-note">'+escape(x.note)+'</span>':'')+'</td>'+[x.quantity,escape(x.unit),money(Math.round(x.price*100)),money(Math.round(x.quantity*x.price*100))].map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><section class="kn-doc-totals"><div class="kn-doc-total"><span>Subtotal</span><strong>'+money(r.subtotal)+'</strong></div><div class="kn-doc-total"><span>'+t('Tax','Impuesto')+' · 8.25%</span><strong>'+money(r.tax)+'</strong></div><div class="kn-doc-total grand"><span>Total USD</span><strong>'+money(r.total)+'</strong></div><div class="kn-doc-total"><span>'+t('Payments received','Pagos recibidos')+'</span><strong>'+money(paid)+'</strong></div><div class="kn-doc-total"><span>'+t('Balance due','Saldo pendiente')+'</span><strong>'+money(balance)+'</strong></div></section><p class="kn-doc-note">'+t('Each payment is documented by a separate receipt.','Cada pago se documenta mediante un recibo separado.')+'</p>'+documentFooter()+'</article>';
+ const paid=paidFor(r),balance=r.status==='void'?0:r.total-paid;
+ return '<article class="kn-document">'+documentHeader(r.status==='void'?t('VOID INVOICE','FACTURA ANULADA'):t('INVOICE','FACTURA'),r.number)+(r.status==='void'?'<p>'+escape(r.voidReason)+' · '+escape(r.voidedAt?.slice(0,10))+'</p>':'')+'<div class="kn-doc-grid">'+clientBox(r)+'<section class="kn-doc-box"><h3>'+t('DOCUMENT DETAILS','DATOS DEL DOCUMENTO')+'</h3>'+meta(t('Invoice date','Fecha de emisión'),(r.issueDate||r.approvedAt.slice(0,10)))+meta(t('Estimate','Presupuesto'),r.estimateNumber)+meta(t('Payment plan','Plan de pago'),(planFor(r)==='same-day'?t('Full payment on service day','Pago completo el día del servicio'):paymentPlans[planFor(r)]?.join(' / ')+'%'))+'</section></div><div class="kn-doc-table-wrap"><table><thead><tr>'+[t('DESCRIPTION','DESCRIPCIÓN'),t('QTY','CANT.'),t('UNIT','UNIDAD'),t('UNIT PRICE','PRECIO UNIT.'),'TOTAL'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+(x.group?'<strong>'+escape(x.group)+'</strong><br>':'')+escape(en()?x.description_en:x.description_es)+(x.note?'<span class="kn-doc-note">'+escape(x.note)+'</span>':'')+'</td>'+[x.quantity,escape(x.unit),money(Math.round(x.price*100)),money(Math.round(x.quantity*x.price*100))].map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><section class="kn-doc-totals"><div class="kn-doc-total"><span>Subtotal</span><strong>'+money(r.subtotal)+'</strong></div><div class="kn-doc-total"><span>'+t('Tax','Impuesto')+' · 8.25%</span><strong>'+money(r.tax)+'</strong></div><div class="kn-doc-total grand"><span>Total USD</span><strong>'+money(r.total)+'</strong></div><div class="kn-doc-total"><span>'+t('Payments received','Pagos recibidos')+'</span><strong>'+money(paid)+'</strong></div><div class="kn-doc-total"><span>'+t('Balance due','Saldo pendiente')+'</span><strong>'+money(balance)+'</strong></div></section><p class="kn-doc-note">'+t('Each payment is documented by a separate receipt.','Cada pago se documenta mediante un recibo separado.')+'</p>'+documentFooter()+'</article>';
 }
 function show(r){
 const preview=view.querySelector('#invoicePreview');preview.innerHTML='<div class="invoice-paper">'+markup(r)+'</div><button id="invoicePrint">'+t('Print / Save PDF','Imprimir / Guardar PDF')+'</button>';
@@ -5067,7 +5196,7 @@ async function savePayment(id,payment,plan){
  const request=store.get(id);
  request.onsuccess=()=>{
  try{
- result=request.result;if(!result)throw Error('Invoice missing');
+ result=request.result;if(!result||result.status==='void')throw Error('Invoice unavailable');
  if(!result.paymentPlan)result.paymentPlan=plan;
  if(!paymentPlans[result.paymentPlan]||result.paymentPlan!==plan)throw Error('Payment plan changed');
  result.payments=result.payments||[];
@@ -5075,7 +5204,7 @@ async function savePayment(id,payment,plan){
  const stage=stages(result.total,plan)[payment.stage];
  if(!stage||!Number.isSafeInteger(payment.amount)||payment.amount<=0||payment.amount>stage.amount-paidFor(result,payment.stage)||payment.amount>result.total-paidFor(result))throw Error('Amount exceeds remaining installment');
  const after=paidFor(result)+payment.amount;
- result.payments.push({...payment,number:result.number.replace('INV-','REC-')+'-'+String(result.payments.length+1).padStart(3,'0'),paidToDate:after,balance:result.total-after});
+ result.payments.push({...payment,number:result.number.replace(/^(?:INV|I)-/,'REC-')+'-'+String(result.payments.length+1).padStart(3,'0'),paidToDate:after,balance:result.total-after});
  store.put(result);
  }catch(error){tx.abort();}
  };
@@ -5103,7 +5232,7 @@ async function saveCloseout(id,details){
    result=req.result;
    if(!result){tx.abort();return;}
    const version=(result.closeouts||[]).length+1;
-   const record={...details,revision:version,number:result.number.replace('INV-','ENT-')+'-'+String(version).padStart(3,'0'),savedAt:new Date().toISOString()};
+   const record={...details,revision:version,number:result.number.replace(/^(?:INV|I)-/,'ENT-')+'-'+String(version).padStart(3,'0'),savedAt:new Date().toISOString()};
    result.closeouts=[...(result.closeouts||[]),record];store.put(result);
   };
   tx.oncomplete=()=>{database.close();resolve(result);};
@@ -5164,7 +5293,7 @@ function renderCloseout(r){
 }
 
 const originalShow=show;
-show=function(r){originalShow(r);window.KN3XAgreements?.mount(view.querySelector('#invoicePreview'),r);renderPayments(r);renderCloseout(r);};
+show=function(r){originalShow(r);mountInvoiceCancellation(r);if(r.status==='void')return;window.KN3XAgreements?.mount(view.querySelector('#invoicePreview'),r);renderPayments(r);renderCloseout(r);};
 function renderPayments(r){
  const preview=view.querySelector('#invoicePreview'),section=document.createElement('section');
  section.className='invoice-payments';preview.append(section);
