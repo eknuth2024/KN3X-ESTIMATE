@@ -3370,10 +3370,6 @@ function calcularTotales() {
         function readEstimateStore() { return estimateDocumentStorage.snapshot(); }
         function formatEstimateNumber(number) { return number >= 100001 ? 'PN-' + String(number) : '#' + String(number).padStart(6,'0'); }
 
-        function monthlyDocumentNumber(prefix,date,sequence) {
-            if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isInteger(sequence)||sequence<1||sequence>9999)throw Error('Invalid document sequence');
-            return prefix+'-'+date.slice(5,7)+date.slice(8,10)+date.slice(2,4)+'-'+String(sequence).padStart(4,'0');
-        }
         function estimateRecordNumber(record) {return record.document.estNum||formatEstimateNumber(record.number);}
         function nextEstimateNumber(store) {
             const number = store.estimates.reduce((max, record) => Math.max(max, record.number), Math.max(100000,store.lastReservedNumber || 0)) + 1;
@@ -3381,7 +3377,7 @@ function calcularTotales() {
             return number;
         }
         function setEstimateNumber(number) {
-            document.getElementById('inputEstNum').value = typeof number === 'number' ? monthlyDocumentNumber('PN',localDate(),(readEstimateStore().monthlySequences?.[localDate().slice(0,7)]||0)+1) : number;
+            document.getElementById('inputEstNum').value = typeof number === 'number' ? formatEstimateNumber(number) : number;
             document.querySelectorAll('.est-display').forEach(el => el.textContent = document.getElementById('inputEstNum').value);
         }
         function collectEstimateDocument() {
@@ -3531,14 +3527,7 @@ function validEstimateForFinalizing() {
                     const now = new Date().toISOString();
                     const id = record?.id || crypto.randomUUID();
                     const number=record?.number||nextEstimateNumber(store);
-                    const issuedDate=localDate(),period=issuedDate.slice(0,7);
-                    let code=record ? estimateRecordNumber(record) : null;
-                    if(!record){
-                        store.monthlySequences=store.monthlySequences||{};
-                        const sequence=(store.monthlySequences[period]||0)+1;
-                        code=monthlyDocumentNumber('PN',issuedDate,sequence);
-                        store.monthlySequences[period]=sequence;
-                    }
+                    const code=record ? estimateRecordNumber(record) : formatEstimateNumber(number);
                     documentData.estNum=code;documentData.localEstimateId=id;
                     savedRecord = {id,number,finalizedAt:record?.finalizedAt || now,updatedAt:now,document:documentData};
                     if (record) store.estimates[store.estimates.indexOf(record)] = savedRecord;
@@ -5014,9 +5003,12 @@ async function reserve(record){
    try{
     const all=req.result;result=all.find(item=>item.id===record.id);
     if(result)return;
-    const date=localDate(),period=date.slice(0,7);
-    const sequence=all.reduce((max,item)=>item.numberPeriod===period?Math.max(max,item.numberSequence||0):max,0)+1;
-    result={...record,number:monthlyDocumentNumber('I',date,sequence),issueDate:date,numberPeriod:period,numberSequence:sequence,status:'issued'};
+    const sequence=all.reduce((max,item)=>{
+     const match=/^(?:I|INV)-(\d+)$/.exec(item.number||'');
+     return match ? Math.max(max,Number(match[1])) : max;
+    },100000)+1;
+    if(!Number.isSafeInteger(sequence))throw Error('Invoice sequence exhausted');
+    result={...record,number:'I-'+sequence,issueDate:localDate(),status:'issued'};
     store.add(result);
    }catch(error){failure=error;tx.abort();}
   };
