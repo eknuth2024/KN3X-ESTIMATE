@@ -465,3 +465,28 @@
  html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent button:not(#addServiceButton):not(.mobile-service-list button):not(.leaflet-control button):hover:not(:disabled){background:var(--action-glass-surface)!important;box-shadow:var(--action-glass-depth)!important;filter:brightness(1.045)}
  html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent button:not(#addServiceButton):not(.mobile-service-list button):not(.leaflet-control button):active:not(:disabled){background:var(--action-glass-surface)!important;box-shadow:inset 0 2px 5px rgba(65,95,138,.20),inset 0 -2px 4px rgba(231,245,255,.5),0 4px 7px rgba(45,62,92,.16)!important}
 }
+
+@media screen{
+ /* Beige identifies selection; recessed clear glass identifies typed data. */
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(select,.mobile-service-trigger),
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(select,.mobile-service-trigger).field-has-value{
+  --field-solid-tint:#f5e5bb!important;--field-glass-tint:#f5e5bb!important;--field-ink:#30291b!important;
+  background-color:#f5e5bb!important;
+  color:#30291b!important;-webkit-text-fill-color:#30291b!important;
+  border:1px solid #cdbc91!important;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.60),0 1px 3px rgba(99,88,61,.10)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(option,optgroup){background:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-color:#30291b!important}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not(#inputEstNum),textarea){
+  --field-solid-tint:transparent!important;--field-glass-tint:transparent!important;--field-ink:#26384b!important;
+  background-color:rgba(255,255,255,.065)!important;
+  background-image:linear-gradient(180deg,rgba(127,135,146,.08),rgba(255,255,255,.015) 48%,rgba(255,255,255,.14))!important;
+  border:1px solid rgba(255,255,255,.50)!important;
+  color:#26384b!important;-webkit-text-fill-color:#26384b!important;
+  backdrop-filter:blur(8px) saturate(115%)!important;-webkit-backdrop-filter:blur(8px) saturate(115%)!important;
+  box-shadow:inset 0 4px 7px rgba(95,105,122,.26),inset 2px 0 4px rgba(117,128,145,.10),inset -2px 0 4px rgba(117,128,145,.10),inset 0 -2px 2px rgba(255,255,255,.95),0 2px 1px rgba(255,255,255,.70),0 6px 8px rgba(103,113,128,.16)!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(input,textarea).field-has-value:not(#inputEstNum){background-color:rgba(245,229,187,.26)!important}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(input,select,textarea)[aria-invalid="true"]{border-color:#bc3042!important;outline:1px solid #bc3042!important}
+}
