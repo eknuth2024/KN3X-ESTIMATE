@@ -415,3 +415,28 @@
  html.glass-preview.kn3x-workspace-shell .estimate-mobile-dock.dock-scrubbing > .dock-touch-preview :is(svg,span){color:#173b68!important}
 }
 @media(prefers-reduced-motion:reduce){html.glass-preview #mainContent#mainContent#mainContent#mainContent button:not(.mobile-service-list button):not(.leaflet-control button),html.glass-preview dialog button,html.glass-preview #estimate-team-panel button,html.glass-preview #topHeader #langBtn{transition:none!important}}
+
+@media screen{
+ /* Data-entry controls remain simple: the reflective treatment is for actions. */
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent :is(input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not(#inputEstNum),select,textarea,.mobile-service-trigger){
+  background-color:#e5e8ed!important;
+  box-shadow:none!important;
+  border:1px solid #bac5d2!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  color:#263b54!important;-webkit-text-fill-color:#263b54!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent :is(input,select,textarea,.mobile-service-trigger).field-has-value{background-color:#dce5ef!important;box-shadow:none!important}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent :is(input,select,textarea)[aria-invalid="true"]{border-color:#bc3042!important}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent #addServiceButton{
+  background:#c6cdd6!important;color:#27384c!important;box-shadow:0 2px 4px rgba(67,83,108,.12)!important;
+  border:1px solid #b3bdcb!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent #addServiceButton::after{content:none!important;display:none!important}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{
+  background:linear-gradient(180deg,rgba(193,222,250,.40) 0%,rgba(155,198,237,.48) 55%,rgba(140,188,232,.52) 100%)!important;
+  backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button:active{
+  background:linear-gradient(180deg,rgba(193,222,250,.40),rgba(155,198,237,.48) 55%,rgba(140,188,232,.52))!important
+ }
+}
