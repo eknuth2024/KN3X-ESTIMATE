@@ -1678,13 +1678,22 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
  #estimateContainer .estimate-company-banner::after {display:none!important}
  #estimateContainer #estimateTermsClauses {
   display:grid!important; grid-template-columns:1fr 1fr!important;
-  grid-template-rows:repeat(4,auto)!important; grid-auto-flow:column!important;
+  grid-template-rows:auto!important; grid-auto-flow:row!important;
   gap:8px 20px!important; align-items:start!important;
  }
  #estimateContainer #estimateTermsClauses > .estimate-term {
   width:auto!important; margin:0!important; break-inside:avoid;
  }
-}</style></head>
+}</style><style>
+@media print {
+ #estimateContainer #estimateTermsClauses {font-size:8pt!important;line-height:1.2!important;gap:0 16px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ #estimateContainer #estimateTermsClauses .estimate-terms-column {width:auto!important;margin:0!important;display:block!important}
+ #estimateContainer #estimateTermsClauses .estimate-term {margin:0 0 6px!important}
+ #estimateContainer #estimateTermsClauses :is(h4,p) {font-size:8pt!important;line-height:1.2!important}
+ #estimateContainer #estimateTermsClauses h4 {margin:0 0 2px!important}
+ #estimateContainer #estimateTermsClauses p {margin:0!important}
+}
+</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -2431,10 +2440,12 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
             title.textContent=text.title;
             document.getElementById('estimateTermsNotice').textContent=text.notice;
             const container=document.getElementById('estimateTermsClauses');container.replaceChildren();
+            const columns=[document.createElement('div'),document.createElement('div')];
+            columns.forEach(column=>{column.className='estimate-terms-column';container.append(column);});
             text.clauses.forEach(([heading,body],index)=>{
                 const section=document.createElement('div');section.className='estimate-term';
                 const h=document.createElement('h4');h.textContent=(index+1)+'. '+heading;
-                const p=document.createElement('p');p.textContent=body;section.append(h,p);container.append(section);
+                const p=document.createElement('p');p.textContent=body;section.append(h,p);columns[index<4?0:1].append(section);
             });
             document.querySelector('#estimateContainer [data-i18n="acceptance_text"]').textContent=lang==='es'
               ? 'He revisado el alcance, precio, forma de pago y condiciones de esta versión del presupuesto. Mi aceptación no elimina derechos legales de cancelación ni autoriza por sí sola un inicio anticipado contrario a la ley. La fecha de firma es la fecha real de aceptación. Recibiré una copia del documento aceptado.'
@@ -3741,7 +3752,7 @@ function validEstimateForFinalizing() {
                     title.replaceChildren();
                 });
                 const forced=Array.from(root.querySelectorAll('.page-break-before')).filter(el=>el.getBoundingClientRect().height>0).map(el=>Math.round(el.getBoundingClientRect().top-rootTop)).filter(y=>y>0);
-                const safe=Array.from(root.querySelectorAll('#listaItems tr:not(.estimate-group-first), #trFotos #photoGrid > div, .estimate-term, .estimate-acceptance-panel, [data-i18n$="_title"]')).map(el=>Math.floor(el.getBoundingClientRect().top-rootTop)).filter(y=>y>0);
+                const safe=Array.from(root.querySelectorAll('#listaItems tr:not(.estimate-group-first), #trFotos #photoGrid > div, #estimateTermsClauses, .estimate-acceptance-panel, [data-i18n$="_title"]')).map(el=>Math.floor(el.getBoundingClientRect().top-rootTop)).filter(y=>y>0);
                 const contacts=Array.from(root.querySelectorAll('.estimate-contact-details .pdf-contact-text')).map(span=>{
                     const icon=span.parentElement.querySelector('svg'), ir=icon.getBoundingClientRect(), tr=span.getBoundingClientRect(), rr=root.getBoundingClientRect();
                     return {text:span.textContent.trim(), x:tr.left-rr.left, center:ir.top-rr.top+ir.height/2, href:span.querySelector('a')?.getAttribute('href')};
