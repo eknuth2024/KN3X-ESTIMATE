@@ -73,3 +73,13 @@
  html.glass-preview::after{background:transparent!important}
  @media(prefers-reduced-motion:reduce){html.glass-preview *{transition:none!important}}
 }
+
+@media screen{
+ html.glass-preview #sidebar .desktop-nav-item.bg-slate-800,
+ html.glass-preview #sidebar .desktop-nav-item[aria-current="page"]{background:linear-gradient(135deg,#c4d9ef,#a5bedc)!important;color:#233a55!important;box-shadow:inset 1px 1px 2px #fff,0 5px 12px #66758d30!important}
+ html.glass-preview #mainContent#mainContent#mainContent button:not(.mobile-service-list button):not(.leaflet-control button){border-radius:24px!important}
+ html.glass-preview #mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button{border-radius:15px!important}
+ html.glass-preview #mainContent #invoiceContainer :is(#invoiceRecent,.installment-row,.payment-entry,.invoice-closeout){background:linear-gradient(135deg,#ffffff38,#cfd8e32b)!important;color:#2b405a!important;border-color:#edf4fc!important;box-shadow:inset 1px 1px 3px #ffffffa0,0 4px 12px #7186a32b!important;border-radius:22px}
+ html.glass-preview #mainContent #invoiceContainer #invoiceRecent :is(h3,p,strong,span){color:#2b405a!important}
+ html.glass-preview #mainContent #invoiceContainer #invoiceRecent button{background:var(--kn-glass-blue)!important}
+}
