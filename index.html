@@ -1661,7 +1661,7 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
 </style><style>
 @media screen and (max-width:1023px) {
  html.workspace-keyboard-open #estimateContainer > .estimate-fixed-heading {
-  position:static!important;
+  position:relative!important; top:auto!important;
  }
  html.workspace-keyboard-open #mainContent {scroll-padding-top:24px}
  #mainContent :is(input,textarea,select) {scroll-margin-block:24px}
@@ -4462,24 +4462,31 @@ function validEstimateForFinalizing() {
         root.style.setProperty('--workspace-viewport-height', height + 'px');
         root.style.setProperty('--workspace-viewport-top', top + 'px');
         root.style.setProperty('--workspace-keyboard-inset', Math.max(0,window.innerHeight - height - top) + 'px');
-        if (keyboardOpen && editing) {
-            requestAnimationFrame(() => {
-                const field = document.activeElement;
-                const main = document.getElementById('mainContent');
-                if (!field || !main?.contains(field)) return;
-                const bounds = field.getBoundingClientRect();
-                const mainBounds = main.getBoundingClientRect();
-                const headerBottom = document.getElementById('topHeader')?.getBoundingClientRect().bottom || 0;
-                const visibleTop = Math.max(top,mainBounds.top,headerBottom) + 24;
-                const visibleBottom = Math.min(top + height,mainBounds.bottom) - 24;
-                if (bounds.bottom > visibleBottom) {
-                    main.scrollTop += bounds.bottom - visibleBottom;
-                } else if (bounds.top < visibleTop) {
-                    main.scrollTop -= visibleTop - bounds.top;
-                }
-            });
-        }
     }
+    let fieldVisibilityTimer;
+    function settleFocusedField() {
+        clearTimeout(fieldVisibilityTimer);
+        fieldVisibilityTimer = setTimeout(() => {
+            if (!mobile.matches || !root.classList.contains('workspace-keyboard-open')) return;
+            const field = document.activeElement;
+            const main = document.getElementById('mainContent');
+            if (!field?.matches('input,textarea,select') || !main?.contains(field)) return;
+            const bounds = field.getBoundingClientRect();
+            const mainBounds = main.getBoundingClientRect();
+            const top = viewport ? viewport.offsetTop : 0;
+            const height = viewport ? viewport.height : window.innerHeight;
+            const headerBottom = document.getElementById('topHeader')?.getBoundingClientRect().bottom || 0;
+            const visibleTop = Math.max(top,mainBounds.top,headerBottom) + 16;
+            const visibleBottom = Math.min(top + height,mainBounds.bottom) - 20;
+            let delta = 0;
+            if (bounds.bottom > visibleBottom) delta = bounds.bottom - visibleBottom;
+            else if (bounds.top < visibleTop) delta = bounds.top - visibleTop;
+            if (Math.abs(delta) > 2) main.scrollBy({top:delta,behavior:'smooth'});
+        },280);
+    }
+    document.addEventListener('focusin',settleFocusedField);
+    viewport?.addEventListener('resize',settleFocusedField,{passive:true});
+
     function scheduleViewport() {
         if (!pendingFrame) pendingFrame = requestAnimationFrame(syncViewport);
     }
