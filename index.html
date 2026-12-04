@@ -1640,14 +1640,14 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
 <style>
 @media screen {
  #mainContent > #estimateContainer:not(.pdf-export) {overflow:clip!important}
- #estimateContainer > .estimate-sticky-actions {
-  position:sticky; top:0; z-index:25; padding:8px 16px 12px;
+ #estimateContainer > .estimate-fixed-heading {
+  position:sticky; top:0; z-index:25; padding:0;
   background:#eef0f2; border-bottom:1px solid #c7cacf;
  }
  #mainContent {scroll-padding-top:76px}
 }
 </style>
-</head>
+<style>@media screen{#estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding:8px 16px 14px}#estimateContainer>.estimate-fixed-heading #estimateTopActions{margin-bottom:8px}#estimateContainer>.estimate-fixed-heading #savedLocalEstimates{margin-bottom:0} }@media print{.estimate-heading-actions{display:none!important}}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -1695,8 +1695,31 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
             
             <!-- VISTA 1: ESTIMATE -->
             <div id="estimateContainer" class="max-w-5xl mx-auto bg-white rounded-lg md:rounded-xl shadow md:shadow-lg container-shadow overflow-hidden print:overflow-visible relative text-[11px] md:text-sm">
-                <div class="estimate-sticky-actions no-print">
-<div id="estimateActionToolbar" class="no-print">
+                <div class="estimate-fixed-heading"><div class="estimate-company-banner bg-black flex flex-row justify-between items-center p-3 md:p-6 print:bg-transparent print:p-0 print:pb-3 print:border-b-2 print:border-gray-200 rounded-t-lg md:rounded-t-xl print:rounded-none w-full">
+                                    <div class="flex flex-row items-center gap-2 md:gap-6 print:gap-4 w-2/3">
+                                        <img src="logo.PNG" alt="KN3X Project LLC" class="h-10 md:h-16 object-contain print:h-12">
+                                        <div class="estimate-contact-details flex flex-col gap-0.5 md:gap-1 text-[7px] md:text-[11px] text-gray-300 print:text-gray-600 print:text-[9px]">
+                                            <div class="flex items-center gap-1 md:gap-1.5"><svg class="w-2.5 md:w-3.5 h-2.5 md:h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg><span class="pdf-contact-text font-medium tracking-wide"><a href="tel:5129993239">512 999-3239</a></span></div>
+                                            <div class="flex items-center gap-1 md:gap-1.5"><svg class="w-2.5 md:w-3.5 h-2.5 md:h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg><span class="pdf-contact-text font-medium tracking-wide"><a href="mailto:kn3x.project@gmail.com">kn3x.project@gmail.com</a></span></div>
+                                            <div class="flex items-center gap-1 md:gap-1.5"><svg class="w-2.5 md:w-3.5 h-2.5 md:h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg><span class="pdf-contact-text font-medium tracking-wide"><a href="https://www.instagram.com/kn3xproject/">@kn3xproject</a></span></div>
+                                            <div class="hidden md:flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd"></path></svg><span class="pdf-contact-text font-medium tracking-wide"><a href="https://kn3xproject.com">https://kn3xproject.com</a></span></div>
+                                            <div class="flex items-center gap-1 md:gap-1.5"><svg class="w-2.5 md:w-3.5 h-2.5 md:h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg><span class="pdf-contact-text font-medium tracking-wide">Austin, TX</span></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="w-1/3 flex flex-col items-end text-right">
+                                        <h2 class="text-sm md:text-2xl font-bold text-gray-300 uppercase tracking-widest print:text-gray-400" data-i18n="title">Estimate</h2>
+                                        <div class="mt-0.5 md:mt-1 flex justify-end items-center gap-1 md:gap-2 w-full">
+                                            <span class="text-[7px] md:text-xs font-bold text-gray-400 print:text-gray-500" data-i18n="est_num">Est. #:</span>
+                                            <input type="text" id="inputEstNum" value="PN-100001" class="text-[9px] md:text-sm font-bold text-white border-b border-gray-700 focus:outline-none focus:border-orange-500 w-24 md:w-32 text-right bg-transparent print:text-slate-700 print:border-gray-300">
+                                        </div>
+                                    </div>
+                                </div><div class="estimate-heading-actions"><div id="estimateTopActions" class="mb-4 no-print">
+                                    <p id="estimateWorkflowStatus" role="status" class="text-xs text-slate-600 mb-3 text-center"></p>
+                                    <label class="sr-only" for="savedLocalEstimates">Open finalized estimate / Abrir presupuesto finalizado</label>
+                                    <select id="savedLocalEstimates" onchange="openFinalizedLocalEstimate()" class="w-full border border-slate-300 rounded-lg p-2 mb-4 text-sm"></select>
+                                    <p class="estimate-local-file-help text-xs text-slate-400 mt-3" data-i18n="local_file_help">Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.</p>
+                                </div><div id="estimateActionToolbar" class="no-print">
                                     <div class="estimate-file-actions mb-4" role="group" aria-label="Files / Archivos">
                                       <div class="flex flex-col md:flex-row justify-center gap-3">
                                         <button type="button" id="openLocalEstimateFileButton" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open file</button>
@@ -1722,9 +1745,7 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
                                       </button>
                                       <button type="button" id="uploadPlanButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto flex items-center justify-center gap-2"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5V3Zm10 0v5h4M12 18v-7m-3 3 3-3 3 3"/></svg><span data-plan-label="upload">Upload plan</span></button>
                                     </div>
-                                    </div>
-                </div>
-                <table class="w-full border-collapse">
+                                    </div></div></div><table class="w-full border-collapse">
                     <thead class="hidden print:table-header-group">
                         <tr>
                             <td class="pb-6">
@@ -1751,34 +1772,10 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
                         <tr>
                             <td class="p-0 align-top">
                                 <!-- COMPANY HEADER -->
-                                <div class="estimate-company-banner bg-black flex flex-row justify-between items-center p-3 md:p-6 print:bg-transparent print:p-0 print:pb-3 print:border-b-2 print:border-gray-200 rounded-t-lg md:rounded-t-xl print:rounded-none w-full">
-                                    <div class="flex flex-row items-center gap-2 md:gap-6 print:gap-4 w-2/3">
-                                        <img src="logo.PNG" alt="KN3X Project LLC" class="h-10 md:h-16 object-contain print:h-12">
-                                        <div class="estimate-contact-details flex flex-col gap-0.5 md:gap-1 text-[7px] md:text-[11px] text-gray-300 print:text-gray-600 print:text-[9px]">
-                                            <div class="flex items-center gap-1 md:gap-1.5"><svg class="w-2.5 md:w-3.5 h-2.5 md:h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg><span class="pdf-contact-text font-medium tracking-wide"><a href="tel:5129993239">512 999-3239</a></span></div>
-                                            <div class="flex items-center gap-1 md:gap-1.5"><svg class="w-2.5 md:w-3.5 h-2.5 md:h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path></svg><span class="pdf-contact-text font-medium tracking-wide"><a href="mailto:kn3x.project@gmail.com">kn3x.project@gmail.com</a></span></div>
-                                            <div class="flex items-center gap-1 md:gap-1.5"><svg class="w-2.5 md:w-3.5 h-2.5 md:h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"></path></svg><span class="pdf-contact-text font-medium tracking-wide"><a href="https://www.instagram.com/kn3xproject/">@kn3xproject</a></span></div>
-                                            <div class="hidden md:flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd"></path></svg><span class="pdf-contact-text font-medium tracking-wide"><a href="https://kn3xproject.com">https://kn3xproject.com</a></span></div>
-                                            <div class="flex items-center gap-1 md:gap-1.5"><svg class="w-2.5 md:w-3.5 h-2.5 md:h-3.5 text-orange-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg><span class="pdf-contact-text font-medium tracking-wide">Austin, TX</span></div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="w-1/3 flex flex-col items-end text-right">
-                                        <h2 class="text-sm md:text-2xl font-bold text-gray-300 uppercase tracking-widest print:text-gray-400" data-i18n="title">Estimate</h2>
-                                        <div class="mt-0.5 md:mt-1 flex justify-end items-center gap-1 md:gap-2 w-full">
-                                            <span class="text-[7px] md:text-xs font-bold text-gray-400 print:text-gray-500" data-i18n="est_num">Est. #:</span>
-                                            <input type="text" id="inputEstNum" value="PN-100001" class="text-[9px] md:text-sm font-bold text-white border-b border-gray-700 focus:outline-none focus:border-orange-500 w-24 md:w-32 text-right bg-transparent print:text-slate-700 print:border-gray-300">
-                                        </div>
-                                    </div>
-                                </div>
+                                
         
                                 <div class="px-3 md:px-8 pt-3 md:pt-6 print:px-0 print:pt-4">
-                                <div id="estimateTopActions" class="mb-4 no-print">
-                                    <p id="estimateWorkflowStatus" role="status" class="text-xs text-slate-600 mb-3 text-center"></p>
-                                    <label class="sr-only" for="savedLocalEstimates">Open finalized estimate / Abrir presupuesto finalizado</label>
-                                    <select id="savedLocalEstimates" onchange="openFinalizedLocalEstimate()" class="w-full border border-slate-300 rounded-lg p-2 mb-4 text-sm"></select>
-                                    <p class="estimate-local-file-help text-xs text-slate-400 mt-3" data-i18n="local_file_help">Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.</p>
-                                </div>
+                                
                                     <div id="estimateCustomerPanel" class="workspace-dark-panel flex flex-wrap bg-slate-50 p-3 md:p-4 rounded-lg print:bg-transparent print:p-0 print-border-none">
                                         <div id="customerPickerBar" class="w-full mb-2 pb-2 border-b border-gray-200 print:hidden flex justify-between items-center">
                                             <label for="selectCustomerDir" class="text-[9px] md:text-xs font-bold text-slate-500 uppercase" data-i18n="customer_picker">Customer</label>
@@ -1937,7 +1934,7 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
                                         <span data-i18n="add_photo">Add Photo</span>
                                     </button>
                                 </div>
-                                <div id="estimateBottomActions" class="no-print mt-4 pt-4 border-t border-slate-500"><div id="estimateBottomToolbar" class="no-print"></div></div>
+                                
 
                             </td>
                         </tr>
