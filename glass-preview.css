@@ -29,3 +29,47 @@
  html.glass-preview #estimateContainer .estimate-terms-clauses :is(p,h4){color:#39424e!important}
  html.glass-preview #estimateContainer [aria-invalid="true"]{outline:2px solid #b91c1c!important}
 }
+
+@media screen{
+ html.glass-preview{color-scheme:light;--kn-glass-blue:linear-gradient(155deg,#d5e6f8 0%,#a9c7e8 38%,#91b2db 75%,#bed5ef 100%);--kn-glass-shadow:inset 1px 2px 3px #ffffffd9,inset -1px -3px 5px #486a9450,0 7px 12px #657b9e52,0 2px 3px #ffffff80}
+ html.glass-preview #mainContent :is(#customerHubContainer,#invoiceContainer,#materialsContainer,#contractContainer,#ledgerContainer,#customerLedgerContainer,#form1099Container,#radarContainer){background:linear-gradient(135deg,#e1e4e980,#d0d5dd70)!important;color:#263342!important;border:1px solid #f4f7fa!important;border-radius:28px!important;box-shadow:inset 1px 1px 3px #fff,7px 10px 24px #7c879843!important}
+ html.glass-preview #mainContent :is(#customerLedgerContainer,#ledgerContainer)>div,
+ html.glass-preview #mainContent :is(#formCustomer,#formVendor,.agreement-workflow,.agreement-file,.kn-doc-box,.materials-category){background:linear-gradient(135deg,#ffffff38,#ffffff10)!important;border-color:#eef2f7!important;box-shadow:inset 1px 1px 3px #ffffffc0,0 5px 15px #73839a25!important;color:#263342!important;border-radius:22px}
+ html.glass-preview #mainContent :is(#customerHubContainer,#invoiceContainer,#materialsContainer,#contractContainer,#ledgerContainer,#customerLedgerContainer,#form1099Container,#radarContainer) :is(h2,h3,h4,label,p,td,span){color:#303e50}
+ html.glass-preview #mainContent :is(.bg-orange-600,.bg-blue-600,.bg-orange-50,.bg-blue-50,.bg-gray-200,.bg-slate-50){background-color:transparent}
+ html.glass-preview #mainContent :is(#customerLedgerContainer,#ledgerContainer)>div>div:first-child,
+ html.glass-preview #mainContent :is(.materials-category>h3,#invoiceContainer>h2){background:linear-gradient(135deg,#cbdff2,#acc5e3)!important;color:#233a55!important;border:1px solid #eaf4ff!important;border-radius:20px;box-shadow:inset 1px 1px 3px #fff}
+ html.glass-preview #mainContent#mainContent#mainContent :is(input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),select,textarea):not(.kn-document input):not(#inputEstNum){color:#223247!important;-webkit-text-fill-color:#223247!important;background-color:#e3e8ef80!important;border:1px solid #f5f8fb!important;border-radius:24px!important;box-shadow:inset 2px 3px 7px #8390a645,inset -2px -2px 5px #ffffffc0,0 2px 3px #ffffff60!important}
+ html.glass-preview #mainContent#mainContent#mainContent :is(input,textarea)::placeholder{color:#697688!important;-webkit-text-fill-color:#697688!important}
+ html.glass-preview #mainContent#mainContent#mainContent :is(select,option,optgroup){color:#23374f!important;-webkit-text-fill-color:#23374f!important}
+ html.glass-preview #mainContent#mainContent#mainContent :is(option,optgroup){background:#e0e7f0!important}
+ html.glass-preview #mainContent#mainContent#mainContent :is(input,select,textarea).field-has-value{background-color:#cfdfee!important}
+ html.glass-preview #mainContent#mainContent#mainContent :is(button,.agreement-files a):not(.mobile-service-list button):not(.leaflet-control button){background:var(--kn-glass-blue)!important;color:#183252!important;border:1px solid #e6f1ff!important;box-shadow:var(--kn-glass-shadow)!important;backdrop-filter:blur(14px);transition:filter .16s,box-shadow .16s,transform .16s}
+ html.glass-preview #mainContent#mainContent#mainContent button:hover{filter:brightness(1.045)}
+ html.glass-preview #mainContent#mainContent#mainContent button:active{box-shadow:inset 2px 3px 7px #6c88ad60,inset -1px -1px 3px #fff,0 2px 4px #7184a944!important}
+ html.glass-preview #mainContent#mainContent#mainContent button:focus-visible{outline:2px solid #466fa2!important;outline-offset:3px}
+ html.glass-preview #mainContent#mainContent#mainContent button:disabled{opacity:.5!important}
+ html.glass-preview #mainContent#mainContent#mainContent button :is(span,svg){color:inherit!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{background:var(--kn-glass-blue)!important;color:#183252!important;border:1px solid #e6f1ff!important;box-shadow:var(--kn-glass-shadow)!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(#customerPickerBar,#estimateServiceModeLabel,#paymentPlanPanel>label,.estimate-column-title){color:#223a57!important;background:linear-gradient(140deg,#d0e2f4,#abc6e5)!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel :is(thead,th){background:linear-gradient(135deg,#c4d9ed,#adc4df)!important;color:#223750!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) #estimateTermsNotice{color:#40516a!important;border-color:#b5c7dd!important}
+ html.glass-preview #mainContent :is(.text-slate-400,.text-slate-500,.text-gray-400,.text-gray-500,.agreement-warning){color:#4d5f75!important}
+ html.glass-preview #mainContent .text-white:not(button):not(.estimate-company-banner *){color:#2b405a!important}
+ html.glass-preview #mainContent :is(.text-red-500,.estimate-field-error){color:#b32935!important}
+ html.glass-preview #mainContent :is(input,select,textarea)[aria-invalid="true"]{border-color:#bc3042!important;outline:1px solid #bc3042!important}
+ html.glass-preview :is(dialog,.estimate-team-panel){background:linear-gradient(140deg,#eef1f6ed,#cdd6e4ed)!important;color:#253b56!important;border:1px solid #f5f8fc!important;box-shadow:inset 1px 1px 3px #fff,0 20px 60px #223a5550!important;backdrop-filter:blur(24px)}
+ html.glass-preview dialog :is(h2,p,label){color:#263d58!important}
+ html.glass-preview #topHeader #langBtn{background:var(--kn-glass-blue)!important;color:#183252!important;border-color:#eef6ff!important;box-shadow:var(--kn-glass-shadow)!important}
+ html.glass-preview .mobile-service-trigger{color:#22374f!important}
+ html.glass-preview .mobile-service-list{background:#dce5f0!important;border-color:#a0b4ce!important;box-shadow:0 14px 36px #4e638b40!important}
+ html.glass-preview .mobile-service-list button{background:#e3eaf3!important;color:#233750!important}
+ html.glass-preview .mobile-service-list button[aria-selected="true"]{background:#b8d1ec!important}
+ html.glass-preview #mainContent :is(#materialsContainer,#ledgerContainer,#customerLedgerContainer) th{background:#bbcee5!important;color:#263d58!important}
+ html.glass-preview #mainContent :is(#materialsContainer,#ledgerContainer,#customerLedgerContainer) tr{background:transparent!important;border-color:#b6c3d3!important}
+ html.glass-preview .estimate-mobile-dock{color:#273b53!important}
+ html.glass-preview .estimate-mobile-dock :is(button,a,span){color:#273b53!important}
+ html.glass-preview .estimate-mobile-dock>[aria-current="page"]{background:var(--kn-glass-blue)!important;box-shadow:var(--kn-glass-shadow)!important}
+ html.glass-preview::after{background:transparent!important}
+ @media(prefers-reduced-motion:reduce){html.glass-preview *{transition:none!important}}
+}
