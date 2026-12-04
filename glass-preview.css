@@ -83,3 +83,28 @@
  html.glass-preview #mainContent #invoiceContainer #invoiceRecent :is(h3,p,strong,span){color:#2b405a!important}
  html.glass-preview #mainContent #invoiceContainer #invoiceRecent button{background:var(--kn-glass-blue)!important}
 }
+
+/* Curved glass refinement: soft edges without white button frames. */
+@media screen{
+ html.glass-preview{--kn-glass-blue:radial-gradient(ellipse at 50% -15%,#ecf5ffb3 0%,#d4e4f61a 49%,transparent 70%),linear-gradient(180deg,#bfd4ed 0%,#9fbbdf 45%,#91aed5 72%,#b6cce7 100%);--kn-glass-shadow:inset 0 3px 5px #f5faff75,inset 0 -4px 6px #5b7ca54d,inset 3px 0 7px #eff8ff3d,inset -3px 0 7px #eff8ff3d,0 7px 9px #61708959,0 12px 19px #7b849329}
+ html.glass-preview #mainContent#mainContent#mainContent :is(button,.agreement-files a):not(.mobile-service-list button):not(.leaflet-control button){border:1px solid transparent!important;box-shadow:var(--kn-glass-shadow)!important;background:var(--kn-glass-blue)!important}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{border:0!important;box-shadow:var(--kn-glass-shadow)!important;background:var(--kn-glass-blue)!important;overflow:hidden}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button::after{content:"";position:absolute;inset:3px 5px auto;height:43%;border-radius:12px 12px 40% 40%;background:linear-gradient(180deg,#ffffff38,transparent);pointer-events:none}
+ html.glass-preview #topHeader #langBtn{border:0!important;background:var(--kn-glass-blue)!important;box-shadow:var(--kn-glass-shadow)!important}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #estimateServiceModeHint{color:#45566b!important;-webkit-text-fill-color:#45566b!important}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #estimateServiceMode,
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #estimateServiceMode.field-has-value{
+  appearance:none!important;-webkit-appearance:none!important;color-scheme:light;
+  background-color:#d7dce3!important;border:1px solid #aeb7c373!important;
+  box-shadow:inset 0 4px 8px #7f87954d,inset 0 -3px 4px #ffffffc2,0 4px 7px #7e87942e!important;
+  border-radius:999px!important;background-clip:padding-box!important;color:#23364f!important;-webkit-text-fill-color:#23364f!important;outline:none
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not(#inputEstNum),select,textarea,.mobile-service-trigger){
+  border:1px solid #e7e9ed73!important;background-color:#d8dce1!important;
+  box-shadow:inset 0 4px 8px #7b828e47,inset 0 -3px 4px #ffffffd9,inset 2px 0 5px #ffffff4d,inset -2px 0 5px #ffffff4d,0 6px 9px #8a909d33!important;
+  background-clip:padding-box!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent select{appearance:none!important;-webkit-appearance:none!important;color-scheme:light}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #estimateServiceMode:focus-visible{outline:2px solid #6f98cc!important;outline-offset:2px}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #estimateServiceMode[aria-invalid="true"]{border-color:#bc3042!important}
+}
