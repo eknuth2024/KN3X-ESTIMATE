@@ -570,3 +570,29 @@
 }
 
 @media screen{html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button,html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:hover:not(:disabled),html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:active:not(:disabled){background:transparent!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button::after{content:none!important;display:none!important}}
+
+/* Reuse the dock's actual touch-lens surface as the permanent top action skin. */
+@media screen{
+ html.glass-preview{
+  --touch-lens-surface:radial-gradient(ellipse at 25% 4%,rgba(255,255,255,.25),transparent 45%),linear-gradient(140deg,rgba(255,255,255,.06),rgba(255,255,255,0) 55%,rgba(222,239,255,.09));
+  --touch-lens-depth:inset 1px 1px 2px rgba(255,255,255,.55),inset -1px -2px 3px rgba(83,112,151,.24),0 4px 12px rgba(40,66,101,.18);
+  --touch-lens-rim:conic-gradient(from 20deg,rgba(255,255,255,.1),rgba(132,178,255,.65),rgba(188,121,255,.5),rgba(255,184,107,.7),rgba(255,255,255,.15),rgba(109,227,221,.65),rgba(239,170,255,.6),rgba(255,255,255,.1))
+ }
+ html.glass-preview .estimate-mobile-dock .dock-touch-lens,
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button,html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:hover:not(:disabled),html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:active:not(:disabled){
+  background:var(--touch-lens-surface)!important;
+  border:1px solid rgba(255,255,255,.55)!important;
+  box-shadow:var(--touch-lens-depth)!important;
+  backdrop-filter:blur(0px) saturate(140%)!important;-webkit-backdrop-filter:blur(0px) saturate(140%)!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button{position:relative;overflow:visible!important;isolation:isolate}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button::after{
+  content:""!important;display:block!important;position:absolute;inset:-1px!important;
+  width:auto!important;height:auto!important;padding:2px!important;box-sizing:border-box;
+  border-radius:inherit!important;border:0!important;pointer-events:none;z-index:2;
+  background:var(--touch-lens-rim)!important;box-shadow:none!important;
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;
+  -webkit-mask-composite:xor!important;mask-composite:exclude!important
+ }
+ html.glass-preview .estimate-mobile-dock .dock-touch-lens::before{background:var(--touch-lens-rim)!important}
+}
