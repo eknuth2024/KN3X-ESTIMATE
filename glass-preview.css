@@ -1,0 +1,31 @@
+/* Optional light glass design study; screen only, preserves PDF styling. */
+@media screen{
+ html.glass-preview,html.glass-preview body,html.glass-preview #mainWrapper,html.glass-preview #mainContent{background:#d3d5d8!important;color:#20252d!important}
+ html.glass-preview #mainContent{background:radial-gradient(ellipse at 18% 0%,#e8e9eb 0,transparent 60%),#d3d5d8!important}
+ html.glass-preview #topHeader{background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(216,219,224,.7))!important;border-bottom:1px solid #f6f7f8!important;box-shadow:0 5px 18px #6b74851a!important;backdrop-filter:blur(20px)}
+ html.glass-preview #topBarTitle{color:#20252d!important}
+ html.glass-preview #sidebar{background:#d4d7dc!important;border-right:1px solid #f3f5f7!important;box-shadow:5px 0 22px #737b8820}
+ html.glass-preview #sidebar :is(button,a,span,p){color:#283645!important}
+ html.glass-preview #sidebar .desktop-nav-item[aria-current="page"]{background:linear-gradient(135deg,#c4d9ef,#a5bedc)!important;box-shadow:inset 1px 1px 2px #fff,0 5px 12px #66758d30}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export){background:transparent!important;border:0!important;box-shadow:none!important;color:#20252d!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(#estimateCustomerPanel,#estimateServicePanel,#paymentPlanPanel,#estimateTotalsPanel,.workspace-dark-panel,.estimate-project-panel,.estimate-mode-picker,.estimate-acceptance-panel){background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.06))!important;color:#252b34!important;border:1px solid #edf0f3!important;border-radius:28px!important;box-shadow:inset 2px 2px 4px #ffffffb0,inset -2px -2px 5px #9a9da33d,8px 10px 20px #7f85914d,-6px -6px 18px #ffffff60!important;backdrop-filter:blur(18px)}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(label,h3,h4,.text-slate-400,.text-slate-500,.text-slate-600,.text-slate-700,.text-slate-800,.row-total){color:#303743!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(#customerPickerBar,#estimateServicePanel>h2,#estimateServiceModeLabel,#paymentPlanPanel>label){background:linear-gradient(135deg,#c6d8eb,#afc5df)!important;color:#182a40!important;border:1px solid #e4effb!important;box-shadow:inset 1px 1px 3px #ffffffb0,0 3px 9px #71849e30!important}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="file"]),select,textarea,.mobile-service-trigger){--field-solid-tint:transparent!important;--field-glass-tint:transparent!important;--field-ink:#202833!important;background-color:rgba(237,240,244,.28)!important;background-image:none!important;color:#202833!important;-webkit-text-fill-color:#202833!important;border:1px solid #f2f4f6!important;border-radius:999px!important;box-shadow:inset 2px 3px 7px #7e85934d,inset -2px -2px 5px #ffffffb0,0 3px 6px #ffffff70!important}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(input,textarea)::placeholder{color:#707780!important;-webkit-text-fill-color:#707780!important;opacity:1}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(input,select,textarea,.mobile-service-trigger).field-has-value{background-color:#d5e2ec!important}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(input,select,textarea):focus-visible{outline:2px solid #6f98cc!important;outline-offset:2px}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #inputEstNum{background:transparent!important;color:white!important;-webkit-text-fill-color:white!important;box-shadow:none!important;border:0!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(#listaItems,#tablaPresupuesto,.estimate-term,.estimate-terms-clauses){background:transparent!important;color:#39424e!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) #listaItems tr{background:transparent!important;border-color:#b5bcc6!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(#savedLocalEstimates,#selectCustomerDir,#estimateServiceMode){appearance:auto!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(option,optgroup){background:#e0e4e9!important;color:#243142!important}
+ html.glass-preview #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{box-shadow:inset 1px 2px 3px #ffffff90,inset -1px -2px 3px #19233325,3px 5px 9px #737e9250!important;border:1px solid #ffffff80!important;border-radius:15px!important}
+ html.glass-preview #mainContent :is(#estimateTopActions,#estimateBottomActions){border-color:#aeb7c3!important}
+ html.glass-preview .estimate-mobile-dock{background:linear-gradient(135deg,rgba(255,255,255,.44),rgba(188,197,211,.36))!important;border:1px solid #f2f5f8!important;backdrop-filter:blur(24px)!important;box-shadow:inset 1px 1px 3px #fff,0 9px 24px #69748760!important}
+ html.glass-preview .estimate-mobile-dock>:is(button,a){color:#253244!important}
+ html.glass-preview .estimate-mobile-dock>[aria-current="page"]{background:linear-gradient(135deg,#cadff5,#a4c0e2)!important;box-shadow:inset 1px 1px 2px #eff8ff,0 3px 8px #607c9f50!important}
+ html.glass-preview #estimateTermsNotice{background:rgba(255,255,255,.3)!important;color:#4b5664!important}
+ html.glass-preview #estimateContainer .estimate-terms-clauses :is(p,h4){color:#39424e!important}
+ html.glass-preview #estimateContainer [aria-invalid="true"]{outline:2px solid #b91c1c!important}
+}
