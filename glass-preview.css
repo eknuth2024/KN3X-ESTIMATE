@@ -204,7 +204,7 @@
   box-shadow:var(--kn-glass-shadow)!important;border:0!important;
  }
  html.glass-preview .estimate-mobile-dock{
-  background:rgba(255,255,255,.20)!important;
+  background:rgba(66,68,72,.20)!important;
   backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;
   border:1px solid rgba(255,255,255,.50)!important;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(111,139,178,.17),0 7px 21px rgba(53,78,112,.20)!important
@@ -612,17 +612,17 @@
 
 /* Separate projected footprint from the transparent front lens. */
 @media screen{
- html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button,html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:hover:not(:disabled),html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:active:not(:disabled){
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button,html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button:hover:not(:disabled),html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button:active:not(:disabled){
   position:relative;isolation:isolate;overflow:visible!important;
   background:transparent!important;border:0!important;box-shadow:none!important;
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important
  }
- html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button>i.action-cast-shadow{
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button>i.action-cast-shadow{
   display:block!important;position:absolute;inset:0;pointer-events:none;z-index:-2;
   border-radius:inherit;background:rgba(49,66,94,.46);box-shadow:0 5px 9px rgba(57,68,91,.32);
   transform:translate(-1px,6px);filter:blur(3px);opacity:1
  }
- html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button::after{
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button::after{
   content:""!important;display:block!important;position:absolute;inset:0!important;height:auto!important;width:auto!important;padding:0!important;
   border-radius:inherit!important;z-index:-1;pointer-events:none;
   background:linear-gradient(180deg,rgba(196,226,252,.66),rgba(130,194,245,.73) 21%,rgba(151,210,255,.66) 60%,rgba(166,217,251,.70) 84%,rgba(210,237,255,.78) 93%,rgba(137,187,231,.74))!important;
@@ -630,9 +630,9 @@
   box-shadow:inset 0 1.5px 1.5px rgba(230,242,255,.78),inset 2px 0 4px rgba(205,223,244,.38),inset -2px 0 4px rgba(76,101,138,.25),inset 0 -3px 3px rgba(209,226,246,.45)!important;
   -webkit-mask:none!important;mask:none!important;backdrop-filter:blur(1px)!important;-webkit-backdrop-filter:blur(1px)!important
  }
- html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button::before{position:relative;z-index:1}
- html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:hover:not(:disabled)>i.action-cast-shadow{transform:translateY(10px);opacity:.95}
- html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent #estimateActionToolbar button:active:not(:disabled)>i.action-cast-shadow{transform:translateY(4px);filter:blur(3px);opacity:.8}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button::before{position:relative;z-index:1}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button:hover:not(:disabled)>i.action-cast-shadow{transform:translateY(10px);opacity:.95}
+ html.glass-preview #mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent#mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button:active:not(:disabled)>i.action-cast-shadow{transform:translateY(4px);filter:blur(3px);opacity:.8}
 }
 
 /* Screen-only component accents. Layered important rules take precedence over legacy theme overrides. */
