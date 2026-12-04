@@ -114,3 +114,55 @@
  html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #tablaPresupuesto thead :is(tr,th,.estimate-column-title){background:transparent!important;color:#263e5c!important;border-color:transparent!important}
  html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) #listaItems :is(.service-field-label,label){color:#40536c!important;-webkit-text-fill-color:#40536c!important}
 }
+
+/* Optical glass: translucent dock and convex blue action caps. */
+@media screen{
+ html.glass-preview .estimate-mobile-dock{
+  background:rgba(232,240,250,.075)!important;
+  background-image:none!important;
+  backdrop-filter:blur(10px) saturate(145%)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(145%)!important;
+  border:1px solid rgba(255,255,255,.36)!important;
+  box-shadow:inset 0 1px 1px #ffffff70,inset 0 -1px 1px #8398b533,0 8px 22px #33465f26!important
+ }
+ html.glass-preview .estimate-mobile-dock>:is(button,a){
+  background:transparent!important;box-shadow:none!important;color:#21344d!important
+ }
+ html.glass-preview .estimate-mobile-dock>[aria-current="page"]{
+  background:rgba(154,185,223,.24)!important;
+  box-shadow:inset 0 1px 2px #ffffff80,inset 0 -2px 3px #6c8ab52e!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:0!important;
+  background:
+   radial-gradient(ellipse at 50% 120%,rgba(212,234,255,.72) 0%,rgba(167,201,241,.18) 46%,transparent 67%),
+   linear-gradient(180deg,rgba(178,204,234,.62) 0%,rgba(116,157,205,.72) 27%,rgba(128,172,223,.70) 67%,rgba(167,201,239,.66) 100%)!important;
+  backdrop-filter:blur(7px) saturate(140%)!important;
+  -webkit-backdrop-filter:blur(7px) saturate(140%)!important;
+  color:#142c49!important;
+  box-shadow:
+   inset 0 1px 1px rgba(255,255,255,.82),
+   inset 0 4px 5px rgba(235,247,255,.46),
+   inset 3px 0 4px rgba(225,242,255,.42),
+   inset -3px 0 4px rgba(225,242,255,.42),
+   inset 0 -2px 2px rgba(235,248,255,.68),
+   inset 0 -6px 7px rgba(78,116,164,.25),
+   0 3px 2px rgba(84,109,144,.26),
+   0 8px 7px rgba(69,91,125,.30),
+   0 13px 16px rgba(81,101,134,.20)!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button::after{
+  content:"";position:absolute;inset:2px;z-index:-1;height:auto!important;pointer-events:none;
+  border-radius:inherit;
+  background:
+   radial-gradient(ellipse at 50% -38%,rgba(255,255,255,.65) 0%,rgba(255,255,255,.16) 44%,transparent 57%),
+   radial-gradient(ellipse at -25% 50%,rgba(241,250,255,.60) 0%,transparent 55%),
+   radial-gradient(ellipse at 125% 50%,rgba(241,250,255,.60) 0%,transparent 55%),
+   linear-gradient(180deg,transparent 68%,rgba(234,249,255,.40) 99%,transparent 100%)!important;
+  box-shadow:inset 0 1px 1px #ffffff60,inset 0 -1px 1px #e6f6ff70!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button:active{
+  box-shadow:inset 0 3px 7px #3d618359,inset 0 -1px 2px #f1fbffb3,0 3px 5px #61779240!important;filter:brightness(1.04)
+ }
+}
