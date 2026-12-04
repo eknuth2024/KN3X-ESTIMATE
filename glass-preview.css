@@ -222,3 +222,25 @@
   border-color:rgba(255,255,255,.55)!important;box-shadow:inset 1px 1px 2px rgba(255,255,255,.55),inset -1px -2px 3px rgba(83,112,151,.24),0 4px 12px rgba(40,66,101,.18)!important
  }
 }
+
+@media screen{
+ /* A single outer surface for Directory, rather than two stacked shells. */
+ html.glass-preview #mainContent#mainContent #customerLedgerContainer{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+ html.glass-preview #mainContent#mainContent #customerLedgerContainer>div{margin-bottom:0!important;border:1px solid #ffffff65!important;box-shadow:inset 0 1px 2px #ffffff90,0 9px 22px #6f7d932e!important}
+ html.glass-preview #estimate-team-panel :is(button,button:hover),
+ html.glass-preview #sidebar #menuVendors :is(button,button:hover){background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#263b56!important}
+ html.glass-preview{
+  --kn-glass-blue:
+   radial-gradient(ellipse at 50% -65%,rgba(255,255,255,.84) 0%,rgba(242,251,255,.20) 51%,transparent 66%),
+   radial-gradient(ellipse at -65% 50%,rgba(234,249,255,.66) 0%,transparent 68%),
+   radial-gradient(ellipse at 165% 50%,rgba(234,249,255,.66) 0%,transparent 68%),
+   linear-gradient(180deg,rgba(117,157,204,.19),rgba(110,157,212,.30) 48%,rgba(131,178,230,.24));
+  --kn-glass-shadow:inset 0 1px 1px rgba(255,255,255,.74),inset 0 -1px 2px rgba(224,245,255,.64),inset 1px 0 2px rgba(233,248,255,.52),inset -1px 0 2px rgba(233,248,255,.52),0 6px 7px rgba(70,96,133,.22),0 13px 16px rgba(92,112,142,.17)
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{
+  background:var(--kn-glass-blue)!important;box-shadow:var(--kn-glass-shadow)!important;
+  backdrop-filter:blur(2px) saturate(165%) contrast(105%)!important;-webkit-backdrop-filter:blur(2px) saturate(165%) contrast(105%)!important;
+  border:0!important
+ }
+ html.glass-preview #mainContent#mainContent#mainContent :is(button,.agreement-files a):not(.mobile-service-list button):not(.leaflet-control button){background:var(--kn-glass-blue)!important;box-shadow:var(--kn-glass-shadow)!important}
+}
