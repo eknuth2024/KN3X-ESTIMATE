@@ -166,3 +166,27 @@
   box-shadow:inset 0 3px 7px #3d618359,inset 0 -1px 2px #f1fbffb3,0 3px 5px #61779240!important;filter:brightness(1.04)
  }
 }
+
+/* Single glass surface: no nested rim or secondary reflective panel. */
+@media screen{
+ html.glass-preview{
+  --kn-glass-blue:linear-gradient(180deg,#b6cce5 0%,#9ab6d9 48%,#91aed3 78%,#a8c2e2 100%);
+  --kn-glass-shadow:inset 0 1px 2px rgba(255,255,255,.64),inset 0 -2px 4px rgba(71,103,146,.24),0 6px 7px rgba(76,96,126,.26),0 12px 18px rgba(89,105,131,.18)
+ }
+ html.glass-preview #mainContent#mainContent#mainContent :is(button,.agreement-files a):not(.mobile-service-list button):not(.leaflet-control button),
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{
+  border:0!important;background:var(--kn-glass-blue)!important;box-shadow:var(--kn-glass-shadow)!important;outline-offset:3px
+ }
+ html.glass-preview #mainContent#mainContent#mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button::after{display:none!important;content:none!important;box-shadow:none!important;background:none!important}
+ html.glass-preview #topHeader #langBtn{border:0!important;background:var(--kn-glass-blue)!important;box-shadow:var(--kn-glass-shadow)!important}
+ html.glass-preview #mainContent#mainContent#mainContent :is(h1,h2,h3,h4,h5,h6,p,label,legend,th,td,li,small,strong,span):not(.estimate-company-banner *):not(.leaflet-pane *){color:#293b52!important}
+ html.glass-preview #mainContent#mainContent#mainContent :is(.text-red-500,.estimate-field-error,[role="alert"]){color:#b32935!important}
+ html.glass-preview #mainContent#mainContent#mainContent #estimateServiceModeHint{color:#45566b!important}
+ html.glass-preview #sidebar #menuVendors{background:rgba(191,203,219,.38)!important}
+ html.glass-preview #sidebar #menuVendors :is(button,span){color:#263b56!important}
+ html.glass-preview #estimate-team-panel,
+ html.glass-preview #estimate-team-panel :is(h2,button,span){color:#263b56!important}
+ html.glass-preview #estimate-team-panel button{background:rgba(177,201,230,.35)!important;border:0!important;box-shadow:none!important}
+ html.glass-preview #estimate-team-panel button:hover{background:rgba(156,185,221,.5)!important}
+ html.glass-preview dialog :is(button,span,label,p,h2,h3){color:#263b56!important}
+}
