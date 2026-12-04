@@ -1647,7 +1647,18 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
  #mainContent {scroll-padding-top:76px}
 }
 </style>
-<style>@media screen{#estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding:8px 16px 14px}#estimateContainer>.estimate-fixed-heading #estimateTopActions{margin-bottom:8px}#estimateContainer>.estimate-fixed-heading #savedLocalEstimates{margin-bottom:0} }@media print{.estimate-heading-actions{display:none!important}}</style></head>
+<style>@media screen{#estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding:8px 16px 14px}#estimateContainer>.estimate-fixed-heading #estimateTopActions{margin-bottom:8px}#estimateContainer>.estimate-fixed-heading #savedLocalEstimates{margin-bottom:0} }@media print{.estimate-heading-actions{display:none!important}}</style><style>
+@media screen {
+ #mainContent #estimateContainer > .estimate-fixed-heading {border-bottom:0!important}
+ #mainContent #estimateContainer > .estimate-fixed-heading #estimateTopActions {
+  margin:0 0 8px!important; padding:0!important; border:0!important; box-shadow:none!important;
+ }
+ #mainContent #estimateContainer > .estimate-fixed-heading #estimateActionToolbar {
+  padding-top:0!important; margin-top:0!important; border-top:0!important;
+ }
+ #mainContent #estimateContainer > .estimate-fixed-heading > .estimate-heading-actions {padding-bottom:10px}
+}
+</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
