@@ -1700,6 +1700,16 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
  #estimateContainer #estimateTermsClauses p {text-align:justify!important}
  #estimateContainer #estimateTermsPage [data-i18n="tc_main_title"] {font-size:12pt!important;margin:0 0 12px!important}
 }
+</style><style>
+.saved-estimate-menu{position:relative;margin-bottom:0;color:#30291b}
+.saved-estimate-menu summary{cursor:pointer;list-style:none;background:#f5e5bb;border-radius:24px;padding:10px 16px;font-size:14px}
+.saved-estimate-menu summary::after{content:"⌄";float:right}
+.saved-estimate-options{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:100;max-height:45dvh;overflow:auto;background:#f5e5bb;border:1px solid #cbbd97;border-radius:14px;box-shadow:0 8px 20px #0003}
+.saved-estimate-option{display:flex;border-bottom:1px solid #d7c9a5}
+html.glass-preview #mainContent .saved-estimate-option button{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#30291b!important;padding:12px!important;text-align:left;font-size:14px!important}
+html.glass-preview #mainContent .saved-estimate-option button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+html.glass-preview #mainContent .saved-estimate-option button:last-child{flex:0 0 44px;color:#b42323!important;font-size:26px!important;text-align:center}
+html.glass-preview #mainContent .saved-estimate-option button::after{display:none!important}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -3456,7 +3466,7 @@ function validEstimateForFinalizing() {
                 const empty = document.createElement('option'); empty.value = '';
                 empty.textContent = estimateMessage('Open a finalized estimate','Abrir presupuesto finalizado');
                 selector.appendChild(empty);
-                [...store.estimates].sort((a,b) => b.number-a.number).forEach(record => {
+                [...store.estimates].filter(record => !record.hiddenFromPicker).sort((a,b) => b.number-a.number).forEach(record => {
                     const option = document.createElement('option'); option.value = record.id;
                     option.textContent = formatEstimateNumber(record.number) + ' — ' + record.document.clientName;
                     selector.appendChild(option);
@@ -5299,6 +5309,42 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  }
  syncPhotoLabel();
  new MutationObserver(syncPhotoLabel).observe(button.parentElement.querySelector('[data-i18n="add_photo"]'),{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<script>
+(()=>{
+ const select=document.getElementById('savedLocalEstimates');
+ const menu=document.createElement('details');menu.className='saved-estimate-menu no-print';
+ const summary=document.createElement('summary');
+ const list=document.createElement('div');list.className='saved-estimate-options';
+ menu.append(summary,list);select.after(menu);select.hidden=true;select.style.setProperty('display','none','important');
+ function render(){
+  summary.textContent=select.options[0]?.textContent||'Open a finalized estimate';
+  list.replaceChildren();
+  for(const option of Array.from(select.options).slice(1)){
+   const row=document.createElement('div');row.className='saved-estimate-option';
+   const open=document.createElement('button');open.type='button';open.textContent=option.textContent;
+   open.onclick=()=>{select.value=option.value;menu.open=false;openFinalizedLocalEstimate();};
+   const remove=document.createElement('button');remove.type='button';remove.textContent='×';
+   remove.setAttribute('aria-label',estimateMessage('Remove ','Quitar ')+option.textContent);
+   remove.onclick=async()=>{
+    if(!confirm(estimateMessage('Remove this estimate from the list? Its number and invoice records will be preserved.','¿Quitar este presupuesto del listado? Se conservarán su número y los registros de factura.')))return;
+    remove.disabled=true;
+    try{
+     await estimateDocumentStorage.update(store=>{
+      const record=store.estimates.find(record=>record.id===option.value);
+      if(record)record.hiddenFromPicker=true;
+      return store;
+     });
+     estimateStorageChannel?.postMessage('updated');refreshEstimateControls();
+    }catch{alert(estimateMessage('Unable to remove estimate.','No se pudo quitar el presupuesto.'));remove.disabled=false;}
+   };
+   row.append(open,remove);list.append(row);
+  }
+ }
+ new MutationObserver(render).observe(select,{childList:true,subtree:true,characterData:true});
+ document.addEventListener('click',event=>{if(!menu.contains(event.target))menu.open=false;});
+ render();
 })();
 </script>
 </body>
