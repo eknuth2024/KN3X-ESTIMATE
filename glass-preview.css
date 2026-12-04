@@ -729,7 +729,7 @@
  @media screen {
   html.glass-preview #mainContent #addEstimatePhotoButton::after {
    background:
-    radial-gradient(ellipse at 32% 16%,rgba(255,255,255,.78) 0%,rgba(255,239,212,.32) 13%,transparent 36%),
+    
     radial-gradient(circle at 48% 46%,rgba(255,153,53,.52) 28%,rgba(255,120,20,.78) 65%,rgba(255,209,151,.72) 84%,rgba(211,90,18,.78) 100%)!important;
    box-shadow:inset 2px 3px 5px rgba(255,241,216,.75),inset -3px -4px 7px rgba(155,66,14,.32),inset 0 -2px 3px rgba(255,219,169,.65)!important;
    border-radius:50%!important;
