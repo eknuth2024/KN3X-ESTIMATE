@@ -4438,7 +4438,7 @@ function validEstimateForFinalizing() {
 </div></dialog>
 
 <div id="estimate-team-panel" class="estimate-team-panel no-print" role="region" aria-labelledby="estimate-team-title" hidden>
-<h2 id="estimate-team-title">Administration</h2><h3 class="admin-menu-heading" data-admin-heading="accounting">Accounting</h3><button type="button" data-dock-view="cashflow" data-team-item="cashflow" data-cashflow-nav>Money in & out</button>
+<h2 id="estimate-team-title">Admin</h2><h3 class="admin-menu-heading" data-admin-heading="accounting">Accounting</h3><button type="button" data-dock-view="cashflow" data-team-item="cashflow" data-cashflow-nav>Money in & out</button>
 <h3 class="admin-menu-heading" data-admin-heading="team">Team</h3><button type="button" data-dock-view="contract" data-team-item="contract">Subcontractor Doc</button>
 <button type="button" data-dock-view="ledger" data-team-item="ledger">1099 Ledger</button>
 </div>
@@ -4484,19 +4484,19 @@ function validEstimateForFinalizing() {
     function translateDock() {
         const es = document.documentElement.lang === 'es';
         document.querySelectorAll('[data-cashflow-nav]').forEach(label=>label.textContent=es?'Movimientos':'Transactions');
-        const labels = es ? { estimate:'Presupuesto',invoice:'Factura',directory:'Clientes',team:'Administración',radar:'Radar',materials:'Materiales',user:'Usuario' } : { estimate:'Estimate',invoice:'Invoice',directory:'Customer',team:'Administration',radar:'Radar',materials:'Materials',user:'User' };
-        const desktopLabels = es ? {estimate:'Presupuesto',invoice:'Factura',customerLedger:'Clientes',team:'Administración',radar:'Radar',materials:'MATERIALES'} : {estimate:'Estimate',invoice:'Invoice',customerLedger:'Customer',team:'Administration',radar:'Radar',materials:'MATERIALS'};
+        const labels = es ? { estimate:'Presupuesto',invoice:'Factura',directory:'Clientes',team:'Admin',radar:'Radar',materials:'Materiales',user:'Usuario' } : { estimate:'Estimate',invoice:'Invoice',directory:'Customer',team:'Admin',radar:'Radar',materials:'Materials',user:'User' };
+        const desktopLabels = es ? {estimate:'Presupuesto',invoice:'Factura',customerLedger:'Clientes',team:'Admin',radar:'Radar',materials:'MATERIALES'} : {estimate:'Estimate',invoice:'Invoice',customerLedger:'Customer',team:'Admin',radar:'Radar',materials:'MATERIALS'};
         document.querySelectorAll('[data-sidebar-label]').forEach(label => {label.textContent=desktopLabels[label.dataset.sidebarLabel];});
         document.getElementById('workspace-account-link').textContent = es ? 'Usuario' : 'User';
 
         document.querySelectorAll('[data-dock-label]').forEach(label => { label.textContent = labels[label.dataset.dockLabel]; });
-        document.getElementById('estimate-team-title').textContent = es ? 'Administración' : 'Administration';
+        document.getElementById('estimate-team-title').textContent = 'Admin';
         document.querySelectorAll('[data-admin-heading]').forEach(label=>label.textContent=label.dataset.adminHeading==='accounting'?(es?'Contabilidad':'Accounting'):(es?'Equipo':'Team'));
         panel.querySelector('[data-team-item="contract"]').textContent = es ? 'Contrato de subcontratista' : 'Subcontractor Doc';
         panel.querySelector('[data-team-item="ledger"]').textContent = es ? 'Libro 1099' : '1099 Ledger';
         dock.querySelector('[data-dock-view="estimate"]').setAttribute('aria-label',es ? 'Herramienta de presupuestos' : 'Estimate Tool');
         dock.querySelector('[data-dock-view="customerLedger"]').setAttribute('aria-label',es ? 'Directorio de clientes' : 'Customer Directory');
-        teamToggle.setAttribute('aria-label',es ? 'Administración' : 'Administration');
+        teamToggle.setAttribute('aria-label','Admin');
     }
     new MutationObserver(translateDock).observe(document.documentElement,{ attributes:true,attributeFilter:['lang'] });
     translateDock();
