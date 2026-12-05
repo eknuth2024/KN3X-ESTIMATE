@@ -772,3 +772,20 @@
   html.glass-preview #customerBackToEstimate::after {display:none!important;content:none!important}
  }
 }
+
+@layer estimateComponentAccents {
+ @media screen {
+  html.glass-preview #mainContent [data-customer-form-actions] {
+   display:flex!important;flex-direction:row!important;align-items:center!important;
+   justify-content:flex-end!important;gap:12px!important;flex-wrap:wrap!important;
+  }
+  html.glass-preview #mainContent #btnSaveCust {
+   font-size:17px!important;line-height:1.25!important;
+   min-height:52px!important;padding:14px 24px!important;
+   width:auto!important;flex:1 1 auto!important;border-radius:26px!important;
+  }
+  html.glass-preview #mainContent #customerBackToEstimate {
+   align-self:center!important;order:3!important;margin-left:auto!important;
+  }
+ }
+}
