@@ -5493,6 +5493,43 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  render();
 })();
 </script>
+<script>
+(()=>{
+ const viewport=window.visualViewport;
+ if(!viewport)return;
+ const root=document.documentElement,mobile=matchMedia('(max-width:1023px)');
+ let baseline=viewport.height,width=innerWidth,frame=0;
+ function update(){
+  frame=0;
+  if(Math.abs(viewport.scale-1)>.05)return;
+  if(Math.abs(innerWidth-width)>60){width=innerWidth;baseline=viewport.height;}
+  baseline=Math.max(baseline,viewport.height);
+  const active=document.activeElement;
+  const editing=active?.matches('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),textarea,[contenteditable="true"]');
+  const open=mobile.matches&&baseline-viewport.height>120&&
+   (editing||root.classList.contains('workspace-keyboard-open'));
+  root.classList.toggle('workspace-keyboard-open',!!open);
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+ viewport.addEventListener('resize',schedule,{passive:true});
+ document.addEventListener('focusin',schedule);
+ document.addEventListener('focusout',schedule);
+ window.addEventListener('orientationchange',()=>{width=innerWidth;baseline=viewport.height;schedule();});
+ mobile.addEventListener('change',schedule);
+ update();
+})();
+</script>
+<style>
+@media screen and (max-width:1023px) and (prefers-reduced-motion:no-preference){
+ html.kn3x-workspace-shell .estimate-mobile-dock{
+  transition:opacity .22s ease,transform .24s ease,visibility 0s!important;
+ }
+ html.kn3x-workspace-shell.workspace-keyboard-open .estimate-mobile-dock{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transition:opacity .18s ease,transform .2s ease,visibility 0s .2s!important;
+ }
+}
+</style>
 </body>
 </html>
 
