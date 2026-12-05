@@ -2072,7 +2072,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                             </div>
                             <div class="mt-4 flex flex-col sm:flex-row justify-end gap-2">
                                 <button onclick="cancelarEdicionCliente()" id="btnCancelEditCust" class="hidden bg-slate-400 hover:bg-slate-500 text-white font-bold py-2 px-6 rounded shadow-sm text-[11px] md:text-sm transition w-full sm:w-auto">Cancel</button>
-                                <button onclick="guardarCliente()" id="btnSaveCust" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-6 rounded shadow-sm text-[11px] md:text-sm transition w-full sm:w-auto">+ Save Customer</button>
+                                <button onclick="guardarCliente()" id="btnSaveCust" class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-6 rounded shadow-sm text-[11px] md:text-sm transition w-full sm:w-auto">+ Save Customer</button><button type="button" id="customerBackToEstimate" onclick="cambiarSeccion('estimate')" class="font-bold py-2 px-6 rounded-full text-sm w-full sm:w-auto" data-i18n="back_to_estimate">← Back to Estimate</button>
                             </div>
                         </div>
                         <div class="overflow-x-auto border border-gray-200 rounded-lg">
@@ -2422,7 +2422,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                 service: "Service / Material", unit: "Unit", qty: "Qty", price: "Unit Price", total: "Total",
                 add_item: "+ Add Service", subtotal: "Subtotal:", tax: "Tax (8.25%):", total_usd: "Total USD:",
                 generate_pdf: "Generate PDF", select: "Select a service...", notes: "+ Add notes (optional)",
-                photos_title: "Site Conditions & Notes (Appendix)", add_photo: "Add Photo",
+                photos_title: "Site Conditions & Notes (Appendix)", add_photo: "Add Photo", back_to_estimate: "← Back to Estimate",
                 photo_title: "Enter title (e.g., Master Bedroom Wall)", photo_desc: "Describe the damage, repair needed, or current state...",
                 info_title: "Estimate Validity", validity_label: "Estimate Validity", 
                 select_plan: "Select Payment Plan (Hidden in PDF)", payment_schedule: "Payment Schedule",
@@ -2448,7 +2448,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                 service: "Servicio / Material", unit: "Unidad", qty: "Cant.", price: "Precio Unitario", total: "Total",
                 add_item: "+ Añadir Servicio", subtotal: "Subtotal:", tax: "Impuesto (8.25%):", total_usd: "Total USD:",
                 generate_pdf: "Generar PDF", select: "Seleccione un servicio...", notes: "+ Agregar notas (opcional)",
-                photos_title: "Condiciones del Sitio y Notas (Anexo)", add_photo: "Añadir Foto",
+                photos_title: "Condiciones del Sitio y Notas (Anexo)", add_photo: "Añadir Foto", back_to_estimate: "← Volver a Estimate",
                 photo_title: "Escriba un título (ej. Pared Cuarto Principal)", photo_desc: "Describa el daño, reparación necesaria o estado actual...",
                 info_title: "Validez del presupuesto", validity_label: "Validez del Presupuesto", 
                 select_plan: "Elegir Plan de Pago (Oculto en PDF)", payment_schedule: "Cronograma de Pagos",
