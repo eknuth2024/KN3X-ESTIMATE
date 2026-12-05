@@ -4553,37 +4553,6 @@ function validEstimateForFinalizing() {
         root.style.setProperty('--workspace-viewport-top', top + 'px');
         root.style.setProperty('--workspace-keyboard-inset', Math.max(0,window.innerHeight - height - top) + 'px');
     }
-    let fieldVisibilityTimer;
-    function settleFocusedField() {
-        clearTimeout(fieldVisibilityTimer);
-        fieldVisibilityTimer = setTimeout(() => {
-            if (!mobile.matches || !root.classList.contains('workspace-keyboard-open')) return;
-            const field = document.activeElement;
-            const main = document.getElementById('mainContent');
-            if (!field?.matches('input,textarea,select') || !main?.contains(field)) return;
-            const bounds = field.getBoundingClientRect();
-            const mainBounds = main.getBoundingClientRect();
-            const top = viewport ? viewport.offsetTop : 0;
-            const height = viewport ? viewport.height : window.innerHeight;
-            const headerBottom = document.getElementById('topHeader')?.getBoundingClientRect().bottom || 0;
-            const heading=field.closest('#estimateContainer')?.querySelector(':scope > .estimate-fixed-heading');
-            const headingBottom=heading ? heading.getBoundingClientRect().bottom : 0;
-            const visibleTop = Math.max(top,mainBounds.top,headerBottom,headingBottom) + 12;
-            const visibleBottom = Math.min(top + height,mainBounds.bottom) - 20;
-            let delta = 0;
-            if (visibleBottom-visibleTop < bounds.height) {
-                delta=bounds.top-visibleTop;
-            } else if (bounds.top < visibleTop) {
-                delta=bounds.top-visibleTop;
-            } else if (bounds.bottom > visibleBottom) {
-                delta=bounds.bottom-visibleBottom;
-            }
-            if (Math.abs(delta) > 2) main.scrollBy({top:delta,behavior:'smooth'});
-        },280);
-    }
-    document.addEventListener('focusin',settleFocusedField);
-    viewport?.addEventListener('resize',settleFocusedField,{passive:true});
-
     function scheduleViewport() {
         if (!pendingFrame) pendingFrame = requestAnimationFrame(syncViewport);
     }
