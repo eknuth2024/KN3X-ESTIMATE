@@ -1664,7 +1664,7 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
 @media screen and (max-width:1023px) {
  /* Anchor the workspace in document coordinates even when Safari pans to the caret. */
  html.kn3x-workspace-shell body:has(#mainContent > #estimateContainer:not(.hidden)) {
-  position:fixed;top:0;overflow:clip;
+  position:fixed;top:var(--ios-keyboard-pan,0px);overflow:clip;
  }
  #mainWrapper:has(#mainContent > #estimateContainer:not(.hidden)) {overflow:clip}
  html.kn3x-workspace-shell #mainContent:has(> #estimateContainer:not(.hidden)) {
@@ -4542,6 +4542,31 @@ function validEstimateForFinalizing() {
     const root = document.documentElement;
     ['--workspace-viewport-height','--estimate-page-top','--workspace-keyboard-inset'].forEach(key=>root.style.removeProperty(key));
     root.classList.remove('workspace-keyboard-open');
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const mobile = matchMedia('(max-width:1023px)');
+    const estimate = document.getElementById('estimateContainer');
+    let frame = 0;
+    function keepWorkspaceVisible() {
+        frame = 0;
+        const enabled = mobile.matches && !estimate.classList.contains('hidden') &&
+            Math.abs(viewport.scale - 1) < .05;
+        // Safari pans the visual viewport even when the document is locked.
+        // Move the fixed workspace by exactly that pan, without scrolling the form.
+        document.body.style.setProperty('--ios-keyboard-pan', enabled ? Math.max(0,viewport.offsetTop) + 'px' : '0px');
+    }
+    function schedule() {
+        if (!frame) frame = requestAnimationFrame(keepWorkspaceVisible);
+    }
+    viewport.addEventListener('scroll',schedule,{passive:true});
+    viewport.addEventListener('resize',schedule,{passive:true});
+    document.addEventListener('focusin',schedule);
+    document.addEventListener('focusout',schedule);
+    window.addEventListener('kn3x:viewchange',schedule);
+    mobile.addEventListener('change',schedule);
+    keepWorkspaceVisible();
 })();
 
 </script>
