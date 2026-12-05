@@ -789,3 +789,10 @@
   }
  }
 }
+
+@layer estimateComponentAccents {
+ @media screen {
+  html.glass-preview #mainContent .customer-directory-return {display:flex;justify-content:flex-start;clear:both;padding:0 0 20px}
+  html.glass-preview #mainContent .customer-directory-return #customerBackToEstimate {margin-left:0!important;margin-right:auto!important;align-self:flex-start!important}
+ }
+}
