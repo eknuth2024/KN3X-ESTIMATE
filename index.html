@@ -399,7 +399,7 @@
             }
             .kn3x-workspace-shell body {
                 position:fixed; left:0; right:0; bottom:auto;
-                top:var(--workspace-viewport-top,0px);
+                top:0;
                 width:100%; height:var(--workspace-viewport-height,100dvh);
                 min-height:0; margin:0; overflow:hidden; overscroll-behavior:none;
             }
@@ -883,7 +883,8 @@
  }
 }
 @media screen and (min-width:1024px) {
- html.kn3x-workspace-shell body,html.kn3x-workspace-shell #mainWrapper {height:100dvh;}
+ html.kn3x-workspace-shell body {height:var(--workspace-viewport-height,100dvh);top:0;}
+ html.kn3x-workspace-shell #mainWrapper {height:100%;}
 }
 @media screen and (min-width:1024px) and (pointer:coarse) {
  html.kn3x-workspace-shell #mainContent::after {
@@ -4550,7 +4551,7 @@ function validEstimateForFinalizing() {
             document.getElementById('estimate-team-toggle')?.setAttribute('aria-expanded','false');
         }
         root.style.setProperty('--workspace-viewport-height', height + 'px');
-        root.style.setProperty('--workspace-viewport-top', top + 'px');
+        root.style.setProperty('--workspace-viewport-top', '0px');
         root.style.setProperty('--workspace-keyboard-inset', Math.max(0,window.innerHeight - height - top) + 'px');
     }
     function scheduleViewport() {
@@ -4562,7 +4563,7 @@ function validEstimateForFinalizing() {
     document.addEventListener('focusout',scheduleViewport);
     if (viewport) {
         viewport.addEventListener('resize',scheduleViewport,{ passive:true });
-        viewport.addEventListener('scroll',scheduleViewport,{ passive:true });
+
     }
     window.addEventListener('pageshow',event => {
         if (mobile.matches) {
