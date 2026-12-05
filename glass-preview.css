@@ -663,28 +663,28 @@
     font-size:13px!important; line-height:1.15!important; min-height:36px;
    }
   }
-  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,.mobile-add-room) {
+  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,#btnSaveCust,.mobile-add-room) {
    position:relative; isolation:isolate; overflow:visible!important;
    background:transparent!important; border:0!important; box-shadow:none!important;
    color:#321900!important; text-shadow:none!important;
   }
-  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,.mobile-add-room)::before,
-  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,.mobile-add-room)::after {
+  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,#btnSaveCust,.mobile-add-room)::before,
+  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,#btnSaveCust,.mobile-add-room)::after {
    content:""!important; display:block!important; position:absolute!important;
    inset:0!important; width:auto!important; height:auto!important;
    border-radius:inherit!important; pointer-events:none;
   }
-  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,.mobile-add-room)::before {
+  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,#btnSaveCust,.mobile-add-room)::before {
    z-index:-2; background:rgba(104,62,36,.44); transform:translate(-1px,6px); filter:blur(3px);
    box-shadow:0 5px 9px rgba(80,59,43,.28);
   }
-  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,.mobile-add-room)::after {
+  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,#btnSaveCust,.mobile-add-room)::after {
    z-index:-1!important; opacity:1!important;
    background:linear-gradient(180deg,rgba(255,194,126,.77),rgba(255,117,18,.90) 21%,rgba(255,136,37,.84) 60%,rgba(255,151,48,.86) 84%,rgba(255,198,131,.88) 93%,rgba(226,105,25,.83))!important;
    box-shadow:inset 0 1.5px 1.5px rgba(255,245,229,.78),inset 2px 0 4px rgba(255,217,171,.38),inset -2px 0 4px rgba(148,77,27,.25),inset 0 -3px 3px rgba(255,222,182,.45)!important;
    backdrop-filter:blur(1px); -webkit-backdrop-filter:blur(1px);
   }
-  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,.mobile-add-room):active::before {
+  html.glass-preview :is(#addServiceButton,#addEstimateGroupButton,#addEstimatePhotoButton,#btnSaveCust,.mobile-add-room):active::before {
    transform:translateY(3px); filter:blur(2px);
   }
  }
@@ -757,5 +757,18 @@
    box-shadow:inset 1px 2px 4px #ffb4b488,inset -2px -3px 5px #770c2355,0 7px 12px #75303055!important;
   }
   html.glass-preview #mainContent #clearEstimateContentButton::after{display:none!important;content:none!important}
+ }
+}
+
+@layer estimateComponentAccents {
+ @media screen {
+  html.glass-preview #mainContent #customerBackToEstimate {
+   width:auto!important;max-width:max-content!important;min-width:0!important;
+   align-self:flex-end!important;flex:none!important;padding:9px 14px!important;
+   background:#36383d!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+   font-size:13px!important;line-height:1.2!important;border:0!important;
+   box-shadow:0 3px 6px rgba(0,0,0,.18)!important;
+  }
+  html.glass-preview #customerBackToEstimate::after {display:none!important;content:none!important}
  }
 }
