@@ -5337,7 +5337,7 @@ function renderPayments(r){
  });
 }
 
-function renderCashflow(){
+function renderCashflow(){ document.getElementById('topBarTitle').textContent=t('MONEY IN & OUT','ENTRADAS Y SALIDAS');
  const container=document.getElementById('cashflowContainer');
  container.innerHTML='<section class="accounting-panel"></section>';
  renderAccounting(container.firstElementChild);
