@@ -1730,7 +1730,9 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 @media screen {
  html.glass-preview .estimate-mobile-dock [data-dock-label="team"]{font-size:clamp(8px,14cqi,10px)!important;letter-spacing:-.2px}
 }
-</style></head>
+</style><style>@media screen{
+#mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{grid-template-columns:repeat(3,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr))!important}
+}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -1805,7 +1807,8 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                                 </div><div id="estimateActionToolbar" class="no-print">
                                     <div class="estimate-file-actions mb-4" role="group" aria-label="Files / Archivos">
                                       <div class="flex flex-col md:flex-row justify-center gap-3">
-                                        <button type="button" id="openLocalEstimateFileButton" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open file</button>
+                                        <button type="button" id="estimateCustomerButton" onclick="cambiarSeccion('customerLedger')" aria-label="Customer" title="Customer"><span>Customer</span></button>
+<button type="button" id="openLocalEstimateFileButton" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open file</button>
                                         <button type="button" id="saveLocalEstimateFile" onclick="saveLocalEstimateFile()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="save_local_file">Save on this device</button>
                                       </div>
                                       
@@ -1818,7 +1821,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                                         <svg class="w-4 md:w-5 h-4 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                                         Generate PDF
                                     </button>
-                                    <button type="button" id="estimateCustomerButton" onclick="cambiarSeccion('customerLedger')" aria-label="Customer" title="Customer"><span>Customer</span></button>
+                                    
                                     </div>
                                     <span class="estimate-action-divider" aria-hidden="true"></span>
                                     <div class="plan-material-actions flex flex-col md:flex-row justify-end gap-3 mt-3 pt-4 border-t border-slate-500 no-print" role="group" aria-label="Materials and plans / Materiales y planos">
