@@ -1759,6 +1759,19 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
   background:#eef0f2!important;z-index:25;
  }
 }
+</style><style>
+@media screen {
+ html #mainWrapper,html #mainContent,html #mainContent #estimateContainer:not(.pdf-export){
+  transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  perspective:none!important;contain:none!important;will-change:auto!important;
+ }
+ html #mainContent #estimateContainer:not(.pdf-export){padding-top:var(--fixed-estimate-height,0px)!important}
+ html #mainContent #estimateContainer:not(.pdf-export) > .estimate-fixed-heading {
+  position:fixed!important;top:var(--fixed-estimate-top,64px)!important;
+  left:var(--fixed-estimate-left,0px)!important;width:var(--fixed-estimate-width,100%)!important;
+  margin:0!important;z-index:35!important;background:#eef0f2!important;box-sizing:border-box;
+ }
+}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -4567,8 +4580,6 @@ function validEstimateForFinalizing() {
             if (teamPanel) teamPanel.hidden = true;
             document.getElementById('estimate-team-toggle')?.setAttribute('aria-expanded','false');
         }
-        const mainTop=document.getElementById('mainContent')?.getBoundingClientRect().top || 0;
-        root.style.setProperty('--keyboard-command-top',keyboardOpen ? Math.max(0,top-mainTop)+'px' : '0px');
         root.style.setProperty('--workspace-viewport-height', (keyboardOpen ? baselineHeight : height) + 'px');
         root.style.setProperty('--workspace-viewport-top', '0px');
         root.style.setProperty('--workspace-keyboard-inset', Math.max(0,baselineHeight - height) + 'px');
@@ -5513,6 +5524,32 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(render).observe(select,{childList:true,subtree:true,characterData:true});
  document.addEventListener('click',event=>{if(!menu.contains(event.target))menu.open=false;});
  render();
+})();
+</script>
+<script>
+(()=>{
+ const estimate=document.getElementById('estimateContainer');
+ const heading=estimate.querySelector(':scope > .estimate-fixed-heading');
+ const header=document.getElementById('topHeader');
+ let queued=false;
+ function measure(){
+  queued=false;
+  if(estimate.classList.contains('hidden'))return;
+  const bounds=estimate.getBoundingClientRect();
+  if(!bounds.width)return;
+  const top=header.offsetHeight;
+  estimate.style.setProperty('--fixed-estimate-top',top+'px');
+  estimate.style.setProperty('--fixed-estimate-left',bounds.left+'px');
+  estimate.style.setProperty('--fixed-estimate-width',bounds.width+'px');
+  estimate.style.setProperty('--fixed-estimate-height',heading.offsetHeight+'px');
+ }
+ function schedule(){if(!queued){queued=true;requestAnimationFrame(measure);}}
+ const observer=new ResizeObserver(schedule);
+ observer.observe(heading);observer.observe(header);observer.observe(estimate);
+ window.addEventListener('resize',schedule,{passive:true});
+ window.addEventListener('kn3x:viewchange',schedule);
+ window.addEventListener('pageshow',schedule);
+ schedule();
 })();
 </script>
 </body>
