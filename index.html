@@ -1732,7 +1732,16 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 }
 </style><style>@media screen{
 #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{grid-template-columns:repeat(3,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr))!important}
-}</style></head>
+}</style><style>
+@media screen{
+ html.glass-preview #estimate-team-panel .admin-account-title,
+ html.glass-preview #menuVendors .admin-account-title{
+  background:#000!important;color:#fff!important;border-radius:12px;padding:12px 14px;
+  font-size:15px!important;font-weight:800;margin:0 0 12px;line-height:1.3;text-align:center;
+ }
+ #menuVendors .admin-account-title{margin:8px 12px 12px!important}
+}
+</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -1750,7 +1759,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 <button type="button" id="desktop-team-toggle" onclick="toggleMenu('menuVendors','iconVendors');this.setAttribute('aria-expanded',String(document.getElementById('menuVendors').classList.contains('open')))" aria-expanded="false" aria-controls="menuVendors" class="desktop-nav-item w-full flex items-center justify-between px-6 py-3 text-left hover:bg-slate-800 transition">
 <span class="flex items-center gap-3"><svg class="desktop-menu-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 4 5v2"/></svg><span data-sidebar-label="team" class="font-bold text-sm uppercase tracking-wider">Team</span></span>
 <svg id="iconVendors" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button>
-<div id="menuVendors" class="submenu bg-slate-950"><h3 class="admin-menu-heading" data-admin-heading="accounting">Accounting</h3><button onclick="cambiarSeccion('cashflow')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm" data-cashflow-nav>Money in & out</button>
+<div id="menuVendors" class="submenu bg-slate-950"><h2 class="admin-account-title" data-admin-account-title>Management Account</h2><h3 class="admin-menu-heading" data-admin-heading="accounting">Accounting</h3><button onclick="cambiarSeccion('cashflow')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm" data-cashflow-nav>Money in & out</button>
 <h3 class="admin-menu-heading" data-admin-heading="team">Team</h3><button onclick="cambiarSeccion('contract')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm hover:text-orange-400 transition"><span data-i18n="btn_contract">Subcontractor Doc</span></button>
 <button onclick="cambiarSeccion('ledger')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm hover:text-orange-400 transition"><span data-i18n="btn_ledger">1099 Ledger</span></button>
 </div>
@@ -4441,7 +4450,7 @@ function validEstimateForFinalizing() {
 </div></dialog>
 
 <div id="estimate-team-panel" class="estimate-team-panel no-print" role="region" aria-labelledby="estimate-team-title" hidden>
-<h2 id="estimate-team-title">Admin</h2><h3 class="admin-menu-heading" data-admin-heading="accounting">Accounting</h3><button type="button" data-dock-view="cashflow" data-team-item="cashflow" data-cashflow-nav>Money in & out</button>
+<h2 id="estimate-team-title" class="admin-account-title">Management Account</h2><h3 class="admin-menu-heading" data-admin-heading="accounting">Accounting</h3><button type="button" data-dock-view="cashflow" data-team-item="cashflow" data-cashflow-nav>Money in & out</button>
 <h3 class="admin-menu-heading" data-admin-heading="team">Team</h3><button type="button" data-dock-view="contract" data-team-item="contract">Subcontractor Doc</button>
 <button type="button" data-dock-view="ledger" data-team-item="ledger">1099 Ledger</button>
 </div>
@@ -4493,7 +4502,8 @@ function validEstimateForFinalizing() {
         document.getElementById('workspace-account-link').textContent = es ? 'Usuario' : 'User';
 
         document.querySelectorAll('[data-dock-label]').forEach(label => { label.textContent = labels[label.dataset.dockLabel]; });
-        document.getElementById('estimate-team-title').textContent = 'Admin';
+        document.getElementById('estimate-team-title').textContent = es ? 'Administración de cuenta' : 'Management Account';
+        document.querySelectorAll('[data-admin-account-title]').forEach(label=>label.textContent=es?'Administración de cuenta':'Management Account');
         document.querySelectorAll('[data-admin-heading]').forEach(label=>label.textContent=label.dataset.adminHeading==='accounting'?(es?'Contabilidad':'Accounting'):(es?'Equipo':'Team'));
         panel.querySelector('[data-team-item="contract"]').textContent = es ? 'Contrato de subcontratista' : 'Subcontractor Doc';
         panel.querySelector('[data-team-item="ledger"]').textContent = es ? 'Libro 1099' : '1099 Ledger';
