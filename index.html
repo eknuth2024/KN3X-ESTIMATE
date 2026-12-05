@@ -3276,9 +3276,7 @@ function estimateGroupName(row){return (row.querySelector('.estimate-group-input
         function renderEstimateGroupSummary(){
          const groups=estimateGroupedRows(document.getElementById('listaItems').children),summary=document.getElementById('estimateGroupSummary'),names=document.getElementById('estimateGroupNames');if(!summary||!names)return;
          names.replaceChildren();groups.filter(g=>g.name).forEach(g=>{const option=document.createElement('option');option.value=g.name;names.append(option);});
-         summary.replaceChildren();if(!groups.some(g=>g.name))return;
-         const title=document.createElement('h4');title.textContent=currentLang==='es'?'Subtotales por zona (antes de impuestos)':'Area subtotals (before tax)';summary.append(title);
-         groups.forEach(g=>{const item=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong');label.textContent=g.name||(currentLang==='es'?'Sin zona asignada':'Unassigned area');value.textContent='$'+g.rows.reduce((sum,row)=>sum+(Number(row.querySelector('.qty').value)||0)*(Number(row.querySelector('.price').value)||0),0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});item.append(label,value);summary.append(item);});
+         summary.replaceChildren();
         }
         function applyEstimatePdfGroups(root,source){
          const original=[...source.querySelectorAll('#listaItems > tr')],copy=[...root.querySelectorAll('#listaItems > tr')],body=root.querySelector('#listaItems');
