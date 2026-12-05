@@ -1660,12 +1660,30 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
  #mainContent #estimateContainer > .estimate-fixed-heading > .estimate-heading-actions {padding-bottom:10px}
 }
 </style><style>
+#estimateFormScroll {display:contents}
 @media screen and (max-width:1023px) {
- html.workspace-keyboard-open #estimateContainer > .estimate-fixed-heading {
-  position:sticky!important; top:0!important;
+ /* Anchor the workspace in document coordinates even when Safari pans to the caret. */
+ html.kn3x-workspace-shell body:has(#mainContent > #estimateContainer:not(.hidden)) {
+  position:absolute;top:var(--estimate-page-top,0px);overflow:clip;
  }
- html.workspace-keyboard-open #mainContent {scroll-padding-top:24px}
- #mainContent :is(input,textarea,select) {scroll-margin-block:24px}
+ #mainWrapper:has(#mainContent > #estimateContainer:not(.hidden)) {overflow:clip}
+ html.kn3x-workspace-shell #mainContent:has(> #estimateContainer:not(.hidden)) {
+  overflow:clip;padding-bottom:0;
+ }
+ html.kn3x-workspace-shell #mainContent:has(> #estimateContainer:not(.hidden))::after {display:none}
+ #mainContent > #estimateContainer:not(.hidden):not(.pdf-export) {
+  display:grid;height:100%;min-height:0;grid-template-rows:auto minmax(0,1fr);
+ }
+ #mainContent > #estimateContainer > .estimate-fixed-heading {position:relative;top:auto}
+ #mainContent #estimateFormScroll {
+  display:block;min-height:0;overflow:auto;overscroll-behavior:contain;
+  scroll-padding-block:8px;overflow-anchor:none;
+ }
+ #mainContent #estimateFormScroll::after {
+  content:"";display:block;height:calc(140px + env(safe-area-inset-bottom,0px));
+ }
+ html.workspace-keyboard-open #estimateFormScroll::after {height:8px}
+ #mainContent :is(input,textarea,select) {scroll-margin-block:8px}
 }
 </style><style>
 @media print {
@@ -1841,7 +1859,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                                       </button>
                                       <button type="button" id="uploadPlanButton" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto flex items-center justify-center gap-2"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10l4 4v14H5V3Zm10 0v5h4M12 18v-7m-3 3 3-3 3 3"/></svg><span data-plan-label="upload">Upload plan</span></button>
                                     </div>
-                                    </div></div></div><table class="w-full border-collapse">
+                                    </div></div></div><div id="estimateFormScroll"><table class="w-full border-collapse">
                     <thead class="hidden print:table-header-group">
                         <tr>
                             <td class="pb-6">
@@ -2035,7 +2053,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
             </div>
 
             <!-- ========================================== -->
@@ -3716,6 +3734,8 @@ function validEstimateForFinalizing() {
                 `;
                 doc.head.appendChild(style);
                 const root = source.cloneNode(true);
+                const formScroll = root.querySelector("#estimateFormScroll");
+                formScroll.replaceWith(...formScroll.childNodes);
                 root.classList.add("pdf-export");
                 doc.body.appendChild(root);
                 const originalFields=source.querySelectorAll('input,select,textarea');
@@ -4524,11 +4544,13 @@ function validEstimateForFinalizing() {
     let pendingFrame = 0;
     let baselineHeight = viewport ? viewport.height : window.innerHeight;
     let baselineWidth = window.innerWidth;
+    let lastField = null;
+    let lastHeight = 0;
     function syncViewport() {
         pendingFrame = 0;
         if (!mobile.matches) {
             root.classList.remove('workspace-keyboard-open');
-            ['--workspace-viewport-height','--workspace-viewport-top','--workspace-keyboard-inset'].forEach(key => root.style.removeProperty(key));
+            ['--workspace-viewport-height','--estimate-page-top','--workspace-keyboard-inset'].forEach(key => root.style.removeProperty(key));
             return;
         }
         // Preserve manual pinch zoom; compensate only the normal keyboard viewport.
@@ -4551,7 +4573,17 @@ function validEstimateForFinalizing() {
             document.getElementById('estimate-team-toggle')?.setAttribute('aria-expanded','false');
         }
         root.style.setProperty('--workspace-viewport-height', height + 'px');
-        root.style.setProperty('--workspace-viewport-top', '0px');
+        root.style.setProperty('--estimate-page-top', (viewport && (editing || keyboardOpen) ? Math.max(0,viewport.pageTop) : 0) + 'px');
+        const field = document.activeElement;
+        const form = document.getElementById('estimateFormScroll');
+        if (keyboardOpen && form.contains(field) && (field !== lastField || height !== lastHeight)) {
+            const bounds = form.getBoundingClientRect();
+            const input = field.getBoundingClientRect();
+            if (input.top < bounds.top + 8) form.scrollTop += input.top - bounds.top - 8;
+            else if (input.bottom > bounds.bottom - 8) form.scrollTop += input.bottom - bounds.bottom + 8;
+        }
+        lastField = keyboardOpen ? field : null;
+        lastHeight = height;
         root.style.setProperty('--workspace-keyboard-inset', Math.max(0,window.innerHeight - height - top) + 'px');
     }
     function scheduleViewport() {
@@ -4563,7 +4595,7 @@ function validEstimateForFinalizing() {
     document.addEventListener('focusout',scheduleViewport);
     if (viewport) {
         viewport.addEventListener('resize',scheduleViewport,{ passive:true });
-
+        viewport.addEventListener('scroll',scheduleViewport,{ passive:true });
     }
     window.addEventListener('pageshow',event => {
         if (mobile.matches) {
@@ -4921,7 +4953,9 @@ function sync(){
  });
 }
 function closeServiceMenus(){document.querySelectorAll('.mobile-service-list').forEach(x=>x.hidden=true);listRoot.querySelectorAll('.mobile-service-trigger').forEach(x=>x.setAttribute('aria-expanded','false'));}
-document.getElementById('mainContent').addEventListener('scroll',closeServiceMenus,{passive:true});
+document.getElementById('mainContent').addEventListener('scroll',event=>{
+ if(event.target.id==='mainContent'||event.target.id==='estimateFormScroll')closeServiceMenus();
+},{passive:true,capture:true});
 window.addEventListener('resize',closeServiceMenus,{passive:true});
 window.visualViewport?.addEventListener('resize',closeServiceMenus,{passive:true});
 window.visualViewport?.addEventListener('scroll',closeServiceMenus,{passive:true});
@@ -4975,16 +5009,18 @@ sync();
  dock.addEventListener('pointercancel',()=>{clear();lens.style.opacity='0';});
  dock.addEventListener('lostpointercapture',()=>{clear();lens.style.opacity='0';});
  dock.addEventListener('contextmenu',e=>{if(gesture){e.preventDefault();}});
- main.addEventListener('scroll',()=>{
+ main.addEventListener('scroll',event=>{
+  const scroller=event.target;
+  if(scroller!==main && scroller.id!=='estimateFormScroll')return;
   if(frame)return;frame=requestAnimationFrame(()=>{
-   frame=0;const current=main.scrollTop,delta=current-previous;
+   frame=0;const current=scroller.scrollTop,delta=current-previous;
    if(mobile.matches&&!gesture&&!reduced.matches){
     if(current<30||delta<-5)dock.classList.remove('dock-compact');
     else if(delta>5&&current>80)dock.classList.add('dock-compact');
    }
    previous=current;
   });
- },{passive:true});
+ },{passive:true,capture:true});
  window.addEventListener('kn3x:viewchange',()=>{clear();lens.style.opacity='0';dock.classList.remove('dock-compact');previous=main.scrollTop;});
  document.addEventListener('visibilitychange',()=>{clear();lens.style.opacity='0';});
 })();
