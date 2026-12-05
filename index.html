@@ -1741,6 +1741,17 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
  }
  #menuVendors .admin-account-title{margin:8px 12px 12px!important}
 }
+</style><style>
+@media screen and (max-width:1023px){
+ html.kn3x-workspace-shell body,html.kn3x-workspace-shell #mainWrapper {
+  height:var(--workspace-viewport-height,100svh)!important;
+ }
+ html.kn3x-workspace-shell body {top:0!important}
+ html.kn3x-workspace-shell #mainContent {overflow-anchor:none;scroll-behavior:auto}
+ html.kn3x-workspace-shell.workspace-keyboard-open #mainContent::after {
+  content:"";display:block;height:calc(var(--workspace-keyboard-inset,0px) + 24px);pointer-events:none;
+ }
+}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -4549,41 +4560,10 @@ function validEstimateForFinalizing() {
             if (teamPanel) teamPanel.hidden = true;
             document.getElementById('estimate-team-toggle')?.setAttribute('aria-expanded','false');
         }
-        root.style.setProperty('--workspace-viewport-height', height + 'px');
-        root.style.setProperty('--workspace-viewport-top', top + 'px');
-        root.style.setProperty('--workspace-keyboard-inset', Math.max(0,window.innerHeight - height - top) + 'px');
+        root.style.setProperty('--workspace-viewport-height', (keyboardOpen ? baselineHeight : height) + 'px');
+        root.style.setProperty('--workspace-viewport-top', '0px');
+        root.style.setProperty('--workspace-keyboard-inset', Math.max(0,baselineHeight - height) + 'px');
     }
-    let fieldVisibilityTimer;
-    function settleFocusedField() {
-        clearTimeout(fieldVisibilityTimer);
-        fieldVisibilityTimer = setTimeout(() => {
-            if (!mobile.matches || !root.classList.contains('workspace-keyboard-open')) return;
-            const field = document.activeElement;
-            const main = document.getElementById('mainContent');
-            if (!field?.matches('input,textarea,select') || !main?.contains(field)) return;
-            const bounds = field.getBoundingClientRect();
-            const mainBounds = main.getBoundingClientRect();
-            const top = viewport ? viewport.offsetTop : 0;
-            const height = viewport ? viewport.height : window.innerHeight;
-            const headerBottom = document.getElementById('topHeader')?.getBoundingClientRect().bottom || 0;
-            const heading=field.closest('#estimateContainer')?.querySelector(':scope > .estimate-fixed-heading');
-            const headingBottom=heading ? heading.getBoundingClientRect().bottom : 0;
-            const visibleTop = Math.max(top,mainBounds.top,headerBottom,headingBottom) + 12;
-            const visibleBottom = Math.min(top + height,mainBounds.bottom) - 20;
-            let delta = 0;
-            if (visibleBottom-visibleTop < bounds.height) {
-                delta=bounds.top-visibleTop;
-            } else if (bounds.top < visibleTop) {
-                delta=bounds.top-visibleTop;
-            } else if (bounds.bottom > visibleBottom) {
-                delta=bounds.bottom-visibleBottom;
-            }
-            if (Math.abs(delta) > 2) main.scrollBy({top:delta,behavior:'smooth'});
-        },280);
-    }
-    document.addEventListener('focusin',settleFocusedField);
-    viewport?.addEventListener('resize',settleFocusedField,{passive:true});
-
     function scheduleViewport() {
         if (!pendingFrame) pendingFrame = requestAnimationFrame(syncViewport);
     }
@@ -4593,7 +4573,7 @@ function validEstimateForFinalizing() {
     document.addEventListener('focusout',scheduleViewport);
     if (viewport) {
         viewport.addEventListener('resize',scheduleViewport,{ passive:true });
-        viewport.addEventListener('scroll',scheduleViewport,{ passive:true });
+
     }
     window.addEventListener('pageshow',event => {
         if (mobile.matches) {
