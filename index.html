@@ -1752,6 +1752,23 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
   content:"";display:block;height:calc(var(--workspace-keyboard-inset,0px) + 24px);pointer-events:none;
  }
 }
+</style><style>
+@media screen and (max-width:1023px){
+ html.workspace-keyboard-open #mainContent #estimateContainer > .estimate-fixed-heading {
+  top:var(--keyboard-command-top,0px)!important;
+  background:transparent!important;border:0!important;pointer-events:none;
+ }
+ html.workspace-keyboard-open #estimateContainer > .estimate-fixed-heading > .estimate-company-banner,
+ html.workspace-keyboard-open #estimateContainer > .estimate-fixed-heading #estimateTopActions {
+  visibility:hidden!important;pointer-events:none;
+ }
+ html.workspace-keyboard-open #mainContent #estimateContainer .estimate-fixed-heading #estimateActionToolbar {
+  position:absolute;top:4px;left:50%;transform:translateX(-50%);
+  width:calc(100% - 32px)!important;margin:0!important;padding:8px 0 12px!important;
+  border-radius:18px;background:rgba(224,228,234,.96);
+  box-shadow:0 4px 12px rgba(30,40,55,.16);pointer-events:auto;
+ }
+}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -4560,6 +4577,8 @@ function validEstimateForFinalizing() {
             if (teamPanel) teamPanel.hidden = true;
             document.getElementById('estimate-team-toggle')?.setAttribute('aria-expanded','false');
         }
+        const mainTop=document.getElementById('mainContent')?.getBoundingClientRect().top || 0;
+        root.style.setProperty('--keyboard-command-top',keyboardOpen ? Math.max(0,top-mainTop)+'px' : '0px');
         root.style.setProperty('--workspace-viewport-height', (keyboardOpen ? baselineHeight : height) + 'px');
         root.style.setProperty('--workspace-viewport-top', '0px');
         root.style.setProperty('--workspace-keyboard-inset', Math.max(0,baselineHeight - height) + 'px');
@@ -4573,6 +4592,7 @@ function validEstimateForFinalizing() {
     document.addEventListener('focusout',scheduleViewport);
     if (viewport) {
         viewport.addEventListener('resize',scheduleViewport,{ passive:true });
+        viewport.addEventListener('scroll',scheduleViewport,{ passive:true });
 
     }
     window.addEventListener('pageshow',event => {
