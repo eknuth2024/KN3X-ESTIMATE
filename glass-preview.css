@@ -813,3 +813,12 @@
   }
  }
 }
+
+@layer estimateComponentAccents {
+ @media screen {
+  html.glass-preview #mainContent #estimateMaterialsButton::before {
+   color:#000!important;background-color:#000!important;
+   filter:drop-shadow(.65px 0 0 #000) drop-shadow(-.65px 0 0 #000) drop-shadow(0 .65px 0 #000) drop-shadow(0 -.65px 0 #000) drop-shadow(.45px 0 0 #000) drop-shadow(-.45px 0 0 #000)!important;
+  }
+ }
+}
