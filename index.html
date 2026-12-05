@@ -1755,18 +1755,8 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 </style><style>
 @media screen and (max-width:1023px){
  html.workspace-keyboard-open #mainContent #estimateContainer > .estimate-fixed-heading {
-  top:var(--keyboard-command-top,0px)!important;
-  background:transparent!important;border:0!important;pointer-events:none;
- }
- html.workspace-keyboard-open #estimateContainer > .estimate-fixed-heading > .estimate-company-banner,
- html.workspace-keyboard-open #estimateContainer > .estimate-fixed-heading #estimateTopActions {
-  visibility:hidden!important;pointer-events:none;
- }
- html.workspace-keyboard-open #mainContent #estimateContainer .estimate-fixed-heading #estimateActionToolbar {
-  position:absolute;top:4px;left:50%;transform:translateX(-50%);
-  width:calc(100% - 32px)!important;margin:0!important;padding:8px 0 12px!important;
-  border-radius:18px;background:rgba(224,228,234,.96);
-  box-shadow:0 4px 12px rgba(30,40,55,.16);pointer-events:auto;
+  position:sticky!important;top:var(--keyboard-command-top,0px)!important;
+  background:#eef0f2!important;z-index:25;
  }
 }
 </style></head>
