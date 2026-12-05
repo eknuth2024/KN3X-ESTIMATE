@@ -400,7 +400,7 @@
             .kn3x-workspace-shell body {
                 position:fixed; left:0; right:0; bottom:auto;
                 top:0;
-                width:100%; height:var(--workspace-viewport-height,100dvh);
+                width:100%; height:100svh;
                 min-height:0; margin:0; overflow:hidden; overscroll-behavior:none;
             }
             .kn3x-workspace-shell #mainWrapper { height:100%; min-height:0; }
@@ -883,7 +883,7 @@
  }
 }
 @media screen and (min-width:1024px) {
- html.kn3x-workspace-shell body {height:var(--workspace-viewport-height,100dvh);top:0;}
+ html.kn3x-workspace-shell body {height:100svh;top:0;}
  html.kn3x-workspace-shell #mainWrapper {height:100%;}
 }
 @media screen and (min-width:1024px) and (pointer:coarse) {
@@ -1664,7 +1664,7 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
 @media screen and (max-width:1023px) {
  /* Anchor the workspace in document coordinates even when Safari pans to the caret. */
  html.kn3x-workspace-shell body:has(#mainContent > #estimateContainer:not(.hidden)) {
-  position:absolute;top:var(--estimate-page-top,0px);overflow:clip;
+  position:fixed;top:0;overflow:clip;
  }
  #mainWrapper:has(#mainContent > #estimateContainer:not(.hidden)) {overflow:clip}
  html.kn3x-workspace-shell #mainContent:has(> #estimateContainer:not(.hidden)) {
@@ -4538,73 +4538,10 @@ function validEstimateForFinalizing() {
 <script>
 
 (() => {
+    // Keep layout dimensions and scroll positions unchanged when the keyboard opens.
     const root = document.documentElement;
-    const viewport = window.visualViewport;
-    const mobile = window.matchMedia('(max-width:1023px)');
-    let pendingFrame = 0;
-    let baselineHeight = viewport ? viewport.height : window.innerHeight;
-    let baselineWidth = window.innerWidth;
-    let lastField = null;
-    let lastHeight = 0;
-    function syncViewport() {
-        pendingFrame = 0;
-        if (!mobile.matches) {
-            root.classList.remove('workspace-keyboard-open');
-            ['--workspace-viewport-height','--estimate-page-top','--workspace-keyboard-inset'].forEach(key => root.style.removeProperty(key));
-            return;
-        }
-        // Preserve manual pinch zoom; compensate only the normal keyboard viewport.
-        if (viewport && Math.abs(viewport.scale - 1) > .05) return;
-        const height = viewport ? viewport.height : window.innerHeight;
-        const top = viewport ? Math.max(0,viewport.offsetTop) : 0;
-
-        if (Math.abs(window.innerWidth - baselineWidth) > 60) {
-            baselineWidth = window.innerWidth;
-            baselineHeight = height;
-        }
-        baselineHeight = Math.max(baselineHeight,height);
-        const editing = document.activeElement?.matches('input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"]');
-        const reducedHeight = Math.max(baselineHeight,window.innerHeight) - height > 100;
-        const keyboardOpen = reducedHeight && (editing || root.classList.contains('workspace-keyboard-open'));
-        root.classList.toggle('workspace-keyboard-open',!!keyboardOpen);
-        if (keyboardOpen) {
-            const teamPanel = document.getElementById('estimate-team-panel');
-            if (teamPanel) teamPanel.hidden = true;
-            document.getElementById('estimate-team-toggle')?.setAttribute('aria-expanded','false');
-        }
-        root.style.setProperty('--workspace-viewport-height', height + 'px');
-        root.style.setProperty('--estimate-page-top', (viewport && (editing || keyboardOpen) ? Math.max(0,viewport.pageTop) : 0) + 'px');
-        const field = document.activeElement;
-        const form = document.getElementById('estimateFormScroll');
-        if (keyboardOpen && form.contains(field) && (field !== lastField || height !== lastHeight)) {
-            const bounds = form.getBoundingClientRect();
-            const input = field.getBoundingClientRect();
-            if (input.top < bounds.top + 8) form.scrollTop += input.top - bounds.top - 8;
-            else if (input.bottom > bounds.bottom - 8) form.scrollTop += input.bottom - bounds.bottom + 8;
-        }
-        lastField = keyboardOpen ? field : null;
-        lastHeight = height;
-        root.style.setProperty('--workspace-keyboard-inset', Math.max(0,window.innerHeight - height - top) + 'px');
-    }
-    function scheduleViewport() {
-        if (!pendingFrame) pendingFrame = requestAnimationFrame(syncViewport);
-    }
-    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    window.addEventListener('resize',scheduleViewport,{ passive:true });
-    document.addEventListener('focusin',scheduleViewport);
-    document.addEventListener('focusout',scheduleViewport);
-    if (viewport) {
-        viewport.addEventListener('resize',scheduleViewport,{ passive:true });
-        viewport.addEventListener('scroll',scheduleViewport,{ passive:true });
-    }
-    window.addEventListener('pageshow',event => {
-        if (mobile.matches) {
-            window.scrollTo(0,0);
-            if (!event.persisted) document.getElementById('mainContent').scrollTop = 0;
-        }
-        scheduleViewport();
-    });
-    syncViewport();
+    ['--workspace-viewport-height','--estimate-page-top','--workspace-keyboard-inset'].forEach(key=>root.style.removeProperty(key));
+    root.classList.remove('workspace-keyboard-open');
 })();
 
 </script>
