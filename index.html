@@ -1718,6 +1718,11 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 .accounting-list{overflow:auto;margin:16px 0}
 .accounting-list table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
 .accounting-list :is(th,td){padding:8px;border-bottom:1px solid #adb4bf;text-align:left}
+</style><style>
+#cashflowContainer{padding-bottom:100px;color:#253044}
+#cashflowContainer :is(input,select){width:100%;box-sizing:border-box;min-height:42px;border-radius:20px;padding:8px 12px;border:1px solid #acb3bd;background:#f5e5bb;color:#30291b;font-size:16px}
+#cashflowContainer input{background:rgba(255,255,255,.65)}
+#cashflowContainer .accounting-panel{background:rgba(255,255,255,.2)}
 </style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -1736,7 +1741,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 <button type="button" id="desktop-team-toggle" onclick="toggleMenu('menuVendors','iconVendors');this.setAttribute('aria-expanded',String(document.getElementById('menuVendors').classList.contains('open')))" aria-expanded="false" aria-controls="menuVendors" class="desktop-nav-item w-full flex items-center justify-between px-6 py-3 text-left hover:bg-slate-800 transition">
 <span class="flex items-center gap-3"><svg class="desktop-menu-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 5a3 3 0 0 1 0 6M18 14a6 6 0 0 1 4 5v2"/></svg><span data-sidebar-label="team" class="font-bold text-sm uppercase tracking-wider">Team</span></span>
 <svg id="iconVendors" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button>
-<div id="menuVendors" class="submenu bg-slate-950">
+<div id="menuVendors" class="submenu bg-slate-950"><button onclick="cambiarSeccion('cashflow')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm" data-cashflow-nav>Money in & out</button>
 <button onclick="cambiarSeccion('contract')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm hover:text-orange-400 transition"><span data-i18n="btn_contract">Subcontractor Doc</span></button>
 <button onclick="cambiarSeccion('ledger')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm hover:text-orange-400 transition"><span data-i18n="btn_ledger">1099 Ledger</span></button>
 </div>
@@ -1762,7 +1767,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
             </div>
         </header>
 
-        <main id="mainContent" class="flex-1 overflow-x-hidden overflow-y-auto p-2 md:p-8"><section id="customerHubContainer" class="hidden"></section><section id="invoiceContainer" class="hidden"></section><section id="materialsContainer" class="hidden"></section>
+        <main id="mainContent" class="flex-1 overflow-x-hidden overflow-y-auto p-2 md:p-8"><section id="customerHubContainer" class="hidden"></section><section id="invoiceContainer" class="hidden"></section><section id="cashflowContainer" class="hidden max-w-5xl mx-auto"></section><section id="materialsContainer" class="hidden"></section>
             
             <!-- VISTA 1: ESTIMATE -->
             <div id="estimateContainer" class="max-w-5xl mx-auto bg-white rounded-lg md:rounded-xl shadow md:shadow-lg container-shadow overflow-hidden print:overflow-visible relative text-[11px] md:text-sm">
@@ -2337,13 +2342,13 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
         let workspaceNavigationReady = false;
         let workspaceView = 'estimate';
         function toggleVista(vista, fromHistory = false) {
-            const views = ['estimate', 'radar', 'contract', 'ledger', 'customerLedger', 'form1099', 'materials', 'customerHub', 'invoice'];
+            const views = ['estimate', 'radar', 'contract', 'ledger', 'customerLedger', 'form1099', 'materials', 'customerHub', 'invoice', 'cashflow'];
             if (!views.includes(vista)) return;
             if (workspaceNavigationReady && !fromHistory && vista !== workspaceView) {
                 history.pushState({ kn3xNavigation: 'kn3x-workspace', view: vista }, '', location.href);
             }
             workspaceView = vista;
-            ['radarContainer', 'estimateContainer', 'contractContainer', 'ledgerContainer', 'customerLedgerContainer', 'form1099Container', 'materialsContainer', 'customerHubContainer', 'invoiceContainer'].forEach(id => {
+            ['radarContainer', 'estimateContainer', 'contractContainer', 'ledgerContainer', 'customerLedgerContainer', 'form1099Container', 'materialsContainer', 'customerHubContainer', 'invoiceContainer', 'cashflowContainer'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
                 document.getElementById(id).classList.remove('print:block');
             });
@@ -2355,7 +2360,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
             btnSave?.classList.add('hidden'); 
             btnLoad?.classList.add('hidden');
             
-            if(vista === 'customerHub' || vista === 'invoice') { document.getElementById(vista+'Container').classList.remove('hidden');topBarTitle.innerText=vista==='invoice'?'INVOICE':(currentLang==='es'?'CLIENTES':'CUSTOMER'); } else if(vista === 'materials') { document.getElementById('materialsContainer').classList.remove('hidden'); topBarTitle.innerText = currentLang === 'es' ? 'MATERIALES' : 'MATERIALS'; } else if(vista === 'radar') {
+            if(vista === 'cashflow'){document.getElementById('cashflowContainer').classList.remove('hidden');topBarTitle.innerText=currentLang==='es'?'ENTRADAS Y SALIDAS':'MONEY IN & OUT';} else if(vista === 'customerHub' || vista === 'invoice') { document.getElementById(vista+'Container').classList.remove('hidden');topBarTitle.innerText=vista==='invoice'?'INVOICE':(currentLang==='es'?'CLIENTES':'CUSTOMER'); } else if(vista === 'materials') { document.getElementById('materialsContainer').classList.remove('hidden'); topBarTitle.innerText = currentLang === 'es' ? 'MATERIALES' : 'MATERIALS'; } else if(vista === 'radar') {
                 document.getElementById('radarContainer').classList.remove('hidden');
                 topBarTitle.innerText = "Demo Bid Radar";
                 initMap(); 
@@ -4380,7 +4385,7 @@ function validEstimateForFinalizing() {
         // Keep ordinary Back navigation inside this workspace without resetting forms.
         function protectWorkspaceNavigation() {
             const marker = 'kn3x-workspace';
-            const views = ['estimate', 'radar', 'contract', 'ledger', 'customerLedger', 'form1099'];
+            const views = ['estimate', 'radar', 'contract', 'ledger', 'customerLedger', 'form1099','materials','customerHub','invoice','cashflow'];
             const savedView = history.state?.kn3xNavigation === marker && views.includes(history.state.view)
                 ? history.state.view : 'estimate';
             if (!history.state?.view || history.state.kn3xNavigation !== marker) {
@@ -4426,7 +4431,7 @@ function validEstimateForFinalizing() {
 </div></dialog>
 
 <div id="estimate-team-panel" class="estimate-team-panel no-print" role="region" aria-labelledby="estimate-team-title" hidden>
-<h2 id="estimate-team-title">Team</h2>
+<h2 id="estimate-team-title">Team</h2><button type="button" data-dock-view="cashflow" data-team-item="cashflow" data-cashflow-nav>Money in & out</button>
 <button type="button" data-dock-view="contract" data-team-item="contract">Subcontractor Doc</button>
 <button type="button" data-dock-view="ledger" data-team-item="ledger">1099 Ledger</button>
 </div>
@@ -4446,7 +4451,7 @@ function validEstimateForFinalizing() {
     function closeTeam() { panel.hidden = true; teamToggle.setAttribute('aria-expanded','false'); }
     function selectView(view) {
         dock.querySelectorAll('[aria-current]').forEach(item => item.removeAttribute('aria-current'));
-        const target = ['contract','ledger','form1099'].includes(view) ? teamToggle : dock.querySelector('[data-dock-view="' + (view) + '"]');
+        const target = ['contract','ledger','form1099','cashflow'].includes(view) ? teamToggle : dock.querySelector('[data-dock-view="' + (view) + '"]');
         if (target) target.setAttribute('aria-current','page');
         closeTeam();
     }
@@ -4465,12 +4470,13 @@ function validEstimateForFinalizing() {
     window.addEventListener('kn3x:viewchange',event => {selectView(event.detail);selectDesktopView(event.detail);});
     function selectDesktopView(view) {
         document.querySelectorAll('#sidebar [aria-current]').forEach(item => item.removeAttribute('aria-current'));
-        const target = ['contract','ledger','form1099'].includes(view) ? document.getElementById('desktop-team-toggle') : document.querySelector('[data-sidebar-view="'+(['customerLedger'].includes(view)?'customerHub':view)+'"]');
+        const target = ['contract','ledger','form1099','cashflow'].includes(view) ? document.getElementById('desktop-team-toggle') : document.querySelector('[data-sidebar-view="'+(['customerLedger'].includes(view)?'customerHub':view)+'"]');
         target?.setAttribute('aria-current','page');
     }
     selectDesktopView('estimate');
     function translateDock() {
         const es = document.documentElement.lang === 'es';
+        document.querySelectorAll('[data-cashflow-nav]').forEach(label=>label.textContent=es?'Entradas y salidas':'Money in & out');
         const labels = es ? { estimate:'Presupuesto',invoice:'Factura',directory:'Clientes',team:'Equipo',radar:'Radar',materials:'Materiales',user:'Usuario' } : { estimate:'Estimate',invoice:'Invoice',directory:'Customer',team:'Team',radar:'Radar',materials:'Materials',user:'User' };
         const desktopLabels = es ? {estimate:'Presupuesto',invoice:'Factura',customerLedger:'Clientes',team:'Equipo',radar:'Radar',materials:'MATERIALES'} : {estimate:'Estimate',invoice:'Invoice',customerLedger:'Customer',team:'Team',radar:'Radar',materials:'MATERIALS'};
         document.querySelectorAll('[data-sidebar-label]').forEach(label => {label.textContent=desktopLabels[label.dataset.sidebarLabel];});
@@ -5104,20 +5110,26 @@ function mountAccounting(){
  const panel=document.createElement('section');panel.className='accounting-panel';panel.hidden=true;button.after(panel);
  button.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)renderAccounting(panel);};
 }
+const cashCategories={
+ 'materials':['Materials','Materiales'],'services':['Services','Servicios'],'subcontractors':['Subcontractors / workers','Subcontratistas / trabajadores'],'other-expense':['Other expense','Otro gasto'],
+ 'other-revenue':['Other customer revenue','Otro ingreso de clientes'],'owner-contribution':['Owner contribution','Aporte del propietario'],'loan':['Loan received','Préstamo recibido'],'transfer-in':['Transfer in','Transferencia recibida'],
+ 'owner-withdrawal':['Owner withdrawal','Retiro del propietario'],'loan-payment':['Loan payment','Pago de préstamo'],'transfer-out':['Transfer out','Transferencia enviada']
+};
+function categoryLabel(key){const names=cashCategories[key];return names?t(...names):'';}
 async function renderAccounting(panel,month=localDate().slice(0,7)){
  try{
   const [all,expenseRows]=await Promise.all([records(),expenses()]);
-  panel.innerHTML='<h3>'+t('MONTHLY ACCOUNTING REPORT','REPORTE CONTABLE MENSUAL')+'</h3><label>'+t('Month','Mes')+' <input type="month" id="accountingMonth" value="'+escape(month)+'"></label><div class="accounting-summary"></div><div class="accounting-list"></div><button type="button" data-account-export>'+t('Download CSV','Descargar CSV')+'</button> <button type="button" data-account-print>'+t('Print report / PDF','Imprimir reporte / PDF')+'</button><h4>'+t('Record a paid business expense','Registrar gasto del negocio pagado')+'</h4><form class="accounting-expense-form"><label>'+t('Payment date','Fecha de pago')+'<input name="date" type="date" required value="'+localDate()+'"></label><label>'+t('Supplier / worker','Proveedor / trabajador')+'<input name="payee" required maxlength="150"></label><label>'+t('Description','Descripción')+'<input name="description" required maxlength="300"></label><label>'+t('Amount USD','Importe USD')+'<input name="amount" type="number" step=".01" min=".01" required></label><label>'+t('Invoice / project (optional)','Factura / proyecto (opcional)')+'<select name="invoiceId"><option value="">—</option>'+all.map(r=>'<option value="'+escape(r.id)+'">'+escape(r.number+' — '+r.clientName)+'</option>').join('')+'</select></label><label>'+t('Payment method','Método de pago')+'<input name="method" required maxlength="60"></label><label>'+t('Receipt / payment reference','Referencia del comprobante / pago')+'<input name="reference" required maxlength="200"></label><button>'+t('Save expense','Guardar gasto')+'</button></form><p>'+t('Keep purchase receipts and proof of payment separately. This report summarizes recorded activity; expense tax treatment is reviewed by your accountant.','Conserva los comprobantes y pruebas de pago por separado. Este reporte resume la actividad registrada; tu contador revisará el tratamiento fiscal de los gastos.')+'</p>';
+  panel.innerHTML='<h3>'+t('MONEY IN & OUT','ENTRADAS Y SALIDAS')+'</h3><label>'+t('Month','Mes')+' <input type="month" id="accountingMonth" value="'+escape(month)+'"></label><div class="accounting-summary"></div><div class="accounting-list"></div><button type="button" data-account-export>'+t('Download CSV','Descargar CSV')+'</button> <button type="button" data-account-print>'+t('Print report / PDF','Imprimir reporte / PDF')+'</button><h4>'+t('Record money received or paid','Registrar entrada o salida de dinero')+'</h4><form class="accounting-expense-form"><label>'+t('Movement','Movimiento')+'<select name="kind"><option value="expense">'+t('Money out / payment','Salida / pago')+'</option><option value="income">'+t('Money in','Entrada')+'</option></select></label><label>'+t('Category','Categoría')+'<select name="category"></select></label><label>'+t('Payment date','Fecha de pago')+'<input name="date" type="date" required value="'+localDate()+'"></label><label>'+t('Person / company','Persona / empresa')+'<input name="payee" required maxlength="150"></label><label>'+t('Description','Descripción')+'<input name="description" required maxlength="300"></label><label>'+t('Amount USD','Importe USD')+'<input name="amount" type="number" step=".01" min=".01" required></label><label>'+t('Invoice / project (optional)','Factura / proyecto (opcional)')+'<select name="invoiceId"><option value="">—</option>'+all.map(r=>'<option value="'+escape(r.id)+'">'+escape(r.number+' — '+r.clientName)+'</option>').join('')+'</select></label><label>'+t('Payment method','Método de pago')+'<input name="method" required maxlength="60"></label><label>'+t('Receipt / payment reference','Referencia del comprobante / pago')+'<input name="reference" required maxlength="200"></label><button>'+t('Save movement','Guardar movimiento')+'</button></form><p>'+t('Keep purchase receipts and proof of payment separately. This report summarizes recorded activity; expense tax treatment is reviewed by your accountant.','Conserva los comprobantes y pruebas de pago por separado. Este reporte resume la actividad registrada; tu contador revisará el tratamiento fiscal de los gastos.')+'</p>';
   panel.querySelector('#accountingMonth').onchange=event=>{if(event.target.value)renderAccounting(panel,event.target.value);};
   const invoiceDate=r=>r.issueDate||r.approvedAt.slice(0,10);
   const issued=all.filter(r=>invoiceDate(r).startsWith(month)&&r.status!=='void');
   const voided=all.filter(r=>invoiceDate(r).startsWith(month)&&r.status==='void');
   const movements=all.flatMap(r=>(r.payments||[]).filter(p=>p.date.startsWith(month)).map(p=>({kind:t('Payment','Cobro'),date:p.date,document:p.number,invoice:r.number,party:r.clientName,description:p.reference||'',method:p.method||'',received:p.amount,spent:0})));
-  for(const e of expenseRows.filter(e=>e.date.startsWith(month)))movements.push({kind:t('Expense','Gasto'),date:e.date,document:e.reference,invoice:all.find(r=>r.id===e.invoiceId)?.number||'',party:e.payee,description:e.description,method:e.method,received:0,spent:e.amount});
+  for(const e of expenseRows.filter(e=>e.date.startsWith(month)))movements.push({kind:e.kind==='income'?t('Money in','Entrada'):t('Money out','Salida'),date:e.date,document:e.reference,invoice:all.find(r=>r.id===e.invoiceId)?.number||'',party:e.payee,description:(categoryLabel(e.category)||'')+' — '+e.description,method:e.method,received:e.kind==='income'?e.amount:0,spent:e.kind==='income'?0:e.amount});
   movements.sort((a,b)=>a.date.localeCompare(b.date));
   const collected=movements.reduce((n,m)=>n+m.received,0),spent=movements.reduce((n,m)=>n+m.spent,0);
   const outstanding=all.filter(r=>r.status!=='void').reduce((n,r)=>n+Math.max(0,r.total-paidFor(r)),0);
-  const summary=meta(t('Issued invoices incl. tax','Facturado con impuestos'),money(issued.reduce((n,r)=>n+r.total,0)))+meta(t('Tax on issued invoices','Impuesto facturado'),money(issued.reduce((n,r)=>n+r.tax,0)))+meta(t('Payments received in month','Cobros del mes'),money(collected))+meta(t('Recorded paid expenses','Gastos pagados registrados'),money(spent))+meta(t('Cash movement difference','Diferencia de movimientos de caja'),money(collected-spent))+meta(t('Current outstanding balance — all months','Saldo pendiente actual — todos los meses'),money(outstanding));
+  const summary=meta(t('Issued invoices incl. tax','Facturado con impuestos'),money(issued.reduce((n,r)=>n+r.total,0)))+meta(t('Tax on issued invoices','Impuesto facturado'),money(issued.reduce((n,r)=>n+r.tax,0)))+meta(t('Total money in during month','Total entradas del mes'),money(collected))+meta(t('Total money out during month','Total salidas del mes'),money(spent))+meta(t('Cash movement difference','Diferencia de movimientos de caja'),money(collected-spent))+meta(t('Current outstanding balance — all months','Saldo pendiente actual — todos los meses'),money(outstanding));
   panel.querySelector('.accounting-summary').innerHTML=summary;
   const headers=[t('Date','Fecha'),t('Type','Tipo'),t('Document','Documento'),t('Invoice','Factura'),t('Client / supplier','Cliente / proveedor'),t('Description / reference','Descripción / referencia'),t('Method','Método'),t('Received USD','Cobrado USD'),t('Paid USD','Pagado USD')];
   const values=m=>[m.date,m.kind,m.document,m.invoice,m.party,m.description,m.method,(m.received/100).toFixed(2),(m.spent/100).toFixed(2)];
@@ -5131,15 +5143,24 @@ async function renderAccounting(panel,month=localDate().slice(0,7)){
    const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
    const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='KN3X-accounting-'+month+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
+
+  const movementForm=panel.querySelector('form');
+  const note=document.createElement('p');note.textContent=t('Invoice payments are included automatically. Record those payments in Invoice to update the receipt and balance. Owner contributions, loans and transfers are tracked separately from customer revenue.','Los cobros de facturas se incluyen automáticamente. Regístralos en Factura para actualizar el recibo y el saldo. Los aportes, préstamos y transferencias se distinguen de los ingresos de clientes.');
+  movementForm.before(note);
+  function syncCategories(){
+   const options=movementForm.elements.kind.value==='income'?['other-revenue','owner-contribution','loan','transfer-in']:['materials','services','subcontractors','other-expense','owner-withdrawal','loan-payment','transfer-out'];
+   movementForm.elements.category.replaceChildren(...options.map(value=>{const option=document.createElement('option');option.value=value;option.textContent=categoryLabel(value);return option;}));
+  }
+  movementForm.elements.kind.onchange=syncCategories;syncCategories();
   panel.querySelector('form').onsubmit=async event=>{
    event.preventDefault();const form=event.target;if(!form.reportValidity())return;
    const data=new FormData(form),amount=parseCents(data.get('amount'));
    if(!Number.isSafeInteger(amount)||amount<=0)return;
    const button=form.querySelector('button');button.disabled=true;
    try{
-    await expenses({id:crypto.randomUUID(),date:data.get('date'),payee:data.get('payee').trim(),description:data.get('description').trim(),amount,invoiceId:data.get('invoiceId'),method:data.get('method').trim(),reference:data.get('reference').trim(),recordedAt:new Date().toISOString()});
+    await expenses({id:crypto.randomUUID(),kind:data.get('kind'),category:data.get('category'),date:data.get('date'),payee:data.get('payee').trim(),description:data.get('description').trim(),amount,invoiceId:data.get('invoiceId'),method:data.get('method').trim(),reference:data.get('reference').trim(),recordedAt:new Date().toISOString()});
     await renderAccounting(panel,month);
-   }catch(error){alert(t('Expense could not be saved.','No se pudo guardar el gasto.'));button.disabled=false;}
+   }catch(error){alert(t('Movement could not be saved.','No se pudo guardar el movimiento.'));button.disabled=false;}
   };
  }catch(error){console.error(error);panel.textContent=t('Unable to load report.','No se pudo cargar el reporte.');}
 }
@@ -5316,8 +5337,13 @@ function renderPayments(r){
  });
 }
 
-window.addEventListener('kn3x:viewchange',event=>{if(event.detail==='customerHub')hubRender();if(event.detail==='invoice')render();});
-new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!view.classList.contains('hidden'))render();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+function renderCashflow(){
+ const container=document.getElementById('cashflowContainer');
+ container.innerHTML='<section class="accounting-panel"></section>';
+ renderAccounting(container.firstElementChild);
+}
+window.addEventListener('kn3x:viewchange',event=>{if(event.detail==='customerHub')hubRender();if(event.detail==='invoice')render();if(event.detail==='cashflow')renderCashflow();});
+new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!view.classList.contains('hidden'))render();if(!document.getElementById('cashflowContainer').classList.contains('hidden'))renderCashflow();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
 <dialog id="planUploadDialog" class="no-print"><div class="plan-dialog-header"><h2 data-plan-label="title">Upload plan</h2><button type="button" id="closePlanUpload" aria-label="Close">×</button></div><p data-plan-label="help">PDF, JPG or PNG. Prefer a dimensioned PDF with clear scale and units. Maximum 20 MB per file.</p><input type="file" id="planUploadInput" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><p id="planUploadStatus" role="status"></p><div id="planUploadPreview"></div><p class="plan-ai-note" data-plan-label="local">Local AI analysis is not connected yet. Selecting a file only previews it in this browser; it is not saved or analyzed.</p></dialog>
