@@ -796,3 +796,12 @@
   html.glass-preview #mainContent .customer-directory-return #customerBackToEstimate {margin-left:0!important;margin-right:auto!important;align-self:flex-start!important}
  }
 }
+
+@layer estimateComponentAccents {
+ @media screen {
+  html.glass-preview #mainContent [data-customer-form-actions] {justify-content:flex-start!important}
+  html.glass-preview #mainContent [data-customer-form-actions] #customerBackToEstimate {
+   margin-left:0!important;margin-right:auto!important;align-self:flex-start!important;order:3!important;
+  }
+ }
+}
