@@ -2541,6 +2541,10 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
  display:block!important;position:relative!important;z-index:3!important;width:29px!important;height:29px!important;
  object-fit:contain;filter:none!important;pointer-events:none;opacity:1!important;transform:none!important;
 }
+}}</style><style>@layer lensTrial{@media screen{
+#mainContent #estimateContainer #estimateActionToolbar #estimateMaterialsButton::before{
+ display:block!important;color:#27333e!important;background-color:#27333e!important;filter:none!important;
+}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -6338,7 +6342,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
 (()=>{
  const toolbar=document.getElementById('estimateActionToolbar');
  toolbar.querySelectorAll('button').forEach(button=>{
-  if(button.id==='generateEstimatePdfButton')return;
+  if(button.id==='generateEstimatePdfButton'||button.id==='estimateMaterialsButton')return;
   const raw=getComputedStyle(button).getPropertyValue('--action-symbol').trim();
   if(!raw.startsWith('url('))return;
   const symbolUrl=raw.slice(4,-1).replace(/^["']|["']$/g,'');
