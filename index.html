@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer railJoinRefine{@media screen and (min-width:1024px){
+<head><style>@layer railDiagonalJoin{@media screen and (min-width:1024px){
+html #sidebar{border-right:0!important;box-shadow:none!important;margin-right:0!important}
+html #mainWrapper{border-left:0!important;box-shadow:none!important;margin-left:0!important;overflow:visible!important}
+html #desktopCommandRail{left:-3px!important;width:65px!important;z-index:2101!important;padding:32px 5px 32px 10px!important}
+html #desktopCommandRail::before{transform:none!important;inset:0!important;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%20340%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200L24%2024Q28%2028%2036%2028H44Q64%2028%2064%2048V292Q64%20312%2044%20312H36Q28%20312%2024%20316L0%20340Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat!important;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%20340%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M0%200L24%2024Q28%2028%2036%2028H44Q64%2028%2064%2048V292Q64%20312%2044%20312H36Q28%20312%2024%20316L0%20340Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat!important}
+html #desktopCommandRail::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#15191f;z-index:-1;pointer-events:none}
+}}</style><style>@layer railJoinRefine{@media screen and (min-width:1024px){
 html #desktopCommandRail{left:-2px!important;width:64px!important;top:84px!important;padding:40px 5px 40px 8px!important}
 html #desktopCommandRail::before{inset:0!important;-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%20400%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M80%200C80%2031%2075%2052%2043%2052H34C12%2052%200%2065%200%2087V313C0%20335%2012%20348%2034%20348H43C75%20348%2080%20369%2080%20400Z%22%2F%3E%3C%2Fsvg%3E")!important;mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%20400%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M80%200C80%2031%2075%2052%2043%2052H34C12%2052%200%2065%200%2087V313C0%20335%2012%20348%2034%20348H43C75%20348%2080%20369%2080%20400Z%22%2F%3E%3C%2Fsvg%3E")!important}
 html #desktopCommandRail #estimateActionToolbar{gap:7px!important}
