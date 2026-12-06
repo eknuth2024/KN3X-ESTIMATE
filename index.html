@@ -2278,6 +2278,21 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 }}
 @layer estimateComponentAccents{@media screen{
 html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estimateMaterialsButton::before{color:#343b44!important;background-color:#343b44!important;filter:none!important}
+}}</style><style>@layer lensTrial{@media screen{
+#mainContent #estimateContainer #estimateActionToolbar button{
+ background:transparent!important;border:1px solid rgba(105,112,121,.16)!important;
+ box-shadow:inset 0 0 6px rgba(91,99,112,.15),inset -1px -1px 2px rgba(255,255,255,.22),0 3px 7px -4px rgba(46,51,60,.4)!important;
+}
+#mainContent #estimateContainer #estimateActionToolbar button::after{
+ inset:1px!important;padding:1px!important;opacity:.7!important;
+ background:conic-gradient(from 0deg,rgba(88,102,121,.1),rgba(148,166,193,.12) 65deg,rgba(113,147,203,.6) 98deg,rgba(152,119,174,.36) 112deg,rgba(142,183,168,.42) 130deg,rgba(201,181,140,.6) 148deg,rgba(231,233,230,.5) 180deg,rgba(136,151,174,.22) 230deg,rgba(202,178,156,.42) 290deg,rgba(88,102,121,.1))!important;
+ filter:blur(.35px)!important;
+}
+#mainContent #estimateContainer #estimateActionToolbar button>.optical-edge{
+ inset:2px!important;opacity:1!important;
+ background:radial-gradient(ellipse at 100% 55%,rgba(120,148,192,.14),transparent 24%),radial-gradient(ellipse at 3% 20%,rgba(173,151,130,.09),transparent 25%)!important;
+ box-shadow:inset -1px 0 2px rgba(232,241,255,.32),inset 1px 0 2px rgba(122,115,108,.13)!important;
+}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
