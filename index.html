@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopServiceAlign{@media screen and (min-width:1024px){
+<head><style>@layer desktopFieldConsistency{@media screen and (min-width:1024px){
+html #mainContent #estimateContainer #addEstimateGroupButton,
+html #mainContent #estimateContainer .mobile-add-room{display:none!important}
+html #mainContent #estimateContainer:not(.pdf-export) :is(#estimateCustomerPanel,#estimateServicePanel,#paymentPlanPanel,.estimate-project-panel) label,
+html #mainContent #estimateContainer:not(.pdf-export) .service-field-label{
+ font-size:10px!important;font-weight:700!important;letter-spacing:.04em!important;line-height:1.4!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools .service-field-label{
+ font-size:10px!important;height:20px!important;min-height:20px!important;line-height:20px!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-select-field>.service-field-label,
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems td:nth-child(n+2)>.service-field-label{
+ display:block!important;height:20px!important;min-height:20px!important;margin:0 0 4px!important;line-height:20px!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems :is(.mobile-service-trigger,.catalogo-select,.qty,.unit-display,.price,.row-total){
+ height:34px!important;min-height:34px!important;margin-top:0!important;margin-bottom:0!important;box-sizing:border-box!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems td:nth-child(n+2){padding-top:0!important;padding-bottom:0!important}
+html #customerLedgerContainer #formCustomer label{font-size:10px!important;font-weight:700!important;line-height:1.4!important;letter-spacing:.04em!important}
+}}</style><style>@layer desktopServiceAlign{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools{
  align-items:start!important;grid-template-rows:58px!important;
 }
