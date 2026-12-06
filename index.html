@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopCommandEqual{@media screen and (min-width:1024px){
+<head><style>@layer desktopDirectoryAlign{@media screen and (min-width:1024px){
+html #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden))>#customerLedgerContainer{
+ padding-top:var(--directory-align-offset,10px)!important;box-sizing:border-box!important;
+}
+}}</style><style>@layer desktopCommandEqual{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer>.estimate-fixed-heading{background:transparent!important}
 html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding-left:32px!important;padding-right:32px!important}
 html #mainContent #estimateContainer #estimateActionToolbar{
@@ -6529,6 +6533,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(()=>{if(!label.contains(number))label.append(number);syncNumber();}).observe(label,{childList:true});
  layout();
 })();
-</script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function sync(){const s=getComputedStyle(panel);bar.style.setProperty('--customer-panel-background',s.background);bar.style.setProperty('--customer-panel-color',s.backgroundColor);bar.style.setProperty('--customer-panel-border',s.border);bar.style.setProperty('--customer-panel-radius',s.borderRadius);bar.style.setProperty('--customer-panel-shadow',s.boxShadow);}window.addEventListener('load',sync);window.addEventListener('resize',sync,{passive:true});new ResizeObserver(sync).observe(panel);sync();})();</script></body>
+</script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function sync(){const s=getComputedStyle(panel);bar.style.setProperty('--customer-panel-background',s.background);bar.style.setProperty('--customer-panel-color',s.backgroundColor);bar.style.setProperty('--customer-panel-border',s.border);bar.style.setProperty('--customer-panel-radius',s.borderRadius);bar.style.setProperty('--customer-panel-shadow',s.boxShadow);}window.addEventListener('load',sync);window.addEventListener('resize',sync,{passive:true});new ResizeObserver(sync).observe(panel);sync();})();</script><script>(()=>{const main=document.getElementById('mainContent'),bar=document.getElementById('estimateActionToolbar'),directory=document.getElementById('customerLedgerContainer');function align(){if(innerWidth<1024||document.getElementById('estimateContainer').classList.contains('hidden'))return;const offset=Math.max(0,bar.getBoundingClientRect().top-main.getBoundingClientRect().top);directory.style.setProperty('--directory-align-offset',offset+'px');}new ResizeObserver(align).observe(bar);window.addEventListener('resize',align,{passive:true});window.addEventListener('kn3x:viewchange',align);window.addEventListener('load',align);align();})();</script></body>
 </html>
 
