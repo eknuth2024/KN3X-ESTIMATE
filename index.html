@@ -1813,7 +1813,28 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
  html #sidebar .admin-menu-heading{color:#fff!important}
 }
 }
-</style></head>
+</style><style>@layer sidebarLens{@media screen and (min-width:1024px){
+html #sidebar .desktop-nav-item,html #sidebar #menuVendors button{
+ background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none;
+ border-color:rgba(255,255,255,.65)!important;
+ box-shadow:inset 0 2px 2px #ffffffcc,inset 0 5px 8px #163d6266,inset 2px 0 4px #ffffff88,inset -2px 0 4px #ffffff88,inset 0 -5px 8px #ffffff88,0 12px 18px -5px #071b3288!important;
+}
+html #sidebar .desktop-nav-item::before,html #sidebar #menuVendors button::before{
+ z-index:-1;inset:0;border-radius:inherit;
+ background:linear-gradient(145deg,rgba(35,38,43,.45),rgba(198,69,15,.22) 46%,rgba(28,30,35,.65)),url("https://kn3xproject.com/casa-austin.JPG")!important;
+ background-size:100% 100%,auto var(--sidebar-lens-height,900px)!important;
+ background-position:center,46% var(--sidebar-lens-y,0px)!important;
+ filter:saturate(1.25) contrast(1.08);opacity:1!important;
+}
+html #sidebar .desktop-nav-item::after,html #sidebar #menuVendors button::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:0;
+ background:linear-gradient(180deg,#ffffff66,transparent 17%,transparent 72%,#ffffff66);
+ box-shadow:inset 0 2px 3px #ffffffbb,inset 0 -3px 5px #ffffff99;
+}
+html #sidebar .desktop-nav-item[aria-current="page"]::after,html #sidebar #desktop-team-toggle[aria-expanded="true"]::after{
+ background:linear-gradient(180deg,#ffe2bd88,#ff8c1c22 45%,#ffffff66);
+}
+}}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -5583,6 +5604,29 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  }
 }
 </style>
-</body>
+<script>
+(()=>{
+ const sidebar=document.getElementById('sidebar'),nav=sidebar.querySelector('nav');
+ let frame=0;
+ function refresh(){
+  frame=0;if(innerWidth<1024)return;
+  const bounds=sidebar.getBoundingClientRect();
+  sidebar.querySelectorAll('.desktop-nav-item,#menuVendors button').forEach(button=>{
+   const box=button.getBoundingClientRect();
+   const zoom=1.17;
+   const y=(bounds.height-box.height)/2-(box.top-bounds.top)-bounds.height*zoom/2+box.height/2;
+   button.style.setProperty('--sidebar-lens-height',bounds.height*zoom+'px');
+   button.style.setProperty('--sidebar-lens-y',y+'px');
+  });
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(refresh);}
+ new ResizeObserver(schedule).observe(sidebar);
+ new ResizeObserver(schedule).observe(document.getElementById('menuVendors'));
+ nav.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule,{passive:true});
+ window.addEventListener('kn3x:viewchange',schedule);
+ schedule();
+})();
+</script></body>
 </html>
 
