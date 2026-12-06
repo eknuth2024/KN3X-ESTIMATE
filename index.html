@@ -2188,6 +2188,23 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 }
 #mainContent #estimateContainer #estimateActionToolbar #generateEstimatePdfButton::before{background:transparent!important}
 #mainContent #estimateContainer #estimateActionToolbar button :is(svg,span){position:relative;z-index:1;color:#173954!important;filter:none!important}
+}}</style><style>@layer lensTrial{@media screen{
+#mainContent #estimateContainer #estimateActionToolbar{
+ background:#6584a2 url("https://kn3xproject.com/casa-austin.JPG") center 55%/cover!important;
+ border-radius:24px!important;padding:16px!important;
+}
+#mainContent #estimateContainer #estimateActionToolbar button{
+ border-radius:50%!important;background:linear-gradient(180deg,#c9e4ff12,#09294b20 55%,#ffffff44)!important;
+ background-color:transparent!important;color:white!important;
+}
+#mainContent #estimateContainer #estimateActionToolbar button>.toolbar-trial-photo{
+ position:absolute!important;inset:0!important;z-index:-1!important;border-radius:inherit;
+ background:linear-gradient(#1a426022,#1a426022),url("https://kn3xproject.com/casa-austin.JPG") var(--command-lens-x,50%) 55%/auto 180px!important;
+ filter:saturate(1.15)!important;pointer-events:none;
+}
+#mainContent #estimateContainer #estimateActionToolbar button::before{background-color:white!important;color:white!important}
+#mainContent #estimateContainer #estimateActionToolbar #generateEstimatePdfButton::before{background:transparent!important;color:white!important}
+#mainContent #estimateContainer #estimateActionToolbar button :is(svg,span){color:white!important}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -5981,6 +5998,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',schedule);
  schedule();
 })();
-</script><script>(()=>{const bar=document.getElementById('estimateActionToolbar');function align(){const r=bar.getBoundingClientRect();bar.querySelectorAll('button').forEach(b=>{const q=b.getBoundingClientRect();b.style.setProperty('--command-lens-height',Math.max(150,r.height*1.17)+'px');b.style.setProperty('--command-lens-x',r.width>q.width?((q.left-r.left)/(r.width-q.width)*100)+'%':'50%');});}new ResizeObserver(align).observe(bar);align();})();</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const edge=document.createElement('i');edge.className='command-lens-glint';edge.setAttribute('aria-hidden','true');button.append(edge);});</script></body>
+</script><script>(()=>{const bar=document.getElementById('estimateActionToolbar');function align(){const r=bar.getBoundingClientRect();bar.querySelectorAll('button').forEach(b=>{const q=b.getBoundingClientRect();b.style.setProperty('--command-lens-height',Math.max(150,r.height*1.17)+'px');b.style.setProperty('--command-lens-x',r.width>q.width?((q.left-r.left)/(r.width-q.width)*100)+'%':'50%');});}new ResizeObserver(align).observe(bar);align();})();</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const edge=document.createElement('i');edge.className='command-lens-glint';edge.setAttribute('aria-hidden','true');button.append(edge);});</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const photo=document.createElement('i');photo.className='toolbar-trial-photo';photo.setAttribute('aria-hidden','true');button.prepend(photo);});</script></body>
 </html>
 
