@@ -2039,7 +2039,16 @@ html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar but
 html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{max-width:none!important;width:100%!important;padding-left:4px!important;padding-right:4px!important;gap:5px!important}
 html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button{height:52px!important;min-height:52px!important;border-radius:16px!important}
 }
-}</style></head>
+}</style><style>@layer sidebarLens{@media screen{
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button{
+ width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important;box-sizing:border-box!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar #generateEstimatePdfButton::before{
+ content:"PDF"!important;background:none!important;background-color:transparent!important;
+ mask:none!important;-webkit-mask:none!important;width:auto!important;height:auto!important;
+ color:#173954!important;font-size:14px!important;line-height:1!important;font-weight:800!important;
+}
+}}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
