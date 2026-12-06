@@ -2632,7 +2632,21 @@ html #customerLedgerContainer>div>div:first-child p{display:none!important}
 html #customerLedgerContainer>div>div:nth-child(2){padding:12px 4px 0!important}
 html #customerLedgerContainer #formCustomer{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px!important}
 html #customerLedgerContainer #customerFormTitle{font-size:12px!important;color:#344256!important;margin-bottom:8px!important;padding-bottom:5px!important}
-}}</style></head>
+}}</style><style>@layer desktopCompact{@media screen and (min-width:1024px){
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner{display:none!important}
+html #mainContent #estimateContainer #estimateCustomerButton{display:none!important}
+html #mainContent #estimateContainer #estimateActionToolbar{grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr))!important;max-width:430px!important;padding:12px!important;border:1px solid #ffffffaa;border-radius:22px;background:rgba(255,255,255,.15)!important}
+html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding:8px!important}
+html #topHeader #estimateTopActions{display:block!important;width:min(390px,42vw);margin:0 14px 0 auto!important;padding:0!important}
+html #topHeader #estimateTopActions .saved-estimate-menu{width:100%}
+html #topHeader #estimateTopActions :is(#estimateWorkflowStatus,.estimate-local-file-help){display:none!important}
+html #topHeader #estimateTopActions summary{font-size:12px!important;min-height:34px!important;padding:8px 14px!important}
+html #mainContent #customerPickerBar{flex-wrap:wrap}
+html #mainContent .desktop-estimate-number{display:inline!important;font-size:12px;font-weight:800;margin-left:10px;white-space:nowrap;color:#273b50}
+}
+@media screen and (max-width:1023px){.desktop-estimate-number{display:none!important}}
+@media print{.desktop-estimate-number{display:none!important}}
+</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -6444,6 +6458,28 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
   viewport.content=normal+', maximum-scale=1';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{viewport.content=normal;}));
  });
+})();
+</script><script>
+(()=>{
+ const media=matchMedia('(min-width:1024px)');
+ const actions=document.getElementById('estimateTopActions'),anchor=document.createComment('estimate selector location');
+ actions.before(anchor);
+ const header=document.getElementById('topHeader'),language=document.getElementById('langBtn').parentElement;
+ const label=document.querySelector('label[for="selectCustomerDir"]');
+ const number=document.createElement('span');number.className='desktop-estimate-number';label.append(number);
+ function syncNumber(){number.textContent=document.getElementById('inputEstNum').value;}
+ function layout(){
+  if(media.matches)header.insertBefore(actions,language);else anchor.after(actions);
+  syncNumber();
+ }
+ media.addEventListener('change',layout);
+ const input=document.getElementById('inputEstNum');
+ new MutationObserver(syncNumber).observe(input,{attributes:true});
+ document.addEventListener('input',syncNumber);
+ document.addEventListener('change',syncNumber);
+ new MutationObserver(syncNumber).observe(document.querySelector('.est-display'),{childList:true,subtree:true,characterData:true});
+ new MutationObserver(()=>{if(!label.contains(number))label.append(number);syncNumber();}).observe(label,{childList:true});
+ layout();
 })();
 </script></body>
 </html>
