@@ -2412,6 +2412,19 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 }}
 @layer estimateComponentAccents{@media screen{
 html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estimateMaterialsButton::before{color:#fff!important;background-color:#fff!important;filter:drop-shadow(0 2px 4px rgba(25,130,196,.3))!important}
+}}</style><style>@layer lensTrial{
+@media screen{
+#mainContent #estimateContainer #estimateActionToolbar button::before{color:#27333e!important;background-color:#27333e!important;filter:none!important}
+#mainContent #estimateContainer #estimateActionToolbar #generateEstimatePdfButton::before{background:transparent!important;color:#27333e!important}
+#mainContent #estimateContainer #estimateActionToolbar button :is(svg,span){color:#27333e!important;filter:none!important}
+}
+@media screen and (max-width:1023px){
+#mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding-left:3px!important;padding-right:3px!important}
+#mainContent #estimateContainer #estimateActionToolbar{padding:10px 0!important;gap:2px!important;width:100%!important;max-width:none!important}
+}
+}
+@layer estimateComponentAccents{@media screen{
+html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estimateMaterialsButton::before{color:#27333e!important;background-color:#27333e!important;filter:none!important}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
