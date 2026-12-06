@@ -1909,7 +1909,27 @@ html #sidebar #menuVendors button{
 }
 html #sidebar #menuVendors button::before,html #sidebar #menuVendors button::after{display:none!important}
 html #sidebar #menuVendors button:hover{color:#b9dcff!important;-webkit-text-fill-color:#b9dcff!important}
-}}</style></head>
+}}</style><style>@layer sidebarLens{
+@media screen{
+html #estimate-team-panel,html #sidebar #menuVendors{background:#d6e6f5!important;border:1px solid #aec5db!important;border-radius:16px!important}
+html #estimate-team-panel :is(button,.admin-menu-heading),html #sidebar #menuVendors :is(button,.admin-menu-heading){color:#20364c!important;-webkit-text-fill-color:#20364c!important;text-shadow:none!important}
+html #estimate-team-panel button,html #sidebar #menuVendors button{background:transparent!important;border:0!important;border-bottom:1px solid #b0c7dc!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:11px 14px!important}
+html #estimate-team-panel button:last-child,html #sidebar #menuVendors button:last-child{border-bottom:0!important}
+html #estimate-team-panel button::before,html #estimate-team-panel button::after,html #sidebar #menuVendors button::before,html #sidebar #menuVendors button::after{display:none!important}
+html #estimate-team-panel .admin-menu-heading,html #sidebar #menuVendors .admin-menu-heading{padding:10px 14px 5px!important}
+}
+@media screen and (min-width:1024px){
+html #sidebar .desktop-nav-item{
+ border-color:rgba(202,225,244,.38)!important;
+ box-shadow:inset 0 1px 1px #ffffff77,inset 0 3px 5px #10243a77,inset 1px 0 2px #d6ecff44,inset -1px 0 2px #d6ecff44,inset 0 -2px 3px #ffffff55,0 7px 12px -5px #08182788!important;
+}
+html #sidebar .desktop-nav-item::after{
+ background:linear-gradient(180deg,#ffffff44,transparent 10%,transparent 83%,#d6edff33)!important;
+ box-shadow:inset 0 1px 1px #ffffff55,inset 0 -1px 2px #ffffff44!important;
+}
+html #sidebar #menuVendors{padding:6px 0!important;margin-bottom:12px!important}
+}
+}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
