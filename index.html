@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopPanelRhythm{@media screen and (min-width:1024px){
+<head><style>@layer desktopUnifiedTitles{@media screen and (min-width:1024px){
+html #mainContent #estimateContainer #estimateMaterialsButton{display:none!important}
+html #mainContent #estimateContainer #estimateActionToolbar{
+ grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr)) 1px minmax(0,1fr)!important;
+}
+html #mainContent :is(#customerPickerBar>label,#estimateServiceModeLabel,#estimateServicePanel>h2,#estimateServicePanel>h3,#estimateServicePanel .service-panel-title,#paymentPlanPanel>label),
+html #customerLedgerContainer>div>div:first-child h3,
+html #desktopRightWorkspace #materialsContainer>h2,
+html #desktopRightWorkspace #materialsContainer .materials-category>h3{
+ font-size:15px!important;font-weight:800!important;line-height:1.3!important;text-align:center!important;
+}
+html #mainContent #customerPickerBar>label{flex:1;display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap}
+html #mainContent :is(#estimateServiceModeLabel,#paymentPlanPanel>label){display:flex!important;align-items:center;justify-content:center}
+html #customerLedgerContainer>div>div:first-child{justify-content:center!important}
+html #customerLedgerContainer>div>div:first-child>div{width:100%;text-align:center}
+html #customerLedgerContainer>div>div:first-child h3{justify-content:center!important}
+html #estimateServicePanel #tablaPresupuesto thead th:first-child{font-size:15px!important;font-weight:800!important;text-align:center!important}
+html #estimateServicePanel #tablaPresupuesto thead th:first-child .estimate-column-title{justify-content:center!important;font-size:15px!important}
+}}</style><style>@layer desktopPanelRhythm{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding-top:6px!important;padding-bottom:4px!important}
 html #mainContent #estimateContainer #estimateFormScroll>table>tbody>tr:first-child>td>div{padding-top:8px!important}
 html #mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel{margin-bottom:10px!important}
