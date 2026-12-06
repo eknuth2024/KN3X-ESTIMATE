@@ -2580,7 +2580,17 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
  mask:none!important;-webkit-mask:none!important;pointer-events:none;z-index:0;
 }
 #mainContent #estimateContainer #addEstimatePhotoButton svg{color:#27333e!important;position:relative;z-index:1;filter:none!important}
-}}</style></head>
+}}</style><style>@media screen and (min-width:1024px){
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;overflow:hidden!important;padding:0 18px 18px!important}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden))>#estimateContainer{grid-column:1;grid-row:1;width:100%;max-width:none!important;height:100%;min-height:0;overflow-y:auto!important;overflow-x:hidden!important}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden))>#customerLedgerContainer{display:block!important;grid-column:2;grid-row:1;width:100%;max-width:none!important;height:100%;min-height:0;overflow:auto}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) #formCustomer>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner{padding:12px;gap:6px}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-contact-details{font-size:8px}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner img{max-width:32%;height:auto}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner h2{font-size:16px}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) #inputEstNum{width:90px;font-size:11px}
+}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -3173,7 +3183,7 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
         // UI & MENU LOGIC
         // ==========================================
         window.cambiarSeccion = function(seccion) {
-            toggleVista(seccion);
+            toggleVista(seccion==='customerLedger' && innerWidth>=1024 ? 'estimate' : seccion);
             toggleMobileMenu(true); 
         };
 
@@ -3279,7 +3289,7 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
                 doc_estimate: "Estimate", page_continuation: "Continued Document", valid_doc: "Official Document",
                 save_local_file: "Save on this device", open_local_file: "Open file", local_file_help: "Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.", finalize_estimate: "Finalize estimate", clear_estimate: "Clear content", btn_save: "Save", btn_open: "Load", btn_radar: "Demo Radar", radar_title: "Demo Bid Radar - Austin Area", toast_saved: "File downloaded successfully!",
                 btn_lang: "🌐 ES", btn_contract: "Subcontractor Doc", btn_estimate_view: "Estimate Tool", btn_ledger: "1099 Ledger",
-                customer_picker: "Customer", menu_customers: "Customers", menu_team: "Vendors & Team", btn_customer_dir: "Directory"
+                customer_picker: "Customer Project", menu_customers: "Customers", menu_team: "Vendors & Team", btn_customer_dir: "Directory"
             },
             es: {add_group:"+ Agregar habitación / zona",group_title:"Nueva habitación / zona",group_name:"Nombre de habitación / zona",group_help:"Ejemplos: Kitchen, comedor, habitación principal. Las nuevas partidas usarán este grupo hasta que agregues otro.",group_create:"Crear grupo",group_cancel:"Cancelar",
                 title: "Presupuesto", est_num: "Folio:", client: "Nombre del Cliente / Proyecto", date: "Fecha",
@@ -3305,7 +3315,7 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
                 doc_estimate: "Presupuesto", page_continuation: "Documento Continuo", valid_doc: "Documento Oficial",
                 save_local_file: "Guardar en este equipo", open_local_file: "Abrir archivo", local_file_help: "Guardar descarga una copia editable con el número y nombre del cliente. Abrir archivo permite recuperarla. Las copias de diferentes equipos no se sincronizan.", finalize_estimate: "Finalizar presupuesto", clear_estimate: "Borrar contenido", btn_save: "Guardar", btn_open: "Cargar", btn_radar: "Radar de demostración", radar_title: "Radar de demostración - Austin", toast_saved: "¡Archivo descargado con éxito!",
                 btn_lang: "🌐 EN", btn_contract: "Contrato 1099", btn_estimate_view: "Presupuesto", btn_ledger: "Directorio 1099",
-                customer_picker: "Cliente", menu_customers: "Clientes", menu_team: "Proveedores", btn_customer_dir: "Directorio"
+                customer_picker: "Cliente / Proyecto", menu_customers: "Clientes", menu_team: "Proveedores", btn_customer_dir: "Directorio"
             }
         };
 
