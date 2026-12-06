@@ -1870,6 +1870,28 @@ html #sidebar #menuVendors{max-height:none!important;overflow:hidden!important;d
 html #sidebar #menuVendors.open{display:block;max-height:none!important;overflow:visible!important}
 html #sidebar nav{display:block}
 html #sidebar nav>button,html #sidebar nav>div{flex-shrink:0}
+}}</style><style>@layer sidebarLens{@media screen and (min-width:1024px){
+ html #sidebar .desktop-nav-item{min-height:42px!important;height:42px!important;margin-bottom:11px!important;padding:8px 16px!important}
+ html #sidebar #menuVendors button{min-height:36px!important;height:auto!important;margin-bottom:8px!important;padding:8px 14px!important}
+ html #sidebar :is(.desktop-nav-item,#menuVendors button,.admin-menu-heading,.admin-account-title),
+ html #sidebar :is(.desktop-nav-item,#menuVendors button) :is(span,svg),
+ html #sidebar #workspace-account-user{color:#fff!important;-webkit-text-fill-color:#fff!important}
+ html #sidebar #workspace-account-link::before{
+  content:"";display:block;position:absolute;inset:0;width:auto;height:auto;z-index:-1;
+  border-radius:inherit;pointer-events:none;
+  background:url("sidebar-glass-background.svg?v=linear-2") 50% var(--sidebar-lens-y,0px)/117% var(--sidebar-lens-height,1100px) no-repeat!important;
+  filter:contrast(1.25) brightness(1.12)!important;
+ }
+ html #sidebar{background-image:url("sidebar-glass-background.svg?v=linear-2")!important}
+ html #sidebar .desktop-nav-item::before,html #sidebar #menuVendors button::before{
+  background-image:url("sidebar-glass-background.svg?v=linear-2")!important;
+  filter:contrast(1.25) brightness(1.12)!important;
+ }
+ html #sidebar :is(.desktop-nav-item,#menuVendors button)::after{
+  background:linear-gradient(180deg,rgba(255,255,255,.9) 0,rgba(220,239,255,.3) 7%,transparent 22%,transparent 66%,rgba(157,195,230,.24) 82%,rgba(255,255,255,.8) 100%)!important;
+  box-shadow:inset 2px 0 5px rgba(255,255,255,.65),inset -2px 0 5px rgba(255,255,255,.65),inset 0 5px 7px rgba(12,31,53,.55),inset 0 -3px 4px rgba(255,255,255,.65);
+ }
+ html #sidebar :is(.desktop-nav-item,#menuVendors button){text-shadow:0 1px 3px rgba(0,0,0,.85)}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
