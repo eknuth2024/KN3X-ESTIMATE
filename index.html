@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopServiceCompact{@media screen and (min-width:1024px){
+<head><style>@layer desktopServiceAlign{@media screen and (min-width:1024px){
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools{
+ align-items:start!important;grid-template-rows:58px!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools>.estimate-group-control{
+ display:grid!important;grid-template-rows:20px 34px!important;gap:4px!important;align-items:start!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools>.service-row-tools{
+ grid-template-rows:20px 34px!important;gap:4px 10px!important;align-items:start!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools .service-field-label{
+ height:20px!important;min-height:20px!important;line-height:20px!important;margin:0!important;padding:0!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems td:first-child>.service-select-field{grid-column:1!important;grid-row:2!important;align-self:end!important}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems td:nth-child(n+2){grid-row:2!important;align-self:end!important}
+}}</style><style>@layer desktopServiceCompact{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer #estimateActionToolbar,
 html #mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel{
  background:#e0e2e5!important;background-image:none!important;
