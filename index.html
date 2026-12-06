@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head>
+<head><style>@layer photoGlassFix{@media screen{
+html #mainContent #estimateContainer #addEstimatePhotoButton{
+ background:radial-gradient(circle at 40% 30%,rgba(255,190,134,.35),rgba(255,117,32,.45) 60%,rgba(220,77,10,.55))!important;border-color:rgba(255,221,190,.65)!important;color:#382315!important;
+}
+html #mainContent #estimateContainer #clearEstimateContentButton{
+ background:radial-gradient(circle at 40% 30%,rgba(255,163,163,.35),rgba(222,52,52,.45) 60%,rgba(160,20,27,.55))!important;border-color:rgba(255,210,210,.65)!important;color:#3d171b!important;
+}
+html #mainContent #estimateContainer :is(#addEstimatePhotoButton,#clearEstimateContentButton){
+ box-shadow:inset 0 2px 2px #ffffffcc,inset 0 3px 5px #391b2633,inset 1px 0 3px #ffffff88,inset -1px 0 3px #ffffff88,inset 0 -3px 4px #ffffff99,0 7px 13px -5px #30202a66!important;
+}
+html #mainContent #estimateContainer :is(#addEstimatePhotoButton,#clearEstimateContentButton)::before{display:none!important;content:none!important}
+html #mainContent #estimateContainer :is(#addEstimatePhotoButton,#clearEstimateContentButton)::after{
+ content:""!important;display:block!important;position:absolute!important;inset:1.5px!important;width:auto!important;height:auto!important;
+ border-radius:inherit!important;border:.5px solid #ffffff88!important;
+ background:linear-gradient(180deg,#ffffff44,transparent 14%,transparent 78%,#ffffff44)!important;
+ box-shadow:none!important;mask:none!important;-webkit-mask:none!important;pointer-events:none!important;z-index:0!important;
+}
+html #mainContent #estimateContainer #addEstimatePhotoButton svg{color:#382315!important;filter:none!important;position:relative;z-index:1}
+html #mainContent #estimateContainer #estimateActionToolbar{background:transparent!important;background-image:none!important;box-shadow:none!important}
+}}</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>KN3X Command Center</title>
