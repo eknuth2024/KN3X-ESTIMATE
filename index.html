@@ -2484,6 +2484,37 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 #mainContent #estimateContainer #estimateActionToolbar button>.optical-edge,
 #mainContent #estimateContainer #estimateActionToolbar button>.command-lens-glint,
 #mainContent #estimateContainer #estimateActionToolbar button>.toolbar-trial-photo{display:none!important}
+}}</style><style>@layer lensTrial{@media screen{
+#mainContent #estimateContainer #estimateActionToolbar{background:#fff!important}
+#mainContent #estimateContainer #estimateActionToolbar button{
+ width:100%!important;max-width:57px!important;justify-self:center;aspect-ratio:1/1!important;border-radius:50%!important;
+ border:1px solid rgba(102,198,245,.75)!important;
+ background:linear-gradient(180deg,rgba(218,244,255,.85),rgba(166,226,255,.88) 55%,rgba(132,212,252,.92))!important;
+ box-shadow:0 8px 16px -4px rgba(96,194,245,.3),0 2px 4px rgba(70,165,220,.12),inset 0 1px 1px rgba(255,255,255,.98),inset 0 -1px 1px rgba(255,255,255,.85),inset 0 0 0 1.5px rgba(135,214,252,.55),inset 0 0 8px rgba(255,255,255,.45)!important;
+ transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .15s ease!important;
+}
+#mainContent #estimateContainer #estimateActionToolbar button>.optical-edge{
+ display:block!important;position:absolute!important;inset:1.5px!important;padding:0!important;border-radius:50%!important;
+ border:.5px solid rgba(255,255,255,.7)!important;
+ background:radial-gradient(circle at 50% 15%,rgba(255,255,255,.4),transparent 60%)!important;
+ box-shadow:none!important;mask:none!important;-webkit-mask:none!important;pointer-events:none;
+}
+#mainContent #estimateContainer #estimateActionToolbar button::after{
+ content:""!important;position:absolute!important;inset:0!important;top:0!important;left:0!important;width:auto!important;height:auto!important;padding:0!important;
+ border:0!important;border-radius:50%!important;background:none!important;mask:none!important;-webkit-mask:none!important;
+ box-shadow:inset 3px 3px 4px -3px #fff,inset -3px -3px 4px -3px rgba(255,255,255,.9)!important;
+ filter:none!important;opacity:1!important;pointer-events:none;
+}
+#mainContent #estimateContainer #estimateActionToolbar button:active:not(:disabled){transform:scale(.95)!important}
+}
+@media screen and (hover:hover){
+#mainContent #estimateContainer #estimateActionToolbar button:hover:not(:disabled){
+ transform:scale(1.05)!important;
+ box-shadow:0 10px 20px -4px rgba(96,194,245,.4),0 3px 6px rgba(70,165,220,.18),inset 0 1px 1px #fff,inset 0 -1px 1.5px rgba(255,255,255,.95),inset 0 0 0 1.5px rgba(135,214,252,.65),inset 0 0 10px rgba(255,255,255,.6)!important;
+}
+}
+@media screen and (max-width:600px){
+#mainContent #estimateContainer #estimateActionToolbar button{max-width:48px!important}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
