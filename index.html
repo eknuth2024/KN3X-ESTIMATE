@@ -1892,6 +1892,23 @@ html #sidebar nav>button,html #sidebar nav>div{flex-shrink:0}
   box-shadow:inset 2px 0 5px rgba(255,255,255,.65),inset -2px 0 5px rgba(255,255,255,.65),inset 0 5px 7px rgba(12,31,53,.55),inset 0 -3px 4px rgba(255,255,255,.65);
  }
  html #sidebar :is(.desktop-nav-item,#menuVendors button){text-shadow:0 1px 3px rgba(0,0,0,.85)}
+}}</style><style>@layer sidebarLens{@media screen and (min-width:1024px){
+html #sidebar{
+ background:linear-gradient(145deg,rgba(5,19,39,.65),rgba(12,61,111,.55) 47%,rgba(1,7,17,.88)),url("https://kn3xproject.com/casa-austin.JPG") 46% center/auto 100%!important;
+}
+html #sidebar .desktop-nav-item::before,html #sidebar #workspace-account-link::before{
+ background-image:linear-gradient(145deg,rgba(5,19,39,.5),rgba(12,61,111,.35) 47%,rgba(1,7,17,.72)),url("https://kn3xproject.com/casa-austin.JPG")!important;
+ background-size:100% 100%,auto var(--sidebar-lens-height,1100px)!important;
+ background-position:center,46% var(--sidebar-lens-y,0px)!important;
+ filter:saturate(.65) contrast(1.12)!important;
+}
+html #sidebar #menuVendors button{
+ display:block;background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ text-shadow:0 1px 2px #000;padding:8px 14px!important;transform:none!important;
+}
+html #sidebar #menuVendors button::before,html #sidebar #menuVendors button::after{display:none!important}
+html #sidebar #menuVendors button:hover{color:#b9dcff!important;-webkit-text-fill-color:#b9dcff!important}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
