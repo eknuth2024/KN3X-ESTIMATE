@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopCompact{@media screen and (min-width:1024px){
+<head><style>@layer desktopAlignmentFinal{@media screen and (min-width:1024px){
+html #topHeader{display:flex!important;justify-content:flex-start!important;gap:14px!important}
+html #topHeader #topBarTitle{flex:0 0 auto!important;margin:0!important}
+html #topHeader #estimateTopActions{margin:0!important;width:320px!important;flex:0 1 320px!important}
+html #topHeader>div:last-child{margin-left:auto!important}
+html #mainContent #estimateContainer #estimateActionToolbar{
+ grid-template-columns:repeat(2,minmax(0,57px)) 1px repeat(2,minmax(0,57px)) 1px repeat(2,minmax(0,57px))!important;
+ justify-content:center!important;justify-items:center!important;gap:7px!important;
+ width:100%!important;max-width:none!important;margin:0 auto!important;
+ background:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important;
+}
+html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{background:transparent!important;background-image:none!important}
+}}</style><style>@layer desktopCompact{@media screen and (min-width:1024px){
 html #topHeader{justify-content:flex-start!important;gap:14px!important}
 html #topHeader #topBarTitle{flex:0 0 auto!important;margin-right:0!important}
 html #topHeader #estimateTopActions{margin:0!important;flex:0 1 340px!important;width:340px!important}
@@ -6481,7 +6493,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  const number=document.createElement('span');number.className='desktop-estimate-number';label.append(number);
  function syncNumber(){number.textContent=document.getElementById('inputEstNum').value;}
  function layout(){
-  if(media.matches)header.insertBefore(actions,language);else anchor.after(actions);
+  if(media.matches)document.getElementById('topBarTitle').after(actions);else anchor.after(actions);
   syncNumber();
  }
  media.addEventListener('change',layout);
