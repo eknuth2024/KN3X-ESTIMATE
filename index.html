@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopCommandFrame{@media screen and (min-width:1024px){
+<head><style>@layer desktopCommandEqual{@media screen and (min-width:1024px){
+html #mainContent #estimateContainer>.estimate-fixed-heading{background:transparent!important}
+html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding-left:32px!important;padding-right:32px!important}
+html #mainContent #estimateContainer #estimateActionToolbar{
+ background:var(--customer-panel-background)!important;
+ background-color:var(--customer-panel-color)!important;
+ border:var(--customer-panel-border)!important;
+ border-radius:var(--customer-panel-radius)!important;
+ box-shadow:var(--customer-panel-shadow)!important;
+ width:100%!important;box-sizing:border-box!important;
+}
+}}</style><style>@layer desktopCommandFrame{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer>.estimate-fixed-heading{
  background:#d3d5d8!important;background-image:none!important;
 }
@@ -6518,6 +6529,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(()=>{if(!label.contains(number))label.append(number);syncNumber();}).observe(label,{childList:true});
  layout();
 })();
-</script></body>
+</script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function sync(){const s=getComputedStyle(panel);bar.style.setProperty('--customer-panel-background',s.background);bar.style.setProperty('--customer-panel-color',s.backgroundColor);bar.style.setProperty('--customer-panel-border',s.border);bar.style.setProperty('--customer-panel-radius',s.borderRadius);bar.style.setProperty('--customer-panel-shadow',s.boxShadow);}window.addEventListener('load',sync);window.addEventListener('resize',sync,{passive:true});new ResizeObserver(sync).observe(panel);sync();})();</script></body>
 </html>
 
