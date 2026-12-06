@@ -2616,7 +2616,23 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner img{max-width:32%;height:auto}
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner h2{font-size:16px}
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) #inputEstNum{width:90px;font-size:11px}
-}</style></head>
+}</style><style>@layer desktopCompact{@media screen and (min-width:1024px){
+html #customerLedgerContainer>div{
+ background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(207,211,217,.3))!important;
+ border:1px solid rgba(255,255,255,.72)!important;border-radius:28px!important;
+ box-shadow:inset 2px 2px 5px rgba(255,255,255,.85),inset -2px -2px 5px rgba(119,129,143,.15),0 8px 18px rgba(89,98,112,.12)!important;padding:12px!important;
+}
+html #customerLedgerContainer>div>div:first-child{
+ border-radius:999px!important;background:linear-gradient(180deg,#c9cdd3,#aeb5bf)!important;
+ color:#253447!important;padding:10px 16px!important;border:0!important;
+ box-shadow:inset 0 1px 2px #ffffffaa,0 3px 8px #6d778522!important;
+}
+html #customerLedgerContainer>div>div:first-child h3{font-size:15px!important;text-transform:uppercase;line-height:1.2!important}
+html #customerLedgerContainer>div>div:first-child p{display:none!important}
+html #customerLedgerContainer>div>div:nth-child(2){padding:12px 4px 0!important}
+html #customerLedgerContainer #formCustomer{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px!important}
+html #customerLedgerContainer #customerFormTitle{font-size:12px!important;color:#344256!important;margin-bottom:8px!important;padding-bottom:5px!important}
+}}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
