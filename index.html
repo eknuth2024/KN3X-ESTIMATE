@@ -2144,6 +2144,24 @@ html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar but
  padding:2px!important;
  background:linear-gradient(158deg,rgba(199,227,255,.85),rgba(7,31,65,.65) 24%,rgba(153,198,239,.6) 46%,rgba(255,254,222,.85) 78%,rgba(92,134,175,.75))!important;
 }
+}}</style><style>@layer sidebarLens{@media screen{
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button{
+ background:linear-gradient(180deg,rgba(146,190,226,.22),rgba(69,136,192,.14) 48%,rgba(165,211,246,.23))!important;
+ border-color:rgba(121,167,202,.42)!important;color:#173954!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button::after{padding:1px!important}
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button::before{
+ background-color:#173954!important;color:#173954!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar #generateEstimatePdfButton::before{
+ background:none!important;background-color:transparent!important;color:#173954!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar button :is(svg,span){color:#173954!important}
+}}
+@layer estimateComponentAccents{@media screen{
+html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estimateMaterialsButton::before{
+ color:#173954!important;background-color:#173954!important;filter:none!important;
+}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
