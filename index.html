@@ -1,6 +1,30 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopUnifiedTitles{@media screen and (min-width:1024px){
+<head><style>@layer desktopTitleDimensions{@media screen and (min-width:1024px){
+html #mainContent #customerPickerBar,
+html #mainContent #estimateServiceModeLabel,
+html #mainContent #paymentPlanPanel>label,
+html #customerLedgerContainer>div>div:first-child,
+html #desktopRightWorkspace #materialsContainer>h2,
+html #desktopRightWorkspace #materialsContainer .materials-category>h3,
+html #mainContent #tablaPresupuesto thead{
+ height:42px!important;min-height:42px!important;box-sizing:border-box!important;
+ padding:8px 16px!important;border-radius:999px!important;
+}
+html #mainContent #estimateServiceModeLabel,
+html #mainContent #paymentPlanPanel>label,
+html #customerLedgerContainer>div>div:first-child,
+html #desktopRightWorkspace #materialsContainer>h2,
+html #desktopRightWorkspace #materialsContainer .materials-category>h3{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;margin-left:0!important;margin-right:0!important;font-size:15px!important;line-height:1.3!important;
+}
+html #mainContent #customerPickerBar{width:100%!important;align-items:center!important}
+html #mainContent #customerPickerBar>label{margin:0!important}
+html #mainContent #customerPickerBar #selectCustomerDir{height:30px!important;min-height:30px!important}
+html #mainContent #tablaPresupuesto thead th{padding-top:8px!important;padding-bottom:8px!important;height:42px!important;box-sizing:border-box!important}
+html #mainContent #tablaPresupuesto thead .estimate-column-title{min-height:24px!important;line-height:24px!important}
+}}</style><style>@layer desktopUnifiedTitles{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer #estimateMaterialsButton{display:none!important}
 html #mainContent #estimateContainer #estimateActionToolbar{
  grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr)) 1px minmax(0,1fr)!important;
