@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer railPlanPosition{@media screen and (min-width:1024px){
+<head><style>@layer desktopRailSpace{@media screen and (min-width:1024px){
+html #desktopCommandRail{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:34px 10px!important;
+}
+html #desktopCommandRail #estimateActionToolbar{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:7px!important;padding:0!important;margin:0!important;height:auto!important;min-height:0!important;
+}
+html #desktopCommandRail #estimateActionToolbar :is(.estimate-file-actions,.estimate-final-actions,.plan-material-actions),
+html #desktopCommandRail #estimateActionToolbar .estimate-file-actions>div{display:contents!important;margin:0!important;padding:0!important}
+html #desktopCommandRail #estimateActionToolbar .estimate-action-divider{display:none!important}
+html #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)){
+ padding-left:62px!important;padding-right:8px!important;column-gap:8px!important;
+}
+html #mainContent #estimateContainer #estimateFormScroll>table>tbody>tr:first-child>td>div{padding-left:12px!important;padding-right:12px!important}
+html #mainContent #estimateContainer .estimate-services-section{padding-left:12px!important;padding-right:12px!important}
+html #mainContent #estimateContainer #estimateFormScroll>table>tbody>tr>td[class*="px-4"]{padding-left:12px!important;padding-right:12px!important}
+}}</style><style>@layer railPlanPosition{@media screen and (min-width:1024px){
 html #desktopCommandRail #estimateActionToolbar #estimateMaterialsButton{display:none!important}
 html #desktopCommandRail #estimateActionToolbar .estimate-action-divider:has(+.plan-material-actions){display:none!important}
 html #desktopCommandRail #estimateActionToolbar .plan-material-actions{display:contents!important;margin:0!important;padding:0!important;border:0!important}
