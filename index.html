@@ -1,6 +1,31 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer commandPanelMatch{@media screen and (min-width:1024px){
+<head><style>@layer desktopServiceCompact{@media screen and (min-width:1024px){
+html #mainContent #estimateContainer #estimateActionToolbar,
+html #mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel{
+ background:#e0e2e5!important;background-image:none!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems td:first-child>.service-compact-tools{
+ display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,2fr);gap:10px;
+ grid-column:1/-1!important;grid-row:1!important;width:100%;min-width:0;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools>.estimate-group-control{
+ display:block!important;width:auto!important;min-width:0;padding:0!important;border:0!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools>.service-row-tools{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;gap:4px 10px;margin:0!important;min-width:0;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools .service-field-label{
+ font-size:9px!important;line-height:1.3!important;margin:0 0 4px!important;white-space:normal;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools input{
+ width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;margin:0!important;box-sizing:border-box!important;font-size:11px!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #listaItems td:first-child>.service-select-field{grid-column:1/-1!important;grid-row:2!important}
+}
+@media screen and (max-width:1023px){.service-compact-tools{display:contents}}
+@media print{.service-compact-tools{display:contents}}
+}</style><style>@layer commandPanelMatch{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer #estimateActionToolbar{
  background:var(--customer-panel-solid,#d3d5d8)!important;background-image:none!important;
  padding-left:26px!important;padding-right:26px!important;
@@ -4151,14 +4176,14 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:12
             tr.className = "border-b border-gray-100 hover:bg-slate-50 transition group print:border-gray-200";
             tr.innerHTML = `
                 <td class="p-1 md:p-2 print:py-1 print:px-0 flex flex-col gap-1 w-full">
-                    <div class="estimate-group-control no-print"><label class="service-field-label" data-service-label-en="Room / Area" data-service-label-es="Habitación / Zona">${currentLang==='es'?'Habitación / Zona':'Room / Area'}</label><input type="text" class="estimate-group-input" maxlength="100" list="estimateGroupNames" placeholder="${currentLang==='es'?'Ej. Comedor, habitación principal':'e.g. Dining room, master bedroom'}" oninput="calcularTotales()" onblur="setActiveEstimateGroup(this);groupEstimateRows()"><button type="button" class="mobile-add-room" onclick="openEstimateGroupDialog()" data-service-label-en="+ Add room / area" data-service-label-es="+ Agregar zona">${currentLang==='es'?'+ Agregar zona':'+ Add room / area'}</button></div>
+                    <div class="service-compact-tools"><div class="estimate-group-control no-print"><label class="service-field-label" data-service-label-en="Room / Area" data-service-label-es="Habitación / Zona">${currentLang==='es'?'Habitación / Zona':'Room / Area'}</label><input type="text" class="estimate-group-input" maxlength="100" list="estimateGroupNames" placeholder="${currentLang==='es'?'Ej. Comedor, habitación principal':'e.g. Dining room, master bedroom'}" oninput="calcularTotales()" onblur="setActiveEstimateGroup(this);groupEstimateRows()"><button type="button" class="mobile-add-room" onclick="openEstimateGroupDialog()" data-service-label-en="+ Add room / area" data-service-label-es="+ Agregar zona">${currentLang==='es'?'+ Agregar zona':'+ Add room / area'}</button></div>
                     <div class="service-row-tools relative w-full mb-1 group">
                         <span class="service-field-label no-print" data-service-label-en="Search service" data-service-label-es="Buscar servicio">${currentLang === 'es' ? 'Buscar servicio' : 'Search service'}</span>
                         <input type="text" class="service-search no-print w-full p-1 border border-gray-200 rounded focus:border-slate-500 focus:outline-none bg-white transition text-[9px] md:text-[11px]" placeholder="🔍 Search service..." onkeyup="filtrarServicios(this)">
                         <span class="service-field-label no-print" data-service-label-en="Additional notes" data-service-label-es="Notas adicionales">${currentLang === 'es' ? 'Notas adicionales' : 'Additional notes'}</span>
                         <input type="text" class="nota-input w-full p-1 md:p-1.5 border border-transparent hover:border-gray-200 focus:border-slate-500 rounded focus:outline-none bg-transparent transition text-[9px] md:text-[11px] text-gray-500 print:p-0 mt-1" placeholder="${i18n[currentLang].notes}">
                     </div>
-                    <div class="service-select-field"><span class="service-field-label no-print" data-service-label-en="Service / Material" data-service-label-es="Servicio / Material">${currentLang === 'es' ? 'Servicio / Material' : 'Service / Material'}</span>
+                    </div><div class="service-select-field"><span class="service-field-label no-print" data-service-label-en="Service / Material" data-service-label-es="Servicio / Material">${currentLang === 'es' ? 'Servicio / Material' : 'Service / Material'}</span>
                     <select class="catalogo-select w-full p-1 md:p-1.5 border border-gray-200 rounded focus:border-slate-500 focus:outline-none bg-white transition cursor-pointer text-slate-700 font-medium print:p-0 text-[10px] md:text-xs" onchange="actualizarPrecioDesdeCatalogo(this)">
                         <option value="0" disabled selected>${i18n[currentLang].select}</option>
                         ${generarOpcionesCatalogo(null)}
