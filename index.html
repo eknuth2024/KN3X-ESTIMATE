@@ -2535,6 +2535,27 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 #mainContent #estimateContainer #estimateActionToolbar button{max-width:none!important;width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:1/1!important}
 }}</style><style>@layer lensTrial{@media screen and (max-width:1023px){
 #mainContent #estimateContainer #estimateActionToolbar{gap:4px!important;padding-left:3px!important;padding-right:3px!important}
+}}</style><style>@layer lensTrial{@media screen{
+#mainContent #estimateContainer #estimateActionToolbar button{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;
+}
+#mainContent #estimateContainer #estimateActionToolbar button::after,
+#mainContent #estimateContainer #estimateActionToolbar button>.optical-edge,
+#mainContent #estimateContainer #estimateActionToolbar button>.command-lens-glint{display:none!important}
+#mainContent #estimateContainer #estimateActionToolbar button>.command-dock-lens{
+ display:block!important;position:absolute!important;inset:0;pointer-events:none;z-index:0;border-radius:inherit;box-sizing:border-box;
+ background:radial-gradient(ellipse at 25% 4%,rgba(255,255,255,.16),transparent 34%),linear-gradient(140deg,rgba(255,255,255,.035),rgba(255,255,255,0) 55%,rgba(255,255,255,.045));
+ border:1px solid rgba(255,255,255,.34);
+ backdrop-filter:blur(0px) saturate(115%);-webkit-backdrop-filter:blur(0px) saturate(115%);
+ box-shadow:inset 1px 1px 2px rgba(255,255,255,.42),inset -1px -2px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.18);
+}
+#mainContent #estimateContainer #estimateActionToolbar button>.command-dock-lens::before{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;
+ background:conic-gradient(from 20deg,rgba(255,255,255,.1),rgba(132,178,255,.65),rgba(188,121,255,.5),rgba(255,184,107,.7),rgba(255,255,255,.15),rgba(109,227,221,.65),rgba(239,170,255,.6),rgba(255,255,255,.1));
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -6328,6 +6349,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',schedule);
  schedule();
 })();
-</script><script>(()=>{const bar=document.getElementById('estimateActionToolbar');function align(){const r=bar.getBoundingClientRect();bar.querySelectorAll('button').forEach(b=>{const q=b.getBoundingClientRect();b.style.setProperty('--command-lens-height',Math.max(150,r.height*1.17)+'px');b.style.setProperty('--command-lens-x',r.width>q.width?((q.left-r.left)/(r.width-q.width)*100)+'%':'50%');});}new ResizeObserver(align).observe(bar);align();})();</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const edge=document.createElement('i');edge.className='command-lens-glint';edge.setAttribute('aria-hidden','true');button.append(edge);});</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const photo=document.createElement('i');photo.className='toolbar-trial-photo';photo.setAttribute('aria-hidden','true');button.prepend(photo);});</script><script>document.querySelectorAll('#sidebar .desktop-nav-item').forEach(button=>{const photo=document.createElement('i');photo.className='sidebar-trial-photo';photo.setAttribute('aria-hidden','true');button.prepend(photo);});</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const edge=document.createElement('i');edge.className='optical-edge';edge.setAttribute('aria-hidden','true');button.append(edge);});</script></body>
+</script><script>(()=>{const bar=document.getElementById('estimateActionToolbar');function align(){const r=bar.getBoundingClientRect();bar.querySelectorAll('button').forEach(b=>{const q=b.getBoundingClientRect();b.style.setProperty('--command-lens-height',Math.max(150,r.height*1.17)+'px');b.style.setProperty('--command-lens-x',r.width>q.width?((q.left-r.left)/(r.width-q.width)*100)+'%':'50%');});}new ResizeObserver(align).observe(bar);align();})();</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const edge=document.createElement('i');edge.className='command-lens-glint';edge.setAttribute('aria-hidden','true');button.append(edge);});</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const photo=document.createElement('i');photo.className='toolbar-trial-photo';photo.setAttribute('aria-hidden','true');button.prepend(photo);});</script><script>document.querySelectorAll('#sidebar .desktop-nav-item').forEach(button=>{const photo=document.createElement('i');photo.className='sidebar-trial-photo';photo.setAttribute('aria-hidden','true');button.prepend(photo);});</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const edge=document.createElement('i');edge.className='optical-edge';edge.setAttribute('aria-hidden','true');button.append(edge);});</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{const lens=document.createElement('i');lens.className='command-dock-lens';lens.setAttribute('aria-hidden','true');button.prepend(lens);});</script></body>
 </html>
 
