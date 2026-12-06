@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer materialsEmptyActions{@media screen{
+<head><style>@layer materialColumnSizing{@media screen{
+html #materialsContainer :is(th,td):nth-child(2){width:calc(6ch + 24px)!important;min-width:0!important}
+html #materialsContainer input[data-key="qty"]{width:calc(6ch + 20px)!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:12px!important;padding-left:10px!important;padding-right:10px!important}
+html #materialsContainer :is(th,td):nth-child(3){width:100px!important;min-width:0!important}
+html #materialsContainer select[data-key="unit"]{font-size:12px!important;min-width:0!important;width:100%!important;padding:8px 24px 8px 10px!important}
+}}</style><style>@layer materialsEmptyActions{@media screen{
 html #materialsContainer .materials-empty{
  text-align:center!important;padding:20px 16px!important;margin:8px 10px 14px!important;line-height:1.5!important;
 }
