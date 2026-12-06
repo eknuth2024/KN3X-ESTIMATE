@@ -1760,7 +1760,13 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
  }
  #menuVendors .admin-account-title{margin:8px 12px 12px!important}
 }
-</style></head>
+</style><style>@layer lensTrial{@media screen{
+#mainContent #estimateContainer #lensTrialButton{position:relative;display:grid;place-items:center;width:76px!important;height:76px!important;min-width:76px!important;padding:0!important;border-radius:50%!important;overflow:hidden;color:#173148!important;font-size:32px!important;border:1px solid #ffffffaa!important;background:radial-gradient(ellipse at 50% 115%,#ffffffaa,transparent 55%),linear-gradient(160deg,#89b9df22,#224c7710 55%,#d5e9ff33)!important;backdrop-filter:blur(1px) saturate(170%) contrast(112%);-webkit-backdrop-filter:blur(1px) saturate(170%) contrast(112%);box-shadow:inset 0 2px 3px #fffffff0,inset 2px 0 5px #0d315766,inset -2px -3px 5px #ffffffdd,inset 0 7px 14px #2b5b9020,0 12px 15px -5px #1f314766,0 3px 5px #15294033!important;transition:transform .18s ease}
+#mainContent #estimateContainer #lensTrialButton::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 27% 12%,#ffffffe6,transparent 21%),radial-gradient(ellipse at 70% 97%,#ffffffaa,transparent 34%)!important;mask-image:none!important;filter:none!important;box-shadow:none!important}
+#mainContent #estimateContainer #lensTrialButton::after{display:none!important}
+#mainContent #estimateContainer #lensTrialButton:active{transform:scale(.94)}
+#mainContent #estimateContainer .estimate-bottom-photo-actions{flex-wrap:wrap}
+}}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -2046,7 +2052,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                                     <div class="estimate-bottom-photo-actions"><div class="estimate-photo-action"><button id="addEstimatePhotoButton" aria-label="Add Photo" title="Add Photo" onclick="document.getElementById('imageUpload').click()" class="text-xs md:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 md:py-2.5 px-4 md:px-5 rounded md:rounded-lg transition duration-200 border border-slate-300 w-full md:w-auto flex items-center justify-center gap-2 shadow-sm">
                                         <svg class="w-4 md:w-5 h-4 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                         
-                                    </button><span class="estimate-photo-caption">+<span data-i18n="add_photo">Add Photo</span></span></div><div class="estimate-photo-action"><button type="button" id="clearEstimateContentButton" onclick="clearEstimateContent()" aria-label="Clear content" title="Clear content">CLEAR</button><span class="estimate-photo-caption" data-i18n="clear_estimate">Clear content</span></div></div>
+                                    </button><span class="estimate-photo-caption">+<span data-i18n="add_photo">Add Photo</span></span></div><div class="estimate-photo-action"><button type="button" id="clearEstimateContentButton" onclick="clearEstimateContent()" aria-label="Clear content" title="Clear content">CLEAR</button><span class="estimate-photo-caption" data-i18n="clear_estimate">Clear content</span></div><div class="estimate-photo-action"><button type="button" id="lensTrialButton" aria-label="Glass lens preview"><span aria-hidden="true">◉</span></button><span class="estimate-photo-caption">Lens / Lente</span></div></div>
                                 </div>
                                 
 
