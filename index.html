@@ -1,6 +1,32 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer photoGlassFix{@media screen{
+<head><style>@layer desktopCompact{@media screen and (min-width:1024px){
+html #sidebar{width:180px!important;min-width:180px!important}
+html #sidebar nav{padding-left:8px!important;padding-right:8px!important}
+html #sidebar .desktop-nav-item{padding-left:12px!important;padding-right:12px!important;gap:8px!important}
+html #sidebar [data-sidebar-label],html #sidebar #workspace-account-link{font-size:12px!important;letter-spacing:.02em!important}
+html #sidebar>div:first-child{padding:16px 10px!important}
+html :is(#mainContent,#estimateContainer,#customerLedgerContainer,#sidebar nav){scrollbar-width:none}
+html :is(#mainContent,#estimateContainer,#customerLedgerContainer,#sidebar nav)::-webkit-scrollbar{display:none}
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner{background:#263b50!important;background-image:none!important;min-height:0!important;height:auto!important;padding:10px 12px!important;gap:8px!important}
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner::before,html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner::after{display:none!important}
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner>div:first-child{width:72%!important;gap:10px!important}
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner>div:last-child{width:28%!important}
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner img{width:105px!important;max-width:36%!important;height:40px!important;object-fit:contain}
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-contact-details{gap:1px!important;font-size:8px!important;line-height:1.3!important}
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner h2{font-size:15px!important}
+html #mainContent #estimateContainer:not(.pdf-export) #inputEstNum{font-size:10px!important;width:88px!important}
+html #customerLedgerContainer #customerBackToEstimate{display:none!important}
+html #customerLedgerContainer>div>div{padding:12px!important}
+html #customerLedgerContainer #formCustomer{padding:12px!important;margin-bottom:14px!important}
+html #customerLedgerContainer #formCustomer>.grid{gap:9px 12px!important}
+html #customerLedgerContainer #formCustomer :is(input:not([type=hidden]),select){height:36px!important;min-height:36px!important;width:100%!important;min-width:0!important;font-size:13px!important;box-sizing:border-box!important}
+html #customerLedgerContainer #formCustomer label{font-size:10px!important;line-height:1.3!important;margin-bottom:4px!important;white-space:normal!important}
+html #customerLedgerContainer #btnSaveCust{height:40px!important;min-height:40px!important;padding:8px 16px!important;font-size:14px!important}
+html #customerLedgerContainer table{min-width:0!important;table-layout:fixed;width:100%}
+html #customerLedgerContainer :is(th,td){padding:8px!important;overflow-wrap:anywhere;white-space:normal;font-size:11px!important}
+html #customerLedgerContainer th:last-child{width:78px}
+}}</style><style>@layer photoGlassFix{@media screen{
 html #mainContent #estimateContainer #addEstimatePhotoButton{
  background:radial-gradient(circle at 40% 30%,rgba(255,190,134,.35),rgba(255,117,32,.45) 60%,rgba(220,77,10,.55))!important;border-color:rgba(255,221,190,.65)!important;color:#382315!important;
 }
