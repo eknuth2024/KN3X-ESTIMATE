@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer materialsCategorySpacing{@media screen and (min-width:1024px){
+<head><style>@layer materialsEmptyActions{@media screen{
+html #materialsContainer .materials-empty{
+ text-align:center!important;padding:20px 16px!important;margin:8px 10px 14px!important;line-height:1.5!important;
+}
+html #materialsContainer [data-add-kind]{
+ display:inline-flex!important;align-items:center;justify-content:center;
+ margin:0 10px 16px!important;padding:10px 20px!important;min-height:40px!important;
+ border-radius:999px!important;border:1px solid rgba(255,181,124,.75)!important;
+ background:radial-gradient(circle at 40% 30%,rgba(255,190,134,.8),rgba(255,117,32,.88) 60%,rgba(220,77,10,.92))!important;
+ color:#382315!important;font-size:14px!important;font-weight:700!important;
+ box-shadow:inset 0 2px 2px #ffffffbb,inset 0 -3px 4px #ffffff66,0 5px 10px -4px #9d4c2e55!important;
+}
+}}</style><style>@layer materialsCategorySpacing{@media screen and (min-width:1024px){
 html #desktopRightWorkspace #materialsContainer .materials-category>h3{
  width:calc(100% - 20px)!important;box-sizing:border-box!important;margin-left:10px!important;margin-right:10px!important;
  padding:10px 16px!important;border-radius:999px!important;font-size:15px!important;line-height:1.3!important;
@@ -5876,12 +5888,12 @@ function materialUnitSelect(value,index){
 
 function groupedRows(kind,forPrint=false){
  const items=rows.map((row,index)=>({row,index})).filter(({row})=>(row.kind==='Equipment'?'Equipment':'Material')===kind);
- if(!items.length)return '<p>'+txt('No items for this category.','Sin elementos en esta categoría.')+'</p>';
+ if(!items.length)return '<p class="materials-empty">'+txt('No items for this category.','Sin elementos en esta categoría.')+'</p>';
  const headers=forPrint?[txt('Item','Elemento'),txt('Qty','Cant.'),txt('Unit','Unidad'),txt('Estimate items','Partidas')]:[txt('Item','Elemento'),txt('Qty','Cant.'),txt('Unit','Unidad'),txt('Estimate items','Partidas'),txt('Supplier','Proveedor')];
  return '<div class="mat-scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+items.map(({row:r,index:i})=>'<tr>'+(forPrint?[r.name,r.qty===''?txt('Confirm','Confirmar'):r.qty,materialUnitLabel(r.unit),r.source].map(value=>'<td>'+esc(value)+'</td>').join(''):['name','qty','unit'].map(k=>'<td>'+(k==='unit'?materialUnitSelect(r.unit,i):'<input data-row="'+i+'" data-key="'+k+'" value="'+esc(r[k])+'" aria-label="'+k+'">')+'</td>').join('')+'<td>'+esc(r.source)+'</td><td><a target="_blank" rel="noopener" href="https://www.homedepot.com/s/'+encodeURIComponent(r.name)+'">Home Depot</a> · <a target="_blank" rel="noopener" href="https://www.lowes.com/search?searchTerm='+encodeURIComponent(r.name)+'">Lowe’s</a></td>')+'</tr>').join('')+'</tbody></table></div>';
 }
 function render(){
- panel.innerHTML='<button type="button" id="matBack">← '+txt('Back to estimate','Volver al presupuesto')+'</button><h2>'+txt('PROJECT MATERIALS & EQUIPMENT','MATERIALES Y EQUIPOS DEL PROYECTO')+'</h2><p>'+txt('Materials are consumed, discarded or installed in the job. Equipment and tools are reusable; check availability before purchasing or renting. Shared equipment is listed once with its related estimate items.','Los materiales se consumen, desechan o quedan instalados. Los equipos y herramientas son reutilizables; revisar disponibilidad antes de comprar o alquilar. Los equipos compartidos aparecen una vez con sus partidas relacionadas.')+'</p><p>'+txt('Paint: 350 SqFt/gal per coat, coats per item and 10% allowance. Quantities are planning allowances; blank quantities require site measurements.','Pintura: 350 SqFt/gal por mano, manos según partida y 10% de previsión. Las cantidades son estimaciones de planificación; las vacías requieren medidas en sitio.')+'</p><div class="mat-actions"><button id="matRebuild">'+txt('Update from estimate','Actualizar desde presupuesto')+'</button><button id="matPrint">'+txt('Print / PDF','Imprimir / PDF')+'</button><button id="matCsv">CSV</button></div>'+['Material','Equipment'].map(kind=>'<section class="materials-category"><h3>'+groupTitle(kind)+'</h3>'+groupedRows(kind)+'<button data-add-kind="'+kind+'">'+txt('Add item','Agregar elemento')+'</button></section>').join('');
+ panel.innerHTML='<button type="button" id="matBack">← '+txt('Back to estimate','Volver al presupuesto')+'</button><h2>'+txt('PROJECT MATERIALS & EQUIPMENT','MATERIALES Y EQUIPOS DEL PROYECTO')+'</h2><p>'+txt('Materials are consumed, discarded or installed in the job. Equipment and tools are reusable; check availability before purchasing or renting. Shared equipment is listed once with its related estimate items.','Los materiales se consumen, desechan o quedan instalados. Los equipos y herramientas son reutilizables; revisar disponibilidad antes de comprar o alquilar. Los equipos compartidos aparecen una vez con sus partidas relacionadas.')+'</p><p>'+txt('Paint: 350 SqFt/gal per coat, coats per item and 10% allowance. Quantities are planning allowances; blank quantities require site measurements.','Pintura: 350 SqFt/gal por mano, manos según partida y 10% de previsión. Las cantidades son estimaciones de planificación; las vacías requieren medidas en sitio.')+'</p><div class="mat-actions"><button id="matRebuild">'+txt('Update from estimate','Actualizar desde presupuesto')+'</button><button id="matPrint">'+txt('Print / PDF','Imprimir / PDF')+'</button><button id="matCsv">CSV</button></div>'+['Material','Equipment'].map(kind=>'<section class="materials-category"><h3>'+groupTitle(kind)+'</h3>'+groupedRows(kind)+'<button data-add-kind="'+kind+'">'+txt('+ Add Item','+ Agregar elemento')+'</button></section>').join('');
  panel.querySelector('#matBack').onclick=()=>cambiarSeccion('estimate');
  panel.querySelector('#matRebuild').onclick=()=>{if(confirm(txt('Replace manual edits with a new calculation?','¿Reemplazar ajustes manuales por un cálculo nuevo?')))build();};
  panel.querySelectorAll('[data-add-kind]').forEach(button=>button.onclick=()=>{add('','','',txt('Manual entry','Agregado manual'),button.dataset.addKind);rows.at(-1).manualEntry=true;render();});
