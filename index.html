@@ -2306,6 +2306,20 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 #mainContent #estimateContainer #estimateActionToolbar button{
  background:radial-gradient(circle at 48% 43%,rgba(36,43,52,.12) 0%,rgba(36,43,52,.14) 62%,rgba(36,43,52,.19) 85%,rgba(36,43,52,.07) 100%)!important;
 }
+}}</style><style>@layer lensTrial{@media screen{
+#mainContent #estimateContainer #estimateActionToolbar button::after{
+ padding:1.5px!important;opacity:.85!important;
+ background:conic-gradient(from 0deg,rgba(170,191,217,.08),rgba(126,161,230,.12) 65deg,rgba(92,143,237,.7) 92deg,rgba(181,99,169,.5) 108deg,rgba(118,200,164,.62) 126deg,rgba(232,195,128,.65) 148deg,rgba(224,228,235,.6) 185deg,rgba(148,168,205,.25) 232deg,rgba(208,153,133,.48) 290deg,rgba(170,191,217,.08))!important;
+ filter:blur(.25px)!important;
+}
+#mainContent #estimateContainer #estimateActionToolbar button>.optical-edge{
+ background:transparent!important;box-shadow:none!important;
+ inset:3px!important;padding:2px!important;box-sizing:border-box!important;border-radius:inherit!important;
+ background-image:conic-gradient(from 0deg,transparent 65deg,rgba(97,145,245,.15) 82deg,rgba(97,145,245,.55) 96deg,rgba(203,126,165,.42) 107deg,rgba(119,202,160,.5) 121deg,rgba(234,197,127,.46) 140deg,transparent 163deg,transparent 360deg)!important;
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;-webkit-mask-composite:xor!important;
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0)!important;mask-composite:exclude!important;
+ filter:blur(.4px)!important;opacity:.85!important;
+}
 }}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
