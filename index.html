@@ -2048,7 +2048,15 @@ html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar #ge
  mask:none!important;-webkit-mask:none!important;width:auto!important;height:auto!important;
  color:#173954!important;font-size:14px!important;line-height:1!important;font-weight:800!important;
 }
-}}</style></head>
+}}</style><style>@layer sidebarLens{
+@media screen{
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{max-width:490px!important}
+}
+@media screen and (max-width:1023px){
+html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding-left:5px!important;padding-right:5px!important}
+html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar{max-width:none!important;width:100%!important;padding-left:0!important;padding-right:0!important;gap:3px!important}
+}
+}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
