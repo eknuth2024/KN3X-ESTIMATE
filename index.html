@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopCommandRail{@media screen and (min-width:1024px){
+<head><style>@layer desktopRailCurves{@media screen and (min-width:1024px){
+html #desktopCommandRail{
+ left:0!important;top:92px!important;width:72px!important;padding:38px 12px 38px 6px!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ isolation:isolate;overflow:visible!important;
+}
+html #desktopCommandRail::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:#15191f;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%20400%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M80%200C80%2024%2066%2030%2048%2030H32C12%2030%200%2046%200%2066V334C0%20354%2012%20370%2032%20370H48C66%20370%2080%20376%2080%20400Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%20400%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M80%200C80%2024%2066%2030%2048%2030H32C12%2030%200%2046%200%2066V334C0%20354%2012%20370%2032%20370H48C66%20370%2080%20376%2080%20400Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;
+}
+html #desktopCommandRail #estimateActionToolbar{gap:10px!important}
+html #desktopCommandRail #estimateActionToolbar button{width:44px!important;height:44px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.08)!important}
+html #desktopCommandRail #estimateActionToolbar button:hover{background:rgba(255,255,255,.16)!important}
+}}</style><style>@layer desktopCommandRail{@media screen and (min-width:1024px){
 html #mainWrapper:has(#estimateContainer:not(.hidden)) #mainContent{padding-left:82px!important}
 html #desktopCommandRail{
  position:absolute;left:12px;top:82px;width:56px;z-index:50;display:block;
