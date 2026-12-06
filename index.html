@@ -1766,7 +1766,17 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 #mainContent #estimateContainer #lensTrialButton::after{display:none!important}
 #mainContent #estimateContainer #lensTrialButton:active{transform:scale(.94)}
 #mainContent #estimateContainer .estimate-bottom-photo-actions{flex-wrap:wrap}
-}}</style></head>
+}}</style><style>
+@layer lensTrialWide{
+@media screen{
+#mainContent #estimateContainer .lens-trial-scene{flex:0 0 100%;width:100%;height:250px;margin-top:22px;display:grid;place-items:center;isolation:isolate;border-radius:24px;background:#6584a2 url("https://kn3xproject.com/casa-austin.JPG") center 55%/cover;overflow:hidden}
+#mainContent #estimateContainer #lensTrialButton{width:86%!important;min-width:0!important;height:112px!important;border-radius:999px!important;isolation:isolate;background:linear-gradient(180deg,#c9e4ff12,#09294b20 55%,#ffffff44)!important;backdrop-filter:blur(1px) saturate(140%);-webkit-backdrop-filter:blur(1px) saturate(140%);box-shadow:inset 0 2px 2px #ffffffee,inset 0 5px 8px #163d6266,inset 2px 0 4px #ffffffaa,inset -2px 0 4px #ffffffaa,inset 0 -5px 8px #ffffffbb,0 15px 24px -5px #071b3288!important;color:white!important}
+#mainContent #estimateContainer #lensTrialButton .lens-trial-photo{position:absolute;inset:0;z-index:-1;background:linear-gradient(#1a426022,#1a426022),url("https://kn3xproject.com/casa-austin.JPG") center 55%/auto 310px;filter:saturate(1.15);border-radius:inherit}
+#mainContent #estimateContainer #lensTrialButton::before{background:linear-gradient(180deg,#ffffff55,transparent 14%,transparent 78%,#ffffff55)!important;z-index:0}
+#mainContent #estimateContainer #lensTrialButton .lens-trial-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px;width:100%;font:500 clamp(18px,4vw,28px)/1.2 system-ui;color:#fff;text-shadow:0 1px 4px #16344a99}
+#mainContent #estimateContainer #lensTrialButton .lens-trial-stop{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px solid #ffffffaa;background:linear-gradient(180deg,#163c6c66,#ffffff44);box-shadow:inset 0 2px 3px #ffffff88,0 3px 8px #102a4b55;font-size:26px;flex:none}
+}}
+</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
@@ -2052,7 +2062,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
                                     <div class="estimate-bottom-photo-actions"><div class="estimate-photo-action"><button id="addEstimatePhotoButton" aria-label="Add Photo" title="Add Photo" onclick="document.getElementById('imageUpload').click()" class="text-xs md:text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 md:py-2.5 px-4 md:px-5 rounded md:rounded-lg transition duration-200 border border-slate-300 w-full md:w-auto flex items-center justify-center gap-2 shadow-sm">
                                         <svg class="w-4 md:w-5 h-4 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                         
-                                    </button><span class="estimate-photo-caption">+<span data-i18n="add_photo">Add Photo</span></span></div><div class="estimate-photo-action"><button type="button" id="clearEstimateContentButton" onclick="clearEstimateContent()" aria-label="Clear content" title="Clear content">CLEAR</button><span class="estimate-photo-caption" data-i18n="clear_estimate">Clear content</span></div><div class="estimate-photo-action"><button type="button" id="lensTrialButton" aria-label="Glass lens preview"><span aria-hidden="true">◉</span></button><span class="estimate-photo-caption">Lens / Lente</span></div></div>
+                                    </button><span class="estimate-photo-caption">+<span data-i18n="add_photo">Add Photo</span></span></div><div class="estimate-photo-action"><button type="button" id="clearEstimateContentButton" onclick="clearEstimateContent()" aria-label="Clear content" title="Clear content">CLEAR</button><span class="estimate-photo-caption" data-i18n="clear_estimate">Clear content</span></div><div class="lens-trial-scene"><button type="button" id="lensTrialButton" aria-label="Glass lens preview"><span class="lens-trial-photo" aria-hidden="true"></span><span class="lens-trial-content"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><span>Liquid Glass</span><span class="lens-trial-stop" aria-hidden="true">■</span></span></button></div></div>
                                 </div>
                                 
 
