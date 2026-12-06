@@ -6340,11 +6340,11 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  toolbar.querySelectorAll('button').forEach(button=>{
   if(button.id==='generateEstimatePdfButton')return;
   const raw=getComputedStyle(button).getPropertyValue('--action-symbol').trim();
-  const match=raw.match(/^url\(["']?(.*?)["']?\)$/);
-  if(!match)return;
+  if(!raw.startsWith('url('))return;
+  const symbolUrl=raw.slice(4,-1).replace(/^["']|["']$/g,'');
   const image=document.createElement('img');
   image.className='stable-command-symbol';image.alt='';image.setAttribute('aria-hidden','true');
-  image.src=match[1];button.append(image);button.classList.add('has-stable-symbol');
+  image.src=symbolUrl;button.append(image);button.classList.add('has-stable-symbol');
  });
  const viewport=document.querySelector('meta[name="viewport"]');
  const normal=viewport.content;
