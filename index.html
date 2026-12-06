@@ -1929,6 +1929,26 @@ html #sidebar .desktop-nav-item::after{
 }
 html #sidebar #menuVendors{padding:6px 0!important;margin-bottom:12px!important}
 }
+}</style><style>@layer sidebarLens{
+@media screen{
+ html #estimate-team-panel,html #sidebar #menuVendors{
+  background:rgba(22,48,76,.78)!important;border-color:rgba(167,196,222,.3)!important;
+  backdrop-filter:blur(18px) saturate(125%);-webkit-backdrop-filter:blur(18px) saturate(125%);
+ }
+ html #estimate-team-panel :is(button,h2,h3,span,.admin-account-title,.admin-menu-heading),
+ html #sidebar #menuVendors :is(button,h2,h3,span,.admin-account-title,.admin-menu-heading){
+  color:#eef4fa!important;-webkit-text-fill-color:#eef4fa!important;text-shadow:none!important;
+ }
+ html #estimate-team-panel .admin-account-title,html #sidebar #menuVendors .admin-account-title{
+  background:rgba(22,48,76,.45)!important;border-color:rgba(167,196,222,.22)!important;
+ }
+ html #estimate-team-panel button,html #sidebar #menuVendors button{border-bottom-color:rgba(183,210,233,.24)!important}
+}
+@media screen and (min-width:1024px){
+ html #sidebar #workspace-account-link::before{content:none!important;display:none!important}
+ html #sidebar #workspace-account-link{background:rgba(22,48,76,.12)!important;gap:12px!important}
+ html #sidebar #workspace-account-link .desktop-menu-icon{position:static!important;margin:0!important;transform:none!important}
+}
 }</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
