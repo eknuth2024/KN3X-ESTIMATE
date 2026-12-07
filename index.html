@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer estimateOnlyRail{@media screen{
+<head><style>@layer desktopHandymanCustomer{@media screen and (min-width:1024px){
+html #mainContent #estimateContainer[data-estimate-mode="handyman"] #tablaPresupuesto thead th:first-child{
+ padding-top:0!important;padding-bottom:0!important;vertical-align:middle!important;
+}
+html #mainContent #estimateContainer[data-estimate-mode="handyman"] #tablaPresupuesto thead th:first-child .estimate-column-title{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ height:42px!important;min-height:42px!important;line-height:1.3!important;margin:0!important;padding:0!important;
+}
+html #customerLedgerContainer #btnSaveCust{
+ width:auto!important;max-width:100%!important;min-width:0!important;flex:0 0 auto!important;
+ align-self:flex-start!important;padding:10px 20px!important;min-height:40px!important;height:auto!important;
+}
+}}</style><style>@layer estimateOnlyRail{@media screen{
 html #mainWrapper:has(#estimateContainer.hidden) #desktopCommandRail,
 html #desktopCommandRail[hidden]{display:none!important}
 }}</style><style>@layer desktopConsistentPanelGaps{@media screen and (min-width:1024px){
