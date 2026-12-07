@@ -6952,7 +6952,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
   const vendors=typeof subLedger!=='undefined'?subLedger:[];vendors.forEach(r=>add('ledger',r.name||r.company,r));
   try{readEstimateStore().estimates.filter(r=>!r.hiddenFromPicker).forEach(r=>add('estimate',estimateRecordNumber(r)+' — '+(r.document?.clientName||''),r.document));}catch{}
   try{add('estimate',es()?'Presupuesto actual':'Current estimate',collectEstimateDocument());}catch{}
-  try{catalogoPrecios.forEach(r=>add('services',r.en||r.es||r.name||r.id,r));}catch{}
+  try{catalogoPrecios.forEach(r=>add('services',(es()?r.nom_es:r.nom_en)||r.nom_en||r.name||'Service',r));}catch{}
   document.querySelectorAll('#materialsContainer tbody tr').forEach(r=>add('materials',r.querySelector('input')?.value||r.textContent,[r.textContent,...Array.from(r.querySelectorAll('input,select')).map(f=>f.value)]));
   const loaded=await Promise.all([stored('kn3x-invoices','invoices'),stored('kn3x-accounting','expenses')]);if(token!==generation)return;
   loaded[0].forEach(r=>add('invoice',r.number||r.id,r));
