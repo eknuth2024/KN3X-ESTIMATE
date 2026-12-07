@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer invoiceHeaderSearch{@media screen{
+<head><style>@layer globalWorkspaceSearch{@media screen{
+html #mainWrapper #topHeader #invoiceHeaderSearch{display:flex!important;position:relative;align-items:center;gap:7px;width:clamp(130px,20vw,280px);height:36px;padding:0 12px;border:1px solid #bcc3cb;border-radius:999px;background:#f2f3f5;color:#283544}
+html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
+html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:14px!important;outline:none}
+html #workspaceSearchResults{position:fixed;z-index:5000;width:min(460px,calc(100vw - 24px));max-height:65vh;overflow:auto;background:#f7f8fa;color:#253447;border:1px solid #b9c2ce;border-radius:16px;box-shadow:0 12px 30px #14283c40;padding:8px}
+html #workspaceSearchResults[hidden]{display:none!important}
+html #workspaceSearchResults button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#253447;box-shadow:none;font-size:13px}
+html #workspaceSearchResults button:hover{background:#dce7f1}html #workspaceSearchResults small{display:block;color:#566577;margin-top:4px;overflow-wrap:anywhere}
+html #workspaceSearchResults p{padding:10px;font-size:13px}
+html #estimateActionToolbar .command-translated-label{display:none!important}
+@media(max-width:600px){html #mainWrapper #topHeader #invoiceHeaderSearch{width:125px!important}html #topHeader #topBarTitle{min-width:0;flex:1!important}}
+}</style><style>@layer invoiceHeaderSearch{@media screen{
 html #mainWrapper:has(#invoiceContainer:not(.hidden)) #topHeader #estimateTopActions{display:none!important}
 html #topHeader #invoiceHeaderSearch{display:none!important}
 html #mainWrapper:has(#invoiceContainer:not(.hidden)) #invoiceHeaderSearch{display:flex!important;align-items:center!important;gap:8px!important;width:clamp(130px,22vw,290px);height:36px;padding:0 12px;border-radius:999px;border:1px solid #bcc3cb;background:#f2f3f5;color:#283544}
@@ -5585,7 +5596,13 @@ function validEstimateForFinalizing() {
             document.querySelectorAll('#mainContent [aria-invalid="true"]').forEach(field=>updateRequiredFieldError(field,true));
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
-                if(i18n[currentLang][key]) el.innerText = i18n[currentLang][key];
+                if(i18n[currentLang][key]){
+ if(el.matches('#estimateActionToolbar button')){
+  let label=el.querySelector('.command-translated-label');
+  if(!label){Array.from(el.childNodes).filter(node=>node.nodeType===3).forEach(node=>node.remove());label=document.createElement('span');label.className='command-translated-label';label.hidden=true;el.append(label);}
+  label.textContent=i18n[currentLang][key];el.setAttribute('aria-label',i18n[currentLang][key]);el.title=i18n[currentLang][key];
+ }else el.innerText=i18n[currentLang][key];
+}
             });
             const languageButton = document.getElementById('langBtn');
             languageButton.textContent = currentLang.toUpperCase();
@@ -6900,22 +6917,71 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(()=>{if(!label.contains(number))label.append(number);syncNumber();}).observe(label,{childList:true});
  layout();
 })();
-</script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function sync(){const s=getComputedStyle(panel);bar.style.setProperty('--customer-panel-background',s.background);bar.style.setProperty('--customer-panel-color',s.backgroundColor);bar.style.setProperty('--customer-panel-border',s.border);bar.style.setProperty('--customer-panel-radius',s.borderRadius);bar.style.setProperty('--customer-panel-shadow',s.boxShadow);}window.addEventListener('load',sync);window.addEventListener('resize',sync,{passive:true});new ResizeObserver(sync).observe(panel);sync();})();</script><script>(()=>{const main=document.getElementById('mainContent'),bar=document.getElementById('estimateActionToolbar'),directory=document.getElementById('customerLedgerContainer');function align(){if(innerWidth<1024||document.getElementById('estimateContainer').classList.contains('hidden'))return;const offset=Math.max(0,bar.getBoundingClientRect().top-main.getBoundingClientRect().top);directory.style.setProperty('--directory-align-offset',offset+'px');}new ResizeObserver(align).observe(bar);window.addEventListener('resize',align,{passive:true});window.addEventListener('kn3x:viewchange',align);window.addEventListener('load',align);align();})();</script><script>(()=>{const desktop=document.getElementById('menuVendors'),mobile=document.getElementById('estimate-team-panel'),desktopToggle=document.getElementById('desktop-team-toggle'),mobileToggle=document.getElementById('estimate-team-toggle');function closeDesktop(){desktop.classList.remove('open');desktopToggle.setAttribute('aria-expanded','false');document.getElementById('iconVendors').classList.remove('rotate-180');}function closeMobile(){mobile.hidden=true;mobileToggle.setAttribute('aria-expanded','false');}document.addEventListener('click',event=>{const target=event.target;if(!target.closest('#desktop-team-toggle')&&(!desktop.contains(target)||target.closest('button,a')))closeDesktop();if(!target.closest('#estimate-team-toggle')&&(!mobile.contains(target)||target.closest('button,a')))closeMobile();});document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDesktop();closeMobile();}});})();</script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function match(){const color=getComputedStyle(panel).backgroundColor;const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d');context.fillStyle='#d3d5d8';context.fillRect(0,0,1,1);context.fillStyle=color;context.fillRect(0,0,1,1);const pixel=context.getImageData(0,0,1,1).data;bar.style.setProperty('--customer-panel-solid','rgb('+pixel[0]+','+pixel[1]+','+pixel[2]+')');}window.addEventListener('load',match);match();})();</script><script>(()=>{const main=document.getElementById('mainContent'),directory=document.getElementById('customerLedgerContainer'),materials=document.getElementById('materialsContainer'),estimate=document.getElementById('estimateContainer');const dirAnchor=document.createComment('directory location'),matAnchor=document.createComment('materials location');directory.before(dirAnchor);materials.before(matAnchor);const stack=document.createElement('section');stack.id='desktopRightWorkspace';main.append(stack);const media=matchMedia('(min-width:1024px)');function layout(){if(media.matches&&!estimate.classList.contains('hidden')){stack.append(directory,materials);materials.classList.remove('hidden');const offset=directory.style.getPropertyValue('--directory-align-offset')||'10px';stack.style.setProperty('--directory-align-offset',offset);window.dispatchEvent(new Event('kn3x:embedded-materials'));}else{dirAnchor.after(directory);matAnchor.after(materials);if(!estimate.classList.contains('hidden'))materials.classList.add('hidden');}}media.addEventListener('change',layout);window.addEventListener('kn3x:viewchange',layout);window.addEventListener('load',layout);layout();})();</script><script>(()=>{const bar=document.getElementById('estimateActionToolbar'),anchor=document.createComment('command toolbar location');bar.before(anchor);const rail=document.createElement('aside');rail.id='desktopCommandRail';rail.setAttribute('aria-label','Estimate commands');document.getElementById('mainWrapper').append(rail);const desktop=matchMedia('(min-width:1024px)');function layout(){if(desktop.matches){rail.append(bar);rail.hidden=document.getElementById('estimateContainer').classList.contains('hidden');}else{anchor.after(bar);rail.hidden=true;}}desktop.addEventListener('change',layout);window.addEventListener('kn3x:viewchange',layout);layout();})();</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{if(button.id==='generateEstimatePdfButton'){const label=document.createElement('b');label.className='rail-pdf';label.textContent='PDF';button.append(label);return;}const raw=getComputedStyle(button).getPropertyValue('--action-symbol').trim();if(!raw.startsWith('url('))return;const img=document.createElement('img');img.className='rail-symbol';img.alt='';img.setAttribute('aria-hidden','true');img.src=raw.slice(4,-1).replace(/^["']|["']$/g,'');button.append(img);});</script><style>@media(max-width:1023px),print{.rail-symbol,.rail-pdf{display:none!important}}</style><script>(()=>{const media=matchMedia('(min-width:1024px)'),side=document.getElementById('sidebar'),rail=document.getElementById('desktopCommandRail');function join(){if(media.matches){side.style.setProperty('border-right','0','important');side.style.setProperty('box-shadow','none','important');rail.style.setProperty('left','-1px','important');}else{side.style.removeProperty('border-right');side.style.removeProperty('box-shadow');rail.style.removeProperty('left');}}media.addEventListener('change',join);join();})();</script><script>
+</script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function sync(){const s=getComputedStyle(panel);bar.style.setProperty('--customer-panel-background',s.background);bar.style.setProperty('--customer-panel-color',s.backgroundColor);bar.style.setProperty('--customer-panel-border',s.border);bar.style.setProperty('--customer-panel-radius',s.borderRadius);bar.style.setProperty('--customer-panel-shadow',s.boxShadow);}window.addEventListener('load',sync);window.addEventListener('resize',sync,{passive:true});new ResizeObserver(sync).observe(panel);sync();})();</script><script>(()=>{const main=document.getElementById('mainContent'),bar=document.getElementById('estimateActionToolbar'),directory=document.getElementById('customerLedgerContainer');function align(){if(innerWidth<1024||document.getElementById('estimateContainer').classList.contains('hidden'))return;const offset=Math.max(0,bar.getBoundingClientRect().top-main.getBoundingClientRect().top);directory.style.setProperty('--directory-align-offset',offset+'px');}new ResizeObserver(align).observe(bar);window.addEventListener('resize',align,{passive:true});window.addEventListener('kn3x:viewchange',align);window.addEventListener('load',align);align();})();</script><script>(()=>{const desktop=document.getElementById('menuVendors'),mobile=document.getElementById('estimate-team-panel'),desktopToggle=document.getElementById('desktop-team-toggle'),mobileToggle=document.getElementById('estimate-team-toggle');function closeDesktop(){desktop.classList.remove('open');desktopToggle.setAttribute('aria-expanded','false');document.getElementById('iconVendors').classList.remove('rotate-180');}function closeMobile(){mobile.hidden=true;mobileToggle.setAttribute('aria-expanded','false');}document.addEventListener('click',event=>{const target=event.target;if(!target.closest('#desktop-team-toggle')&&(!desktop.contains(target)||target.closest('button,a')))closeDesktop();if(!target.closest('#estimate-team-toggle')&&(!mobile.contains(target)||target.closest('button,a')))closeMobile();});document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDesktop();closeMobile();}});})();</script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function match(){const color=getComputedStyle(panel).backgroundColor;const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d');context.fillStyle='#d3d5d8';context.fillRect(0,0,1,1);context.fillStyle=color;context.fillRect(0,0,1,1);const pixel=context.getImageData(0,0,1,1).data;bar.style.setProperty('--customer-panel-solid','rgb('+pixel[0]+','+pixel[1]+','+pixel[2]+')');}window.addEventListener('load',match);match();})();</script><script>(()=>{const main=document.getElementById('mainContent'),directory=document.getElementById('customerLedgerContainer'),materials=document.getElementById('materialsContainer'),estimate=document.getElementById('estimateContainer');const dirAnchor=document.createComment('directory location'),matAnchor=document.createComment('materials location');directory.before(dirAnchor);materials.before(matAnchor);const stack=document.createElement('section');stack.id='desktopRightWorkspace';main.append(stack);const media=matchMedia('(min-width:1024px)');function layout(){if(media.matches&&!estimate.classList.contains('hidden')){stack.append(directory,materials);materials.classList.remove('hidden');const offset=directory.style.getPropertyValue('--directory-align-offset')||'10px';stack.style.setProperty('--directory-align-offset',offset);window.dispatchEvent(new Event('kn3x:embedded-materials'));}else{dirAnchor.after(directory);matAnchor.after(materials);if(!estimate.classList.contains('hidden'))materials.classList.add('hidden');}}media.addEventListener('change',layout);window.addEventListener('kn3x:viewchange',layout);window.addEventListener('load',layout);layout();})();</script><script>(()=>{const bar=document.getElementById('estimateActionToolbar'),anchor=document.createComment('command toolbar location');bar.before(anchor);const rail=document.createElement('aside');rail.id='desktopCommandRail';rail.setAttribute('aria-label','Estimate commands');document.getElementById('mainWrapper').append(rail);const desktop=matchMedia('(min-width:1024px)');function layout(){if(desktop.matches){rail.append(bar);rail.hidden=document.getElementById('estimateContainer').classList.contains('hidden');}else{anchor.after(bar);rail.hidden=true;}}desktop.addEventListener('change',layout);window.addEventListener('kn3x:viewchange',layout);layout();})();</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{if(button.id==='generateEstimatePdfButton'){const label=document.createElement('b');label.className='rail-pdf';label.textContent='PDF';button.append(label);return;}const raw=getComputedStyle(button).getPropertyValue('--action-symbol').trim();if(!raw.startsWith('url('))return;const img=document.createElement('img');img.className='rail-symbol';img.alt='';img.setAttribute('aria-hidden','true');img.src=raw.slice(4,-1).replace(/^["']|["']$/g,'');button.append(img);});</script><style>@media(max-width:1023px),print{.rail-symbol,.rail-pdf{display:none!important}}</style><script>(()=>{const media=matchMedia('(min-width:1024px)'),side=document.getElementById('sidebar'),rail=document.getElementById('desktopCommandRail');function join(){if(media.matches){side.style.setProperty('border-right','0','important');side.style.setProperty('box-shadow','none','important');rail.style.setProperty('left','-1px','important');}else{side.style.removeProperty('border-right');side.style.removeProperty('box-shadow');rail.style.removeProperty('left');}}media.addEventListener('change',join);join();})();</script>
+<script>
 (()=>{
- const language=document.getElementById('langBtn');
- const search=document.createElement('label');search.id='invoiceHeaderSearch';
- search.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" autocomplete="off">';
- language.before(search);const input=search.querySelector('input');
- function filter(){
- const query=input.value.trim().toLocaleLowerCase();
- document.querySelectorAll('#invoiceRecent .invoice-recent-item').forEach(row=>{const hidden=!!query&&!row.textContent.toLocaleLowerCase().includes(query);row.hidden=hidden;row.style.setProperty('display',hidden?'none':'','important');});
- document.querySelectorAll('#invoiceEstimate option').forEach(option=>{option.hidden=!!option.value&&!!query&&!option.textContent.toLocaleLowerCase().includes(query);});
+ const language=document.getElementById('langBtn'),search=document.createElement('label');
+ search.id='invoiceHeaderSearch';
+ search.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" autocomplete="off" aria-controls="workspaceSearchResults">';
+ language.before(search);
+ const input=search.querySelector('input'),results=document.createElement('div');
+ results.id='workspaceSearchResults';results.hidden=true;results.setAttribute('role','region');document.body.append(results);
+ const es=()=>document.documentElement.lang==='es';
+ const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ function text(value,depth=0){
+  if(depth>6||value==null)return '';
+  if(typeof value==='string')return /^(data:|blob:)/.test(value)||value.length>5000?'':value;
+  if(typeof value==='number')return String(value);
+  if(Array.isArray(value))return value.slice(0,200).map(v=>text(v,depth+1)).join(' · ');
+  if(typeof value==='object')return Object.entries(value).filter(([key])=>!/photo|signature|base64|html|image|pdf|attachment/i.test(key)).map(([,v])=>text(v,depth+1)).filter(Boolean).join(' · ');
+  return '';
  }
- function translate(){const es=language.textContent.trim()==='ES';input.placeholder=es?'Buscar factura…':'Search invoices…';input.setAttribute('aria-label',es?'Buscar factura o cliente':'Search invoice or customer');}
- input.addEventListener('input',filter);
- new MutationObserver(()=>{translate();filter();}).observe(document.getElementById('invoiceContainer'),{childList:true,subtree:true});
- new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});
- window.addEventListener('kn3x:viewchange',()=>{input.value='';filter();translate();});translate();
+ let rows=[],timer=0,generation=0;
+ const names={customerLedger:['Customers','Clientes'],estimate:['Estimates','Presupuestos'],invoice:['Invoices / receipts','Facturas / recibos'],ledger:['Team / vendors','Equipo / proveedores'],cashflow:['Transactions','Movimientos'],materials:['Materials / equipment','Materiales / equipos'],services:['Services','Servicios']};
+ function add(view,label,value){const details=text(value);if(details)rows.push({view,label:String(label||details.slice(0,70)),details});}
+ async function stored(name,store){
+  if(!indexedDB.databases)return [];
+  try{const dbs=await indexedDB.databases();if(!dbs.some(db=>db.name===name))return [];
+   const db=await new Promise((resolve,reject)=>{const r=indexedDB.open(name);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+   try{if(!db.objectStoreNames.contains(store))return [];return await new Promise((resolve,reject)=>{const r=db.transaction(store,'readonly').objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}finally{db.close();}
+  }catch{return [];}
+ }
+ async function build(){
+  const token=++generation;rows=[];
+  const customers=typeof customerLedger!=='undefined'?customerLedger:[];customers.forEach(r=>add('customerLedger',r.name||r.clientName||r.company,r));
+  const vendors=typeof subLedger!=='undefined'?subLedger:[];vendors.forEach(r=>add('ledger',r.name||r.company,r));
+  try{readEstimateStore().estimates.filter(r=>!r.hiddenFromPicker).forEach(r=>add('estimate',estimateRecordNumber(r)+' — '+(r.document?.clientName||''),r.document));}catch{}
+  try{add('estimate',es()?'Presupuesto actual':'Current estimate',collectEstimateDocument());}catch{}
+  try{catalogoPrecios.forEach(r=>add('services',r.en||r.es||r.name||r.id,r));}catch{}
+  document.querySelectorAll('#materialsContainer tbody tr').forEach(r=>add('materials',r.querySelector('input')?.value||r.textContent,[r.textContent,...Array.from(r.querySelectorAll('input,select')).map(f=>f.value)]));
+  const loaded=await Promise.all([stored('kn3x-invoices','invoices'),stored('kn3x-accounting','expenses')]);if(token!==generation)return;
+  loaded[0].forEach(r=>add('invoice',r.number||r.id,r));
+  loaded[1].forEach(r=>add('cashflow',r.description||r.concept||r.vendor||r.date,r));
+  render();
+ }
+ function position(){const rect=search.getBoundingClientRect();results.style.top=(rect.bottom+8)+'px';results.style.right=Math.max(12,innerWidth-rect.right)+'px';}
+ function render(){
+  const query=norm(input.value.trim());results.replaceChildren();if(!query){results.hidden=true;return;}
+  const terms=query.split(/\s+/),matches=rows.filter(row=>terms.every(term=>norm(row.label+' '+row.details).includes(term))).slice(0,60);
+  const heading=document.createElement('p');heading.textContent=es()?'Resultados de búsqueda':'Search results';heading.style.fontWeight='700';results.append(heading);
+  if(!matches.length){const p=document.createElement('p');p.textContent=es()?'No se encontraron coincidencias.':'No matches found.';results.append(p);}
+  matches.forEach(row=>{
+   const button=document.createElement('button');button.type='button';
+   const title=document.createElement('strong');title.textContent=row.label;button.append(title);
+   const section=document.createElement('small');section.textContent=(names[row.view]||['Data','Datos'])[es()?1:0];button.append(section);
+   const details=document.createElement('small');const at=norm(row.details).indexOf(terms[0]),from=Math.max(0,at-45);details.textContent=(from?'…':'')+row.details.slice(from,from+220);button.append(details);
+   button.onclick=()=>{cambiarSeccion(row.view==='services'?'estimate':row.view);results.hidden=true;};
+   results.append(button);
+  });results.hidden=false;position();
+ }
+ function translate(){input.placeholder=es()?'Buscar…':'Search…';input.setAttribute('aria-label',es()?'Buscar en todo el programa':'Search all program data');results.setAttribute('aria-label',es()?'Resultados de búsqueda':'Search results');if(!results.hidden)render();}
+ input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(build,180);});
+ input.addEventListener('focus',()=>{if(input.value.trim())build();});
+ input.addEventListener('keydown',event=>{if(event.key==='Escape')results.hidden=true;if(event.key==='ArrowDown')results.querySelector('button')?.focus();});
+ document.addEventListener('click',event=>{if(!search.contains(event.target)&&!results.contains(event.target))results.hidden=true;});
+ window.addEventListener('resize',position,{passive:true});
+ window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
+ new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script></body>
 </html>
