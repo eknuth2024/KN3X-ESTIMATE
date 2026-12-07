@@ -111,4 +111,35 @@ html #adminDashboardContainer .admin-actions .admin-btn{min-height:42px!importan
 html #adminDashboardContainer .admin-actions .admin-period{width:100%!important;height:42px!important}
 html #adminDashboardContainer .admin-actions [data-new-expense],html #adminDashboardContainer .admin-actions [data-receive]{min-width:0!important;width:100%!important}
 }
+
+@media screen and (min-width:1024px){
+html #mainWrapper.admin-workspace-active #mainContent{padding-left:88px!important}
+html #adminBlueMenu{width:72px!important;height:410px!important;max-height:calc(100% - 110px)!important;top:82px!important;padding:42px 8px!important;justify-content:center!important;gap:5px!important}
+html #adminBlueMenu button{width:42px!important;height:40px!important;min-height:40px!important;padding:8px!important;justify-content:center!important;margin:0 auto!important;border-radius:10px!important}
+html #adminBlueMenu button svg{width:24px!important;height:24px!important}
+html #adminBlueMenu .admin-nav-label{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+}
+@media screen and (max-width:1023px){
+html #adminBlueMenu,html #adminMenuBackdrop,html #adminDashboardContainer [data-menu]{display:none!important}
+html #adminDashboardContainer .admin-actions .admin-period{grid-column:1/-1!important}
+html #adminDashboardContainer .admin-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+}
+@media screen{
+html #adminMovementDialog .admin-attachment-upload{padding:14px!important;border:1px dashed #8da4b8!important;border-radius:18px!important;background:#d5dde44d!important;margin:8px 0!important}
+html #adminMovementDialog .admin-attachment-upload h4{font-size:13px!important;font-weight:800!important;margin:0 0 7px!important}
+html #adminMovementDialog .admin-upload-choice{position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:1px solid #fdb679!important;border-radius:999px!important;padding:10px 16px!important;background:linear-gradient(#ffac68,#f87921)!important;color:#3c2517!important;cursor:pointer!important;box-shadow:inset 0 1px 2px #ffffffaa,0 4px 8px #88491625!important;min-height:40px!important;margin-top:10px!important;font-size:13px!important}
+html #adminMovementDialog .admin-upload-choice input[type=file]{position:absolute!important;inset:0!important;opacity:0!important;width:100%!important;height:100%!important;cursor:pointer!important}
+html #adminMovementDialog .admin-receipt-thumbnails{display:flex!important;gap:10px!important;flex-wrap:wrap!important;margin-top:12px!important}
+html #adminMovementDialog .admin-receipt-thumbnails figure{position:relative!important;margin:0!important}
+html #adminMovementDialog .admin-receipt-thumbnails img{width:86px!important;height:100px!important;object-fit:contain!important;border:1px solid #adb8c4!important;border-radius:9px!important;background:white!important}
+html #adminMovementDialog .admin-receipt-thumbnails button{position:absolute!important;right:-5px!important;top:-5px!important;border:0!important;border-radius:50%!important;background:#a82d2d!important;color:white!important;width:25px!important;height:25px!important;font-size:18px!important;line-height:1!important;padding:0!important;box-shadow:0 2px 4px #13213233!important}
+html #adminMovementDialog .admin-upload-status{font-size:12px!important;color:#3e526a!important;line-height:1.5!important;margin-top:9px!important;overflow-wrap:anywhere!important}
+html #adminMovementDialog .admin-receipt-gallery{display:grid!important;grid-template-columns:1fr!important;gap:18px!important;margin:16px 0!important}
+html #adminMovementDialog .admin-receipt-gallery figure{margin:0!important}
+html #adminMovementDialog .admin-receipt-gallery img{display:block!important;width:100%!important;max-height:65vh!important;object-fit:contain!important;background:#fff!important;border:1px solid #a8b6c5!important;border-radius:12px!important}
+html #adminMovementDialog .admin-receipt-gallery figcaption{font-size:11px!important;color:#536579!important;margin-top:5px!important;overflow-wrap:anywhere!important}
+html #adminDashboardContainer .admin-receipt-link,html #adminMovementDialog .admin-receipt-link{display:block!important;padding:5px 0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#17699e!important;font-size:11px!important;font-weight:700!important;text-align:left!important;cursor:pointer!important}
+html #adminMovementDialog>.admin-save{width:100%!important;margin-top:8px!important}
+html #adminMovementDialog .admin-save:disabled{opacity:.6!important;cursor:wait!important}
+}
 }

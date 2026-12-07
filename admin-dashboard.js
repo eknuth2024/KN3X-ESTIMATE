@@ -34,19 +34,19 @@ main.append(menu);
 const backdrop=document.createElement('div');backdrop.id='adminMenuBackdrop';backdrop.hidden=true;document.body.append(backdrop);
 const dialog=document.createElement('dialog');dialog.id='adminMovementDialog';document.body.append(dialog);
 function closeMenu(){if(innerWidth<1024){menu.hidden=true;backdrop.hidden=true;}document.getElementById('estimate-team-toggle').setAttribute('aria-expanded',String(!menu.hidden));}
-function showMenu(){if(innerWidth<1024)document.body.append(menu);else main.append(menu);menu.hidden=false;backdrop.hidden=innerWidth>=1024;document.getElementById('desktop-team-toggle').setAttribute('aria-expanded','true');document.getElementById('estimate-team-toggle').setAttribute('aria-expanded','true');}
+function showMenu(){
+ if(innerWidth<1024){menu.hidden=true;backdrop.hidden=true;document.getElementById('estimate-team-toggle').setAttribute('aria-expanded','false');return;}
+ main.append(menu);menu.hidden=false;backdrop.hidden=true;document.getElementById('desktop-team-toggle').setAttribute('aria-expanded','true');
+}
 function renderMenu(){
- menu.innerHTML='<button type="button" class="admin-close" aria-label="'+t('Close menu','Cerrar menú')+'">×</button>'+
- sections.map(([key,symbol,en,es])=>'<button type="button" data-admin-section="'+key+'" '+(key===selected?'aria-current="page"':'')+'>'+icon(symbol)+'<span>'+t(en,es)+'</span></button>').join('')+
- '<p class="admin-team-label">'+t('Team','Equipo')+'</p>'+
- [['ledger','team','Vendors / 1099','Proveedores / 1099'],['contract','file','Subcontractors','Subcontratistas'],['form1099','file','1099 forms','Formularios 1099'],['cashflow','payments','Accounting report','Reporte contable']].map(([view,symbol,en,es])=>'<button type="button" data-admin-view="'+view+'">'+icon(symbol)+'<span>'+t(en,es)+'</span></button>').join('');
- menu.querySelector('.admin-close').onclick=closeMenu;
+ menu.innerHTML=sections.map(([key,symbol,en,es])=>'<button type="button" data-admin-section="'+key+'" aria-label="'+t(en,es)+'" title="'+t(en,es)+'" '+(key===selected?'aria-current="page"':'')+'>'+icon(symbol)+'<span class="admin-nav-label">'+t(en,es)+'</span></button>').join('')+
+ '<button type="button" data-admin-view="cashflow" aria-label="'+t('Accounting report','Reporte contable')+'" title="'+t('Accounting report','Reporte contable')+'">'+icon('file')+'<span class="admin-nav-label">'+t('Accounting report','Reporte contable')+'</span></button>';
  menu.querySelectorAll('[data-admin-section]').forEach(button=>button.onclick=()=>{
-  selected=button.dataset.adminSection;
-  if(root.classList.contains('hidden'))cambiarSeccion('admin');else renderDashboard();
-  renderMenu();closeMenu();
+ selected=button.dataset.adminSection;
+ if(root.classList.contains('hidden'))cambiarSeccion('admin');else renderDashboard();
+ renderMenu();
  });
- menu.querySelectorAll('[data-admin-view]').forEach(button=>button.onclick=()=>{cambiarSeccion(button.dataset.adminView);closeMenu();});
+ menu.querySelector('[data-admin-view]').onclick=()=>cambiarSeccion('cashflow');
 }
 function enterAdmin(){
  selected='dashboard';active=true;renderMenu();cambiarSeccion('admin');showMenu();
@@ -72,7 +72,7 @@ function extractMovements(invoices,expenses){
   id:p.id||p.number,kind:'income',date:p.date,party:r.clientName,description:t('Invoice payment','Cobro de factura'),category:'customer-payment',reference:p.number||p.reference||'',invoiceId:r.id,invoiceNumber:r.number,amount:p.amount,method:p.method||'',source:'invoice'
  })));
  return payments.concat(expenses.map(e=>({
-  id:e.id,kind:e.kind==='income'?'income':'expense',date:e.date,party:e.payee,description:e.description,category:e.category,reference:e.reference,invoiceId:e.invoiceId,invoiceNumber:invoices.find(r=>r.id===e.invoiceId)?.number||'',amount:e.amount,method:e.method||'',source:'manual'
+  id:e.id,kind:e.kind==='income'?'income':'expense',date:e.date,party:e.payee,description:e.description,category:e.category,reference:e.reference,invoiceId:e.invoiceId,invoiceNumber:invoices.find(r=>r.id===e.invoiceId)?.number||'',amount:e.amount,method:e.method||'',source:'manual',attachments:Array.isArray(e.attachments)?e.attachments:[]
  }))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 async function loadDashboard(){
@@ -89,10 +89,10 @@ async function loadDashboard(){
 }
 function heading(){
  const label=sections.find(s=>s[0]===selected);
- return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><button type="button" class="admin-btn admin-mobile-toggle" data-menu>'+icon('menu')+t('Menu','Menú')+'</button><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select><button type="button" class="admin-btn red" data-new-expense>'+icon('plus')+t('Record expense','Registrar salida')+'</button><button type="button" class="admin-btn blue" data-receive>'+icon('payments')+t('Receive invoice payment','Cobrar factura')+'</button></div></div>';
+ return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select><button type="button" class="admin-btn red" data-new-expense>'+icon('plus')+t('Record expense','Registrar salida')+'</button><button type="button" class="admin-btn blue" data-receive>'+icon('payments')+t('Record income','Registrar ingreso')+'</button></div></div>';
 }
 function table(rows,title){
- return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+'<small style="display:block;color:#647184">'+esc(api.categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
+ return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+(r.source==='manual'?'<button class="admin-receipt-link" type="button" data-movement-images="'+esc(r.id)+'">'+(r.attachments?.length?t('View receipt images','Ver fotos del recibo')+' ('+r.attachments.length+')':t('Attach receipt images','Adjuntar fotos del recibo'))+'</button>':'')+'<small style="display:block;color:#647184">'+esc(api.categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
 }
 function barChart(){
  const now=new Date(api.localDate()+'T12:00:00'),points=[];
@@ -142,23 +142,85 @@ function renderDashboard(){
  }
  root.innerHTML=html;
  root.querySelector('.admin-period').onchange=event=>{period=event.target.value;renderDashboard();};
- root.querySelector('[data-menu]').onclick=showMenu;
+ 
  root.querySelector('[data-new-expense]').onclick=()=>openMovement('expense');
- root.querySelector('[data-receive]').onclick=()=>cambiarSeccion('invoice');
+ root.querySelector('[data-receive]').onclick=()=>openMovement('income');
  root.querySelector('[data-new-income]')?.addEventListener('click',()=>openMovement('income'));
  root.querySelector('[data-project-materials]')?.addEventListener('click',()=>cambiarSeccion('materials'));
  root.querySelectorAll('[data-open-invoice]').forEach(button=>button.onclick=()=>api.openInvoice(button.dataset.openInvoice));
+ root.querySelectorAll('[data-movement-images]').forEach(button=>button.onclick=()=>openReceiptImages(button.dataset.movementImages));
+}
+function normalizeReceiptImage(file){
+ return new Promise(async(resolve,reject)=>{
+  try{
+   if(!file||file.size>20*1024*1024)throw Error(t('Choose an image smaller than 20 MB.','Elige una imagen de menos de 20 MB.'));
+   if(!/^image\/(jpeg|png|webp|heic|heif|gif)$/i.test(file.type)&&!/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name||''))throw Error(t('Choose a photo or a JPG, PNG or WebP image.','Elige una foto o una imagen JPG, PNG o WebP.'));
+   const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error('read'));r.readAsDataURL(file);});
+   const image=await new Promise((ok,no)=>{const img=new Image();img.onload=()=>ok(img);img.onerror=()=>no(Error(t('This image could not be opened. Try a JPG or PNG copy.','No se pudo abrir esta imagen. Prueba una copia JPG o PNG.')));img.src=data;});
+   if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>60000000)throw Error(t('The image is too large to process. Choose a smaller copy.','La imagen es demasiado grande. Elige una copia más pequeña.'));
+   const scale=Math.min(1,1800/Math.max(image.naturalWidth,image.naturalHeight));
+   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+   const context=canvas.getContext('2d');if(!context)throw Error('Canvas unavailable');
+   context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(image,0,0,canvas.width,canvas.height);
+   let quality=.86,url=canvas.toDataURL('image/jpeg',quality);
+   while(url.length>1400000&&quality>.5){quality-=.1;url=canvas.toDataURL('image/jpeg',quality);}
+   if(url.length>1800000)throw Error(t('The image is too detailed. Choose a smaller copy.','La imagen es demasiado pesada. Elige una copia más pequeña.'));
+   resolve({id:crypto.randomUUID(),name:(file.name||'receipt').replace(/\.[^.]+$/,'').slice(0,130)+'.jpg',type:'image/jpeg',dataUrl:url,width:canvas.width,height:canvas.height,createdAt:new Date().toISOString()});
+  }catch(error){reject(error);}
+ });
+}
+function mountReceiptPicker(host,existingCount=0){
+ const selectedImages=[];let pending=false;
+ host.innerHTML='<h4>'+t('Receipt images (optional)','Fotos del recibo (opcional)')+'</h4><p class="admin-form-note">'+t('Attach up to 5 photos per movement. Images are optimized and saved with the record on this device.','Adjunta hasta 5 fotos por movimiento. Las imágenes se optimizan y guardan con el registro en este dispositivo.')+'</p><label class="admin-upload-choice"><span>＋ '+t('Upload images','Subir imágenes')+'</span><input type="file" accept="image/*" multiple aria-label="'+t('Receipt images','Fotos del recibo')+'"></label><div class="admin-receipt-thumbnails"></div><p class="admin-upload-status" role="status"></p>';
+ const input=host.querySelector('input'),thumbs=host.querySelector('.admin-receipt-thumbnails'),status=host.querySelector('[role="status"]');
+ function draw(){
+  thumbs.replaceChildren();selectedImages.forEach((image,index)=>{
+   const figure=document.createElement('figure'),img=document.createElement('img'),remove=document.createElement('button');
+   img.src=image.dataUrl;img.alt=image.name;figure.append(img);
+   remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',t('Remove image ','Quitar imagen ')+image.name);
+   remove.onclick=()=>{selectedImages.splice(index,1);draw();status.textContent='';};figure.append(remove);thumbs.append(figure);
+  });
+  input.disabled=existingCount+selectedImages.length>=5;
+ }
+ input.onchange=async()=>{
+  const files=Array.from(input.files||[]);input.value='';if(!files.length)return;
+  if(existingCount+selectedImages.length+files.length>5){status.textContent=t('You can attach up to 5 images to each movement.','Puedes adjuntar hasta 5 imágenes por movimiento.');return;}
+  pending=true;input.disabled=true;
+  const save=host.closest('dialog')?.querySelector('.admin-save');if(save)save.disabled=true;
+  status.textContent=t('Preparing images…','Preparando imágenes…');
+  const errors=[];
+  for(const file of files){try{selectedImages.push(await normalizeReceiptImage(file));}catch(error){errors.push(file.name+': '+error.message);}}
+  pending=false;draw();if(save)save.disabled=false;
+  status.textContent=errors.length?errors.join(' '):t('Images ready. Save the movement to keep them.','Imágenes listas. Guarda el movimiento para conservarlas.');
+ };
+ draw();
+ return {get images(){return selectedImages.slice();},get pending(){return pending;}};
+}
+function openReceiptImages(id){
+ const record=manual.find(r=>r.id===id);if(!record)return;
+ const images=(record.attachments||[]).filter(image=>/^data:image\/(?:jpeg|png|webp);base64,/.test(image.dataUrl||''));
+ dialog.innerHTML='<div class="dialog-heading"><h3>'+t('Receipt images','Fotos del recibo')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div><p class="admin-form-note">'+esc(record.date+' · '+record.payee+' · '+money(record.amount))+'</p><div class="admin-receipt-gallery">'+images.map(image=>'<figure><a href="'+esc(image.dataUrl)+'" download="'+esc(image.name||'receipt.jpg')+'" title="'+t('Download image','Descargar imagen')+'"><img src="'+esc(image.dataUrl)+'" alt="'+esc(image.name||t('Receipt','Recibo'))+'"></a><figcaption>'+esc(image.name||'')+'</figcaption></figure>').join('')+'</div>';
+ dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
+ if(images.length<5){
+  const host=document.createElement('section');host.className='admin-attachment-upload';dialog.append(host);
+  const picker=mountReceiptPicker(host,images.length);
+  const save=document.createElement('button');save.type='button';save.className='admin-save';save.textContent=t('Save attached images','Guardar imágenes adjuntas');dialog.append(save);
+  save.onclick=async()=>{if(picker.pending||!picker.images.length)return;save.disabled=true;try{await api.attachImages(record.id,picker.images);dialog.close();await loadDashboard();}catch{host.querySelector('[role="status"]').textContent=t('Images could not be saved. Please try again.','No se pudieron guardar las imágenes. Vuelve a intentar.');save.disabled=false;}};
+ }
+ dialog.showModal();
 }
 function openMovement(kind){
  const income=kind==='income',categories=income?['other-revenue','owner-contribution','loan','transfer-in']:['materials','services','subcontractors','other-expense','owner-withdrawal','loan-payment','transfer-out'];
- dialog.innerHTML='<div class="dialog-heading"><h3>'+t(income?'Record money in':'Record expense',income?'Registrar entrada':'Registrar salida')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div><form><label>'+t('Category','Categoría')+' <span class="admin-required">*</span><select name="category" required>'+categories.map(k=>'<option value="'+k+'">'+esc(api.categoryLabel(k))+'</option>').join('')+'</select></label><label>'+t('Date','Fecha')+' <span class="admin-required">*</span><input type="date" name="date" required value="'+api.localDate()+'"></label><label>'+t('Person / company','Persona / empresa')+' <span class="admin-required">*</span><input name="payee" maxlength="150" required></label><label>'+t('Amount USD','Importe USD')+' <span class="admin-required">*</span><input type="number" inputmode="decimal" name="amount" min=".01" step=".01" required></label><label class="full">'+t('Description','Descripción')+' <span class="admin-required">*</span><input name="description" maxlength="300" required></label><label>'+t('Payment method','Método de pago')+' <span class="admin-required">*</span><input name="method" maxlength="60" required></label><label>'+t('Payment reference','Referencia del pago')+' <span class="admin-required">*</span><input name="reference" maxlength="200" required></label><label class="full">'+t('Invoice / project (optional)','Factura / proyecto (opcional)')+'<select name="invoiceId"><option value="">—</option>'+allInvoices.filter(r=>r.status!=='void').map(r=>'<option value="'+esc(r.id)+'">'+esc(r.number+' — '+r.clientName)+'</option>').join('')+'</select></label><p class="admin-form-note full">'+(income?t('For an invoice payment, use “Receive invoice payment” so its receipt and outstanding balance update together.','Para cobrar una factura, usa “Cobrar factura” para actualizar juntos su recibo y saldo pendiente.'):t('Keep the purchase receipt or proof of payment.','Conserva el comprobante de compra o pago.'))+'</p><p class="full admin-form-note" role="status"></p><button class="admin-save full" type="submit">'+t('Save movement','Guardar movimiento')+'</button></form>';
+ dialog.innerHTML='<div class="dialog-heading"><h3>'+t(income?'Record money in':'Record expense',income?'Registrar entrada':'Registrar salida')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div><form><label>'+t('Category','Categoría')+' <span class="admin-required">*</span><select name="category" required>'+categories.map(k=>'<option value="'+k+'">'+esc(api.categoryLabel(k))+'</option>').join('')+'</select></label><label>'+t('Date','Fecha')+' <span class="admin-required">*</span><input type="date" name="date" required value="'+api.localDate()+'"></label><label>'+t('Person / company','Persona / empresa')+' <span class="admin-required">*</span><input name="payee" maxlength="150" required></label><label>'+t('Amount USD','Importe USD')+' <span class="admin-required">*</span><input type="number" inputmode="decimal" name="amount" min=".01" step=".01" required></label><label class="full">'+t('Description','Descripción')+' <span class="admin-required">*</span><input name="description" maxlength="300" required></label><label>'+t('Payment method','Método de pago')+' <span class="admin-required">*</span><input name="method" maxlength="60" required></label><label>'+t('Payment reference','Referencia del pago')+' <span class="admin-required">*</span><input name="reference" maxlength="200" required></label><label class="full">'+t('Invoice / project (optional)','Factura / proyecto (opcional)')+'<select name="invoiceId"><option value="">—</option>'+allInvoices.filter(r=>r.status!=='void').map(r=>'<option value="'+esc(r.id)+'">'+esc(r.number+' — '+r.clientName)+'</option>').join('')+'</select></label><section class="admin-attachment-upload full"></section><p class="admin-form-note full">'+(income?t('Invoice payments must be recorded in Invoice to update their receipt and balance.','Los cobros de facturas deben registrarse en Factura para actualizar su recibo y saldo.')+' <button type="button" class="admin-receipt-link" data-invoice-payment>'+t('Open invoice payments','Ir a cobros de facturas')+'</button>':t('Keep the purchase receipt or proof of payment.','Conserva el comprobante de compra o pago.'))+'</p><p class="full admin-form-note" role="status"></p><button class="admin-save full" type="submit">'+t('Save movement','Guardar movimiento')+'</button></form>';
  dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
+ const picker=mountReceiptPicker(dialog.querySelector('.admin-attachment-upload'));
+ dialog.querySelector('[data-invoice-payment]')?.addEventListener('click',()=>{dialog.close();cambiarSeccion('invoice');});
  dialog.querySelector('form').onsubmit=async event=>{
-  event.preventDefault();const form=event.target;if(!form.reportValidity())return;
+  event.preventDefault();const form=event.target;if(picker.pending||!form.reportValidity())return;
   const amount=api.parseCents(form.elements.amount.value);if(!Number.isSafeInteger(amount)||amount<=0)return;
   const button=form.querySelector('button[type="submit"]');button.disabled=true;
   try{
-   await api.save({id:crypto.randomUUID(),kind,category:form.elements.category.value,date:form.elements.date.value,payee:form.elements.payee.value.trim(),description:form.elements.description.value.trim(),amount,invoiceId:form.elements.invoiceId.value,method:form.elements.method.value.trim(),reference:form.elements.reference.value.trim(),recordedAt:new Date().toISOString()});
+   await api.save({id:crypto.randomUUID(),kind,category:form.elements.category.value,date:form.elements.date.value,payee:form.elements.payee.value.trim(),description:form.elements.description.value.trim(),amount,invoiceId:form.elements.invoiceId.value,method:form.elements.method.value.trim(),reference:form.elements.reference.value.trim(),attachments:picker.images,recordedAt:new Date().toISOString()});
    dialog.close();await loadDashboard();
   }catch{form.querySelector('[role="status"]').textContent=t('Movement could not be saved. Please try again.','No se pudo guardar el movimiento. Vuelve a intentar.');button.disabled=false;}
  };
