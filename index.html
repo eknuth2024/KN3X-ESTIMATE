@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><link rel="stylesheet" href="admin-dashboard.css?v=20261207-2"><style>@layer globalWorkspaceSearch{@media screen{
+<head><link rel="stylesheet" href="admin-dashboard.css?v=20261207-3"><style>@layer globalWorkspaceSearch{@media screen{
 html #mainWrapper #topHeader #invoiceHeaderSearch{display:flex!important;position:relative;align-items:center;gap:7px;width:clamp(130px,20vw,280px);height:36px;padding:0 12px;border:1px solid #bcc3cb;border-radius:999px;background:#f2f3f5;color:#283544}
 html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
 html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:14px!important;outline:none}
@@ -6313,7 +6313,7 @@ sync();
 (()=>{
 const en=()=>currentLang==='en',t=(a,b)=>en()?a:b,escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hub=document.getElementById('customerHubContainer'),view=document.getElementById('invoiceContainer');
-let invoices=[],busy=false;
+let invoices=[],busy=false,pendingAdminInvoice=null;
 function db(){return new Promise((resolve,reject)=>{const req=indexedDB.open('kn3x-invoices',1);req.onupgradeneeded=()=>req.result.createObjectStore('invoices',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Storage blocked'));});}
 async function records(){const database=await db();try{return await new Promise((resolve,reject)=>{const tx=database.transaction('invoices');const req=tx.objectStore('invoices').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}finally{database.close();}}
 async function reserve(record){
@@ -6368,7 +6368,7 @@ view.querySelector('#invoiceStatus').textContent='';
 }catch(error){console.error(error);view.querySelector('#invoiceStatus').textContent=t('Unable to save invoice. No approval confirmed; try again.','No se pudo guardar la factura. No se confirmó la aprobación; inténtalo de nuevo.');}
 finally{busy=false;button.disabled=!select.value;}
 };
-renderIssued();mountAccounting();
+renderIssued();mountAccounting();if(pendingAdminInvoice){const invoice=invoices.find(r=>r.id===pendingAdminInvoice);pendingAdminInvoice=null;if(invoice)show(invoice);}
 }catch(error){console.error(error);view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Unable to open local storage. Please reload and try again.','No se pudo abrir el almacenamiento local. Recarga e inténtalo de nuevo.')+'</p>';}
 }
 
@@ -6483,7 +6483,7 @@ async function renderAccounting(panel,month=localDate().slice(0,7)){
 window.kn3xAdminAccounting={
  records,expenses,categoryLabel,parseCents,localDate,
  save:async record=>{await expenses(record);window.dispatchEvent(new Event('kn3x:accountingchanged'));},
- openInvoice:async id=>{cambiarSeccion('invoice');await render();const invoice=(await records()).find(r=>r.id===id);if(invoice)show(invoice);}
+ openInvoice:id=>{pendingAdminInvoice=id;cambiarSeccion('invoice');}
 };
 function renderIssued(){
  const section=view.querySelector('#invoiceRecent');if(!section)return;
@@ -6988,6 +6988,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=20261207-2" defer></script></body>
+</script><script src="admin-dashboard.js?v=20261207-3" defer></script></body>
 </html>
 
