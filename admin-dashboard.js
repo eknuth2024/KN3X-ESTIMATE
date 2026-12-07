@@ -34,7 +34,7 @@ main.append(menu);
 const backdrop=document.createElement('div');backdrop.id='adminMenuBackdrop';backdrop.hidden=true;document.body.append(backdrop);
 const dialog=document.createElement('dialog');dialog.id='adminMovementDialog';document.body.append(dialog);
 function closeMenu(){if(innerWidth<1024){menu.hidden=true;backdrop.hidden=true;}document.getElementById('estimate-team-toggle').setAttribute('aria-expanded',String(!menu.hidden));}
-function showMenu(){menu.hidden=false;backdrop.hidden=innerWidth>=1024;document.getElementById('desktop-team-toggle').setAttribute('aria-expanded','true');document.getElementById('estimate-team-toggle').setAttribute('aria-expanded','true');}
+function showMenu(){if(innerWidth<1024)document.body.append(menu);else main.append(menu);menu.hidden=false;backdrop.hidden=innerWidth>=1024;document.getElementById('desktop-team-toggle').setAttribute('aria-expanded','true');document.getElementById('estimate-team-toggle').setAttribute('aria-expanded','true');}
 function renderMenu(){
  menu.innerHTML='<button type="button" class="admin-close" aria-label="'+t('Close menu','Cerrar menú')+'">×</button>'+
  sections.map(([key,symbol,en,es])=>'<button type="button" data-admin-section="'+key+'" '+(key===selected?'aria-current="page"':'')+'>'+icon(symbol)+'<span>'+t(en,es)+'</span></button>').join('')+
@@ -176,7 +176,7 @@ function syncView(view){
 }
 window.addEventListener('kn3x:viewchange',event=>syncView(event.detail));
 window.addEventListener('kn3x:accountingchanged',()=>{if(!root.classList.contains('hidden'))loadDashboard();});
-window.addEventListener('resize',()=>{if(!active)return;if(innerWidth>=1024)showMenu();else closeMenu();},{passive:true});
+matchMedia('(min-width:1024px)').addEventListener('change',()=>{if(!active)return;if(innerWidth>=1024)showMenu();else{document.body.append(menu);closeMenu();}});
 new MutationObserver(()=>{renderMenu();if(!root.classList.contains('hidden')){document.getElementById('topBarTitle').textContent=t('ADMINISTRATION','ADMINISTRACIÓN');loadDashboard();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 ['desktop-team-toggle','estimate-team-toggle'].forEach(id=>document.getElementById(id).setAttribute('aria-controls','adminBlueMenu'));
 renderMenu();
