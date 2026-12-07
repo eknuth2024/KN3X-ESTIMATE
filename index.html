@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopConsistentPanelGaps{@media screen and (min-width:1024px){
+<head><style>@layer estimateOnlyRail{@media screen{
+html #mainWrapper:has(#estimateContainer.hidden) #desktopCommandRail,
+html #desktopCommandRail[hidden]{display:none!important}
+}}</style><style>@layer desktopConsistentPanelGaps{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer #estimateCustomerPanel{margin-bottom:0!important}
 html #mainContent #estimateContainer #estimateFormScroll>table>tbody>tr:first-child>td>div>hr{display:none!important}
 html #mainContent #estimateContainer .estimate-services-section{padding-top:10px!important}
