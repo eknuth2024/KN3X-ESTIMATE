@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer globalWorkspaceSearch{@media screen{
+<head><link rel="stylesheet" href="admin-dashboard.css?v=20261207-1"><style>@layer globalWorkspaceSearch{@media screen{
 html #mainWrapper #topHeader #invoiceHeaderSearch{display:flex!important;position:relative;align-items:center;gap:7px;width:clamp(130px,20vw,280px);height:36px;padding:0 12px;border:1px solid #bcc3cb;border-radius:999px;background:#f2f3f5;color:#283544}
 html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
 html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:14px!important;outline:none}
@@ -3114,7 +3114,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:12
             </div>
         </header>
 
-        <main id="mainContent" class="flex-1 overflow-x-hidden overflow-y-auto p-2 md:p-8"><section id="customerHubContainer" class="hidden"></section><section id="invoiceContainer" class="hidden"></section><section id="cashflowContainer" class="hidden max-w-5xl mx-auto"></section><section id="materialsContainer" class="hidden"></section>
+        <main id="mainContent" class="flex-1 overflow-x-hidden overflow-y-auto p-2 md:p-8"><section id="customerHubContainer" class="hidden"></section><section id="invoiceContainer" class="hidden"></section><section id="adminDashboardContainer" class="hidden"></section><section id="cashflowContainer" class="hidden max-w-5xl mx-auto"></section><section id="materialsContainer" class="hidden"></section>
             
             <!-- VISTA 1: ESTIMATE -->
             <div id="estimateContainer" class="max-w-5xl mx-auto bg-white rounded-lg md:rounded-xl shadow md:shadow-lg container-shadow overflow-hidden print:overflow-visible relative text-[11px] md:text-sm">
@@ -3690,13 +3690,13 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:12
         let workspaceNavigationReady = false;
         let workspaceView = 'estimate';
         function toggleVista(vista, fromHistory = false) {
-            const views = ['estimate', 'radar', 'contract', 'ledger', 'customerLedger', 'form1099', 'materials', 'customerHub', 'invoice', 'cashflow'];
+            const views = ['estimate','radar','contract','ledger','customerLedger','form1099','materials','customerHub','invoice','cashflow','admin'];
             if (!views.includes(vista)) return;
             if (workspaceNavigationReady && !fromHistory && vista !== workspaceView) {
                 history.pushState({ kn3xNavigation: 'kn3x-workspace', view: vista }, '', location.href);
             }
             workspaceView = vista;
-            ['radarContainer', 'estimateContainer', 'contractContainer', 'ledgerContainer', 'customerLedgerContainer', 'form1099Container', 'materialsContainer', 'customerHubContainer', 'invoiceContainer', 'cashflowContainer'].forEach(id => {
+            ['adminDashboardContainer','radarContainer', 'estimateContainer', 'contractContainer', 'ledgerContainer', 'customerLedgerContainer', 'form1099Container', 'materialsContainer', 'customerHubContainer', 'invoiceContainer', 'cashflowContainer'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
                 document.getElementById(id).classList.remove('print:block');
             });
@@ -3708,7 +3708,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:12
             btnSave?.classList.add('hidden'); 
             btnLoad?.classList.add('hidden');
             
-            if(vista === 'cashflow'){document.getElementById('cashflowContainer').classList.remove('hidden');topBarTitle.innerText=currentLang==='es'?'ENTRADAS Y SALIDAS':'MONEY IN & OUT';} else if(vista === 'customerHub' || vista === 'invoice') { document.getElementById(vista+'Container').classList.remove('hidden');topBarTitle.innerText=vista==='invoice'?'INVOICE':(currentLang==='es'?'CLIENTES':'CUSTOMER'); } else if(vista === 'materials') { document.getElementById('materialsContainer').classList.remove('hidden'); topBarTitle.innerText = currentLang === 'es' ? 'MATERIALES' : 'MATERIALS'; } else if(vista === 'radar') {
+            if(vista==='admin'){document.getElementById('adminDashboardContainer').classList.remove('hidden');topBarTitle.textContent=currentLang==='es'?'ADMINISTRACIÓN':'ADMINISTRATION';} else if(vista === 'cashflow'){document.getElementById('cashflowContainer').classList.remove('hidden');topBarTitle.innerText=currentLang==='es'?'ENTRADAS Y SALIDAS':'MONEY IN & OUT';} else if(vista === 'customerHub' || vista === 'invoice') { document.getElementById(vista+'Container').classList.remove('hidden');topBarTitle.innerText=vista==='invoice'?'INVOICE':(currentLang==='es'?'CLIENTES':'CUSTOMER'); } else if(vista === 'materials') { document.getElementById('materialsContainer').classList.remove('hidden'); topBarTitle.innerText = currentLang === 'es' ? 'MATERIALES' : 'MATERIALS'; } else if(vista === 'radar') {
                 document.getElementById('radarContainer').classList.remove('hidden');
                 topBarTitle.innerText = "Demo Bid Radar";
                 initMap(); 
@@ -5739,7 +5739,7 @@ function validEstimateForFinalizing() {
         // Keep ordinary Back navigation inside this workspace without resetting forms.
         function protectWorkspaceNavigation() {
             const marker = 'kn3x-workspace';
-            const views = ['estimate', 'radar', 'contract', 'ledger', 'customerLedger', 'form1099','materials','customerHub','invoice','cashflow'];
+            const views = ['estimate','radar','contract','ledger','customerLedger','form1099','materials','customerHub','invoice','cashflow','admin'];
             const savedView = history.state?.kn3xNavigation === marker && views.includes(history.state.view)
                 ? history.state.view : 'estimate';
             if (!history.state?.view || history.state.kn3xNavigation !== marker) {
@@ -5805,7 +5805,7 @@ function validEstimateForFinalizing() {
     function closeTeam() { panel.hidden = true; teamToggle.setAttribute('aria-expanded','false'); }
     function selectView(view) {
         dock.querySelectorAll('[aria-current]').forEach(item => item.removeAttribute('aria-current'));
-        const target = ['contract','ledger','form1099','cashflow'].includes(view) ? teamToggle : dock.querySelector('[data-dock-view="' + (['customerLedger','customerHub'].includes(view)?'estimate':view) + '"]');
+        const target = ['admin','contract','ledger','form1099','cashflow'].includes(view) ? teamToggle : dock.querySelector('[data-dock-view="' + (['customerLedger','customerHub'].includes(view)?'estimate':view) + '"]');
         if (target) target.setAttribute('aria-current','page');
         closeTeam();
     }
@@ -5824,7 +5824,7 @@ function validEstimateForFinalizing() {
     window.addEventListener('kn3x:viewchange',event => {selectView(event.detail);selectDesktopView(event.detail);});
     function selectDesktopView(view) {
         document.querySelectorAll('#sidebar [aria-current]').forEach(item => item.removeAttribute('aria-current'));
-        const target = ['contract','ledger','form1099','cashflow'].includes(view) ? document.getElementById('desktop-team-toggle') : document.querySelector('[data-sidebar-view="'+(['customerLedger','customerHub'].includes(view)?'estimate':view)+'"]');
+        const target = ['admin','contract','ledger','form1099','cashflow'].includes(view) ? document.getElementById('desktop-team-toggle') : document.querySelector('[data-sidebar-view="'+(['customerLedger','customerHub'].includes(view)?'estimate':view)+'"]');
         target?.setAttribute('aria-current','page');
     }
     selectDesktopView('estimate');
@@ -6480,6 +6480,11 @@ async function renderAccounting(panel,month=localDate().slice(0,7)){
   };
  }catch(error){console.error(error);panel.textContent=t('Unable to load report.','No se pudo cargar el reporte.');}
 }
+window.kn3xAdminAccounting={
+ records,expenses,categoryLabel,parseCents,localDate,
+ save:async record=>{await expenses(record);window.dispatchEvent(new Event('kn3x:accountingchanged'));},
+ openInvoice:async id=>{cambiarSeccion('invoice');await render();const invoice=(await records()).find(r=>r.id===id);if(invoice)show(invoice);}
+};
 function renderIssued(){
  const section=view.querySelector('#invoiceRecent');if(!section)return;
  section.replaceChildren();
@@ -6983,6 +6988,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script></body>
+</script><script src="admin-dashboard.js?v=20261207-1" defer></script></body>
 </html>
 

@@ -1,0 +1,184 @@
+(function adminDashboardApp(){
+'use strict';
+const root=document.getElementById('adminDashboardContainer');
+const main=document.getElementById('mainWrapper');
+const api=window.kn3xAdminAccounting;
+if(!root||!api)return;
+const t=(en,es)=>document.documentElement.lang==='es'?es:en;
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=value=>new Intl.NumberFormat(document.documentElement.lang==='es'?'es-US':'en-US',{style:'currency',currency:'USD'}).format((Number(value)||0)/100);
+const paths={
+ dashboard:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ income:'M12 3v18M7 8l5-5 5 5M4 15v6h16v-6',
+ expense:'M12 21V3M7 16l5 5 5-5M4 9V3h16v6',
+ payments:'M3 5h18v14H3zM3 9h18M7 14h3',
+ materials:'M3 7l9-4 9 4v11l-9 4-9-4zM3 7l9 4 9-4M12 11v11',
+ receivables:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6',
+ team:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87',
+ file:'M14 2H6v20h12V6zM14 2v5h5M8 12h6M8 16h6',
+ plus:'M12 5v14M5 12h14',menu:'M4 6h16M4 12h16M4 18h16'
+};
+const icon=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/>'+(key==='team'?'<circle cx="9" cy="7" r="4"/>':'')+'</svg>';
+const sections=[
+ ['dashboard','dashboard','Dashboard','Resumen'],
+ ['income','income','Income','Ingresos'],
+ ['expense','expense','Expenses','Salidas'],
+ ['payments','payments','Payments','Pagos'],
+ ['materials','materials','Materials','Materiales'],
+ ['receivables','receivables','Accounts receivable','Cuentas por cobrar']
+];
+let selected='dashboard',period='month',active=false,generation=0;
+let allInvoices=[],allMovements=[],manual=[];
+const menu=document.createElement('aside');menu.id='adminBlueMenu';menu.hidden=true;menu.setAttribute('aria-label','Admin');
+main.append(menu);
+const backdrop=document.createElement('div');backdrop.id='adminMenuBackdrop';backdrop.hidden=true;document.body.append(backdrop);
+const dialog=document.createElement('dialog');dialog.id='adminMovementDialog';document.body.append(dialog);
+function closeMenu(){if(innerWidth<1024){menu.hidden=true;backdrop.hidden=true;}document.getElementById('estimate-team-toggle').setAttribute('aria-expanded',String(!menu.hidden));}
+function showMenu(){menu.hidden=false;backdrop.hidden=innerWidth>=1024;document.getElementById('desktop-team-toggle').setAttribute('aria-expanded','true');document.getElementById('estimate-team-toggle').setAttribute('aria-expanded','true');}
+function renderMenu(){
+ menu.innerHTML='<button type="button" class="admin-close" aria-label="'+t('Close menu','Cerrar menú')+'">×</button>'+
+ sections.map(([key,symbol,en,es])=>'<button type="button" data-admin-section="'+key+'" '+(key===selected?'aria-current="page"':'')+'>'+icon(symbol)+'<span>'+t(en,es)+'</span></button>').join('')+
+ '<p class="admin-team-label">'+t('Team','Equipo')+'</p>'+
+ [['ledger','team','Vendors / 1099','Proveedores / 1099'],['contract','file','Subcontractors','Subcontratistas'],['form1099','file','1099 forms','Formularios 1099'],['cashflow','payments','Accounting report','Reporte contable']].map(([view,symbol,en,es])=>'<button type="button" data-admin-view="'+view+'">'+icon(symbol)+'<span>'+t(en,es)+'</span></button>').join('');
+ menu.querySelector('.admin-close').onclick=closeMenu;
+ menu.querySelectorAll('[data-admin-section]').forEach(button=>button.onclick=()=>{
+  selected=button.dataset.adminSection;
+  if(root.classList.contains('hidden'))cambiarSeccion('admin');else renderDashboard();
+  renderMenu();closeMenu();
+ });
+ menu.querySelectorAll('[data-admin-view]').forEach(button=>button.onclick=()=>{cambiarSeccion(button.dataset.adminView);closeMenu();});
+}
+function enterAdmin(){
+ selected='dashboard';active=true;renderMenu();cambiarSeccion('admin');showMenu();
+}
+document.addEventListener('click',event=>{
+ const toggle=event.target.closest('#desktop-team-toggle,#estimate-team-toggle');
+ if(!toggle)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ enterAdmin();
+},true);
+backdrop.onclick=closeMenu;
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
+function range(){
+ const today=api.localDate(),year=today.slice(0,4),month=today.slice(0,7);
+ if(period==='all')return {start:'0000-00-00',end:today};
+ if(period==='year')return {start:year+'-01-01',end:today};
+ if(period==='30'){const date=new Date(today+'T12:00:00');date.setDate(date.getDate()-29);return {start:date.toISOString().slice(0,10),end:today};}
+ return {start:month+'-01',end:today};
+}
+function inRange(date){const {start,end}=range();return date>=start&&date<=end;}
+function extractMovements(invoices,expenses){
+ const payments=invoices.filter(r=>r.status!=='void').flatMap(r=>(r.payments||[]).map(p=>({
+  id:p.id||p.number,kind:'income',date:p.date,party:r.clientName,description:t('Invoice payment','Cobro de factura'),category:'customer-payment',reference:p.number||p.reference||'',invoiceId:r.id,invoiceNumber:r.number,amount:p.amount,method:p.method||'',source:'invoice'
+ })));
+ return payments.concat(expenses.map(e=>({
+  id:e.id,kind:e.kind==='income'?'income':'expense',date:e.date,party:e.payee,description:e.description,category:e.category,reference:e.reference,invoiceId:e.invoiceId,invoiceNumber:invoices.find(r=>r.id===e.invoiceId)?.number||'',amount:e.amount,method:e.method||'',source:'manual'
+ }))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+}
+async function loadDashboard(){
+ const ticket=++generation;
+ root.setAttribute('aria-busy','true');
+ if(!root.hasChildNodes())root.innerHTML='<div class="admin-card admin-empty">'+t('Loading financial activity…','Cargando actividad financiera…')+'</div>';
+ try{
+  const [invoices,expenses]=await Promise.all([api.records(),api.expenses()]);
+  if(ticket!==generation)return;
+  allInvoices=invoices;manual=expenses;allMovements=extractMovements(invoices,expenses);renderDashboard();
+ }catch(error){
+  if(ticket===generation)root.innerHTML='<div class="admin-card admin-error">'+t('Unable to load financial activity. Reload to try again.','No se pudo cargar la actividad financiera. Recarga para volver a intentar.')+'</div>';
+ }finally{root.removeAttribute('aria-busy');}
+}
+function heading(){
+ const label=sections.find(s=>s[0]===selected);
+ return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><button type="button" class="admin-btn admin-mobile-toggle" data-menu>'+icon('menu')+t('Menu','Menú')+'</button><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select><button type="button" class="admin-btn red" data-new-expense>'+icon('plus')+t('Record expense','Registrar salida')+'</button><button type="button" class="admin-btn blue" data-receive>'+icon('payments')+t('Receive invoice payment','Cobrar factura')+'</button></div></div>';
+}
+function table(rows,title){
+ return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+'<small style="display:block;color:#647184">'+esc(api.categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
+}
+function barChart(){
+ const now=new Date(api.localDate()+'T12:00:00'),points=[];
+ for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+ const list=allMovements.filter(r=>String(r.date).startsWith(key)&&inRange(r.date));
+ points.push({label:d.toLocaleDateString(document.documentElement.lang==='es'?'es-US':'en-US',{month:'short'}),income:list.filter(r=>r.kind==='income').reduce((n,r)=>n+r.amount,0),expense:list.filter(r=>r.kind==='expense').reduce((n,r)=>n+r.amount,0)});
+ }
+ const max=Math.max(100,...points.flatMap(p=>[p.income,p.expense])),ticks=4;
+ let svg='<svg class="admin-chart" viewBox="0 0 520 230" role="img" aria-label="'+t('Monthly income and expenses for the selected period','Ingresos y salidas mensuales del período seleccionado')+'">';
+ for(let i=0;i<=ticks;i++){const y=185-i*40;svg+='<line x1="60" y1="'+y+'" x2="510" y2="'+y+'" stroke="#aab5c655"/><text x="52" y="'+(y+4)+'" text-anchor="end" fill="#627184" font-size="9">'+esc(money(max*i/ticks))+'</text>';}
+ points.forEach((p,i)=>{const x=68+i*36.6;svg+='<rect x="'+x+'" y="'+(185-p.income/max*160)+'" width="10" height="'+(p.income/max*160)+'" rx="2" fill="#13996c"><title>'+esc(p.label+' '+t('Income','Ingresos')+': '+money(p.income))+'</title></rect><rect x="'+(x+12)+'" y="'+(185-p.expense/max*160)+'" width="10" height="'+(p.expense/max*160)+'" rx="2" fill="#df5b43"><title>'+esc(p.label+' '+t('Expenses','Salidas')+': '+money(p.expense))+'</title></rect><text x="'+(x+10)+'" y="206" text-anchor="middle" font-size="9" fill="#627184">'+esc(p.label)+'</text>';});
+ return svg+'</svg>';
+}
+function donut(rows){
+ const groups=new Map();
+ rows.filter(r=>r.kind==='expense').forEach(r=>groups.set(r.category,(groups.get(r.category)||0)+r.amount));
+ const total=[...groups.values()].reduce((a,b)=>a+b,0);
+ if(!total)return '<div class="admin-empty">'+t('Expense categories will appear when you record payments.','Las categorías aparecerán cuando registres salidas.')+'</div>';
+ const colors=['#169a71','#dd5b43','#1689bd','#e4a124','#8a6dc3','#5b8393','#b68b63'];let offset=0;
+ const entries=[...groups].sort((a,b)=>b[1]-a[1]);
+ const stops=entries.map(([key,value],index)=>{const from=offset;offset+=value/total*100;return colors[index%colors.length]+' '+from+'% '+offset+'%';});
+ return '<div class="admin-donut-wrap"><div class="admin-donut" role="img" aria-label="'+esc(t('Expense total ','Total de salidas ')+money(total))+'" style="background:conic-gradient('+stops.join(',')+')"></div><div class="admin-donut-legend">'+entries.map(([key,value],index)=>'<span><i class="admin-dot" style="background:'+colors[index%colors.length]+'"></i>'+esc(api.categoryLabel(key)||key)+' · '+money(value)+'</span>').join('')+'</div></div>';
+}
+function receivables(){
+ const invoices=allInvoices.filter(r=>r.status!=='void').map(r=>({...r,balance:Math.max(0,r.total-(r.payments||[]).reduce((n,p)=>n+p.amount,0))})).filter(r=>r.balance>0);
+ return '<section class="admin-card"><h3 class="admin-card-title">'+t('Current accounts receivable · all periods','Cuentas por cobrar actuales · todos los períodos')+'</h3>'+(!invoices.length?'<p class="admin-empty">'+t('There are no outstanding invoice balances.','No hay saldos pendientes en facturas.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Invoice','Factura'),t('Client','Cliente'),t('Issued','Emisión'),t('Total','Total'),t('Balance','Saldo')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+invoices.map(r=>'<tr><td><button class="admin-table-btn" data-open-invoice="'+esc(r.id)+'">'+esc(r.number)+'</button></td><td>'+esc(r.clientName)+'</td><td>'+esc(r.issueDate||(r.approvedAt||'').slice(0,10))+'</td><td>'+money(r.total)+'</td><td>'+money(r.balance)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
+}
+function renderDashboard(){
+ const rows=allMovements.filter(r=>inRange(r.date)),income=rows.filter(r=>r.kind==='income').reduce((n,r)=>n+r.amount,0),expense=rows.filter(r=>r.kind==='expense').reduce((n,r)=>n+r.amount,0);
+ const balance=allInvoices.filter(r=>r.status!=='void').reduce((n,r)=>n+Math.max(0,r.total-(r.payments||[]).reduce((a,p)=>a+p.amount,0)),0);
+ let html=heading();
+ html+='<div class="admin-kpis">'+[
+ [t('Total money in','Ingresos totales'),income,'income',t('Recorded receipts and money in','Cobros y entradas registrados')],
+ [t('Total money out','Salidas totales'),expense,'outflow',t('Recorded payments and money out','Pagos y salidas registrados')],
+ [t('Net cash movement','Balance neto de caja'),income-expense,'',t('Money in less money out','Entradas menos salidas')],
+ [t('Accounts receivable','Cuentas por cobrar'),balance,'',t('Outstanding invoice balances · all periods','Saldos pendientes · todos los períodos')]
+ ].map(([label,value,cls,note])=>'<article class="admin-card admin-kpi '+cls+'"><span>'+label+'</span><strong>'+money(value)+'</strong><small>'+note+'</small></article>').join('')+'</div>';
+ if(selected==='dashboard'){
+ html+='<div class="admin-charts"><section class="admin-card"><h3 class="admin-card-title">'+t('Income vs expenses','Ingresos vs salidas')+'</h3><div class="admin-legend"><span><i class="admin-dot" style="background:#13996c"></i>'+t('Income','Ingresos')+'</span><span><i class="admin-dot" style="background:#df5b43"></i>'+t('Expenses','Salidas')+'</span></div>'+barChart()+'<p class="admin-subtitle" style="text-align:center">'+t('Last 12 months within the selected period','Últimos 12 meses dentro del período seleccionado')+'</p></section><section class="admin-card"><h3 class="admin-card-title">'+t('Expense distribution','Distribución de salidas')+'</h3>'+donut(rows)+'</section></div>'+table(rows.slice(0,12),t('Recent movements','Últimos movimientos'));
+ }else if(selected==='receivables')html+=receivables();
+ else{
+ const filtered=selected==='income'?rows.filter(r=>r.kind==='income'):selected==='expense'?rows.filter(r=>r.kind==='expense'):selected==='payments'?rows.filter(r=>r.source==='invoice'):rows.filter(r=>r.kind==='expense'&&r.category==='materials');
+ if(selected==='income')html+='<div style="margin-bottom:12px"><button class="admin-btn blue" data-new-income>'+icon('plus')+t('Record other money in','Registrar otra entrada')+'</button></div>';
+ if(selected==='payments')html+='<p class="admin-subtitle" style="margin-bottom:14px">'+t('Invoice payments and their receipts are recorded in Invoice.','Los pagos de facturas y sus recibos se registran en Factura.')+'</p>';
+ if(selected==='materials')html+='<div style="margin-bottom:12px"><button class="admin-btn" data-project-materials>'+icon('materials')+t('Project materials & equipment','Materiales y equipos del proyecto')+'</button></div>';
+ html+=table(filtered,t(sections.find(s=>s[0]===selected)[2],sections.find(s=>s[0]===selected)[3]));
+ }
+ root.innerHTML=html;
+ root.querySelector('.admin-period').onchange=event=>{period=event.target.value;renderDashboard();};
+ root.querySelector('[data-menu]').onclick=showMenu;
+ root.querySelector('[data-new-expense]').onclick=()=>openMovement('expense');
+ root.querySelector('[data-receive]').onclick=()=>cambiarSeccion('invoice');
+ root.querySelector('[data-new-income]')?.addEventListener('click',()=>openMovement('income'));
+ root.querySelector('[data-project-materials]')?.addEventListener('click',()=>cambiarSeccion('materials'));
+ root.querySelectorAll('[data-open-invoice]').forEach(button=>button.onclick=()=>api.openInvoice(button.dataset.openInvoice));
+}
+function openMovement(kind){
+ const income=kind==='income',categories=income?['other-revenue','owner-contribution','loan','transfer-in']:['materials','services','subcontractors','other-expense','owner-withdrawal','loan-payment','transfer-out'];
+ dialog.innerHTML='<div class="dialog-heading"><h3>'+t(income?'Record money in':'Record expense',income?'Registrar entrada':'Registrar salida')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div><form><label>'+t('Category','Categoría')+' *<select name="category" required>'+categories.map(k=>'<option value="'+k+'">'+esc(api.categoryLabel(k))+'</option>').join('')+'</select></label><label>'+t('Date','Fecha')+' *<input type="date" name="date" required value="'+api.localDate()+'"></label><label>'+t('Person / company','Persona / empresa')+' *<input name="payee" maxlength="150" required></label><label>'+t('Amount USD','Importe USD')+' *<input type="number" inputmode="decimal" name="amount" min=".01" step=".01" required></label><label class="full">'+t('Description','Descripción')+' *<input name="description" maxlength="300" required></label><label>'+t('Payment method','Método de pago')+' *<input name="method" maxlength="60" required></label><label>'+t('Payment reference','Referencia del pago')+' *<input name="reference" maxlength="200" required></label><label class="full">'+t('Invoice / project (optional)','Factura / proyecto (opcional)')+'<select name="invoiceId"><option value="">—</option>'+allInvoices.filter(r=>r.status!=='void').map(r=>'<option value="'+esc(r.id)+'">'+esc(r.number+' — '+r.clientName)+'</option>').join('')+'</select></label><p class="admin-form-note full">'+(income?t('For an invoice payment, use “Receive invoice payment” so its receipt and outstanding balance update together.','Para cobrar una factura, usa “Cobrar factura” para actualizar juntos su recibo y saldo pendiente.'):t('Keep the purchase receipt or proof of payment.','Conserva el comprobante de compra o pago.'))+'</p><p class="full admin-form-note" role="status"></p><button class="admin-save full" type="submit">'+t('Save movement','Guardar movimiento')+'</button></form>';
+ dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
+ dialog.querySelector('form').onsubmit=async event=>{
+  event.preventDefault();const form=event.target;if(!form.reportValidity())return;
+  const amount=api.parseCents(form.elements.amount.value);if(!Number.isSafeInteger(amount)||amount<=0)return;
+  const button=form.querySelector('button[type="submit"]');button.disabled=true;
+  try{
+   await api.save({id:crypto.randomUUID(),kind,category:form.elements.category.value,date:form.elements.date.value,payee:form.elements.payee.value.trim(),description:form.elements.description.value.trim(),amount,invoiceId:form.elements.invoiceId.value,method:form.elements.method.value.trim(),reference:form.elements.reference.value.trim(),recordedAt:new Date().toISOString()});
+   dialog.close();await loadDashboard();
+  }catch{form.querySelector('[role="status"]').textContent=t('Movement could not be saved. Please try again.','No se pudo guardar el movimiento. Vuelve a intentar.');button.disabled=false;}
+ };
+ dialog.showModal();
+}
+function syncView(view){
+ const adminViews=['admin','ledger','contract','form1099','cashflow'];
+ active=view==='admin'||active&&adminViews.includes(view);
+ main.classList.toggle('admin-workspace-active',active);
+ if(!active){menu.hidden=true;backdrop.hidden=true;return;}
+ document.getElementById('desktop-team-toggle').setAttribute('aria-current','page');
+ document.getElementById('estimate-team-toggle').setAttribute('aria-current','page');
+ if(view==='admin')loadDashboard();
+ if(innerWidth>=1024)showMenu();
+}
+window.addEventListener('kn3x:viewchange',event=>syncView(event.detail));
+window.addEventListener('kn3x:accountingchanged',()=>{if(!root.classList.contains('hidden'))loadDashboard();});
+window.addEventListener('resize',()=>{if(!active)return;if(innerWidth>=1024)showMenu();else closeMenu();},{passive:true});
+new MutationObserver(()=>{renderMenu();if(!root.classList.contains('hidden')){document.getElementById('topBarTitle').textContent=t('ADMINISTRATION','ADMINISTRACIÓN');loadDashboard();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+['desktop-team-toggle','estimate-team-toggle'].forEach(id=>document.getElementById(id).setAttribute('aria-controls','adminBlueMenu'));
+renderMenu();
+if(!root.classList.contains('hidden')){active=true;syncView('admin');}
+})();
