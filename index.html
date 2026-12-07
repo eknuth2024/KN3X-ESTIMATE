@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer desktopTypeGap{@media screen and (min-width:1024px){
+<head><style>@layer desktopConsistentPanelGaps{@media screen and (min-width:1024px){
+html #mainContent #estimateContainer #estimateCustomerPanel{margin-bottom:0!important}
+html #mainContent #estimateContainer #estimateFormScroll>table>tbody>tr:first-child>td>div>hr{display:none!important}
+html #mainContent #estimateContainer .estimate-services-section{padding-top:10px!important}
+html #mainContent #estimateContainer .estimate-mode-picker{margin-top:0!important;margin-bottom:10px!important}
+html #mainContent #estimateContainer #estimateServicePanel{margin-top:0!important;margin-bottom:10px!important}
+html #mainContent #estimateContainer .estimate-summary-grid{gap:10px!important;padding-top:0!important}
+html #mainContent #estimateContainer .estimate-project-panel{margin-top:10px!important}
+html #desktopRightWorkspace{gap:10px!important}
+html #desktopRightWorkspace #customerLedgerContainer>div{margin-bottom:0!important}
+html #desktopRightWorkspace #materialsContainer .materials-category{margin-top:10px!important;padding-top:10px!important}
+html #topHeader #topBarTitle{font-size:17px!important}
+}
+@media screen and (max-width:1023px){html #topHeader #topBarTitle{font-size:clamp(12px,3.5vw,16px)!important;white-space:normal!important;line-height:1.2!important}}
+}</style><style>@layer desktopTypeGap{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer #estimateFormScroll>table>tbody>tr:first-child>td>div>hr{margin-top:4px!important;margin-bottom:4px!important}
 html #mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel{margin-bottom:4px!important}
 html #mainContent #estimateContainer:not(.pdf-export) .estimate-mode-picker{margin-top:0!important}
@@ -3686,7 +3700,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:12
             } else {
                 document.getElementById('estimateContainer').classList.remove('hidden'); 
                 document.getElementById('estimateContainer').classList.add('print:block'); 
-                topBarTitle.innerText = "Estimate Tool";
+                topBarTitle.innerText = "ESTIMATE & CUSTOMER TOOLS";
                 btnSave?.classList.remove('hidden'); 
                 btnLoad?.classList.remove('hidden');
                 poblarSelectCustomerEstimate();
