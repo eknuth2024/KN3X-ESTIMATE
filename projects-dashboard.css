@@ -107,7 +107,7 @@ html #projectsContainer .project-card[data-status]{border-color:var(--status-bor
 html #projectsContainer .project-card[data-status] .project-status{background:var(--status-bg)!important;color:var(--status-text)!important}
 html #projectsContainer .project-card[data-status] .project-progress>span{background:var(--status-accent)!important}
 html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"]){background:var(--status-bg)!important;color:var(--status-text)!important;border-color:var(--status-border)!important}
-html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"])[aria-pressed=true]{background:var(--status-accent)!important;color:#fff!important;border-color:var(--status-accent)!important}
+html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"])[aria-pressed=true]{background:var(--status-text)!important;color:#fff!important;border-color:var(--status-text)!important}
 }
 @media print{#projectsContainer,#projectEditor{display:none!important}}
 }
