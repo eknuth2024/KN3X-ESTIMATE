@@ -18,7 +18,8 @@ const paths={
  file:'M14 2H6v20h12V6zM14 2v5h5M8 12h6M8 16h6',
  plus:'M12 5v14M5 12h14',menu:'M4 6h16M4 12h16M4 18h16'
 };
-const icon=key=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/>'+(key==='team'?'<circle cx="9" cy="7" r="4"/>':'')+'</svg>';
+const dashboardMonitorIcon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M2.5 3h19A1.5 1.5 0 0 1 23 4.5v12a1.5 1.5 0 0 1-1.5 1.5H14v2l2.1 2H7.9l2.1-2v-2H2.5A1.5 1.5 0 0 1 1 16.5v-12A1.5 1.5 0 0 1 2.5 3Zm.8 1.8a.5.5 0 0 0-.5.5v10.4a.5.5 0 0 0 .5.5h17.4a.5.5 0 0 0 .5-.5V5.3a.5.5 0 0 0-.5-.5H3.3Z"/><path d="M6.8 8.1a3.2 3.2 0 1 1-3.2 3.5h3.5V8.1h-.3Z"/><path d="M6.4 8.1a3.2 3.2 0 0 0-2.8 2.8h2.8V8.1ZM11.5 10.8h1v3.5h-1zM13.8 9.4h1v4.9h-1zM16.1 11.7h1v2.6h-1zM18.4 9.8h1v4.5h-1z"/><path d="m11.7 9.6 2.2-2.4a.5.5 0 0 1 .8 0l2.1 3a.4.4 0 0 0 .7 0l2.3-3.6" fill="none" stroke="currentColor" stroke-width=".65" stroke-linecap="round" stroke-linejoin="round"/><path d="m18.9 6.7 1.5-.4-.2 1.5z"/></svg>';
+const icon=key=>key==='dashboard'?dashboardMonitorIcon:'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/>'+(key==='team'?'<circle cx="9" cy="7" r="4"/>':'')+'</svg>';
 const sections=[
  ['dashboard','dashboard','Dashboard','Resumen'],
  ['income','income','Income','Ingresos'],
