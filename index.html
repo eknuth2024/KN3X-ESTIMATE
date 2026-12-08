@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><link rel="stylesheet" href="admin-dashboard.css?v=20261207-mobile-actions-1"><style>@layer globalWorkspaceSearch{@media screen{
+<head><style>@layer personalWorkspaceGreeting{@media screen{
+html #topHeader #topBarTitle{display:none!important}
+html #topHeader #workspaceGreetingBlock{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;flex:1 1 auto!important;gap:3px!important}
+html #topHeader #workspaceGreeting{margin:0!important;padding:0!important;font-size:16px!important;font-weight:750!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;color:#253447!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html #topHeader #workspaceGreetingContext{font-size:9px!important;font-weight:650!important;line-height:1.2!important;letter-spacing:.025em!important;color:#647184!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important}
+}
+@media screen and (max-width:1023px){
+html #topHeader #workspaceGreeting{font-size:13px!important;line-height:1.15!important}
+html #topHeader #workspaceGreetingContext{display:none!important}
+html #topHeader .workspace-greeting-name{display:block!important;font-weight:800!important}
+html #topHeader #workspaceGreetingBlock{gap:0!important}
+}
+}</style><link rel="stylesheet" href="admin-dashboard.css?v=20261207-mobile-actions-1"><style>@layer globalWorkspaceSearch{@media screen{
 html #mainWrapper #topHeader #invoiceHeaderSearch{display:flex!important;position:relative;align-items:center;gap:7px;width:clamp(130px,20vw,280px);height:36px;padding:0 12px;border:1px solid #bcc3cb;border-radius:999px;background:#f2f3f5;color:#283544}
 html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
 html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:14px!important;outline:none}
@@ -5928,7 +5940,7 @@ userLabel.textContent=es?'Usuario':'User';
     scheduleRefresh();
 })();
 </script>
-<script src="workspace-account.js?v=mobile-dock-1" defer></script>
+<script src="workspace-account.js?v=20261207-personal-greeting" defer></script>
 
 <script>
 (()=> {
