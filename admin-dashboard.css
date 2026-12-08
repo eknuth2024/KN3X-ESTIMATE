@@ -1,7 +1,7 @@
 
 @layer adminDashboard {
 @media screen {
-html #menuVendors,html #estimate-team-panel{display:none!important}
+
 html #mainWrapper.admin-workspace-active #topHeader #estimateTopActions{display:none!important}
 html #mainWrapper.admin-workspace-active #mainContent{display:block!important;padding:22px 18px 28px 172px!important}
 html #adminDashboardContainer{width:100%!important;max-width:1500px!important;margin:0 auto!important;color:#26374a!important}
@@ -141,5 +141,17 @@ html #adminMovementDialog .admin-receipt-gallery figcaption{font-size:11px!impor
 html #adminDashboardContainer .admin-receipt-link,html #adminMovementDialog .admin-receipt-link{display:block!important;padding:5px 0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#17699e!important;font-size:11px!important;font-weight:700!important;text-align:left!important;cursor:pointer!important}
 html #adminMovementDialog>.admin-save{width:100%!important;margin-top:8px!important}
 html #adminMovementDialog .admin-save:disabled{opacity:.6!important;cursor:wait!important}
+}
+
+@media screen and (min-width:1024px){
+html #sidebar #menuVendors:not(.open){display:none!important}
+html #sidebar #menuVendors.open{display:block!important}
+}
+@media screen and (max-width:1023px){
+html #estimate-team-panel[hidden]{display:none!important}
+html #estimate-team-panel:not([hidden]){display:block!important}
+}
+@media screen{
+html #menuVendors [data-management-entry],html #estimate-team-panel [data-management-entry]{font-weight:750!important}
 }
 }

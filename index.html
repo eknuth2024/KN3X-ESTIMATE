@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><link rel="stylesheet" href="admin-dashboard.css?v=20261207-receipts-1"><style>@layer globalWorkspaceSearch{@media screen{
+<head><link rel="stylesheet" href="admin-dashboard.css?v=20261207-admin-menu-1"><style>@layer globalWorkspaceSearch{@media screen{
 html #mainWrapper #topHeader #invoiceHeaderSearch{display:flex!important;position:relative;align-items:center;gap:7px;width:clamp(130px,20vw,280px);height:36px;padding:0 12px;border:1px solid #bcc3cb;border-radius:999px;background:#f2f3f5;color:#283544}
 html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
 html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:14px!important;outline:none}
@@ -3088,9 +3088,10 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:12
 <button type="button" id="desktop-team-toggle" onclick="toggleMenu('menuVendors','iconVendors');this.setAttribute('aria-expanded',String(document.getElementById('menuVendors').classList.contains('open')))" aria-expanded="false" aria-controls="menuVendors" class="desktop-nav-item w-full flex items-center justify-between px-6 py-3 text-left hover:bg-slate-800 transition">
 <span class="flex items-center gap-3"><svg class="desktop-menu-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(0 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(45 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(90 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(135 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(180 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(225 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(270 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(315 12 12)"/><path fill-rule="evenodd" d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17Zm0 2.7a5.8 5.8 0 1 0 0 11.6 5.8 5.8 0 0 0 0-11.6Z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.1 15.9v-.3a3.9 2.9 0 0 1 7.8 0v.3a5.4 5.4 0 0 1-7.8 0Z"/></svg><span data-sidebar-label="team" class="font-bold text-sm uppercase tracking-wider">Team</span></span>
 <svg id="iconVendors" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button>
-<div id="menuVendors" class="submenu bg-slate-950"><h2 class="admin-account-title" data-admin-account-title>Management Account</h2><h3 class="admin-menu-heading" data-admin-heading="accounting">Accounting</h3><button onclick="cambiarSeccion('cashflow')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm" data-cashflow-nav>Money in & out</button>
-<h3 class="admin-menu-heading" data-admin-heading="team">Team</h3><button onclick="cambiarSeccion('contract')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm hover:text-orange-400 transition"><span data-i18n="btn_contract">Subcontractor Doc</span></button>
-<button onclick="cambiarSeccion('ledger')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm hover:text-orange-400 transition"><span data-i18n="btn_ledger">1099 Ledger</span></button>
+<div id="menuVendors" class="submenu bg-slate-950">
+<button type="button" onclick="cambiarSeccion('admin')" data-management-entry class="w-full text-left pl-14 pr-6 py-2.5 text-sm">Management Account</button>
+<button type="button" onclick="cambiarSeccion('contract')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm"><span data-i18n="btn_contract">Subcontractor Doc</span></button>
+<button type="button" onclick="cambiarSeccion('ledger')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm"><span data-i18n="btn_ledger">1099 Ledger</span></button>
 </div>
 <button type="button" data-sidebar-view="radar" onclick="cambiarSeccion('radar')" class="desktop-nav-item w-full flex items-center gap-3 px-6 py-3 text-left hover:bg-slate-800 transition"><svg class="desktop-menu-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l6-6M12 7a5 5 0 1 0 5 5"/><circle cx="12" cy="12" r="1"/></svg><span data-sidebar-label="radar" class="font-bold text-sm uppercase tracking-wider">Radar</span></button>
 <div class="px-6 py-1"><a id="workspace-account-link" href="login.html" class="desktop-nav-item font-bold text-sm uppercase tracking-wider py-3">User</a><p id="workspace-account-user" class="text-xs text-slate-400 truncate" hidden></p></div>
@@ -5785,8 +5786,9 @@ function validEstimateForFinalizing() {
 </div></dialog>
 
 <div id="estimate-team-panel" class="estimate-team-panel no-print" role="region" aria-labelledby="estimate-team-title" hidden>
-<h2 id="estimate-team-title" class="admin-account-title">Management Account</h2><h3 class="admin-menu-heading" data-admin-heading="accounting">Accounting</h3><button type="button" data-dock-view="cashflow" data-team-item="cashflow" data-cashflow-nav>Money in & out</button>
-<h3 class="admin-menu-heading" data-admin-heading="team">Team</h3><button type="button" data-dock-view="contract" data-team-item="contract">Subcontractor Doc</button>
+<h2 id="estimate-team-title" class="admin-account-title">Admin</h2>
+<button type="button" data-dock-view="admin" data-team-item="admin" data-management-entry>Management Account</button>
+<button type="button" data-dock-view="contract" data-team-item="contract">Subcontractor Doc</button>
 <button type="button" data-dock-view="ledger" data-team-item="ledger">1099 Ledger</button>
 </div>
 <nav class="estimate-mobile-dock no-print" aria-label="Navegación de presupuestos / Estimate navigation">
@@ -5829,6 +5831,7 @@ function validEstimateForFinalizing() {
     }
     selectDesktopView('estimate');
     function translateDock() {
+        document.querySelectorAll('[data-management-entry]').forEach(button=>button.textContent=document.documentElement.lang==='es'?'Administración de cuenta':'Management Account');
         const es = document.documentElement.lang === 'es';
         document.querySelectorAll('[data-cashflow-nav]').forEach(label=>label.textContent=es?'Movimientos':'Transactions');
         const labels = es ? { estimate:'Presupuesto',invoice:'Factura',directory:'Clientes',team:'Admin',radar:'Radar',materials:'Materiales',user:'Usuario' } : { estimate:'Estimate',invoice:'Invoice',directory:'Customer',team:'Admin',radar:'Radar',materials:'Materials',user:'User' };
@@ -7009,6 +7012,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=20261207-receipts-1" defer></script></body>
+</script><script src="admin-dashboard.js?v=20261207-admin-menu-1" defer></script></body>
 </html>
 

@@ -48,15 +48,6 @@ function renderMenu(){
  });
  menu.querySelector('[data-admin-view]').onclick=()=>cambiarSeccion('cashflow');
 }
-function enterAdmin(){
- selected='dashboard';active=true;renderMenu();cambiarSeccion('admin');showMenu();
-}
-document.addEventListener('click',event=>{
- const toggle=event.target.closest('#desktop-team-toggle,#estimate-team-toggle');
- if(!toggle)return;
- event.preventDefault();event.stopImmediatePropagation();
- enterAdmin();
-},true);
 backdrop.onclick=closeMenu;
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
 function range(){
@@ -227,8 +218,7 @@ function openMovement(kind){
  dialog.showModal();
 }
 function syncView(view){
- const adminViews=['admin','ledger','contract','form1099','cashflow'];
- active=view==='admin'||active&&adminViews.includes(view);
+ active=view==='admin'||active&&view==='cashflow';
  main.classList.toggle('admin-workspace-active',active);
  if(!active){menu.hidden=true;backdrop.hidden=true;return;}
  document.getElementById('desktop-team-toggle').setAttribute('aria-current','page');
@@ -240,7 +230,8 @@ window.addEventListener('kn3x:viewchange',event=>syncView(event.detail));
 window.addEventListener('kn3x:accountingchanged',()=>{if(!root.classList.contains('hidden'))loadDashboard();});
 matchMedia('(min-width:1024px)').addEventListener('change',()=>{if(!active)return;if(innerWidth>=1024)showMenu();else{document.body.append(menu);closeMenu();}});
 new MutationObserver(()=>{renderMenu();if(!root.classList.contains('hidden')){document.getElementById('topBarTitle').textContent=t('ADMINISTRATION','ADMINISTRACIÓN');loadDashboard();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-['desktop-team-toggle','estimate-team-toggle'].forEach(id=>document.getElementById(id).setAttribute('aria-controls','adminBlueMenu'));
+
+document.querySelectorAll('[data-management-entry]').forEach(button=>button.addEventListener('click',()=>{selected='dashboard';renderMenu();},true));
 renderMenu();
 if(!root.classList.contains('hidden')){active=true;syncView('admin');}
 })();
