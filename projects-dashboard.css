@@ -95,5 +95,19 @@ html #projectEditor .project-form-grid{gap:12px!important}
 html .estimate-mobile-dock [data-dock-label=projects]{font-size:9px!important}
 }
 }
+@media screen{
+html #projectsContainer [data-status="pending"],html #projectsContainer [data-project-filter="pending"]{--status-bg:#fef3c7;--status-text:#854d0e;--status-accent:#ca8a04;--status-border:#ead18b}
+html #projectsContainer [data-status="planned"],html #projectsContainer [data-project-filter="planned"]{--status-bg:#ede9fe;--status-text:#6d28d9;--status-accent:#8b5cf6;--status-border:#cec0f4}
+html #projectsContainer [data-status="starting"],html #projectsContainer [data-project-filter="starting"]{--status-bg:#cffafe;--status-text:#155e75;--status-accent:#0891b2;--status-border:#9bdee8}
+html #projectsContainer [data-status="active"],html #projectsContainer [data-project-filter="active"]{--status-bg:#dbeafe;--status-text:#1e40af;--status-accent:#2563eb;--status-border:#adc8f0}
+html #projectsContainer [data-status="paused"],html #projectsContainer [data-project-filter="paused"]{--status-bg:#ffedd5;--status-text:#9a3412;--status-accent:#ea580c;--status-border:#f2c49c}
+html #projectsContainer [data-status="completed"],html #projectsContainer [data-project-filter="completed"]{--status-bg:#dcfce7;--status-text:#166534;--status-accent:#16a34a;--status-border:#a9d9ba}
+html #projectsContainer [data-status="cancelled"],html #projectsContainer [data-project-filter="cancelled"]{--status-bg:#fee2e2;--status-text:#b91c1c;--status-accent:#dc2626;--status-border:#efaaaa}
+html #projectsContainer .project-card[data-status]{border-color:var(--status-border)!important}
+html #projectsContainer .project-card[data-status] .project-status{background:var(--status-bg)!important;color:var(--status-text)!important}
+html #projectsContainer .project-card[data-status] .project-progress>span{background:var(--status-accent)!important}
+html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"]){background:var(--status-bg)!important;color:var(--status-text)!important;border-color:var(--status-border)!important}
+html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"])[aria-pressed=true]{background:var(--status-accent)!important;color:#fff!important;border-color:var(--status-accent)!important}
+}
 @media print{#projectsContainer,#projectEditor{display:none!important}}
 }
