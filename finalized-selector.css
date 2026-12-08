@@ -1,0 +1,10 @@
+@layer finalizedSelectorAlignment{
+@media screen{
+html #estimateTopActions .saved-estimate-menu>summary{box-sizing:border-box!important;background-color:#f5e5bb!important;color:#30291b!important;border:1px solid #cbbd97!important;box-shadow:inset 0 3px 7px rgba(104,85,39,.25),inset 0 -2px 3px rgba(255,255,255,.88),0 1px 2px rgba(255,255,255,.8)!important;border-radius:999px!important}
+html #estimateTopActions .saved-estimate-menu[open]>summary{box-shadow:inset 0 3px 7px rgba(104,85,39,.3),inset 0 -1px 2px rgba(255,255,255,.65)!important}
+html #estimateTopActions .saved-estimate-menu>summary:focus-visible{outline:2px solid #728db4!important;outline-offset:3px!important}
+}
+@media screen and (min-width:1024px){
+html #mainWrapper:has(#estimateContainer:not(.hidden)) #topHeader #estimateTopActions{order:-1!important;flex:0 0 min(320px,var(--estimate-selector-column-width,320px))!important;width:min(320px,var(--estimate-selector-column-width,320px))!important;margin:0 0 0 var(--estimate-selector-left-gap,59px)!important;padding:0!important}
+}
+}
