@@ -188,7 +188,7 @@ function renderDashboard(){
  html+='<div class="admin-section-total"><span>'+t('General expenses in this period','Salidas generales del período')+'</span><strong>'+money(general.reduce((sum,r)=>sum+r.amount,0))+'</strong></div>';
  html+=table(general,t('General payments & expenses','Pagos y gastos generales'));
  }else if(selected==='materials'){
- html+='<div class="admin-section-actions"><button type="button" class="admin-btn red" data-material-purchase>'+icon('plus')+t('Record material purchase','Registrar compra de materiales')+'</button><button class="admin-btn" type="button" data-project-materials>'+icon('materials')+t('Project materials & equipment','Materiales y equipos del proyecto')+'</button></div><p class="admin-subtitle admin-section-help">'+t('Material purchases are grouped by the customer project and remain included in total money out.','Las compras de materiales se agrupan por proyecto del cliente y siguen incluidas en el total de salidas.')+'</p>';
+ html+='<div class="admin-section-actions"><button class="admin-btn" type="button" data-project-materials>'+icon('materials')+t('Project materials & equipment','Materiales y equipos del proyecto')+'</button></div><p class="admin-subtitle admin-section-help">'+t('Material purchases are grouped by the customer project and remain included in total money out.','Las compras de materiales se agrupan por proyecto del cliente y siguen incluidas en el total de salidas.')+'</p>';
  html+=materialPurchases(rows);
  }
  }
@@ -203,7 +203,7 @@ function renderDashboard(){
  root.querySelector('[data-receive]').onclick=openIncomeChoice;
  root.querySelector('[data-new-income]')?.addEventListener('click',()=>openMovement('income'));
  root.querySelector('[data-customer-payments]')?.addEventListener('click',openIncomeChoice);
- root.querySelector('[data-material-purchase]')?.addEventListener('click',()=>openMovement('expense','materials'));
+ 
  root.querySelector('[data-project-materials]')?.addEventListener('click',()=>cambiarSeccion('materials'));
  root.querySelectorAll('[data-open-invoice]').forEach(button=>button.onclick=()=>api.openInvoice(button.dataset.openInvoice));
  root.querySelectorAll('[data-movement-images]').forEach(button=>button.onclick=()=>openReceiptImages(button.dataset.movementImages));
@@ -301,7 +301,7 @@ function openMovement(kind,presetCategory=null){
  function syncProject(){
   const materials=!income&&movementForm.elements.category.value==='materials',manualProject=movementForm.elements.projectId.value==='__manual__';
   movementForm.elements.projectId.required=materials;
-  dialog.querySelector('[data-project-label]').textContent=materials?t('Customer project *','Proyecto del cliente *'):t('Customer project (optional)','Proyecto del cliente (opcional)');
+  dialog.querySelector('[data-project-label]').innerHTML=materials?t('Customer project','Proyecto del cliente')+' <span class="admin-required">*</span>':t('Customer project (optional)','Proyecto del cliente (opcional)');
   dialog.querySelector('.admin-project-help').hidden=!materials;
   projectFields.hidden=!manualProject;
   ['projectClient','projectName'].forEach(name=>{movementForm.elements[name].disabled=!manualProject;movementForm.elements[name].required=manualProject;});
