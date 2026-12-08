@@ -5846,8 +5846,8 @@ if(photo)userLink.prepend(photo);userLabel=userLink.querySelector('[data-user-la
 userLabel.textContent=es?'Usuario':'User';
 
         document.querySelectorAll('[data-dock-label]').forEach(label => { label.textContent = labels[label.dataset.dockLabel]; });
-        document.getElementById('estimate-team-title').textContent = es ? 'Administración de cuenta' : 'Management Account';
-        document.querySelectorAll('[data-admin-account-title]').forEach(label=>label.textContent=es?'Administración de cuenta':'Management Account');
+        document.getElementById('estimate-team-title').textContent = es ? 'Administración' : 'Administration';
+        document.querySelectorAll('[data-admin-account-title]').forEach(label=>label.textContent=es?'Administración':'Administration');
         document.querySelectorAll('[data-admin-heading]').forEach(label=>label.textContent=label.dataset.adminHeading==='accounting'?(es?'Contabilidad':'Accounting'):(es?'Equipo':'Team'));
         panel.querySelector('[data-team-item="contract"]').textContent = es ? 'Contrato de subcontratista' : 'Subcontractor Doc';
         panel.querySelector('[data-team-item="ledger"]').textContent = es ? 'Libro 1099' : '1099 Ledger';
