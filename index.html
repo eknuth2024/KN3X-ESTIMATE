@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><link rel="stylesheet" href="projects-dashboard.css?v=20261207-projects-2"><style id="screenTypographyUtilities">@media screen{[class~="text-xs"]{font-size:11px!important}@media(min-width:768px){[class~="md:text-sm"]{font-size:13px!important}}[class~="text-sm"]{font-size:13px!important}@media(min-width:768px){[class~="md:text-xs"]{font-size:11px!important}}[class~="text-[13px]"]{font-size:12px!important}@media(min-width:768px){[class~="md:text-lg"]{font-size:16px!important}}[class~="text-[11px]"]{font-size:10px!important}@media(min-width:768px){[class~="md:text-[11px]"]{font-size:10px!important}}@media(min-width:768px){[class~="md:text-2xl"]{font-size:22px!important}}[class~="text-base"]{font-size:15px!important}@media(min-width:768px){[class~="md:text-xl"]{font-size:18px!important}}[class~="text-lg"]{font-size:16px!important}@media(min-width:768px){[class~="md:text-base"]{font-size:15px!important}}[class~="text-xl"]{font-size:18px!important}@media(min-width:768px){[class~="md:text-3xl"]{font-size:28px!important}}}</style><style>@layer personalWorkspaceGreeting{@media screen{
+<head><link rel="stylesheet" href="projects-dashboard.css?v=20261207-invoice-projects"><style id="screenTypographyUtilities">@media screen{[class~="text-xs"]{font-size:11px!important}@media(min-width:768px){[class~="md:text-sm"]{font-size:13px!important}}[class~="text-sm"]{font-size:13px!important}@media(min-width:768px){[class~="md:text-xs"]{font-size:11px!important}}[class~="text-[13px]"]{font-size:12px!important}@media(min-width:768px){[class~="md:text-lg"]{font-size:16px!important}}[class~="text-[11px]"]{font-size:10px!important}@media(min-width:768px){[class~="md:text-[11px]"]{font-size:10px!important}}@media(min-width:768px){[class~="md:text-2xl"]{font-size:22px!important}}[class~="text-base"]{font-size:15px!important}@media(min-width:768px){[class~="md:text-xl"]{font-size:18px!important}}[class~="text-lg"]{font-size:16px!important}@media(min-width:768px){[class~="md:text-base"]{font-size:15px!important}}[class~="text-xl"]{font-size:18px!important}@media(min-width:768px){[class~="md:text-3xl"]{font-size:28px!important}}}</style><style>@layer personalWorkspaceGreeting{@media screen{
 html #topHeader #topBarTitle{display:none!important}
 html #topHeader #workspaceGreetingBlock{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;flex:1 1 auto!important;gap:3px!important}
 html #topHeader #workspaceGreeting{margin:0!important;padding:0!important;font-size:15px!important;font-weight:750!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;color:#253447!important;white-space:normal!important;overflow-wrap:anywhere!important}
@@ -6383,6 +6383,13 @@ invoices=await records();renderIssued();
 }
 show(invoice);button.textContent=t('Open invoice','Abrir factura');
 view.querySelector('#invoiceStatus').textContent='';
+try{
+ if(!window.kn3xProjects)throw Error('Project module unavailable');
+ await window.kn3xProjects.fromInvoice(invoice);
+}catch(error){
+ console.error(error);
+ view.querySelector('#invoiceStatus').textContent=t('Invoice saved. Its project will be added when you open Projects.','Factura guardada. Su proyecto se agregará al abrir Proyectos.');
+}
 }catch(error){console.error(error);view.querySelector('#invoiceStatus').textContent=t('Unable to save invoice. No approval confirmed; try again.','No se pudo guardar la factura. No se confirmó la aprobación; inténtalo de nuevo.');}
 finally{busy=false;button.disabled=!select.value;}
 };
@@ -7003,7 +7010,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
   const loaded=await Promise.all([stored('kn3x-invoices','invoices'),stored('kn3x-accounting','expenses'),stored('kn3x-projects','projects')]);if(token!==generation)return;
   loaded[0].forEach(r=>add('invoice',r.number||r.id,r));
   loaded[1].forEach(r=>add('cashflow',r.description||r.concept||r.vendor||r.date,r));
- loaded[2].forEach(r=>add('projects',r.clientName+' — '+r.name,r));
+ loaded[2].filter(r=>!r._deleted).forEach(r=>add('projects',r.clientName+' — '+r.name,r));
   render();
  }
  function position(){const rect=search.getBoundingClientRect();results.style.top=(rect.bottom+8)+'px';results.style.right=Math.max(12,innerWidth-rect.right)+'px';}
@@ -7030,6 +7037,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=20261207-mobile-actions-1" defer></script><script src="projects-dashboard.js?v=20261207-projects-2" defer></script></body>
+</script><script src="admin-dashboard.js?v=20261207-mobile-actions-1" defer></script><script src="projects-dashboard.js?v=20261207-invoice-projects" defer></script></body>
 </html>
 

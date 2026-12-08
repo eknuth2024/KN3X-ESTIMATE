@@ -32,7 +32,7 @@ html #projectsContainer .project-name p{font-size:11px!important;color:#677588!i
 html #projectsContainer .project-edit{width:28px!important;height:30px!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:#627084!important;box-shadow:none!important;font-size:16px!important;flex:0 0 28px!important}
 html #projectsContainer .project-status-row{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important;margin-bottom:19px!important}
 html #projectsContainer .project-status,html #projectsContainer .project-overdue{font-size:10px!important;padding:4px 9px!important;border-radius:12px!important;font-weight:700!important;background:#dde4ec!important;color:#566880!important}
-html #projectsContainer [data-status=active] .project-status{background:#dce7ff!important;color:#325cbb!important}
+html #projectsContainer [data-status=starting] .project-status,html #projectsContainer [data-status=active] .project-status{background:#dce7ff!important;color:#325cbb!important}
 html #projectsContainer [data-status=paused] .project-status{background:#f5eac9!important;color:#88651d!important}
 html #projectsContainer [data-status=completed] .project-status{background:#d9ede1!important;color:#327953!important}
 html #projectsContainer [data-status=cancelled] .project-status{background:#e7dee0!important;color:#8a5864!important}
