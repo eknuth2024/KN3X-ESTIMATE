@@ -1,36 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer personalWorkspaceGreeting{@media screen{
+<head><style>@media screen{html{font-size:15px!important}}</style><style>@layer personalWorkspaceGreeting{@media screen{
 html #topHeader #topBarTitle{display:none!important}
 html #topHeader #workspaceGreetingBlock{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;flex:1 1 auto!important;gap:3px!important}
-html #topHeader #workspaceGreeting{margin:0!important;padding:0!important;font-size:16px!important;font-weight:750!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;color:#253447!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html #topHeader #workspaceGreeting{margin:0!important;padding:0!important;font-size:15px!important;font-weight:750!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;color:#253447!important;white-space:normal!important;overflow-wrap:anywhere!important}
 html #topHeader #workspaceGreetingContext{font-size:9px!important;font-weight:650!important;line-height:1.2!important;letter-spacing:.025em!important;color:#647184!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important}
 }
 @media screen and (max-width:1023px){
-html #topHeader #workspaceGreeting{font-size:13px!important;line-height:1.15!important}
+html #topHeader #workspaceGreeting{font-size:12px!important;line-height:1.15!important}
 html #topHeader #workspaceGreetingContext{display:none!important}
 html #topHeader .workspace-greeting-name{display:block!important;font-weight:800!important}
 html #topHeader #workspaceGreetingBlock{gap:0!important}
 }
-}</style><link rel="stylesheet" href="admin-dashboard.css?v=20261207-mobile-actions-1"><style>@layer globalWorkspaceSearch{@media screen{
+}</style><link rel="stylesheet" href="admin-dashboard.css?v=20261207-smaller-type"><style>@layer globalWorkspaceSearch{@media screen{
 html #mainWrapper #topHeader #invoiceHeaderSearch{display:flex!important;position:relative;align-items:center;gap:7px;width:clamp(130px,20vw,280px);height:36px;padding:0 12px;border:1px solid #bcc3cb;border-radius:999px;background:#f2f3f5;color:#283544}
 html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
-html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:14px!important;outline:none}
+html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:13px!important;outline:none}
 html #workspaceSearchResults{position:fixed;z-index:5000;width:min(460px,calc(100vw - 24px));max-height:65vh;overflow:auto;background:#f7f8fa;color:#253447;border:1px solid #b9c2ce;border-radius:16px;box-shadow:0 12px 30px #14283c40;padding:8px}
 html #workspaceSearchResults[hidden]{display:none!important}
-html #workspaceSearchResults button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#253447;box-shadow:none;font-size:13px}
+html #workspaceSearchResults button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#253447;box-shadow:none;font-size:12px}
 html #workspaceSearchResults button:hover{background:#dce7f1}html #workspaceSearchResults small{display:block;color:#566577;margin-top:4px;overflow-wrap:anywhere}
-html #workspaceSearchResults p{padding:10px;font-size:13px}
+html #workspaceSearchResults p{padding:10px;font-size:12px}
 html #estimateActionToolbar .command-translated-label{display:none!important}
 @media(max-width:600px){html #mainWrapper #topHeader #invoiceHeaderSearch{width:125px!important}html #topHeader #topBarTitle{min-width:0;flex:1!important}}
-}</style><style>@layer invoiceHeaderSearch{@media screen{
+}}</style><style>@layer invoiceHeaderSearch{@media screen{
 html #mainWrapper:has(#invoiceContainer:not(.hidden)) #topHeader #estimateTopActions{display:none!important}
 html #topHeader #invoiceHeaderSearch{display:none!important}
 html #mainWrapper:has(#invoiceContainer:not(.hidden)) #invoiceHeaderSearch{display:flex!important;align-items:center!important;gap:8px!important;width:clamp(130px,22vw,290px);height:36px;padding:0 12px;border-radius:999px;border:1px solid #bcc3cb;background:#f2f3f5;color:#283544}
 html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
-html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:14px!important;outline:none}
+html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:13px!important;outline:none}
 @media(max-width:600px){html #mainWrapper:has(#invoiceContainer:not(.hidden)) #topHeader #topBarTitle{max-width:40%}html #invoiceHeaderSearch{width:125px!important}}
-}</style><style>@layer blackCommandRailShadow{@media screen and (min-width:1024px){html #desktopCommandRail::before{filter:drop-shadow(5px 5px 7px rgba(15,23,35,.28))!important}}}</style><style>@layer handymanBarPadding{@media screen{html #mainContent #estimateContainer:not(.pdf-export)[data-estimate-mode="handyman"] #tablaPresupuesto thead{padding-top:0!important;padding-bottom:0!important;height:42px!important;min-height:42px!important;box-sizing:border-box!important}html #mainContent #estimateContainer:not(.pdf-export)[data-estimate-mode="handyman"] #tablaPresupuesto thead tr{height:42px!important;min-height:42px!important;margin:0!important;padding:0!important}}}</style><style>@layer handymanVerticalCenter{@media screen{html #mainContent #estimateContainer:not(.pdf-export)[data-estimate-mode="handyman"] #tablaPresupuesto thead th:first-child{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;height:42px!important;min-height:42px!important;padding:0!important;box-sizing:border-box!important}html #mainContent #estimateContainer:not(.pdf-export)[data-estimate-mode="handyman"] #tablaPresupuesto thead th:first-child .estimate-column-title{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;inset:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;line-height:1!important;transform:none!important}}}</style><style>@layer desktopHandymanCustomer{@media screen and (min-width:1024px){
+}}</style><style>@layer blackCommandRailShadow{@media screen and (min-width:1024px){html #desktopCommandRail::before{filter:drop-shadow(5px 5px 7px rgba(15,23,35,.28))!important}}}</style><style>@layer handymanBarPadding{@media screen{html #mainContent #estimateContainer:not(.pdf-export)[data-estimate-mode="handyman"] #tablaPresupuesto thead{padding-top:0!important;padding-bottom:0!important;height:42px!important;min-height:42px!important;box-sizing:border-box!important}html #mainContent #estimateContainer:not(.pdf-export)[data-estimate-mode="handyman"] #tablaPresupuesto thead tr{height:42px!important;min-height:42px!important;margin:0!important;padding:0!important}}}</style><style>@layer handymanVerticalCenter{@media screen{html #mainContent #estimateContainer:not(.pdf-export)[data-estimate-mode="handyman"] #tablaPresupuesto thead th:first-child{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;height:42px!important;min-height:42px!important;padding:0!important;box-sizing:border-box!important}html #mainContent #estimateContainer:not(.pdf-export)[data-estimate-mode="handyman"] #tablaPresupuesto thead th:first-child .estimate-column-title{display:flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;inset:0!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;line-height:1!important;transform:none!important}}}</style><style>@layer desktopHandymanCustomer{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer[data-estimate-mode="handyman"] #tablaPresupuesto thead th:first-child{
  padding-top:0!important;padding-bottom:0!important;vertical-align:middle!important;
 }
@@ -56,9 +56,9 @@ html #mainContent #estimateContainer .estimate-project-panel{margin-top:10px!imp
 html #desktopRightWorkspace{gap:10px!important}
 html #desktopRightWorkspace #customerLedgerContainer>div{margin-bottom:0!important}
 html #desktopRightWorkspace #materialsContainer .materials-category{margin-top:10px!important;padding-top:10px!important}
-html #topHeader #topBarTitle{font-size:17px!important}
+html #topHeader #topBarTitle{font-size:16px!important}
 }
-@media screen and (max-width:1023px){html #topHeader #topBarTitle{font-size:clamp(12px,3.5vw,16px)!important;white-space:normal!important;line-height:1.2!important}}
+@media screen and (max-width:1023px){html #topHeader #topBarTitle{font-size:clamp(11px,3.5vw,15px)!important;white-space:normal!important;line-height:1.2!important}}
 }</style><style>@layer desktopTypeGap{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer #estimateFormScroll>table>tbody>tr:first-child>td>div>hr{margin-top:4px!important;margin-bottom:4px!important}
 html #mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel{margin-bottom:4px!important}
@@ -145,8 +145,8 @@ html #desktopCommandRail #estimateActionToolbar button>.stable-command-symbol{di
 html #desktopCommandRail #estimateActionToolbar button>.rail-symbol{
  display:block!important;position:relative!important;width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;object-fit:contain!important;opacity:1!important;filter:brightness(0) invert(1)!important;z-index:2!important;
 }
-html #desktopCommandRail #estimateActionToolbar button>.rail-pdf{display:block!important;position:relative;color:white!important;font-size:12px!important;font-weight:800;line-height:1!important;z-index:2}
-}}</style><style>@layer railIconCleanup{@media screen and (min-width:1024px){html #desktopCommandRail #estimateActionToolbar button{font-size:0!important;line-height:0!important;gap:0!important;flex:none}html #desktopCommandRail #estimateActionToolbar button>svg{display:none!important}html #desktopCommandRail #estimateActionToolbar button>.stable-command-symbol{flex:none!important}html #desktopCommandRail #estimateActionToolbar #generateEstimatePdfButton::before{font-size:12px!important;line-height:1!important}}}</style><style>@layer desktopRailCurves{@media screen and (min-width:1024px){
+html #desktopCommandRail #estimateActionToolbar button>.rail-pdf{display:block!important;position:relative;color:white!important;font-size:11px!important;font-weight:800;line-height:1!important;z-index:2}
+}}</style><style>@layer railIconCleanup{@media screen and (min-width:1024px){html #desktopCommandRail #estimateActionToolbar button{font-size:0!important;line-height:0!important;gap:0!important;flex:none}html #desktopCommandRail #estimateActionToolbar button>svg{display:none!important}html #desktopCommandRail #estimateActionToolbar button>.stable-command-symbol{flex:none!important}html #desktopCommandRail #estimateActionToolbar #generateEstimatePdfButton::before{font-size:11px!important;line-height:1!important}}}</style><style>@layer desktopRailCurves{@media screen and (min-width:1024px){
 html #desktopCommandRail{
  left:0!important;top:92px!important;width:72px!important;padding:38px 12px 38px 6px!important;
  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
@@ -187,7 +187,7 @@ html #desktopCommandRail #estimateActionToolbar button>i{display:none!important}
 html #desktopCommandRail #estimateActionToolbar button>.stable-command-symbol{display:block!important;width:25px!important;height:25px!important;object-fit:contain;filter:brightness(0) invert(1)!important;position:relative;z-index:1}
 html #desktopCommandRail #estimateActionToolbar button.has-stable-symbol::before{display:none!important}
 html #desktopCommandRail #estimateActionToolbar button::before{content:"";display:block;mask:var(--action-symbol) center/contain no-repeat;-webkit-mask:var(--action-symbol) center/contain no-repeat;color:#f1f5f9!important;background-color:#f1f5f9!important;width:25px!important;height:25px!important}
-html #desktopCommandRail #estimateActionToolbar #generateEstimatePdfButton::before{content:"PDF"!important;mask:none!important;-webkit-mask:none!important;background:none!important;width:auto!important;height:auto!important;font-size:12px!important}
+html #desktopCommandRail #estimateActionToolbar #generateEstimatePdfButton::before{content:"PDF"!important;mask:none!important;-webkit-mask:none!important;background:none!important;width:auto!important;height:auto!important;font-size:11px!important}
 html #desktopCommandRail #estimateActionToolbar button>span{display:none!important}
 html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{display:none!important}
 html #desktopCommandRail[hidden]{display:none!important}
@@ -211,7 +211,7 @@ html #customerLedgerContainer>div>div:first-child,
 html #desktopRightWorkspace #materialsContainer>h2,
 html #desktopRightWorkspace #materialsContainer .materials-category>h3{
  display:flex!important;align-items:center!important;justify-content:center!important;
- width:100%!important;margin-left:0!important;margin-right:0!important;font-size:15px!important;line-height:1.3!important;
+ width:100%!important;margin-left:0!important;margin-right:0!important;font-size:14px!important;line-height:1.3!important;
 }
 html #mainContent #customerPickerBar{width:100%!important;align-items:center!important}
 html #mainContent #customerPickerBar>label{margin:0!important}
@@ -227,15 +227,15 @@ html #mainContent :is(#customerPickerBar>label,#estimateServiceModeLabel,#estima
 html #customerLedgerContainer>div>div:first-child h3,
 html #desktopRightWorkspace #materialsContainer>h2,
 html #desktopRightWorkspace #materialsContainer .materials-category>h3{
- font-size:15px!important;font-weight:800!important;line-height:1.3!important;text-align:center!important;
+ font-size:14px!important;font-weight:800!important;line-height:1.3!important;text-align:center!important;
 }
 html #mainContent #customerPickerBar>label{flex:1;display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap}
 html #mainContent :is(#estimateServiceModeLabel,#paymentPlanPanel>label){display:flex!important;align-items:center;justify-content:center}
 html #customerLedgerContainer>div>div:first-child{justify-content:center!important}
 html #customerLedgerContainer>div>div:first-child>div{width:100%;text-align:center}
 html #customerLedgerContainer>div>div:first-child h3{justify-content:center!important}
-html #estimateServicePanel #tablaPresupuesto thead th:first-child{font-size:15px!important;font-weight:800!important;text-align:center!important}
-html #estimateServicePanel #tablaPresupuesto thead th:first-child .estimate-column-title{justify-content:center!important;font-size:15px!important}
+html #estimateServicePanel #tablaPresupuesto thead th:first-child{font-size:14px!important;font-weight:800!important;text-align:center!important}
+html #estimateServicePanel #tablaPresupuesto thead th:first-child .estimate-column-title{justify-content:center!important;font-size:14px!important}
 }}</style><style>@layer desktopPanelRhythm{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding-top:6px!important;padding-bottom:4px!important}
 html #mainContent #estimateContainer #estimateFormScroll>table>tbody>tr:first-child>td>div{padding-top:8px!important}
@@ -254,9 +254,9 @@ html #materialsContainer input[data-key="qty"]:placeholder-shown{
 }
 }}</style><style>@layer materialQuantityCenter{@media screen{html #materialsContainer input[data-key="qty"]{text-align:center!important}html #materialsContainer :is(th,td):nth-child(2){text-align:center!important}}}</style><style>@layer materialColumnSizing{@media screen{
 html #materialsContainer :is(th,td):nth-child(2){width:calc(6ch + 24px)!important;min-width:0!important}
-html #materialsContainer input[data-key="qty"]{width:calc(6ch + 20px)!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:12px!important;padding-left:10px!important;padding-right:10px!important}
+html #materialsContainer input[data-key="qty"]{width:calc(6ch + 20px)!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:11px!important;padding-left:10px!important;padding-right:10px!important}
 html #materialsContainer :is(th,td):nth-child(3){width:100px!important;min-width:0!important}
-html #materialsContainer select[data-key="unit"]{font-size:12px!important;min-width:0!important;width:100%!important;padding:8px 24px 8px 10px!important}
+html #materialsContainer select[data-key="unit"]{font-size:11px!important;min-width:0!important;width:100%!important;padding:8px 24px 8px 10px!important}
 }}</style><style>@layer materialsEmptyActions{@media screen{
 html #materialsContainer .materials-empty{
  text-align:center!important;padding:20px 16px!important;margin:8px 10px 14px!important;line-height:1.5!important;
@@ -266,20 +266,20 @@ html #materialsContainer [data-add-kind]{
  margin:0 10px 16px!important;padding:10px 20px!important;min-height:40px!important;
  border-radius:999px!important;border:1px solid rgba(255,181,124,.75)!important;
  background:radial-gradient(circle at 40% 30%,rgba(255,190,134,.8),rgba(255,117,32,.88) 60%,rgba(220,77,10,.92))!important;
- color:#382315!important;font-size:14px!important;font-weight:700!important;
+ color:#382315!important;font-size:13px!important;font-weight:700!important;
  box-shadow:inset 0 2px 2px #ffffffbb,inset 0 -3px 4px #ffffff66,0 5px 10px -4px #9d4c2e55!important;
 }
 }}</style><style>@layer materialsCategorySpacing{@media screen and (min-width:1024px){
 html #desktopRightWorkspace #materialsContainer .materials-category>h3{
  width:calc(100% - 20px)!important;box-sizing:border-box!important;margin-left:10px!important;margin-right:10px!important;
- padding:10px 16px!important;border-radius:999px!important;font-size:15px!important;line-height:1.3!important;
+ padding:10px 16px!important;border-radius:999px!important;font-size:14px!important;line-height:1.3!important;
 }
 html #desktopRightWorkspace #materialsContainer .materials-category:nth-of-type(2)>h3{background:#c5dfc9!important;color:#294333!important}
 }}</style><style>@layer materialsHeading{@media screen and (min-width:1024px){
 html #desktopRightWorkspace #materialsContainer .materials-category:first-of-type>h3{
  background:#bbdcf3!important;color:#253b50!important;
  width:100%!important;box-sizing:border-box!important;padding:10px 16px!important;
- border-radius:999px!important;font-size:15px!important;line-height:1.3!important;
+ border-radius:999px!important;font-size:14px!important;line-height:1.3!important;
  margin-left:0!important;margin-right:0!important;
 }
 html #desktopRightWorkspace #materialsContainer .materials-category{width:100%;box-sizing:border-box}
@@ -300,12 +300,12 @@ html #desktopRightWorkspace>#materialsContainer{
 html #desktopRightWorkspace #materialsContainer #matBack{display:none!important}
 html #desktopRightWorkspace #materialsContainer>h2{
  margin:0 0 12px!important;padding:10px 16px!important;border:0!important;border-radius:999px;
- background:linear-gradient(180deg,#c9cdd3,#aeb5bf)!important;color:#253447!important;font-size:15px!important;
+ background:linear-gradient(180deg,#c9cdd3,#aeb5bf)!important;color:#253447!important;font-size:14px!important;
 }
 html #desktopRightWorkspace #materialsContainer table{min-width:0!important;width:100%;table-layout:fixed}
 html #desktopRightWorkspace #materialsContainer :is(th,td){min-width:0!important;overflow-wrap:anywhere;font-size:10px;padding:6px}
-html #desktopRightWorkspace #materialsContainer input,html #desktopRightWorkspace #materialsContainer select{min-width:0!important;max-width:100%;font-size:12px}
-html #desktopRightWorkspace #materialsContainer>p{font-size:11px;line-height:1.4}
+html #desktopRightWorkspace #materialsContainer input,html #desktopRightWorkspace #materialsContainer select{min-width:0!important;max-width:100%;font-size:11px}
+html #desktopRightWorkspace #materialsContainer>p{font-size:10px;line-height:1.4}
 }
 #desktopRightWorkspace{display:none}
 @media print{#desktopRightWorkspace{display:none!important}}
@@ -362,7 +362,7 @@ html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compa
  font-size:9px!important;line-height:1.3!important;margin:0 0 4px!important;white-space:normal;
 }
 html #mainContent #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools input{
- width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;margin:0!important;box-sizing:border-box!important;font-size:11px!important;
+ width:100%!important;min-width:0!important;height:34px!important;min-height:34px!important;margin:0!important;box-sizing:border-box!important;font-size:10px!important;
 }
 html #mainContent #estimateContainer:not(.pdf-export) #listaItems td:first-child>.service-select-field{grid-column:1/-1!important;grid-row:2!important}
 }
@@ -440,7 +440,7 @@ html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-a
 html #sidebar{width:180px!important;min-width:180px!important}
 html #sidebar nav{padding-left:8px!important;padding-right:8px!important}
 html #sidebar .desktop-nav-item{padding-left:12px!important;padding-right:12px!important;gap:8px!important}
-html #sidebar [data-sidebar-label],html #sidebar #workspace-account-link{font-size:12px!important;letter-spacing:.02em!important}
+html #sidebar [data-sidebar-label],html #sidebar #workspace-account-link{font-size:11px!important;letter-spacing:.02em!important}
 html #sidebar>div:first-child{padding:16px 10px!important}
 html :is(#mainContent,#estimateContainer,#customerLedgerContainer,#sidebar nav){scrollbar-width:none}
 html :is(#mainContent,#estimateContainer,#customerLedgerContainer,#sidebar nav)::-webkit-scrollbar{display:none}
@@ -450,17 +450,17 @@ html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner>d
 html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner>div:last-child{width:28%!important}
 html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner img{width:105px!important;max-width:36%!important;height:40px!important;object-fit:contain}
 html #mainContent #estimateContainer:not(.pdf-export) .estimate-contact-details{gap:1px!important;font-size:8px!important;line-height:1.3!important}
-html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner h2{font-size:15px!important}
+html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner h2{font-size:14px!important}
 html #mainContent #estimateContainer:not(.pdf-export) #inputEstNum{font-size:10px!important;width:88px!important}
 html #customerLedgerContainer #customerBackToEstimate{display:none!important}
 html #customerLedgerContainer>div>div{padding:12px!important}
 html #customerLedgerContainer #formCustomer{padding:12px!important;margin-bottom:14px!important}
 html #customerLedgerContainer #formCustomer>.grid{gap:9px 12px!important}
-html #customerLedgerContainer #formCustomer :is(input:not([type=hidden]),select){height:36px!important;min-height:36px!important;width:100%!important;min-width:0!important;font-size:13px!important;box-sizing:border-box!important}
+html #customerLedgerContainer #formCustomer :is(input:not([type=hidden]),select){height:36px!important;min-height:36px!important;width:100%!important;min-width:0!important;font-size:12px!important;box-sizing:border-box!important}
 html #customerLedgerContainer #formCustomer label{font-size:10px!important;line-height:1.3!important;margin-bottom:4px!important;white-space:normal!important}
-html #customerLedgerContainer #btnSaveCust{height:40px!important;min-height:40px!important;padding:8px 16px!important;font-size:14px!important}
+html #customerLedgerContainer #btnSaveCust{height:40px!important;min-height:40px!important;padding:8px 16px!important;font-size:13px!important}
 html #customerLedgerContainer table{min-width:0!important;table-layout:fixed;width:100%}
-html #customerLedgerContainer :is(th,td){padding:8px!important;overflow-wrap:anywhere;white-space:normal;font-size:11px!important}
+html #customerLedgerContainer :is(th,td){padding:8px!important;overflow-wrap:anywhere;white-space:normal;font-size:10px!important}
 html #customerLedgerContainer th:last-child{width:78px}
 }}</style><style>@layer photoGlassFix{@media screen{
 html #mainContent #estimateContainer #addEstimatePhotoButton{
@@ -522,7 +522,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
         @media print { #tablaPresupuesto .estimate-column-title { min-height: 26px; } }
         .signature-img:not([src^="data:image/"]) { display: none !important; }
         .printed-name-box { position:relative; }
-        .printed-name-field { position:absolute; bottom:calc(100% + 11px); left:0; width:100%; font-size:12px; line-height:1.3; padding:0; border:0; background:transparent; }
+        .printed-name-field { position:absolute; bottom:calc(100% + 11px); left:0; width:100%; font-size:11px; line-height:1.3; padding:0; border:0; background:transparent; }@media print{.printed-name-field{font-size:12px;}}
         .submenu { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
         .submenu.open { max-height: 250px; transition: max-height 0.3s ease-in; }
         /* Keep Leaflet's internal layers below application navigation. */
@@ -603,10 +603,10 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
                 border:1px solid #657084; border-radius:18px; box-shadow:0 8px 30px rgba(0,0,0,.28);
                 backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
             }
-            .estimate-team-panel h2 { margin:0 0 8px; padding:0 6px; font-size:12px; color:#ffad7e; font-weight:800; }
+            .estimate-team-panel h2 { margin:0 0 8px; padding:0 6px; font-size:11px; color:#ffad7e; font-weight:800; }
             .estimate-team-panel button {
                 display:block; width:100%; padding:14px 12px; min-height:46px; border-radius:10px;
-                background:transparent; color:#fff; text-align:left; font-size:13px; font-weight:600;
+                background:transparent; color:#fff; text-align:left; font-size:12px; font-weight:600;
             }
             .estimate-team-panel button:hover { background:#465266; }
         }
@@ -639,7 +639,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
     
         /* Compact toolbar and high-contrast editing surfaces. PDF clones retain document colors. */
         @media screen {
-            #topBarTitle { text-transform:uppercase; font-size:20px; letter-spacing:.035em; font-weight:900; }
+            #topBarTitle { text-transform:uppercase; font-size:18px; letter-spacing:.035em; font-weight:900; }
             #topHeader #btnLoad,#topHeader #btnSave,#topHeader #langBtn {
                 background:#465366; border:1px solid #667387; color:#fff;
             }
@@ -670,7 +670,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
         @media screen and (max-width:1023px) {
             #mainWrapper { box-sizing:border-box; padding-top:max(16px,env(safe-area-inset-top,0px)); }
             #topHeader { height:44px; min-height:44px; padding-top:4px; padding-bottom:4px; }
-            #topBarTitle { font-size:16px; line-height:1.2; }
+            #topBarTitle { font-size:15px; line-height:1.2; }
             #topHeader #btnLoad,#topHeader #btnSave,#topHeader #langBtn { height:36px; min-height:36px; }
         }
     
@@ -687,7 +687,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
             #estimateContainer:not(.pdf-export) #listaItems { background:#46515f; border-color:#718096; }
             #estimateContainer:not(.pdf-export) #listaItems tr:hover { background:#526071; }
             #estimateContainer:not(.pdf-export) .estimate-final-actions > button {
-                font-size:16px; line-height:1.25; min-height:48px;
+                font-size:15px; line-height:1.25; min-height:48px;
                 font-weight:700; padding:12px 20px;
                 display:flex; align-items:center; justify-content:center; gap:8px;
             }
@@ -726,11 +726,11 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
             #estimateContainer:not(.pdf-export) #listaItems td:not(:first-child) { padding:4px; vertical-align:top; }
             #estimateContainer:not(.pdf-export) #listaItems .qty {
                 width:100%; min-width:0; min-height:32px; padding:3px;
-                font-size:14px; margin-top:36px;
+                font-size:13px; margin-top:36px;
             }
             #estimateContainer:not(.pdf-export) #listaItems td:nth-child(4) > div,
             #estimateContainer:not(.pdf-export) #listaItems td:nth-child(5) > div { margin-top:36px; min-height:32px; align-items:center; }
-            #estimateContainer:not(.pdf-export) #listaItems .price { min-height:32px; min-width:0; font-size:12px; }
+            #estimateContainer:not(.pdf-export) #listaItems .price { min-height:32px; min-width:0; font-size:11px; }
             #estimateContainer:not(.pdf-export) #listaItems td:last-child { padding:2px; }
             #estimateContainer:not(.pdf-export) #listaItems td:last-child button { margin-top:38px; width:18px; height:24px; }
         }
@@ -743,7 +743,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
             #estimateContainer:not(.pdf-export) #listaItems tr:hover { background:#647284; }
             #estimateContainer:not(.pdf-export) #listaItems button[onclick="eliminarFila(this)"] {
                 color:#fff; background:transparent; border:0; box-shadow:none;
-                font-size:22px; font-weight:600; border-radius:6px;
+                font-size:20px; font-weight:600; border-radius:6px;
             }
             #estimateContainer:not(.pdf-export) #listaItems button[onclick="eliminarFila(this)"]:hover {
                 color:#fff; background:rgba(255,255,255,.14);
@@ -757,7 +757,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
             #topHeader .toolbar-action-icon { display:block; width:21px; height:21px; flex-shrink:0; }
             #topHeader #btnLoad .toolbar-action-icon { color:#facc15; }
             #topHeader #btnSave .toolbar-action-icon { color:#60a5fa; }
-            #topHeader #langBtn { color:#fff; font-size:13px; font-weight:800; letter-spacing:.03em; justify-content:center; }
+            #topHeader #langBtn { color:#fff; font-size:12px; font-weight:800; letter-spacing:.03em; justify-content:center; }
         }
     
         /* Darker workspace canvas behind the lighter form panels. */
@@ -784,7 +784,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
         @media screen and (max-width:1023px) {
             #estimateContainer:not(.pdf-export) #listaItems .qty,
             #estimateContainer:not(.pdf-export) #listaItems .price {
-                font-size:16px; line-height:1.25; min-height:36px;
+                font-size:15px; line-height:1.25; min-height:36px;
             }
         }
     
@@ -793,7 +793,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
                 background:#2563eb; border:0; border-radius:8px; padding:8px 10px;
                 margin-bottom:12px; gap:10px;
             }
-            #estimateContainer:not(.pdf-export) #customerPickerBar label { color:#fff; font-size:11px; font-weight:800; }
+            #estimateContainer:not(.pdf-export) #customerPickerBar label { color:#fff; font-size:10px; font-weight:800; }
         }
         @media screen and (max-width:767px) {
             #estimateContainer:not(.pdf-export) .estimate-services-section { padding-left:12px; padding-right:12px; }
@@ -846,7 +846,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
             #estimateContainer:not(.pdf-export) #paymentPlanPanel > label {
                 display:flex; align-items:center; min-height:40px; padding:8px 10px;
                 margin-bottom:12px; border-radius:8px; background:#facc15;
-                color:#1f2937; font-size:11px; line-height:1.3; font-weight:800;
+                color:#1f2937; font-size:10px; line-height:1.3; font-weight:800;
             }
             #estimateContainer:not(.pdf-export) #pagoSelect { box-sizing:border-box; min-height:34px; }
         }
@@ -1194,7 +1194,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
  #estimateContainer:not(.pdf-export) #tablaPresupuesto thead th:nth-child(n+2) {display:none;}
  #estimateContainer:not(.pdf-export) #tablaPresupuesto thead th:first-child {grid-column:1/-1;width:100%;}
  #estimateContainer:not(.pdf-export) #tablaPresupuesto thead [data-i18n="service"] {
-   font-size:11px;min-height:44px;font-weight:800;line-height:1.2;letter-spacing:.025em;
+   font-size:10px;min-height:44px;font-weight:800;line-height:1.2;letter-spacing:.025em;
  }
 }
 
@@ -1237,7 +1237,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
  }
 }
 @media screen and (min-width:1024px) {
- #estimateContainer:not(.pdf-export) #listaItems .qty {font-size:12px;}
+ #estimateContainer:not(.pdf-export) #listaItems .qty {font-size:11px;}
 }
 @media screen {
  html.kn3x-workspace-shell body,#mainWrapper,#mainContent,
@@ -1375,16 +1375,16 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 </style>
 <style>
 @media screen {
- #estimateContainer:not(.pdf-export) #listaItems .qty::placeholder {font-size:14px;}
+ #estimateContainer:not(.pdf-export) #listaItems .qty::placeholder {font-size:13px;}
  #estimateContainer:not(.pdf-export) #listaItems td:nth-child(2) > .service-field-label {font-size:9px;}
  #estimateContainer:not(.pdf-export) #listaItems .price[readonly] {cursor:default;}
 }
 @media screen and (min-width:1024px) {
  #estimateContainer:not(.pdf-export) #listaItems .qty,
- #estimateContainer:not(.pdf-export) #listaItems .qty::placeholder {font-size:11px;}
+ #estimateContainer:not(.pdf-export) #listaItems .qty::placeholder {font-size:10px;}
 }
 </style>
-<style>.estimate-mobile-dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}#materialsContainer{max-width:1100px;margin:auto;padding:20px;background:#2c2c2e;border-radius:24px;color:#f5f5f7}#materialsContainer h2{font-size:22px;font-weight:bold}#materialsContainer p{margin:14px 0;line-height:1.6}#materialsContainer a{color:#8cc5ff}#materialsContainer button{background:#3a3a3c;border:1px solid #666;border-radius:20px;padding:10px;margin:4px}#materialsContainer .mat-scroll{overflow:auto}#materialsContainer table{width:100%;min-width:760px}#materialsContainer th,#materialsContainer td{padding:8px;border-bottom:1px solid #555;text-align:left}#materialsContainer input{width:100%;min-width:65px;color:#fff;background:#3a3a3c;padding:8px;border-radius:12px}#materialsContainer td:first-child{min-width:220px}#materialsContainer td:nth-child(5){min-width:180px}</style><style>#sidebar [data-sidebar-view="materials"] svg{width:24px;height:24px;flex-shrink:0;color:#ff9500}.estimate-mobile-dock [data-dock-view="materials"] svg{width:22px;height:22px}</style><style>
+<style>.estimate-mobile-dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}#materialsContainer{max-width:1100px;margin:auto;padding:20px;background:#2c2c2e;border-radius:24px;color:#f5f5f7}#materialsContainer h2{font-size:20px;font-weight:bold}@media print{#materialsContainer h2{font-size:22px;}}#materialsContainer p{margin:14px 0;line-height:1.6}#materialsContainer a{color:#8cc5ff}#materialsContainer button{background:#3a3a3c;border:1px solid #666;border-radius:20px;padding:10px;margin:4px}#materialsContainer .mat-scroll{overflow:auto}#materialsContainer table{width:100%;min-width:760px}#materialsContainer th,#materialsContainer td{padding:8px;border-bottom:1px solid #555;text-align:left}#materialsContainer input{width:100%;min-width:65px;color:#fff;background:#3a3a3c;padding:8px;border-radius:12px}#materialsContainer td:first-child{min-width:220px}#materialsContainer td:nth-child(5){min-width:180px}</style><style>#sidebar [data-sidebar-view="materials"] svg{width:24px;height:24px;flex-shrink:0;color:#ff9500}.estimate-mobile-dock [data-dock-view="materials"] svg{width:22px;height:22px}</style><style>
 @media screen and (max-width:1023px) {
  html.kn3x-workspace-shell .estimate-mobile-dock {
    width:calc(100% - 16px)!important;max-width:640px!important;
@@ -1413,7 +1413,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
  #estimateContainer:not(.pdf-export) .mobile-service-trigger{
  display:block;width:100%;height:40px;min-height:40px;max-height:40px;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;padding:9px 30px 9px 12px;border-radius:20px;
  border:1px solid #777;background:#3a3a3c;color:#f5f5f7;text-align:left;
- font-size:16px;line-height:20px;white-space:nowrap;position:relative;
+ font-size:15px;line-height:20px;white-space:nowrap;position:relative;
  }
  #estimateContainer:not(.pdf-export) .mobile-service-trigger::after{content:"⌄";position:absolute;right:12px;top:10px;}
  #estimateContainer:not(.pdf-export) .mobile-service-trigger.has-selection{background:#f5e5bb;color:#30291b;}
@@ -1421,8 +1421,8 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
  display:block;position:absolute;left:0;top:100%;z-index:100;width:100%;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;
  margin-top:6px;border:1px solid #777;border-radius:16px;background:#2c2c2e;box-sizing:border-box;
  }
- .mobile-service-list .service-group-heading{background:#fff;color:#000;font-size:12px;font-weight:800;padding:10px 12px;position:sticky;top:0;z-index:1;}
- .mobile-service-list button{display:block;width:100%;text-align:left;white-space:normal;font-size:14px;line-height:1.5;padding:12px!important;background:#2c2c2e;color:#f5f5f7;border:0;border-bottom:1px solid #555;border-radius:0!important;}
+ .mobile-service-list .service-group-heading{background:#fff;color:#000;font-size:11px;font-weight:800;padding:10px 12px;position:sticky;top:0;z-index:1;}
+ .mobile-service-list button{display:block;width:100%;text-align:left;white-space:normal;font-size:13px;line-height:1.5;padding:12px!important;background:#2c2c2e;color:#f5f5f7;border:0;border-bottom:1px solid #555;border-radius:0!important;}
  .mobile-service-list button[aria-selected="true"]{background:#f5e5bb;color:#30291b;}
 }
 </style><style>
@@ -1543,7 +1543,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
    border:2px solid #ff9500!important;
  }
  html.kn3x-workspace-shell #estimateContainer:not(.pdf-export) label > .text-red-500.no-print {
-   color:#ff453a;font-size:17px;font-weight:900;line-height:1;vertical-align:middle;
+   color:#ff453a;font-size:16px;font-weight:900;line-height:1;vertical-align:middle;
    display:inline-block;flex-shrink:0;
  }
 }
@@ -1553,50 +1553,50 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
    border:2px solid #ff453a!important;outline-color:#ff453a;
  }
  #estimateContainer:not(.pdf-export) .estimate-field-error {
-   color:#ff6961!important;font-size:12px;line-height:1.35;font-weight:600;margin:5px 4px 0;white-space:normal;
+   color:#ff6961!important;font-size:11px;line-height:1.35;font-weight:600;margin:5px 4px 0;white-space:normal;
  }
 }
 </style><style>
 @media screen {
  html.kn3x-workspace-shell #mainContent :is(#customerLedgerContainer,#contractContainer,#ledgerContainer) :is(#newCustName,#newCustEmail,#newCustPhone,#newCustAddr,#newSubName,#newSubTrade,#newSubPhone,#newSubAddr,#newSubID,#subNameSelect,#subService,#subPayNum,#subDate)[aria-required="true"] {border:2px solid #ff9500!important;}
  html.kn3x-workspace-shell #mainContent :is(#customerLedgerContainer,#contractContainer,#ledgerContainer) :is(#newCustName,#newCustEmail,#newCustPhone,#newCustAddr,#newSubName,#newSubTrade,#newSubPhone,#newSubAddr,#newSubID,#subNameSelect,#subService,#subPayNum,#subDate)[aria-required="true"][aria-invalid="true"] {border:2px solid #ff453a!important;outline-color:#ff453a;}
- #mainContent :is(#customerLedgerContainer,#contractContainer,#ledgerContainer) .estimate-field-error {color:#ff6961!important;font-size:12px;line-height:1.35;font-weight:600;margin:5px 4px 0;}
- #mainContent :is(#customerLedgerContainer,#contractContainer,#ledgerContainer) label .text-red-500 {font-size:17px;font-weight:900;line-height:1;color:#ff453a;vertical-align:middle;}
+ #mainContent :is(#customerLedgerContainer,#contractContainer,#ledgerContainer) .estimate-field-error {color:#ff6961!important;font-size:11px;line-height:1.35;font-weight:600;margin:5px 4px 0;}
+ #mainContent :is(#customerLedgerContainer,#contractContainer,#ledgerContainer) label .text-red-500 {font-size:16px;font-weight:900;line-height:1;color:#ff453a;vertical-align:middle;}
 }
-</style><style>#customerHubContainer,#invoiceContainer{max-width:1050px;margin:auto;padding:20px;background:#2c2c2e;color:#f5f5f7;border-radius:24px}#customerHubContainer h2,#invoiceContainer h2{font-size:22px;font-weight:800}#invoiceContainer p{margin:16px 0;line-height:1.5}#customerHubContainer button,#invoiceContainer button{border-radius:24px;background:#3a3a3c;border:1px solid #777;padding:12px 18px;margin:8px 6px 8px 0}#invoiceContainer #approveInvoice{background:#15803d}#invoiceContainer button:disabled{opacity:.5}#invoiceContainer select{width:100%;padding:12px;background:#3a3a3c;border:1px solid #777;border-radius:20px;font-size:16px}#invoiceContainer .invoice-paper{background:#fff;color:#172033;padding:20px;margin-top:20px;overflow:auto;border-radius:16px}#invoiceContainer table{width:100%;border-collapse:collapse;min-width:550px}#invoiceContainer td,#invoiceContainer th{border-bottom:1px solid #ccc;padding:8px;text-align:left}#invoiceContainer h1{font-size:20px;font-weight:bold}</style><style>#invoiceContainer .invoice-payments{margin-top:24px;border-top:1px solid #777;padding-top:18px}#invoiceContainer .installment-row{padding:14px;border:1px solid #777;border-radius:18px;margin:10px 0}#invoiceContainer .payment-entry label{display:block;margin:12px 0}#invoiceContainer .payment-entry input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #999;border-radius:18px;background:#3a3a3c;color:white;font-size:16px}#invoiceContainer #paymentSave{background:#15803d}#invoiceContainer #paymentError{color:#ff9189}</style><style>
-.kn-document{font:13px/1.5 Arial,sans-serif;color:#233044;background:#fff;max-width:900px;margin:auto}
+</style><style>#customerHubContainer,#invoiceContainer{max-width:1050px;margin:auto;padding:20px;background:#2c2c2e;color:#f5f5f7;border-radius:24px}#customerHubContainer h2,#invoiceContainer h2{font-size:20px;font-weight:800}@media print{#customerHubContainer h2,#invoiceContainer h2{font-size:22px;}}#invoiceContainer p{margin:16px 0;line-height:1.5}#customerHubContainer button,#invoiceContainer button{border-radius:24px;background:#3a3a3c;border:1px solid #777;padding:12px 18px;margin:8px 6px 8px 0}#invoiceContainer #approveInvoice{background:#15803d}#invoiceContainer button:disabled{opacity:.5}#invoiceContainer select{width:100%;padding:12px;background:#3a3a3c;border:1px solid #777;border-radius:20px;font-size:16px}#invoiceContainer .invoice-paper{background:#fff;color:#172033;padding:20px;margin-top:20px;overflow:auto;border-radius:16px}#invoiceContainer table{width:100%;border-collapse:collapse;min-width:550px}#invoiceContainer td,#invoiceContainer th{border-bottom:1px solid #ccc;padding:8px;text-align:left}#invoiceContainer h1{font-size:18px;font-weight:bold}@media print{#invoiceContainer h1{font-size:20px;}}</style><style>#invoiceContainer .invoice-payments{margin-top:24px;border-top:1px solid #777;padding-top:18px}#invoiceContainer .installment-row{padding:14px;border:1px solid #777;border-radius:18px;margin:10px 0}#invoiceContainer .payment-entry label{display:block;margin:12px 0}#invoiceContainer .payment-entry input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px solid #999;border-radius:18px;background:#3a3a3c;color:white;font-size:16px}#invoiceContainer #paymentSave{background:#15803d}#invoiceContainer #paymentError{color:#ff9189}</style><style>
+.kn-document{font:12px/1.5 Arial,sans-serif;color:#233044;background:#fff;max-width:900px;margin:auto}@media print{.kn-document{font:13px/1.5 Arial,sans-serif;}}
 .kn-document *{box-sizing:border-box}
 .kn-doc-header{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:3px solid #f47713;padding-bottom:18px;margin-bottom:22px}
 .kn-brand img{width:185px;max-width:100%;height:70px;object-fit:contain;object-position:left center;display:block}
-.kn-brand p{font-size:11px!important;color:#526174;margin:8px 0 0!important}
-.kn-doc-title{text-align:right}.kn-doc-title h1{font-size:27px!important;line-height:1.2;margin:0 0 8px!important;color:#172033;font-weight:800;letter-spacing:.04em}
-.kn-doc-number{font-size:14px;font-weight:700;color:#d45b08}
+.kn-brand p{font-size:10px!important;color:#526174;margin:8px 0 0!important}@media print{.kn-brand p{font-size:11px!important;}}
+.kn-doc-title{text-align:right}.kn-doc-title h1{font-size:25px!important;line-height:1.2;margin:0 0 8px!important;color:#172033;font-weight:800;letter-spacing:.04em}@media print{.kn-doc-title h1{font-size:27px!important;}}
+.kn-doc-number{font-size:13px;font-weight:700;color:#d45b08}@media print{.kn-doc-number{font-size:14px;}}
 .kn-doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
 .kn-doc-box{border:1px solid #cbd2dc;border-radius:10px;padding:15px;break-inside:avoid}
 .kn-doc-box h3{font-size:10px!important;letter-spacing:.1em;color:#526174;margin:0 0 10px;text-transform:uppercase}
 .kn-doc-box p{margin:4px 0!important;overflow-wrap:anywhere}
-.kn-doc-client{font-size:16px;font-weight:700}
+.kn-doc-client{font-size:15px;font-weight:700}@media print{.kn-doc-client{font-size:16px;}}
 .kn-doc-meta{display:flex;justify-content:space-between;gap:12px;margin:5px 0}.kn-doc-meta span{color:#526174}.kn-doc-meta strong{text-align:right;overflow-wrap:anywhere}
 .kn-doc-table-wrap{overflow:auto}
-.kn-document table{width:100%;border-collapse:collapse;margin:18px 0;min-width:0!important;font-size:12px}
+.kn-document table{width:100%;border-collapse:collapse;margin:18px 0;min-width:0!important;font-size:11px}@media print{.kn-document table{font-size:12px;}}
 .kn-document th{background:#f47713!important;color:white;padding:11px 9px!important;font-size:10px;text-transform:uppercase;letter-spacing:.04em;text-align:left;border:0!important}
 .kn-document td{padding:12px 9px!important;border-bottom:1px solid #dde2e9!important;vertical-align:top}
 .kn-document th:not(:first-child),.kn-document td:not(:first-child){text-align:right;white-space:nowrap}
 .kn-document td:first-child{width:52%}.kn-document tr{break-inside:avoid}
-.kn-doc-note{font-size:11px;color:#657184;display:block;margin-top:5px}
+.kn-doc-note{font-size:10px;color:#657184;display:block;margin-top:5px}@media print{.kn-doc-note{font-size:11px;}}
 .kn-doc-totals{width:340px;max-width:100%;margin:20px 0 20px auto;border:1px solid #cbd2dc;border-radius:10px;padding:15px;break-inside:avoid}
 .kn-doc-total{display:flex;justify-content:space-between;gap:16px;padding:5px 0}
-.kn-doc-total.grand{font-weight:800;font-size:19px;border-top:2px solid #f47713;margin-top:8px;padding-top:12px}
+.kn-doc-total.grand{font-weight:800;font-size:17px;border-top:2px solid #f47713;margin-top:8px;padding-top:12px}@media print{.kn-doc-total.grand{font-size:19px;}}
 .kn-doc-footer{border-top:1px solid #cbd2dc;margin-top:28px;padding-top:12px;font-size:10px;color:#647185;display:flex;justify-content:space-between;gap:15px}
 .kn-received{border:1px solid #f47713;border-left:5px solid #f47713;border-radius:10px;padding:20px;margin:20px 0;display:flex;justify-content:space-between;align-items:center;gap:15px;break-inside:avoid}
-.kn-received strong{font-size:28px;color:#172033}
-.kn-received span{font-size:11px;font-weight:bold;letter-spacing:.08em}
-@media(max-width:600px){.kn-doc-grid{grid-template-columns:1fr}.kn-doc-header{gap:12px}.kn-brand img{width:135px}.kn-doc-title h1{font-size:20px!important}.kn-document table{min-width:520px!important}.kn-doc-footer{flex-direction:column}.kn-received strong{font-size:24px}}
+.kn-received strong{font-size:26px;color:#172033}@media print{.kn-received strong{font-size:28px;}}
+.kn-received span{font-size:10px;font-weight:bold;letter-spacing:.08em}@media print{.kn-received span{font-size:11px;}}
+@media(max-width:600px){.kn-doc-grid{grid-template-columns:1fr}.kn-doc-header{gap:12px}.kn-brand img{width:135px}.kn-doc-title h1{font-size:18px!important}@media print{.kn-doc-title h1{font-size:20px!important;}}.kn-document table{min-width:520px!important}.kn-doc-footer{flex-direction:column}.kn-received strong{font-size:22px}@media print{.kn-received strong{font-size:24px;}}}
 @media print{@page{size:letter;margin:16mm}html,body{margin:0;padding:0;background:#fff}.kn-document{max-width:none;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.kn-doc-grid{grid-template-columns:1fr 1fr}.kn-doc-header{break-inside:avoid}.kn-doc-table-wrap{overflow:visible}.kn-document table{min-width:0!important}thead{display:table-header-group}.kn-doc-footer{flex-direction:row}}
 </style><style>
 @media screen {
  #estimateContainer:not(.pdf-export) #estimateMaterialsButton {
-   font-size:16px;line-height:1.25;min-height:48px;font-weight:700;
+   font-size:15px;line-height:1.25;min-height:48px;font-weight:700;
    padding:12px 20px;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;
  }
  #estimateContainer:not(.pdf-export) #estimateMaterialsButton > span {font-size:inherit;}
@@ -1637,7 +1637,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 }
 #invoiceContainer #paymentReceipts > button:hover {background:#fde047;}
 #invoiceContainer #paymentReceipts > button:focus-visible {outline:2px solid #fef08a;outline-offset:3px;}
-</style><style>#materialsContainer .materials-category{margin-top:26px;padding-top:16px;border-top:1px solid #667080}#materialsContainer .materials-category>h3{background:#3b485c;color:#fff;font-size:17px;font-weight:800;padding:12px 16px;border-radius:14px;margin-bottom:14px}#materialsContainer .materials-category:nth-of-type(2)>h3{background:#4e4532}</style><style>
+</style><style>#materialsContainer .materials-category{margin-top:26px;padding-top:16px;border-top:1px solid #667080}#materialsContainer .materials-category>h3{background:#3b485c;color:#fff;font-size:16px;font-weight:800;padding:12px 16px;border-radius:14px;margin-bottom:14px}@media print{#materialsContainer .materials-category>h3{font-size:17px;}}#materialsContainer .materials-category:nth-of-type(2)>h3{background:#4e4532}</style><style>
 @media screen {
  #mainContent #estimateContainer:not(.pdf-export) #listaItems :is(input.service-search,input.nota-input):not(.field-has-value) {
    --field-solid-tint:#b9ddff;--field-ink:#000000;
@@ -1660,16 +1660,16 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 </style><style>
 #materialsContainer select[data-key="unit"]{width:100%;min-width:115px;background:#3a3a3c;color:#fff;border:1px solid #8290a2;padding:8px 10px;border-radius:12px;font-size:16px;}
 </style><style>
-#estimateContainer:not(.pdf-export) #uploadPlanButton{font-size:16px;line-height:1.25;min-height:48px;padding:12px 20px}
+#estimateContainer:not(.pdf-export) #uploadPlanButton{font-size:15px;line-height:1.25;min-height:48px;padding:12px 20px}@media print{#estimateContainer:not(.pdf-export) #uploadPlanButton{font-size:16px;}}
 @media(min-width:768px){#estimateContainer:not(.pdf-export) #uploadPlanButton{width:220px;max-width:100%}}
 #planUploadDialog{width:min(620px,calc(100vw - 24px));max-height:85dvh;overflow:auto;background:#2c2c2e;color:#f5f5f7;border:1px solid #738093;border-radius:24px;padding:22px;margin:auto}
-#planUploadDialog::backdrop{background:rgba(0,0,0,.7)}.plan-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:12px}.plan-dialog-header h2{font-size:21px;font-weight:800}#closePlanUpload{font-size:26px;padding:0 10px}#planUploadDialog p{margin:16px 0;line-height:1.5}#planUploadPreview img{max-width:100%;max-height:45dvh;object-fit:contain;margin-top:16px}#planUploadPreview a{color:#93c5fd;text-decoration:underline}.plan-ai-note{border-top:1px solid #667080;padding-top:14px;font-size:13px}
+#planUploadDialog::backdrop{background:rgba(0,0,0,.7)}.plan-dialog-header{display:flex;justify-content:space-between;align-items:center;gap:12px}.plan-dialog-header h2{font-size:19px;font-weight:800}@media print{.plan-dialog-header h2{font-size:21px;}}#closePlanUpload{font-size:24px;padding:0 10px}@media print{#closePlanUpload{font-size:26px;}}#planUploadDialog p{margin:16px 0;line-height:1.5}#planUploadPreview img{max-width:100%;max-height:45dvh;object-fit:contain;margin-top:16px}#planUploadPreview a{color:#93c5fd;text-decoration:underline}.plan-ai-note{border-top:1px solid #667080;padding-top:14px;font-size:12px}@media print{.plan-ai-note{font-size:13px;}}
 </style><style>
 @media screen {
  #estimateContainer:not(.pdf-export) #listaItems .estimate-group-control{width:100%;min-width:0;padding:10px 0 8px;border-top:1px solid #718096}
  #estimateContainer:not(.pdf-export) #listaItems .estimate-group-control .estimate-group-input{width:100%;box-sizing:border-box;height:36px}
  #estimateGroupSummary{margin:14px 0;padding:14px;border:1px solid #718096;border-radius:18px;background:#283445;color:#f5f5f7}
- #estimateGroupSummary:empty{display:none}#estimateGroupSummary h4{font-size:12px;font-weight:700;margin-bottom:10px}#estimateGroupSummary>div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid #556174}
+ #estimateGroupSummary:empty{display:none}#estimateGroupSummary h4{font-size:11px;font-weight:700;margin-bottom:10px}#estimateGroupSummary>div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid #556174}
 }
 @media screen and (min-width:640px){
  #estimateContainer:not(.pdf-export) #listaItems td:first-child>.estimate-group-control{grid-column:1/-1;grid-row:1;display:block}
@@ -1683,7 +1683,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 @media(max-width:767px){#addEstimateGroupButton{margin-left:0}}
 #estimateGroupDialog{width:min(480px,calc(100vw - 24px));margin:auto;background:#2c2c2e;color:#f5f5f7;border:1px solid #738093;border-radius:24px;padding:24px}
 #estimateGroupDialog::backdrop{background:rgba(0,0,0,.7)}
-#estimateGroupDialog h2{font-size:21px;font-weight:800}
+#estimateGroupDialog h2{font-size:19px;font-weight:800}@media print{#estimateGroupDialog h2{font-size:21px;}}
 #estimateGroupDialog p{margin:16px 0;line-height:1.5}
 #estimateGroupDialog input{display:block;width:100%;box-sizing:border-box;padding:12px;background:#3a3a3c;color:white;border:1px solid #ff9500;border-radius:18px;margin:8px 0 18px;font-size:16px}
 #estimateGroupDialog button{padding:10px 18px;border-radius:22px;background:#4b5563;margin:4px}#estimateGroupDialog button[type="submit"]{background:#2563eb}
@@ -1738,7 +1738,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
    display:flex;align-items:center;justify-content:center;grid-column:2;
    width:100%;height:36px;min-height:36px;box-sizing:border-box;margin:0;padding:4px 8px;
    background:#2563eb;color:#fff;border:1px solid #5995f1;border-radius:999px;
-   font-size:13px;font-weight:700;line-height:1.15;
+   font-size:12px;font-weight:700;line-height:1.15;
  }
 }
 </style><style>
@@ -1762,9 +1762,9 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 #estimateContainer:not(.pdf-export) #estimateMaterialsButton:hover{background:#93c5fd}
 </style><style>
 .estimate-mode-picker{display:grid;grid-template-columns:auto minmax(180px,280px);align-items:center;gap:10px 18px;margin:0 0 18px;padding:16px 20px;border:1px solid #8791a0;border-radius:22px;background:#2c3038;color:#fff}
-.estimate-mode-picker label{font-size:14px;font-weight:750}
-#estimateServiceMode{width:100%;min-height:44px;font-size:16px;border-radius:999px;padding:8px 16px;background:#fff;color:#17202d}
-#estimateServiceModeHint{grid-column:1/-1;font-size:12px;line-height:1.5;color:#d4dae4;margin:0}
+.estimate-mode-picker label{font-size:13px;font-weight:750}@media print{.estimate-mode-picker label{font-size:14px;}}
+#estimateServiceMode{width:100%;min-height:44px;font-size:15px;border-radius:999px;padding:8px 16px;background:#fff;color:#17202d}@media print{#estimateServiceMode{font-size:16px;}}
+#estimateServiceModeHint{grid-column:1/-1;font-size:11px;line-height:1.5;color:#d4dae4;margin:0}@media print{#estimateServiceModeHint{font-size:12px;}}
 #estimateContainer[data-estimate-mode="handyman"] .service-editor-panel{border-color:#ff924d;box-shadow:0 0 0 1px rgba(255,146,77,.25)}
 #estimateContainer[data-estimate-mode="handyman"] #tablaPresupuesto thead tr{background:#cf5309}
 @media(max-width:639px){.estimate-mode-picker{grid-template-columns:1fr;gap:8px;padding:14px;margin-bottom:14px}.estimate-mode-picker p{grid-column:auto}}
@@ -1816,13 +1816,13 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 @media screen {
 #mainContent #estimateContainer:not(.pdf-export) #customerPickerBar > label,
 #mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #tablaPresupuesto thead th:first-child .estimate-column-title,
-#mainContent #estimateContainer:not(.pdf-export) #paymentPlanPanel > label{font-size:16px!important;font-weight:800!important;line-height:1.25!important}
+#mainContent #estimateContainer:not(.pdf-export) #paymentPlanPanel > label{font-size:15px!important;font-weight:800!important;line-height:1.25!important}
 #mainContent #estimateContainer:not(.pdf-export) #paymentPlanPanel > label{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}
 }
 @media screen and (max-width:767px){
 #mainContent #estimateContainer:not(.pdf-export) #customerPickerBar > label,
 #mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #tablaPresupuesto thead th:first-child .estimate-column-title,
-#mainContent #estimateContainer:not(.pdf-export) #paymentPlanPanel > label{font-size:14px!important}
+#mainContent #estimateContainer:not(.pdf-export) #paymentPlanPanel > label{font-size:13px!important}
 }
 </style>
 <style>@media screen{#mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel input::placeholder{color:#d1d1d6!important;opacity:1!important}}</style>
@@ -1845,10 +1845,10 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 8px 24px rgba(0,0,0,.2);
 <style>
 @media screen{
 #mainContent #estimateContainer:not(.pdf-export) .estimate-mode-picker{grid-template-columns:1fr}
-#mainContent #estimateContainer:not(.pdf-export) #estimateServiceModeLabel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;background:#2c2c2e;color:#fff;font-size:16px;font-weight:800;line-height:1.25;text-align:center;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:12px 16px;width:100%;box-sizing:border-box}
+#mainContent #estimateContainer:not(.pdf-export) #estimateServiceModeLabel{grid-column:1/-1;display:flex;align-items:center;justify-content:center;background:#2c2c2e;color:#fff;font-size:15px;font-weight:800;line-height:1.25;text-align:center;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:12px 16px;width:100%;box-sizing:border-box}
 }
 @media screen and (max-width:767px){
-#mainContent #estimateContainer:not(.pdf-export) #estimateServiceModeLabel{font-size:14px}
+#mainContent #estimateContainer:not(.pdf-export) #estimateServiceModeLabel{font-size:13px}
 }
 </style>
 <style>
@@ -1896,20 +1896,20 @@ background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-col
 <style>
 @media screen{
 #mainContent #invoiceContainer{background:#6b8f71;border:1px solid rgba(255,255,255,.3);border-radius:28px;box-shadow:0 4px 16px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.05);padding:16px;color:#fff}
-#mainContent #invoiceContainer > h2{display:flex;justify-content:center;align-items:center;background:#2c2c2e;color:#fff;text-align:center;font-size:16px;font-weight:800;line-height:1.25;letter-spacing:.05em;border-radius:999px;padding:12px 16px;margin:0 0 16px;text-transform:uppercase}
+#mainContent #invoiceContainer > h2{display:flex;justify-content:center;align-items:center;background:#2c2c2e;color:#fff;text-align:center;font-size:15px;font-weight:800;line-height:1.25;letter-spacing:.05em;border-radius:999px;padding:12px 16px;margin:0 0 16px;text-transform:uppercase}
 #mainContent #invoiceContainer > label{display:block;margin:12px 0 6px;font-weight:700}
 #mainContent #invoiceContainer > select{background-color:#f5e5bb;color:#30291b;border:1px solid #cdbd92;border-radius:999px;min-height:44px;box-sizing:border-box}
 }
 @media screen and (max-width:767px){
-#mainContent #invoiceContainer > h2{font-size:14px}
+#mainContent #invoiceContainer > h2{font-size:13px}
 }
 </style>
 <style>
 #invoiceContainer #invoiceRecent{margin-top:24px;padding:16px;background:#2c2c2e;border:1px solid #777;border-radius:24px;color:#fff}
-#invoiceContainer #invoiceRecent h3{text-align:center;font-size:16px;font-weight:800;margin-bottom:12px}
+#invoiceContainer #invoiceRecent h3{text-align:center;font-size:15px;font-weight:800;margin-bottom:12px}@media print{#invoiceContainer #invoiceRecent h3{font-size:16px;}}
 #invoiceContainer #invoiceRecent .invoice-recent-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:8px 0;text-align:left;background:#3a3a3c}
 #invoiceContainer #invoiceRecent .invoice-recent-item strong{overflow-wrap:anywhere}
-#invoiceContainer #invoiceRecent .invoice-recent-item span{flex-shrink:0;font-size:13px;color:#ddd}
+#invoiceContainer #invoiceRecent .invoice-recent-item span{flex-shrink:0;font-size:12px;color:#ddd}@media print{#invoiceContainer #invoiceRecent .invoice-recent-item span{font-size:13px;}}
 @media(max-width:600px){#invoiceContainer #invoiceRecent .invoice-recent-item{align-items:flex-start;flex-direction:column}}
 </style>
 <style>
@@ -1949,8 +1949,8 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 }
 </style>
 <style>
-.estimate-terms-notice{padding:10px 12px;border:1px solid #b08935;border-radius:8px;font-size:11px;line-height:1.5;margin:0 0 18px;color:#66501f;background:#fff7df}
-.estimate-terms-clauses{display:block;font-size:12px;line-height:1.55;color:#475569}
+.estimate-terms-notice{padding:10px 12px;border:1px solid #b08935;border-radius:8px;font-size:10px;line-height:1.5;margin:0 0 18px;color:#66501f;background:#fff7df}@media print{.estimate-terms-notice{font-size:11px;}}
+.estimate-terms-clauses{display:block;font-size:11px;line-height:1.55;color:#475569}@media print{.estimate-terms-clauses{font-size:12px;}}
 .estimate-term{margin-bottom:16px;break-inside:avoid;page-break-inside:avoid}
 .estimate-term h4{font-weight:700;color:#1e293b;margin-bottom:4px}
 @media screen{
@@ -1962,12 +1962,12 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 </style>
 <style>
 #invoiceContainer .agreement-workflow{margin:24px 0;padding:16px;background:#2c2c2e;color:#f5f5f7;border:1px solid #777;border-radius:24px}
-#invoiceContainer .agreement-workflow h3{font-size:16px;font-weight:800}
+#invoiceContainer .agreement-workflow h3{font-size:15px;font-weight:800}@media print{#invoiceContainer .agreement-workflow h3{font-size:16px;}}
 #invoiceContainer .agreement-workflow label{display:block;margin:12px 0 6px}
 #invoiceContainer .agreement-workflow input:not([type="checkbox"]){display:block;box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:44px;padding:10px 12px;background:#3a3a3c;color:#fff;border:1px solid #999;border-radius:18px;font-size:16px}
 #invoiceContainer .agreement-workflow .agreement-check{display:flex;gap:10px;align-items:flex-start}
 #invoiceContainer .agreement-workflow input[type="checkbox"]{width:20px;height:20px;flex-shrink:0;margin-top:3px;accent-color:#f59e0b}
-#invoiceContainer .agreement-workflow .agreement-warning{font-size:13px;color:#f5dfa5}
+#invoiceContainer .agreement-workflow .agreement-warning{font-size:12px;color:#f5dfa5}@media print{#invoiceContainer .agreement-workflow .agreement-warning{font-size:13px;}}
 #invoiceContainer .agreement-workflow button{background:#f59e0b;color:#211a0d}
 #invoiceContainer .agreement-file{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;border-top:1px solid #777;margin-top:12px}
 #invoiceContainer .agreement-file a{display:inline-block;background:#3a3a3c;color:#fff;border:1px solid #aaa;border-radius:999px;padding:10px 14px;text-decoration:none}
@@ -1982,7 +1982,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2330291b' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")!important;
  }
  #mainContent #savedLocalEstimates option {background:#f5e5bb;color:#30291b;}
- #mainContent #estimateContainer :is(#saveLocalEstimateFile,[data-i18n="open_local_file"],#finalizeEstimateButton) {font-size:16px!important;line-height:1.25!important;font-weight:700;}
+ #mainContent #estimateContainer :is(#saveLocalEstimateFile,[data-i18n="open_local_file"],#finalizeEstimateButton) {font-size:15px!important;line-height:1.25!important;font-weight:700;}
 }
 </style>
 <style>
@@ -2016,7 +2016,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
  #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button{width:100%!important;max-width:none!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:13px!important;display:flex!important;align-items:center;justify-content:center;gap:0!important;font-size:0!important;line-height:0!important;transform:none!important;position:relative}
  #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button :is(svg,span){display:none!important}
  #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button::before{content:"";display:block;width:23px;height:23px;flex:none;background:currentColor;mask:var(--action-symbol) center/contain no-repeat;-webkit-mask:var(--action-symbol) center/contain no-repeat}
- #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) #generateEstimatePdfButton::before{content:"PDF";font-size:12px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) #generateEstimatePdfButton::before{content:"PDF";font-size:11px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
  #mainContent #estimateTopActions .estimate-local-file-help{display:none}
 }
 @media screen and (max-width:767px){
@@ -2025,7 +2025,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 </style>
 <style>
 @media screen {
- #mainContent #estimateContainer:not(.pdf-export) #estimateBottomToolbar #generateEstimatePdfButtonBottom::before{content:"PDF";font-size:12px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
+ #mainContent #estimateContainer:not(.pdf-export) #estimateBottomToolbar #generateEstimatePdfButtonBottom::before{content:"PDF";font-size:11px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
  #mainContent #estimateBottomActions{padding-bottom:12px}
 }
 </style>
@@ -2064,8 +2064,8 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 <style>
 @media screen{
  #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) button::before{width:29px;height:29px}
- #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) :is(#generateEstimatePdfButton,#generateEstimatePdfButtonBottom)::before{width:auto;height:auto;font-size:14px}
- #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) :is(#clearEstimateContentButton,#clearEstimateContentButtonBottom)::before{width:auto;height:auto;font-size:11px}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) :is(#generateEstimatePdfButton,#generateEstimatePdfButtonBottom)::before{width:auto;height:auto;font-size:13px}
+ #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) :is(#clearEstimateContentButton,#clearEstimateContentButtonBottom)::before{width:auto;height:auto;font-size:10px}
 }
 </style>
 <style>@media screen{#uploadPlanButton{--action-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22black%22%3E%3Cpath%20d%3D%22M1%203h.6v5H1zm21.4%200h.6v5h-.6zM2%205.5%204%203.5v1.7h16V3.5l2%202-2%202V5.8H4v1.7z%22%2F%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M1%2010h22v11H1V10Zm1%201v9h20v-9h-1v3h-.5v-3h-1.5v5h-.5v-5H17v3h-.5v-3H15v5h-.5v-5H13v3h-.5v-3H11v5h-.5v-5H9v3h-.5v-3H7v5h-.5v-5H5v3h-.5v-3H2Z%22%2F%3E%3C%2Fsvg%3E")}#estimateMaterialsButton{--action-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m11%207%206-3%206%203-6%203-6-3Zm0%200v11l6%203%206-3V7M17%2010v11M13%209v4l2%201v-4%22%2F%3E%3Cpath%20d%3D%22M12%209c-1-5%2010-5%2010%200M2%203l4-1%203%209-4%201-3-9Zm3%209%204-1%201%203-4%201-1-3Zm1%203%204-1%201%206c.3%202-2%203-3%201l-2-6Z%22%2F%3E%3C%2Fsvg%3E")}}</style>
@@ -2106,15 +2106,15 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 if(new URLSearchParams(location.search).get('design')!=='classic'){
  document.documentElement.classList.add('glass-preview');
  const themeColor=document.querySelector('meta[name="theme-color"]');if(themeColor)themeColor.content='#d3d5d8';
- const theme=document.createElement('link');theme.rel='stylesheet';theme.href='glass-preview.css?v=20261204-16';document.head.append(theme);
+ const theme=document.createElement('link');theme.rel='stylesheet';theme.href='glass-preview.css?v=20261207-smaller-type';document.head.append(theme);
 }
 </script>
 <style>
 @media screen{
  body>.mobile-service-list:not([hidden]){display:block!important;position:fixed!important;margin:0!important;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;max-height:460px;border:1px solid #a0afc2;border-radius:16px;background:#e0e6ef;color:#25374e;box-shadow:0 12px 28px rgba(44,59,81,.24);z-index:2200!important;-webkit-overflow-scrolling:touch}
  body>.mobile-service-list[hidden]{display:none!important}
- body>.mobile-service-list .service-group-heading{background:#fff;color:#000;font-size:12px;font-weight:800;padding:10px 12px;position:sticky;top:0;z-index:1}
- body>.mobile-service-list button{display:block;width:100%;text-align:left;white-space:normal;font:14px/1.5 Arial,sans-serif;padding:12px!important;border:0;border-bottom:1px solid #bac6d5;border-radius:0!important;background:#e5eaf1;color:#25374e;box-shadow:none!important}
+ body>.mobile-service-list .service-group-heading{background:#fff;color:#000;font-size:11px;font-weight:800;padding:10px 12px;position:sticky;top:0;z-index:1}
+ body>.mobile-service-list button{display:block;width:100%;text-align:left;white-space:normal;font:13px/1.5 Arial,sans-serif;padding:12px!important;border:0;border-bottom:1px solid #bac6d5;border-radius:0!important;background:#e5eaf1;color:#25374e;box-shadow:none!important}
  body>.mobile-service-list button[aria-selected="true"]{background:#f5e5bb!important;color:#30291b!important}
 }
 @media print{body>.mobile-service-list{display:none!important}}
@@ -2202,13 +2202,13 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
 }
 </style><style>
 .saved-estimate-menu{position:relative;margin-bottom:0;color:#30291b}
-.saved-estimate-menu summary{cursor:pointer;list-style:none;background:#f5e5bb;border-radius:24px;padding:10px 16px;font-size:14px}
+.saved-estimate-menu summary{cursor:pointer;list-style:none;background:#f5e5bb;border-radius:24px;padding:10px 16px;font-size:13px}@media print{.saved-estimate-menu summary{font-size:14px;}}
 .saved-estimate-menu summary::after{content:"⌄";float:right}
 .saved-estimate-options{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:100;max-height:45dvh;overflow:auto;background:#f5e5bb;border:1px solid #cbbd97;border-radius:14px;box-shadow:0 8px 20px #0003}
 .saved-estimate-option{display:flex;border-bottom:1px solid #d7c9a5}
-html.glass-preview #mainContent .saved-estimate-option button{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#30291b!important;padding:12px!important;text-align:left;font-size:14px!important}
+html.glass-preview #mainContent .saved-estimate-option button{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#30291b!important;padding:12px!important;text-align:left;font-size:13px!important}@media print{html.glass-preview #mainContent .saved-estimate-option button{font-size:14px!important;}}
 html.glass-preview #mainContent .saved-estimate-option button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-html.glass-preview #mainContent .saved-estimate-option button:last-child{flex:0 0 44px;color:#b42323!important;font-size:26px!important;text-align:center}
+html.glass-preview #mainContent .saved-estimate-option button:last-child{flex:0 0 44px;color:#b42323!important;font-size:24px!important;text-align:center}@media print{html.glass-preview #mainContent .saved-estimate-option button:last-child{font-size:26px!important;}}
 html.glass-preview #mainContent .saved-estimate-option button::after{display:none!important}
 </style><style>
 .accounting-panel{margin-top:20px;padding:18px;border:1px solid #aab1bb;border-radius:20px}
@@ -2216,7 +2216,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 .accounting-expense-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
 .accounting-expense-form label{display:flex;flex-direction:column;gap:5px}
 .accounting-list{overflow:auto;margin:16px 0}
-.accounting-list table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
+.accounting-list table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:16px}@media print{.accounting-list table{font-size:12px;}}
 .accounting-list :is(th,td){padding:8px;border-bottom:1px solid #adb4bf;text-align:left}
 </style><style>
 #cashflowContainer{padding-bottom:100px;color:#253044}
@@ -2224,7 +2224,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 #cashflowContainer input{background:rgba(255,255,255,.65)}
 #cashflowContainer .accounting-panel{background:rgba(255,255,255,.2)}
 </style><style>
-.admin-menu-heading{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 5px;color:inherit}
+.admin-menu-heading{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin:14px 0 5px;color:inherit}@media print{.admin-menu-heading{font-size:11px;}}
 #menuVendors .admin-menu-heading{padding-left:32px}
 #estimate-team-panel .admin-menu-heading{margin-top:12px}
 @media screen {
@@ -2237,12 +2237,12 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
  html.glass-preview #estimate-team-panel .admin-account-title,
  html.glass-preview #menuVendors .admin-account-title{
   background:#000!important;color:#fff!important;border-radius:12px;padding:12px 14px;
-  font-size:15px!important;font-weight:800;margin:0 0 12px;line-height:1.3;text-align:center;
+  font-size:14px!important;font-weight:800;margin:0 0 12px;line-height:1.3;text-align:center;
  }
  #menuVendors .admin-account-title{margin:8px 12px 12px!important}
 }
 </style><style>@layer lensTrial{@media screen{
-#mainContent #estimateContainer #lensTrialButton{position:relative;display:grid;place-items:center;width:76px!important;height:76px!important;min-width:76px!important;padding:0!important;border-radius:50%!important;overflow:hidden;color:#173148!important;font-size:32px!important;border:1px solid #ffffffaa!important;background:radial-gradient(ellipse at 50% 115%,#ffffffaa,transparent 55%),linear-gradient(160deg,#89b9df22,#224c7710 55%,#d5e9ff33)!important;backdrop-filter:blur(1px) saturate(170%) contrast(112%);-webkit-backdrop-filter:blur(1px) saturate(170%) contrast(112%);box-shadow:inset 0 2px 3px #fffffff0,inset 2px 0 5px #0d315766,inset -2px -3px 5px #ffffffdd,inset 0 7px 14px #2b5b9020,0 12px 15px -5px #1f314766,0 3px 5px #15294033!important;transition:transform .18s ease}
+#mainContent #estimateContainer #lensTrialButton{position:relative;display:grid;place-items:center;width:76px!important;height:76px!important;min-width:76px!important;padding:0!important;border-radius:50%!important;overflow:hidden;color:#173148!important;font-size:30px!important;border:1px solid #ffffffaa!important;background:radial-gradient(ellipse at 50% 115%,#ffffffaa,transparent 55%),linear-gradient(160deg,#89b9df22,#224c7710 55%,#d5e9ff33)!important;backdrop-filter:blur(1px) saturate(170%) contrast(112%);-webkit-backdrop-filter:blur(1px) saturate(170%) contrast(112%);box-shadow:inset 0 2px 3px #fffffff0,inset 2px 0 5px #0d315766,inset -2px -3px 5px #ffffffdd,inset 0 7px 14px #2b5b9020,0 12px 15px -5px #1f314766,0 3px 5px #15294033!important;transition:transform .18s ease}
 #mainContent #estimateContainer #lensTrialButton::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 27% 12%,#ffffffe6,transparent 21%),radial-gradient(ellipse at 70% 97%,#ffffffaa,transparent 34%)!important;mask-image:none!important;filter:none!important;box-shadow:none!important}
 #mainContent #estimateContainer #lensTrialButton::after{display:none!important}
 #mainContent #estimateContainer #lensTrialButton:active{transform:scale(.94)}
@@ -2254,8 +2254,8 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
 #mainContent #estimateContainer #lensTrialButton{width:86%!important;min-width:0!important;height:112px!important;border-radius:999px!important;isolation:isolate;background:linear-gradient(180deg,#c9e4ff12,#09294b20 55%,#ffffff44)!important;backdrop-filter:blur(1px) saturate(140%);-webkit-backdrop-filter:blur(1px) saturate(140%);box-shadow:inset 0 2px 2px #ffffffee,inset 0 5px 8px #163d6266,inset 2px 0 4px #ffffffaa,inset -2px 0 4px #ffffffaa,inset 0 -5px 8px #ffffffbb,0 15px 24px -5px #071b3288!important;color:white!important}
 #mainContent #estimateContainer #lensTrialButton .lens-trial-photo{position:absolute;inset:0;z-index:-1;background:linear-gradient(#1a426022,#1a426022),url("https://kn3xproject.com/casa-austin.JPG") center 55%/auto 310px;filter:saturate(1.15);border-radius:inherit}
 #mainContent #estimateContainer #lensTrialButton::before{background:linear-gradient(180deg,#ffffff55,transparent 14%,transparent 78%,#ffffff55)!important;z-index:0}
-#mainContent #estimateContainer #lensTrialButton .lens-trial-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px;width:100%;font:500 clamp(18px,4vw,28px)/1.2 system-ui;color:#fff;text-shadow:0 1px 4px #16344a99}
-#mainContent #estimateContainer #lensTrialButton .lens-trial-stop{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px solid #ffffffaa;background:linear-gradient(180deg,#163c6c66,#ffffff44);box-shadow:inset 0 2px 3px #ffffff88,0 3px 8px #102a4b55;font-size:26px;flex:none}
+#mainContent #estimateContainer #lensTrialButton .lens-trial-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px;width:100%;font:500 clamp(16px,4vw,26px)/1.2 system-ui;color:#fff;text-shadow:0 1px 4px #16344a99}
+#mainContent #estimateContainer #lensTrialButton .lens-trial-stop{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:1px solid #ffffffaa;background:linear-gradient(180deg,#163c6c66,#ffffff44);box-shadow:inset 0 2px 3px #ffffff88,0 3px 8px #102a4b55;font-size:24px;flex:none}
 }}
 </style><style>
 @layer sidebarLens{
@@ -2290,7 +2290,7 @@ html.glass-preview #mainContent .saved-estimate-option button::after{display:non
  html #sidebar :is(.desktop-nav-item,#menuVendors button):active{transform:translateY(1px)}
  html #sidebar nav>div.px-6{padding:0!important}
  html #sidebar #menuVendors{background:transparent!important;padding:0 5px}
- html #sidebar #menuVendors button{min-height:43px;font-size:12px;padding:10px 15px!important;margin-bottom:10px!important}
+ html #sidebar #menuVendors button{min-height:43px;font-size:11px;padding:10px 15px!important;margin-bottom:10px!important}
  html #sidebar .admin-menu-heading{color:#fff!important}
 }
 }
@@ -2527,7 +2527,7 @@ html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar but
 html #mainContent #estimateContainer:not(.pdf-export) #estimateActionToolbar #generateEstimatePdfButton::before{
  content:"PDF"!important;background:none!important;background-color:transparent!important;
  mask:none!important;-webkit-mask:none!important;width:auto!important;height:auto!important;
- color:#173954!important;font-size:14px!important;line-height:1!important;font-weight:800!important;
+ color:#173954!important;font-size:13px!important;line-height:1!important;font-weight:800!important;
 }
 }}</style><style>@layer sidebarLens{
 @media screen{
@@ -3050,8 +3050,8 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner{padding:12px;gap:6px}
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-contact-details{font-size:8px}
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner img{max-width:32%;height:auto}
-#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner h2{font-size:16px}
-#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) #inputEstNum{width:90px;font-size:11px}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) .estimate-company-banner h2{font-size:15px}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) #inputEstNum{width:90px;font-size:10px}
 }</style><style>@layer desktopCompact{@media screen and (min-width:1024px){
 html #customerLedgerContainer>div{
  background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(207,211,217,.3))!important;
@@ -3063,11 +3063,11 @@ html #customerLedgerContainer>div>div:first-child{
  color:#253447!important;padding:10px 16px!important;border:0!important;
  box-shadow:inset 0 1px 2px #ffffffaa,0 3px 8px #6d778522!important;
 }
-html #customerLedgerContainer>div>div:first-child h3{font-size:15px!important;text-transform:uppercase;line-height:1.2!important}
+html #customerLedgerContainer>div>div:first-child h3{font-size:14px!important;text-transform:uppercase;line-height:1.2!important}
 html #customerLedgerContainer>div>div:first-child p{display:none!important}
 html #customerLedgerContainer>div>div:nth-child(2){padding:12px 4px 0!important}
 html #customerLedgerContainer #formCustomer{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px!important}
-html #customerLedgerContainer #customerFormTitle{font-size:12px!important;color:#344256!important;margin-bottom:8px!important;padding-bottom:5px!important}
+html #customerLedgerContainer #customerFormTitle{font-size:11px!important;color:#344256!important;margin-bottom:8px!important;padding-bottom:5px!important}
 }}</style><style>@layer desktopCompact{@media screen and (min-width:1024px){
 html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner{display:none!important}
 html #mainContent #estimateContainer #estimateCustomerButton{display:none!important}
@@ -3076,13 +3076,13 @@ html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-a
 html #topHeader #estimateTopActions{display:block!important;width:min(390px,42vw);margin:0 14px 0 auto!important;padding:0!important}
 html #topHeader #estimateTopActions .saved-estimate-menu{width:100%}
 html #topHeader #estimateTopActions :is(#estimateWorkflowStatus,.estimate-local-file-help){display:none!important}
-html #topHeader #estimateTopActions summary{font-size:12px!important;min-height:34px!important;padding:8px 14px!important}
+html #topHeader #estimateTopActions summary{font-size:11px!important;min-height:34px!important;padding:8px 14px!important}
 html #mainContent #customerPickerBar{flex-wrap:wrap}
-html #mainContent .desktop-estimate-number{display:inline!important;font-size:12px;font-weight:800;margin-left:10px;white-space:nowrap;color:#273b50}
+html #mainContent .desktop-estimate-number{display:inline!important;font-size:11px;font-weight:800;margin-left:10px;white-space:nowrap;color:#273b50}
 }
 @media screen and (max-width:1023px){.desktop-estimate-number{display:none!important}}
 @media print{.desktop-estimate-number{display:none!important}}
-</style></head>
+}</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
     <!-- SIDEBAR (MENÚ VERTICAL IZQUIERDO) -->
