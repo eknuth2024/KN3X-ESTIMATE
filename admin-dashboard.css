@@ -196,4 +196,29 @@ html #adminMovementDialog .admin-manual-project[hidden],html #adminMovementDialo
 html #adminMovementDialog .admin-manual-project{grid-template-columns:1fr!important}
 html #adminDashboardContainer .admin-section-actions .admin-btn{flex:1!important}
 }
+
+@media screen{
+html #adminDashboardContainer .admin-mobile-section{display:none!important}
+html #adminDashboardContainer .admin-period-field{display:flex!important;flex-direction:column!important;gap:5px!important;font-size:11px!important;font-weight:700!important;color:#56697d!important;min-width:155px!important}
+html #adminDashboardContainer .admin-period-field .admin-period{width:100%!important}
+html #adminDashboardContainer .admin-kpi{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+html #adminDashboardContainer .admin-kpi-action{margin-top:auto!important;padding-top:13px!important}
+html #adminDashboardContainer .admin-kpi-action .admin-btn{width:100%!important;min-height:42px!important;font-size:12px!important}
+html #adminDashboardContainer .admin-btn.orange{background:linear-gradient(180deg,#ffac64,#f47713)!important;color:#442308!important;border-color:#ffca96!important;box-shadow:inset 0 1px 2px #ffffffb0,0 5px 10px #98531f2b!important}
+}
+@media screen and (max-width:1023px){
+html #adminDashboardContainer .admin-heading{margin-bottom:14px!important}
+html #adminDashboardContainer .admin-actions{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}
+html #adminDashboardContainer .admin-mobile-section{display:flex!important;flex-direction:column!important;gap:5px!important;font-size:11px!important;font-weight:700!important;color:#56697d!important;min-width:0!important}
+html #adminDashboardContainer .admin-period-field{min-width:0!important}
+html #adminDashboardContainer .admin-mobile-section select{width:100%!important;min-width:0!important;min-height:42px!important;height:42px!important;padding:8px 25px 8px 12px!important;background-color:#f5e5bb!important;border:1px solid #d0c49b!important;color:#30291b!important;border-radius:999px!important;box-shadow:none!important;font-size:12px!important}
+html #adminDashboardContainer .admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html #adminDashboardContainer .admin-kpi{padding:15px 12px!important}
+html #adminDashboardContainer .admin-kpi strong{font-size:23px!important}
+html #adminDashboardContainer .admin-kpi small{font-size:10px!important;line-height:1.4!important}
+html #adminDashboardContainer .admin-kpi-action .admin-btn{padding:10px 5px!important;gap:4px!important;font-size:11px!important}
+html #adminDashboardContainer .admin-kpi-action .admin-btn svg{width:15px!important;height:15px!important}
+html #adminDashboardContainer .admin-chart{height:205px!important}
+html #adminDashboardContainer .admin-donut-wrap{min-height:180px!important}
+}
 }

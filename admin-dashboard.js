@@ -84,7 +84,7 @@ async function loadDashboard(){
 }
 function heading(){
  const label=sections.find(s=>s[0]===selected);
- return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select><button type="button" class="admin-btn red" data-new-expense>'+icon('plus')+(selected==='materials'?t('Record material purchase','Registrar compra de materiales'):t('Record expense','Registrar salida'))+'</button><button type="button" class="admin-btn blue" data-receive>'+icon('payments')+t('Record income','Registrar ingreso')+'</button></div></div>';
+ return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><label class="admin-mobile-section"><span>'+t('Section','Sección')+'</span><select data-mobile-admin-section aria-label="'+t('Administration section','Sección de administración')+'">'+sections.map(([key,symbol,en,es])=>'<option value="'+key+'" '+(key===selected?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select></label><label class="admin-period-field"><span>'+t('Period','Período')+'</span><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select></label></div></div>';
 }
 function table(rows,title){
  return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+(r.projectName||r.projectNumber?'<small class="admin-movement-project">'+esc([r.projectNumber,r.projectName].filter(Boolean).join(' · '))+'</small>':'')+(r.source==='manual'?'<button class="admin-receipt-link" type="button" data-movement-images="'+esc(r.id)+'">'+(r.attachments?.length?t('View receipt images','Ver fotos del recibo')+' ('+r.attachments.length+')':t('Attach receipt images','Adjuntar fotos del recibo'))+'</button>':'')+'<small style="display:block;color:#647184">'+esc(api.categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
@@ -174,7 +174,7 @@ function renderDashboard(){
  [t('Total money out','Salidas totales'),expense,'outflow',t('All payments, including project materials','Todos los pagos, incluidos materiales')],
  [t('Net cash movement','Balance neto de caja'),income-expense,'',t('Money in less money out','Entradas menos salidas')],
  [t('Accounts receivable','Cuentas por cobrar'),balance,'',t('Outstanding invoice balances · all periods','Saldos pendientes · todos los períodos')]
- ].map(([label,value,cls,note])=>'<article class="admin-card admin-kpi '+cls+'"><span>'+label+'</span><strong>'+money(value)+'</strong><small>'+note+'</small></article>').join('')+'</div>';
+ ].map(([label,value,cls,note])=>'<article class="admin-card admin-kpi '+cls+'"><span>'+label+'</span><strong>'+money(value)+'</strong><small>'+note+'</small>'+(cls==='income'?'<div class="admin-kpi-action"><button type="button" class="admin-btn blue" data-receive>'+icon('plus')+t('Record income','Registrar ingreso')+'</button></div>':cls==='outflow'?'<div class="admin-kpi-action"><button type="button" class="admin-btn orange" data-new-expense>'+icon('plus')+t('Record expense','Registrar salida')+'</button></div>':'')+'</article>').join('')+'</div>';
  if(selected==='dashboard'){
  html+='<div class="admin-charts"><section class="admin-card"><h3 class="admin-card-title">'+t('Income vs expenses','Ingresos vs salidas')+'</h3><div class="admin-legend"><span><i class="admin-dot" style="background:#13996c"></i>'+t('Income','Ingresos')+'</span><span><i class="admin-dot" style="background:#df5b43"></i>'+t('Expenses','Salidas')+'</span></div>'+barChart()+'<p class="admin-subtitle" style="text-align:center">'+t('Last 12 months within the selected period','Últimos 12 meses dentro del período seleccionado')+'</p></section><section class="admin-card"><h3 class="admin-card-title">'+t('Expense distribution','Distribución de salidas')+'</h3>'+donut(rows)+'</section></div>'+accountingCard();
  }else if(selected==='receivables')html+=receivables();
@@ -188,22 +188,24 @@ function renderDashboard(){
  html+='<div class="admin-section-total"><span>'+t('General expenses in this period','Salidas generales del período')+'</span><strong>'+money(general.reduce((sum,r)=>sum+r.amount,0))+'</strong></div>';
  html+=table(general,t('General payments & expenses','Pagos y gastos generales'));
  }else if(selected==='materials'){
- html+='<div class="admin-section-actions"><button class="admin-btn" type="button" data-project-materials>'+icon('materials')+t('Project materials & equipment','Materiales y equipos del proyecto')+'</button></div><p class="admin-subtitle admin-section-help">'+t('Material purchases are grouped by the customer project and remain included in total money out.','Las compras de materiales se agrupan por proyecto del cliente y siguen incluidas en el total de salidas.')+'</p>';
+ html+='<div class="admin-section-actions"><button type="button" class="admin-btn orange" data-material-purchase>'+icon('plus')+t('Record material purchase','Registrar compra de materiales')+'</button><button class="admin-btn" type="button" data-project-materials>'+icon('materials')+t('Project materials & equipment','Materiales y equipos del proyecto')+'</button></div><p class="admin-subtitle admin-section-help">'+t('Material purchases are grouped by the customer project and remain included in total money out.','Las compras de materiales se agrupan por proyecto del cliente y siguen incluidas en el total de salidas.')+'</p>';
  html+=materialPurchases(rows);
  }
  }
 
  root.innerHTML=html;
  root.querySelector('.admin-period').onchange=event=>{period=event.target.value;showAllReportRows=false;renderDashboard();};
+ root.querySelector('[data-mobile-admin-section]').onchange=event=>{selected=event.target.value;renderMenu();renderDashboard();document.getElementById('mainContent').scrollTop=0;};
  root.querySelector('[data-report-csv]')?.addEventListener('click',exportAccountingCsv);
  root.querySelector('[data-report-print]')?.addEventListener('click',printAccountingReport);
  root.querySelector('[data-report-toggle]')?.addEventListener('click',()=>{showAllReportRows=!showAllReportRows;renderDashboard();});
  
- root.querySelector('[data-new-expense]').onclick=()=>openMovement('expense',selected==='materials'?'materials':null);
+ root.querySelector('[data-new-expense]').onclick=()=>openMovement('expense');
  root.querySelector('[data-receive]').onclick=openIncomeChoice;
  root.querySelector('[data-new-income]')?.addEventListener('click',()=>openMovement('income'));
  root.querySelector('[data-customer-payments]')?.addEventListener('click',openIncomeChoice);
  
+ root.querySelector('[data-material-purchase]')?.addEventListener('click',()=>openMovement('expense','materials'));
  root.querySelector('[data-project-materials]')?.addEventListener('click',()=>cambiarSeccion('materials'));
  root.querySelectorAll('[data-open-invoice]').forEach(button=>button.onclick=()=>api.openInvoice(button.dataset.openInvoice));
  root.querySelectorAll('[data-movement-images]').forEach(button=>button.onclick=()=>openReceiptImages(button.dataset.movementImages));
