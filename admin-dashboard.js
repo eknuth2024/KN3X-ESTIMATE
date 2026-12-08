@@ -169,12 +169,12 @@ function renderDashboard(){
  const rows=allMovements.filter(r=>inRange(r.date)),income=rows.filter(r=>r.kind==='income').reduce((n,r)=>n+r.amount,0),expense=rows.filter(r=>r.kind==='expense').reduce((n,r)=>n+r.amount,0);
  const balance=allInvoices.filter(r=>r.status!=='void').reduce((n,r)=>n+Math.max(0,r.total-(r.payments||[]).reduce((a,p)=>a+p.amount,0)),0);
  let html=heading();
- html+='<div class="admin-kpis">'+[
+ html+='<div class="admin-kpis" data-card-count="'+(['income','expense'].includes(selected)?3:4)+'">'+[
  [t('Total money in','Ingresos totales'),income,'income',t('Recorded receipts and money in','Cobros y entradas registrados')],
  [t('Total money out','Salidas totales'),expense,'outflow',t('All payments, including project materials','Todos los pagos, incluidos materiales')],
  [t('Net cash movement','Balance neto de caja'),income-expense,'',t('Money in less money out','Entradas menos salidas')],
  [t('Accounts receivable','Cuentas por cobrar'),balance,'',t('Outstanding invoice balances · all periods','Saldos pendientes · todos los períodos')]
- ].map(([label,value,cls,note])=>'<article class="admin-card admin-kpi '+cls+'"><span>'+label+'</span><strong>'+money(value)+'</strong><small>'+note+'</small>'+(cls==='income'?'<div class="admin-kpi-action"><button type="button" class="admin-btn blue" data-receive>'+icon('plus')+t('Record income','Registrar ingreso')+'</button></div>':cls==='outflow'?'<div class="admin-kpi-action"><button type="button" class="admin-btn orange" data-new-expense>'+icon('plus')+t('Record expense','Registrar salida')+'</button></div>':'')+'</article>').join('')+'</div>';
+ ].filter(([, ,cls])=>!(selected==='income'&&cls==='outflow')&&!(selected==='expense'&&cls==='income')).map(([label,value,cls,note])=>'<article class="admin-card admin-kpi '+cls+'"><span>'+label+'</span><strong>'+money(value)+'</strong><small>'+note+'</small>'+(cls==='income'?'<div class="admin-kpi-action"><button type="button" class="admin-btn blue" data-receive>'+icon('plus')+t('Record income','Registrar ingreso')+'</button></div>':cls==='outflow'?'<div class="admin-kpi-action"><button type="button" class="admin-btn orange" data-new-expense>'+icon('plus')+t('Record expense','Registrar salida')+'</button></div>':'')+'</article>').join('')+'</div>';
  if(selected==='dashboard'){
  html+='<div class="admin-charts"><section class="admin-card"><h3 class="admin-card-title">'+t('Income vs expenses','Ingresos vs salidas')+'</h3><div class="admin-legend"><span><i class="admin-dot" style="background:#13996c"></i>'+t('Income','Ingresos')+'</span><span><i class="admin-dot" style="background:#df5b43"></i>'+t('Expenses','Salidas')+'</span></div>'+barChart()+'<p class="admin-subtitle" style="text-align:center">'+t('Last 12 months within the selected period','Últimos 12 meses dentro del período seleccionado')+'</p></section><section class="admin-card"><h3 class="admin-card-title">'+t('Expense distribution','Distribución de salidas')+'</h3>'+donut(rows)+'</section></div>'+accountingCard();
  }else if(selected==='receivables')html+=receivables();
@@ -200,8 +200,8 @@ function renderDashboard(){
  root.querySelector('[data-report-print]')?.addEventListener('click',printAccountingReport);
  root.querySelector('[data-report-toggle]')?.addEventListener('click',()=>{showAllReportRows=!showAllReportRows;renderDashboard();});
  
- root.querySelector('[data-new-expense]').onclick=()=>openMovement('expense');
- root.querySelector('[data-receive]').onclick=openIncomeChoice;
+ root.querySelector('[data-new-expense]')?.addEventListener('click',()=>openMovement('expense'));
+ root.querySelector('[data-receive]')?.addEventListener('click',openIncomeChoice);
  root.querySelector('[data-new-income]')?.addEventListener('click',()=>openMovement('income'));
  root.querySelector('[data-customer-payments]')?.addEventListener('click',openIncomeChoice);
  

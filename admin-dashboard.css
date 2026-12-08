@@ -221,4 +221,11 @@ html #adminDashboardContainer .admin-kpi-action .admin-btn svg{width:15px!import
 html #adminDashboardContainer .admin-chart{height:205px!important}
 html #adminDashboardContainer .admin-donut-wrap{min-height:180px!important}
 }
+
+@media screen and (min-width:1024px){
+html #adminDashboardContainer .admin-kpis[data-card-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media screen and (max-width:1023px){
+html #adminDashboardContainer .admin-kpis[data-card-count="3"]>.admin-kpi:last-child{grid-column:1/-1!important}
+}
 }
