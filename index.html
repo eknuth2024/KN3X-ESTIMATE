@@ -3089,7 +3089,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:12
 <span class="flex items-center gap-3"><svg class="desktop-menu-icon" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(0 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(45 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(90 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(135 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(180 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(225 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(270 12 12)"/><rect x="9.6" y="1" width="4.8" height="5" rx="1.05" transform="rotate(315 12 12)"/><path fill-rule="evenodd" d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17Zm0 2.7a5.8 5.8 0 1 0 0 11.6 5.8 5.8 0 0 0 0-11.6Z"/><circle cx="12" cy="10" r="2.2"/><path d="M8.1 15.9v-.3a3.9 2.9 0 0 1 7.8 0v.3a5.4 5.4 0 0 1-7.8 0Z"/></svg><span data-sidebar-label="team" class="font-bold text-sm uppercase tracking-wider">Team</span></span>
 <svg id="iconVendors" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button>
 <div id="menuVendors" class="submenu bg-slate-950">
-<button type="button" onclick="cambiarSeccion('admin')" data-management-entry class="w-full text-left pl-14 pr-6 py-2.5 text-sm">Management Account</button>
+<button type="button" onclick="cambiarSeccion('admin')" data-management-entry class="w-full text-left pl-14 pr-6 py-2.5 text-sm">Administration</button>
 <button type="button" onclick="cambiarSeccion('contract')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm"><span data-i18n="btn_contract">Subcontractor Doc</span></button>
 <button type="button" onclick="cambiarSeccion('ledger')" class="w-full text-left pl-14 pr-6 py-2.5 text-sm"><span data-i18n="btn_ledger">1099 Ledger</span></button>
 </div>
@@ -5788,7 +5788,7 @@ function validEstimateForFinalizing() {
 
 <div id="estimate-team-panel" class="estimate-team-panel no-print" role="region" aria-labelledby="estimate-team-title" hidden>
 <h2 id="estimate-team-title" class="admin-account-title">Admin</h2>
-<button type="button" data-dock-view="admin" data-team-item="admin" data-management-entry>Management Account</button>
+<button type="button" data-dock-view="admin" data-team-item="admin" data-management-entry>Administration</button>
 <button type="button" data-dock-view="contract" data-team-item="contract">Subcontractor Doc</button>
 <button type="button" data-dock-view="ledger" data-team-item="ledger">1099 Ledger</button>
 </div>
@@ -5832,7 +5832,7 @@ function validEstimateForFinalizing() {
     }
     selectDesktopView('estimate');
     function translateDock() {
-        document.querySelectorAll('[data-management-entry]').forEach(button=>button.textContent=document.documentElement.lang==='es'?'Administración de cuenta':'Management Account');
+        document.querySelectorAll('[data-management-entry]').forEach(button=>button.textContent=document.documentElement.lang==='es'?'Administración':'Administration');
         const es = document.documentElement.lang === 'es';
         document.querySelectorAll('[data-cashflow-nav]').forEach(label=>label.textContent=es?'Movimientos':'Transactions');
         const labels = es ? { estimate:'Presupuesto',invoice:'Factura',directory:'Clientes',team:'Admin',radar:'Radar',materials:'Materiales',user:'Usuario' } : { estimate:'Estimate',invoice:'Invoice',directory:'Customer',team:'Admin',radar:'Radar',materials:'Materials',user:'User' };
@@ -7013,6 +7013,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=20261207-money-flow-icons" defer></script></body>
+</script><script src="admin-dashboard.js?v=20261207-expense-up-administration" defer></script></body>
 </html>
 
