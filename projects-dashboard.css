@@ -1,5 +1,7 @@
 @layer projectsWorkspace{
 @media screen{
+html body:has(#projectsContainer:not(.hidden)) #estimateTopActions{display:none!important}
+
 html #projectsContainer{width:100%!important;max-width:1600px!important;margin:0 auto!important;padding:16px 12px 100px!important;box-sizing:border-box!important;color:#263447!important;font:13px/1.45 Arial,sans-serif!important}
 html #projectsContainer.hidden{display:none!important}
 html #projectsContainer .projects-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:18px!important;margin-bottom:22px!important}
@@ -74,6 +76,9 @@ html #projectEditor footer .project-delete{margin-right:auto!important;color:#a5
 html #projectEditor button:disabled{opacity:.5!important;cursor:wait!important}
 html #projectEditor .project-form-error{font-size:12px!important;color:#b4232b!important;margin:12px 0 0!important}
 @media(max-width:1023px){
+html.kn3x-workspace-shell .estimate-mobile-dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+html.kn3x-workspace-shell .estimate-mobile-dock .dock-label{font-size:9px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
 html #projectsContainer{padding:16px 8px 110px!important}
 html #projectsContainer .projects-heading{align-items:flex-start!important;gap:10px!important}
 html #projectsContainer h2{font-size:23px!important}
