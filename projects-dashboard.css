@@ -109,5 +109,15 @@ html #projectsContainer .project-card[data-status] .project-progress>span{backgr
 html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"]){background:var(--status-bg)!important;color:var(--status-text)!important;border-color:var(--status-border)!important}
 html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"])[aria-pressed=true]{background:var(--status-text)!important;color:#fff!important;border-color:var(--status-text)!important}
 }
+@media screen{
+html #projectEditor .project-update-client{margin:8px 0 0!important;color:#4c6078!important;font-size:13px!important;font-weight:700!important;overflow-wrap:anywhere!important}
+html #projectEditor .project-update-client span{font-size:11px!important;font-weight:400!important;color:#718095!important}
+html #projectEditor .project-progress-editor{display:grid!important;grid-template-columns:100px minmax(0,1fr) 44px!important;gap:14px!important;align-items:end!important;padding-top:8px!important}
+html #projectEditor input[type=range]{appearance:none!important;-webkit-appearance:none!important;height:8px!important;min-height:8px!important;padding:0!important;margin:0 0 16px!important;border:0!important;border-radius:8px!important;background:linear-gradient(to right,#3877ce var(--progress-value,0%),#d2dce7 var(--progress-value,0%))!important;box-shadow:none!important;cursor:pointer!important;accent-color:#3877ce!important}
+html #projectEditor input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #3877ce;box-shadow:0 2px 5px #20345022}
+html #projectEditor input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid #3877ce;box-shadow:0 2px 5px #20345022}
+html #projectEditor .project-progress-editor output{font-size:14px!important;font-weight:700!important;color:#315c98!important;text-align:right!important;padding-bottom:10px!important}
+@media(max-width:600px){html #projectEditor .project-progress-editor{grid-template-columns:84px minmax(0,1fr) 40px!important;gap:10px!important}}
+}
 @media print{#projectsContainer,#projectEditor{display:none!important}}
 }

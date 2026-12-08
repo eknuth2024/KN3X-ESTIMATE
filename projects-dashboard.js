@@ -44,6 +44,28 @@ async function reconcileInvoices(){
 }
 window.kn3xProjects={fromInvoice:async invoice=>{await linkInvoice(invoice);window.dispatchEvent(new Event('kn3x:projectschanged'));}};
 
+function stableProjectOrder(a,b){
+ return String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id));
+}
+function applyProjectUpdate(existing,patch){
+ if(!existing||existing._deleted)throw Error('Project not found');
+ const progress=Number(patch.progress),status=patch.status,endDate=patch.endDate||'';
+ if(!statuses.includes(status)||!Number.isInteger(progress)||progress<0||progress>100)throw Error('Invalid project progress');
+ if(endDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(endDate)||(existing.startDate&&endDate<existing.startDate)))throw Error('Invalid delivery date');
+ return {...existing,status,endDate,progress:status==='completed'?100:progress,updatedAt:new Date().toISOString()};
+}
+async function updateProject(projectId,patch){
+ const db=await database();
+ try{await new Promise((resolve,reject)=>{
+  let failure;const tx=db.transaction('projects','readwrite'),store=tx.objectStore('projects');
+  store.get(projectId).onsuccess=event=>{
+   try{store.put(applyProjectUpdate(event.target.result,patch));}catch(error){failure=error;tx.abort();}
+  };
+  tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Project not saved'));tx.onerror=()=>{};
+ });}finally{db.close();}
+ window.dispatchEvent(new Event('kn3x:projectschanged'));
+}
+
 function overdue(r){return r.endDate&&r.endDate<today()&&!['completed','cancelled'].includes(r.status);}
 function statusOptions(selected){return statuses.map(s=>'<option value="'+s+'" '+(s===selected?'selected':'')+'>'+statusText(s)+'</option>').join('');}
 function render(){
@@ -60,13 +82,40 @@ function render(){
 function renderCards(){
  const grid=root.querySelector('.projects-grid');if(!grid)return;
  const q=query.trim().toLocaleLowerCase();
- const visible=rows.filter(r=>(filter==='all'||r.status===filter)&&(!q||[r.clientName,r.name,r.address,r.estimateNumber,r.invoiceNumber].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>Number(['completed','cancelled'].includes(a.status))-Number(['completed','cancelled'].includes(b.status))||(b.updatedAt||'').localeCompare(a.updatedAt||''));
+ const visible=rows.filter(r=>(filter==='all'||r.status===filter)&&(!q||[r.clientName,r.name,r.address,r.estimateNumber,r.invoiceNumber].join(' ').toLocaleLowerCase().includes(q))).sort(stableProjectOrder);
  if(!visible.length){grid.innerHTML='<div class="projects-empty">'+icon+'<h3>'+(!rows.length?t('Your projects, in one place','Tus proyectos, en un solo lugar'):t('No matching projects','No hay proyectos con este filtro'))+'</h3><p>'+(!rows.length?t('Create a project to start tracking dates and progress.','Crea un proyecto para comenzar a registrar fechas y avances.'):t('Try another status or search.','Prueba con otro estado o búsqueda.'))+'</p>'+(!rows.length?'<button class="projects-add" type="button" data-empty-new>+ '+t('Create project','Crear proyecto')+'</button>':'')+'</div>';grid.querySelector('[data-empty-new]')?.addEventListener('click',()=>openEditor());return;}
- grid.innerHTML=visible.map(r=>{const p=Math.min(100,Math.max(0,Number(r.progress)||0));return '<article class="project-card" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3>'+escape(r.clientName)+'</h3><p>'+escape(r.name)+'</p></div><button class="project-edit" type="button" data-project-edit="'+escape(r.id)+'" aria-label="'+t('Edit','Editar')+' '+escape(r.name)+'">•••</button></header><div class="project-status-row"><span class="project-status">'+statusText(r.status)+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><span style="width:'+p+'%"></span></div><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Finish date','Fecha de finalización')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div>'+(r.address?'<p class="project-address">'+escape(r.address)+'</p>':'')+'<footer><span>'+escape([r.estimateNumber,r.invoiceNumber].filter(Boolean).join(' · ')||t('Direct project','Proyecto directo'))+'</span><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';}).join('');
- grid.querySelectorAll('[data-project-edit]').forEach(b=>b.onclick=()=>openEditor(rows.find(r=>r.id===b.dataset.projectEdit)));
+ grid.innerHTML=visible.map(r=>{const p=Math.min(100,Math.max(0,Number(r.progress)||0));return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3>'+escape(r.clientName)+'</h3><p>'+escape(r.name)+'</p></div><button class="project-edit" type="button" data-project-edit="'+escape(r.id)+'" aria-label="'+t('Edit','Editar')+' '+escape(r.name)+'">•••</button></header><div class="project-status-row"><span class="project-status">'+statusText(r.status)+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><span style="width:'+p+'%"></span></div><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Finish date','Fecha de finalización')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div>'+(r.address?'<p class="project-address">'+escape(r.address)+'</p>':'')+'<footer><span>'+escape([r.estimateNumber,r.invoiceNumber].filter(Boolean).join(' · ')||t('Direct project','Proyecto directo'))+'</span><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';}).join('');
+ grid.querySelectorAll('[data-project-edit]').forEach(b=>b.onclick=()=>openUpdate(b.dataset.projectEdit));
 }
 async function refresh(){const g=++generation;try{let syncFailed=false;try{await reconcileInvoices();}catch{syncFailed=true;}const data=await read();if(g!==generation)return;rows=data;render();if(syncFailed)root.querySelector('.projects-storage').textContent=t('Some invoices could not be linked. Reload to try again.','No se pudieron vincular algunas facturas. Recarga para intentar nuevamente.');}catch{root.innerHTML='<div class="projects-empty"><h2>'+t('Projects could not be loaded','No se pudieron cargar los proyectos')+'</h2><p>'+t('Please reload the page and try again.','Recarga la página e intenta nuevamente.')+'</p></div>';}}
+function openUpdate(projectId){
+ if(document.getElementById('projectEditor'))return;
+ const record=rows.find(r=>r.id===projectId);
+ if(!record)return;
+ const selectedId=record.id;
+ const dialog=document.createElement('dialog');dialog.id='projectEditor';dialog.setAttribute('aria-labelledby','projectEditorTitle');
+ dialog.innerHTML='<form><header><div><h2 id="projectEditorTitle">'+t('Update project','Actualizar proyecto')+'</h2><p class="project-update-client">'+escape(record.clientName)+'<br><span>'+escape(record.name)+'</span></p></div><button type="button" data-close aria-label="'+t('Close','Cerrar')+'">×</button></header>'+
+ '<div class="project-form-grid"><label>'+t('Status','Estado')+'<select name="status">'+statusOptions(record.status)+'</select></label><label>'+t('Delivery date','Fecha de entrega')+'<input name="endDate" type="date" value="'+escape(record.endDate)+'" min="'+escape(record.startDate)+'"></label>'+
+ '<div class="project-wide project-progress-editor"><label>'+t('Progress (%)','Avance (%)')+'<input name="progress" type="number" min="0" max="100" step="1" required value="'+Number(record.progress||0)+'"></label><input name="progressRange" type="range" min="0" max="100" step="1" value="'+Number(record.progress||0)+'" aria-label="'+t('Adjust project progress','Ajustar avance del proyecto')+'"><output aria-live="polite">'+Number(record.progress||0)+'%</output></div></div><p class="project-form-error" role="alert"></p><footer><button type="button" class="project-delete">'+t('Delete project','Eliminar proyecto')+'</button><button type="button" data-close>'+t('Cancel','Cancelar')+'</button><button type="submit" class="projects-add">'+t('Save changes','Guardar cambios')+'</button></footer></form>';
+ document.body.append(dialog);dialog.showModal();
+ const form=dialog.querySelector('form'),field=name=>form.elements.namedItem(name),number=field('progress'),range=field('progressRange'),output=dialog.querySelector('output');
+ const close=()=>{dialog.close();dialog.remove();};dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);dialog.addEventListener('close',()=>dialog.remove());
+ function syncProgress(value,fromRange=false){const n=Math.min(100,Math.max(0,Number(value)||0));if(fromRange)number.value=n;range.value=n;output.textContent=n+'%';range.style.setProperty('--progress-value',n+'%');}
+ number.addEventListener('input',()=>syncProgress(number.value));range.addEventListener('input',()=>syncProgress(range.value,true));syncProgress(number.value);
+ field('status').addEventListener('change',()=>{if(field('status').value==='completed')syncProgress(100,true);});
+ form.onsubmit=async event=>{
+  event.preventDefault();const error=dialog.querySelector('.project-form-error');error.textContent='';const button=form.querySelector('[type=submit]');button.disabled=true;
+  try{await updateProject(selectedId,{status:field('status').value,endDate:field('endDate').value,progress:number.value});close();}
+  catch{error.textContent=t('Check the delivery date and progress (0–100), then try again.','Revisa la fecha de entrega y el avance (0–100) e intenta nuevamente.');button.disabled=false;}
+ };
+ dialog.querySelector('.project-delete').addEventListener('click',async event=>{
+  const button=event.currentTarget;if(button.dataset.confirm!=='yes'){button.dataset.confirm='yes';button.textContent=t('Confirm delete','Confirmar eliminación');dialog.querySelector('.project-form-error').textContent=t('Click Confirm delete to permanently remove this project. Its estimate and customer will remain.','Pulsa Confirmar eliminación para borrar este proyecto definitivamente. Su presupuesto y cliente se conservarán.');return;}
+  button.disabled=true;try{await write(record,true);close();}catch{dialog.querySelector('.project-form-error').textContent=t('Project could not be deleted.','No se pudo eliminar el proyecto.');button.disabled=false;}
+ });
+}
+
 async function openEditor(record){
+ if(record)return openUpdate(record.id);
  if(document.getElementById('projectEditor'))return;
  const dialog=document.createElement('dialog');dialog.id='projectEditor';dialog.setAttribute('aria-labelledby','projectEditorTitle');
  const r=record||{clientName:'',name:'',address:'',startDate:today(),endDate:'',status:'pending',progress:0,notes:''};
