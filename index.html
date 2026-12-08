@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><link rel="stylesheet" href="projects-dashboard.css?v=20261207-independent-update"><style id="screenTypographyUtilities">@media screen{[class~="text-xs"]{font-size:11px!important}@media(min-width:768px){[class~="md:text-sm"]{font-size:13px!important}}[class~="text-sm"]{font-size:13px!important}@media(min-width:768px){[class~="md:text-xs"]{font-size:11px!important}}[class~="text-[13px]"]{font-size:12px!important}@media(min-width:768px){[class~="md:text-lg"]{font-size:16px!important}}[class~="text-[11px]"]{font-size:10px!important}@media(min-width:768px){[class~="md:text-[11px]"]{font-size:10px!important}}@media(min-width:768px){[class~="md:text-2xl"]{font-size:22px!important}}[class~="text-base"]{font-size:15px!important}@media(min-width:768px){[class~="md:text-xl"]{font-size:18px!important}}[class~="text-lg"]{font-size:16px!important}@media(min-width:768px){[class~="md:text-base"]{font-size:15px!important}}[class~="text-xl"]{font-size:18px!important}@media(min-width:768px){[class~="md:text-3xl"]{font-size:28px!important}}}</style><style>@layer personalWorkspaceGreeting{@media screen{
+<head><link rel="stylesheet" href="estimate-adjustments.css?v=20261207-discount-referral"><link rel="stylesheet" href="projects-dashboard.css?v=20261207-independent-update"><style id="screenTypographyUtilities">@media screen{[class~="text-xs"]{font-size:11px!important}@media(min-width:768px){[class~="md:text-sm"]{font-size:13px!important}}[class~="text-sm"]{font-size:13px!important}@media(min-width:768px){[class~="md:text-xs"]{font-size:11px!important}}[class~="text-[13px]"]{font-size:12px!important}@media(min-width:768px){[class~="md:text-lg"]{font-size:16px!important}}[class~="text-[11px]"]{font-size:10px!important}@media(min-width:768px){[class~="md:text-[11px]"]{font-size:10px!important}}@media(min-width:768px){[class~="md:text-2xl"]{font-size:22px!important}}[class~="text-base"]{font-size:15px!important}@media(min-width:768px){[class~="md:text-xl"]{font-size:18px!important}}[class~="text-lg"]{font-size:16px!important}@media(min-width:768px){[class~="md:text-base"]{font-size:15px!important}}[class~="text-xl"]{font-size:18px!important}@media(min-width:768px){[class~="md:text-3xl"]{font-size:28px!important}}}</style><style>@layer personalWorkspaceGreeting{@media screen{
 html #topHeader #topBarTitle{display:none!important}
 html #topHeader #workspaceGreetingBlock{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;flex:1 1 auto!important;gap:3px!important}
 html #topHeader #workspaceGreeting{margin:0!important;padding:0!important;font-size:15px!important;font-weight:750!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;color:#253447!important;white-space:normal!important;overflow-wrap:anywhere!important}
@@ -3288,7 +3288,9 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
                                                 <span class="font-medium" data-i18n="subtotal">Subtotal:</span>
                                                 <span id="subtotal" class="font-semibold">$0.00</span>
                                             </div>
-                                            <div class="flex justify-between text-slate-600 text-[11px] md:text-sm border-b border-gray-200 print:border-gray-300 pb-1.5 md:pb-2 print:pb-1">
+                                            <div class="estimate-adjustment-editor no-print"><label for="estimateDiscountPercent" data-i18n="discount_percent">Discount (%)</label><input id="estimateDiscountPercent" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal" oninput="calcularTotales()" onchange="this.value=kn3xEstimatePricing.percent(this.value);calcularTotales()"></div>
+<div id="estimateDiscountSummary" class="estimate-discount-summary" hidden><span><span data-i18n="discount">Discount</span> (<span id="estimateDiscountRate">0</span>%)</span><strong id="estimateDiscountAmount">-$0.00</strong></div>
+<div class="flex justify-between text-slate-600 text-[11px] md:text-sm border-b border-gray-200 print:border-gray-300 pb-1.5 md:pb-2 print:pb-1">
                                                 <span class="font-medium" data-i18n="tax">Tax (8.25%):</span>
                                                 <span id="impuesto" class="font-semibold">$0.00</span>
                                             </div>
@@ -3296,6 +3298,11 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
                                                 <span data-i18n="total_usd">Total USD:</span>
                                                 <span id="total">$0.00</span>
                                             </div>
+<div class="estimate-internal-commission no-print" data-internal-only>
+<div class="estimate-adjustment-editor"><label for="estimateCommissionPercent" data-i18n="referral_commission">Referral commission (%) · Internal only</label><input id="estimateCommissionPercent" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal" oninput="calcularTotales()" onchange="this.value=kn3xEstimatePricing.percent(this.value);calcularTotales()"></div>
+<div class="estimate-commission-amount"><span data-i18n="commission_amount">Commission amount</span><strong id="estimateCommissionAmount">$0.00</strong></div>
+<p data-i18n="commission_help">Calculated after discount, before tax. Not included in client documents.</p>
+</div>
                                         </div>
                                     </div>
                                 </div>
@@ -3657,7 +3664,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
     <!-- ========================================== -->
     <!-- SCRIPTS -->
     <!-- ========================================== -->
-    <script src="estimate-storage.js?v=1"></script>
+    <script src="estimate-pricing.js?v=20261207-adjustments"></script><script src="estimate-storage.js?v=1"></script>
 <script>
         document.getElementById('fechaActual').value = localDate();
         document.getElementById('subDate').value = localDate();
@@ -3760,7 +3767,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
         // TEXTOS Y TRADUCCIONES
         // ==========================================
         const i18n = {
-            en: {add_group:"+ Add Room / Area",group_title:"New room / area",group_name:"Room / area name",group_help:"Examples: Kitchen, Dining room, Master room. New services will use this group until you add another.",group_create:"Create group",group_cancel:"Cancel",
+            en: {discount_percent:"Discount (%)",discount:"Discount",referral_commission:"Referral commission (%) · Internal only",commission_amount:"Commission amount",commission_help:"Calculated after discount, before tax. Not included in client documents.",add_group:"+ Add Room / Area",group_title:"New room / area",group_name:"Room / area name",group_help:"Examples: Kitchen, Dining room, Master room. New services will use this group until you add another.",group_create:"Create group",group_cancel:"Cancel",
                 title: "Estimate", est_num: "Est. #:", client: "Client / Project Name", date: "Date",
                 email: "Email Address", phone: "Phone Number", address: "Job Site Address",
                 service: "Service / Material", unit: "Unit", qty: "Qty", price: "Unit Price", total: "Total",
@@ -3786,7 +3793,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
                 btn_lang: "🌐 ES", btn_contract: "Subcontractor Doc", btn_estimate_view: "Estimate Tool", btn_ledger: "1099 Ledger",
                 customer_picker: "Customer Project", menu_customers: "Customers", menu_team: "Vendors & Team", btn_customer_dir: "Directory"
             },
-            es: {add_group:"+ Agregar habitación / zona",group_title:"Nueva habitación / zona",group_name:"Nombre de habitación / zona",group_help:"Ejemplos: Kitchen, comedor, habitación principal. Las nuevas partidas usarán este grupo hasta que agregues otro.",group_create:"Crear grupo",group_cancel:"Cancelar",
+            es: {discount_percent:"Descuento (%)",discount:"Descuento",referral_commission:"Comisión por referido (%) · Solo uso interno",commission_amount:"Importe de la comisión",commission_help:"Se calcula después del descuento, sin impuestos. No aparece en documentos del cliente.",add_group:"+ Agregar habitación / zona",group_title:"Nueva habitación / zona",group_name:"Nombre de habitación / zona",group_help:"Ejemplos: Kitchen, comedor, habitación principal. Las nuevas partidas usarán este grupo hasta que agregues otro.",group_create:"Crear grupo",group_cancel:"Cancelar",
                 title: "Presupuesto", est_num: "Folio:", client: "Nombre del Cliente / Proyecto", date: "Fecha",
                 email: "Correo Electrónico", phone: "Teléfono", address: "Dirección de la Obra",
                 service: "Servicio / Material", unit: "Unidad", qty: "Cant.", price: "Precio Unitario", total: "Total",
@@ -4342,7 +4349,8 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
 ];
         catalogoPrecios.push(...handymanCatalog);
         function estimateDocumentFingerprint(data) {
-            return JSON.stringify({...data, estimateMode: resolveEstimateServiceMode(data), items: (data.items || []).map(item => {
+            const {discountPercent,internalReferral,...documentData}=data;
+            return JSON.stringify({...documentData, discountPercent:kn3xEstimatePricing.percent(discountPercent),internalReferral:{percent:kn3xEstimatePricing.percent(internalReferral?.percent)}, estimateMode: resolveEstimateServiceMode(data), items: (data.items || []).map(item => {
                 if (!item.serviceId) return item;
                 const {selectIndex, unit, ...stableItem} = item;
                 return {...stableItem, unit: unit ?? inferEstimateUnit(item.serviceId)};
@@ -4633,22 +4641,29 @@ function estimateGroupName(row){return (row.querySelector('.estimate-group-input
         }
 
 function calcularTotales() {
-            let subtotal = 0;
-            document.querySelectorAll('#listaItems tr').forEach(fila => {
-                const cant = Math.max(0, parseFloat(fila.querySelector('.qty').value) || 0);
-                const precio = Math.max(0, parseFloat(fila.querySelector('.price').value) || 0);
-                const totalFila = cant * precio;
-                fila.querySelector('.row-total').textContent = '$' + totalFila.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                subtotal += totalFila;
-            });
-            const impuesto = subtotal * 0.0825;
-            currentTotalGlobal = subtotal + impuesto; 
-            document.getElementById('subtotal').textContent = '$' + subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('impuesto').textContent = '$' + impuesto.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('total').textContent = '$' + currentTotalGlobal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            actualizarDesglosePago();
-            renderEstimateGroupSummary();
-        }
+ const items=[];
+ const money=value=>'$'+(value/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ document.querySelectorAll('#listaItems tr').forEach(row=>{
+  const qty=Math.max(0,parseFloat(row.querySelector('.qty').value)||0),price=Math.max(0,parseFloat(row.querySelector('.price').value)||0);
+  row.querySelector('.row-total').textContent=money(Math.round(qty*price*100));items.push({qty,price});
+ });
+ const totals=kn3xEstimatePricing.calculate(items,document.getElementById('estimateDiscountPercent').value,document.getElementById('estimateCommissionPercent').value);
+ currentTotalGlobal=totals.total/100;
+ document.getElementById('subtotal').textContent=money(totals.subtotal);
+ document.getElementById('impuesto').textContent=money(totals.tax);
+ document.getElementById('total').textContent=money(totals.total);
+ document.getElementById('estimateDiscountSummary').hidden=totals.discountAmount===0;
+ document.getElementById('estimateDiscountRate').textContent=totals.discountPercent;
+ document.getElementById('estimateDiscountAmount').textContent='-'+money(totals.discountAmount);
+ document.getElementById('estimateCommissionAmount').textContent=money(totals.commissionAmount);
+ actualizarDesglosePago();renderEstimateGroupSummary();
+}
+function validateEstimateAdjustments(){
+ for(const id of ['estimateDiscountPercent','estimateCommissionPercent']){
+  const field=document.getElementById(id);if(!field.checkValidity()){field.reportValidity();return false;}
+ }
+ return true;
+}
 
         function generarOpcionesCatalogo(selectedId = null) {
             const catKey = currentLang === 'en' ? 'cat_en' : 'cat_es';
@@ -4751,6 +4766,7 @@ function calcularTotales() {
             const data = {
                 estimateMode: estimateServiceMode,
                 termsProposal: currentEstimateTerms(),
+                discountPercent:kn3xEstimatePricing.percent(document.getElementById('estimateDiscountPercent').value),internalReferral:{percent:kn3xEstimatePricing.percent(document.getElementById('estimateCommissionPercent').value)},
                 estNum: document.getElementById('inputEstNum').value, clientName: document.getElementById('inputClientName').value.trim(),
                 fecha: document.getElementById('fechaActual').value, email: document.getElementById('inputClientEmail').value.trim(),
                 phone: document.getElementById('inputPhone').value.trim(), address: document.getElementById('inputAddress').value.trim(),
@@ -4808,6 +4824,7 @@ function updateRequiredFieldError(field,show=false) {
         });
 
 function validEstimateForFinalizing() {
+            if(!validateEstimateAdjustments())return false;
             if (!photosReadyForEstimate()) return false;
             const required = ['estimateServiceMode','inputClientName','fechaActual','inputClientEmail','inputPhone','inputAddress','inputDuration'];
             const invalidFields = required.filter(id => !updateRequiredFieldError(document.getElementById(id),true));
@@ -4938,6 +4955,7 @@ function validEstimateForFinalizing() {
             estimateServiceMode = '';
             loadedEstimateTerms = null;
             estimatePhotoContext++;
+            ['estimateDiscountPercent','estimateCommissionPercent'].forEach(id=>document.getElementById(id).value='0');
             ['inputClientName','inputClientEmail','inputPhone','inputAddress','inputDuration'].forEach(id => document.getElementById(id).value = '');
             syncPrintedName();
             document.getElementById('selectCustomerDir').value = '';
@@ -4993,6 +5011,7 @@ function validEstimateForFinalizing() {
         }
 
         function validarEImprimirPresupuesto() {
+            if(!validateEstimateAdjustments())return;
             if (!validateRequiredGroup(['estimateServiceMode'])) return;
             if (!photosReadyForEstimate()) return;
             const name = document.getElementById('inputClientName').value.trim();
@@ -5073,7 +5092,7 @@ function validEstimateForFinalizing() {
                     span.style.display='block';
                     field.replaceWith(span);
                 });
-                root.querySelectorAll('.no-print').forEach(el=>el.remove());
+                root.querySelectorAll('.no-print,[data-internal-only]').forEach(el=>el.remove());
                 applyEstimatePdfGroups(root,source);
                 root.querySelectorAll('#listaItems .service-row-tools').forEach(tools => {
                     if (!tools.textContent.trim()) tools.remove();
@@ -5696,6 +5715,7 @@ function validEstimateForFinalizing() {
                     document.getElementById('inputClientEmail').value = data.email || ''; document.getElementById('inputPhone').value = data.phone || '';
                     document.getElementById('inputAddress').value = data.address || ''; document.getElementById('validezSelect').value = data.validez || '15d';
                     document.getElementById('pagoSelect').value = data.pagoPlan || 'thirds'; document.getElementById('inputDuration').value = data.duration || '';
+                    document.getElementById('estimateDiscountPercent').value=kn3xEstimatePricing.percent(data.discountPercent);document.getElementById('estimateCommissionPercent').value=kn3xEstimatePricing.percent(data.internalReferral?.percent);
                     const tbody = document.getElementById('listaItems'); tbody.innerHTML = '';
                     (data.items.length ? data.items : [{}]).forEach(item => {
                         agregarFila(); const tr = tbody.lastElementChild; const sel = tr.querySelector('select');
@@ -6377,8 +6397,8 @@ if(!approved)return;
 const d=estimate.document;
 const items=d.items.map(item=>{const catalog=catalogoPrecios.find(x=>x.id===item.serviceId);return {group:item.group||'',description_en:catalog?.nom_en||item.nota||'Service',description_es:catalog?.nom_es||item.nota||'Servicio',note:item.nota,quantity:Number(item.qty),unit:item.unit||inferEstimateUnit(item.serviceId),price:Number(item.price)};});
 if(!items.length||items.some(x=>!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isFinite(x.price)||x.price<0))throw Error('Invalid line items');
-const subtotal=items.reduce((sum,x)=>sum+Math.round(x.quantity*x.price*100),0),tax=Math.round(subtotal*.0825);
-invoice=await reserve({id:estimate.id,estimateNumber:estimateRecordNumber(estimate),approvedAt:new Date().toISOString(),clientName:d.clientName,email:d.email,phone:d.phone,address:d.address,items,paymentPlan:resolveEstimateServiceMode(d)==='handyman'?'same-day':d.pagoPlan,payments:[],subtotal,tax,total:subtotal+tax,currency:'USD'});
+const pricing=kn3xEstimatePricing.calculate(items,d.discountPercent),{subtotal,tax}=pricing;
+invoice=await reserve({id:estimate.id,estimateNumber:estimateRecordNumber(estimate),approvedAt:new Date().toISOString(),clientName:d.clientName,email:d.email,phone:d.phone,address:d.address,items,paymentPlan:resolveEstimateServiceMode(d)==='handyman'?'same-day':d.pagoPlan,payments:[],subtotal,discountPercent:pricing.discountPercent,discountAmount:pricing.discountAmount,netSubtotal:pricing.netSubtotal,tax,total:pricing.total,currency:'USD'});
 invoices=await records();renderIssued();
 }
 show(invoice);button.textContent=t('Open invoice','Abrir factura');
@@ -6559,7 +6579,7 @@ function meta(label,value){return '<div class="kn-doc-meta"><span>'+label+'</spa
 function documentFooter(){return '<footer class="kn-doc-footer"><span>'+t('Thank you for trusting KN3X Project.','Gracias por confiar en KN3X Project.')+'</span><span>KN3X PROJECT LLC · USD</span></footer>';}
 function markup(r){
  const paid=paidFor(r),balance=r.status==='void'?0:r.total-paid;
- return '<article class="kn-document">'+documentHeader(r.status==='void'?t('VOID INVOICE','FACTURA ANULADA'):t('INVOICE','FACTURA'),r.number)+(r.status==='void'?'<p>'+escape(r.voidReason)+' · '+escape(r.voidedAt?.slice(0,10))+'</p>':'')+'<div class="kn-doc-grid">'+clientBox(r)+'<section class="kn-doc-box"><h3>'+t('DOCUMENT DETAILS','DATOS DEL DOCUMENTO')+'</h3>'+meta(t('Invoice date','Fecha de emisión'),(r.issueDate||r.approvedAt.slice(0,10)))+meta(t('Estimate','Presupuesto'),r.estimateNumber)+meta(t('Payment plan','Plan de pago'),(planFor(r)==='same-day'?t('Full payment on service day','Pago completo el día del servicio'):paymentPlans[planFor(r)]?.join(' / ')+'%'))+'</section></div><div class="kn-doc-table-wrap"><table><thead><tr>'+[t('DESCRIPTION','DESCRIPCIÓN'),t('QTY','CANT.'),t('UNIT','UNIDAD'),t('UNIT PRICE','PRECIO UNIT.'),'TOTAL'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+(x.group?'<strong>'+escape(x.group)+'</strong><br>':'')+escape(en()?x.description_en:x.description_es)+(x.note?'<span class="kn-doc-note">'+escape(x.note)+'</span>':'')+'</td>'+[x.quantity,escape(x.unit),money(Math.round(x.price*100)),money(Math.round(x.quantity*x.price*100))].map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><section class="kn-doc-totals"><div class="kn-doc-total"><span>Subtotal</span><strong>'+money(r.subtotal)+'</strong></div><div class="kn-doc-total"><span>'+t('Tax','Impuesto')+' · 8.25%</span><strong>'+money(r.tax)+'</strong></div><div class="kn-doc-total grand"><span>Total USD</span><strong>'+money(r.total)+'</strong></div><div class="kn-doc-total"><span>'+t('Payments received','Pagos recibidos')+'</span><strong>'+money(paid)+'</strong></div><div class="kn-doc-total"><span>'+t('Balance due','Saldo pendiente')+'</span><strong>'+money(balance)+'</strong></div></section><p class="kn-doc-note">'+t('Each payment is documented by a separate receipt.','Cada pago se documenta mediante un recibo separado.')+'</p>'+documentFooter()+'</article>';
+ return '<article class="kn-document">'+documentHeader(r.status==='void'?t('VOID INVOICE','FACTURA ANULADA'):t('INVOICE','FACTURA'),r.number)+(r.status==='void'?'<p>'+escape(r.voidReason)+' · '+escape(r.voidedAt?.slice(0,10))+'</p>':'')+'<div class="kn-doc-grid">'+clientBox(r)+'<section class="kn-doc-box"><h3>'+t('DOCUMENT DETAILS','DATOS DEL DOCUMENTO')+'</h3>'+meta(t('Invoice date','Fecha de emisión'),(r.issueDate||r.approvedAt.slice(0,10)))+meta(t('Estimate','Presupuesto'),r.estimateNumber)+meta(t('Payment plan','Plan de pago'),(planFor(r)==='same-day'?t('Full payment on service day','Pago completo el día del servicio'):paymentPlans[planFor(r)]?.join(' / ')+'%'))+'</section></div><div class="kn-doc-table-wrap"><table><thead><tr>'+[t('DESCRIPTION','DESCRIPCIÓN'),t('QTY','CANT.'),t('UNIT','UNIDAD'),t('UNIT PRICE','PRECIO UNIT.'),'TOTAL'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+r.items.map(x=>'<tr><td>'+(x.group?'<strong>'+escape(x.group)+'</strong><br>':'')+escape(en()?x.description_en:x.description_es)+(x.note?'<span class="kn-doc-note">'+escape(x.note)+'</span>':'')+'</td>'+[x.quantity,escape(x.unit),money(Math.round(x.price*100)),money(Math.round(x.quantity*x.price*100))].map(value=>'<td>'+value+'</td>').join('')+'</tr>').join('')+'</tbody></table></div><section class="kn-doc-totals"><div class="kn-doc-total"><span>Subtotal</span><strong>'+money(r.subtotal)+'</strong></div>'+(r.discountAmount?'<div class="kn-doc-total"><span>'+t('Discount','Descuento')+' · '+r.discountPercent+'%</span><strong>-'+money(r.discountAmount)+'</strong></div>':'')+'<div class="kn-doc-total"><span>'+t('Tax','Impuesto')+' · 8.25%</span><strong>'+money(r.tax)+'</strong></div><div class="kn-doc-total grand"><span>Total USD</span><strong>'+money(r.total)+'</strong></div><div class="kn-doc-total"><span>'+t('Payments received','Pagos recibidos')+'</span><strong>'+money(paid)+'</strong></div><div class="kn-doc-total"><span>'+t('Balance due','Saldo pendiente')+'</span><strong>'+money(balance)+'</strong></div></section><p class="kn-doc-note">'+t('Each payment is documented by a separate receipt.','Cada pago se documenta mediante un recibo separado.')+'</p>'+documentFooter()+'</article>';
 }
 function show(r){
 const preview=view.querySelector('#invoicePreview');preview.innerHTML='<div class="invoice-paper">'+markup(r)+'</div><button id="invoicePrint">'+t('Print / Save PDF','Imprimir / Guardar PDF')+'</button>';
@@ -6769,7 +6789,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  schedule();
 })();
 </script>
-<script src="agreement-workflow.js?v=20261202-3" defer></script>
+<script src="agreement-workflow.js?v=20261207-discount" defer></script>
 <script>
 (function(){
  const labels={saveLocalEstimateFile:['Save on this device','Guardar en este equipo'],openLocalEstimateFileButton:['Open file','Abrir archivo'],finalizeEstimateButton:['Finalize estimate','Finalizar presupuesto'],generateEstimatePdfButton:['Generate PDF','Generar PDF'],clearEstimateContentButton:['Clear content','Borrar contenido'],estimateCustomerButton:['Customer','Clientes'],estimateMaterialsButton:['Materials','Materiales'],uploadPlanButton:['Upload plan','Subir plano']};

@@ -50,7 +50,7 @@ function buildPdf(api,invoice,details){
  para('Attach the returned signed itemized estimate identified above. This agreement requires its own signatures; receipt or approval of an estimate does not sign this agreement.',{size:9,bold:true});
  heading('Scope, Price and Payment');
  invoice.items.forEach((item,index)=>para((index+1)+'. '+(item.group?item.group+' - ':'')+(item.description_en||item.note||'Service')+' | '+item.quantity+' '+item.unit+' x '+cash(Math.round(item.price*100))+' = '+cash(Math.round(item.quantity*item.price*100))+(item.note?' | '+item.note:''),{size:9,after:4}));
- field('Subtotal / applicable tax / contract total',cash(invoice.subtotal)+' / '+cash(invoice.tax)+' / '+cash(invoice.total));
+ if(invoice.discountAmount){field('Subtotal / discount / applicable tax / contract total',cash(invoice.subtotal)+' / -'+cash(invoice.discountAmount)+' ('+invoice.discountPercent+'%) / '+cash(invoice.tax)+' / '+cash(invoice.total));}else{field('Subtotal / applicable tax / contract total',cash(invoice.subtotal)+' / '+cash(invoice.tax)+' / '+cash(invoice.total));}
  field('Preparation / protection / moving / cleanup / debris',details.preparation);
  field('Exclusions / client work / owner-supplied materials',details.exclusions);
  field('Estimated start / completion / access restrictions',details.schedule);

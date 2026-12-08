@@ -1,0 +1,25 @@
+@layer estimateAdjustments{
+@media screen{
+html #estimateContainer #estimateTotalsPanel .estimate-adjustment-editor{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:7px 0!important}
+html #estimateContainer #estimateTotalsPanel .estimate-adjustment-editor label{font-size:12px!important;font-weight:600!important;color:#384b62!important;line-height:1.4!important;min-width:0!important}
+html #estimateContainer #estimateTotalsPanel .estimate-adjustment-editor input{width:82px!important;min-width:82px!important;max-width:82px!important;height:36px!important;box-sizing:border-box!important;padding:6px 10px!important;text-align:center!important;font-size:14px!important;color:#293c50!important;border:1px solid #bec9d4!important;border-radius:14px!important;background:#f6f8fa!important}
+html #estimateContainer #estimateTotalsPanel .estimate-discount-summary{display:flex!important;justify-content:space-between!important;gap:12px!important;color:#167044!important;font-size:12px!important;padding:4px 0!important}
+html #estimateContainer #estimateTotalsPanel .estimate-discount-summary[hidden]{display:none!important}
+html #estimateContainer #estimateTotalsPanel .estimate-internal-commission{margin-top:12px!important;padding-top:10px!important;border-top:1px dashed #9ba9ba!important}
+html #estimateContainer #estimateTotalsPanel .estimate-internal-commission .estimate-adjustment-editor label{font-size:11px!important;color:#596c84!important}
+html #estimateContainer #estimateTotalsPanel .estimate-commission-amount{display:flex!important;justify-content:space-between!important;gap:10px!important;font-size:12px!important;color:#4c617b!important;padding:5px 0!important}
+html #estimateContainer #estimateTotalsPanel .estimate-internal-commission p{font-size:10px!important;line-height:1.5!important;color:#697d94!important;margin:4px 0 0!important}
+@media(max-width:1023px){
+html #estimateContainer:not(.pdf-export) .estimate-company-banner{background-color:#0d2944!important;background-image:linear-gradient(145deg,rgba(5,19,39,.50),rgba(12,61,111,.35) 47%,rgba(1,7,17,.72)),url("https://kn3xproject.com/casa-austin.JPG")!important;background-blend-mode:normal,luminosity!important;background-size:cover!important;background-position:center,center 52%!important}
+html #estimateContainer #estimateTotalsPanel .estimate-adjustment-editor input{font-size:16px!important}
+}
+}
+@media print{
+[data-internal-only],.estimate-adjustment-editor{display:none!important}
+#estimateDiscountSummary{display:flex!important;justify-content:space-between!important;gap:12px!important;font-size:10px!important;padding:3px 0!important}
+#estimateDiscountSummary[hidden]{display:none!important}
+}
+#estimateContainer.pdf-export [data-internal-only],#estimateContainer.pdf-export .estimate-adjustment-editor{display:none!important}
+#estimateContainer.pdf-export #estimateDiscountSummary{display:flex!important;justify-content:space-between!important;gap:12px!important;font-size:10px!important;padding:3px 0!important}
+#estimateContainer.pdf-export #estimateDiscountSummary[hidden]{display:none!important}
+}
