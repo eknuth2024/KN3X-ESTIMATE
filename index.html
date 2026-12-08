@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><link rel="stylesheet" href="admin-dashboard.css?v=20261207-report-dashboard-1"><style>@layer globalWorkspaceSearch{@media screen{
+<head><link rel="stylesheet" href="admin-dashboard.css?v=20261207-unified-money-1"><style>@layer globalWorkspaceSearch{@media screen{
 html #mainWrapper #topHeader #invoiceHeaderSearch{display:flex!important;position:relative;align-items:center;gap:7px;width:clamp(130px,20vw,280px);height:36px;padding:0 12px;border:1px solid #bcc3cb;border-radius:999px;background:#f2f3f5;color:#283544}
 html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
 html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:14px!important;outline:none}
@@ -6431,8 +6431,8 @@ function mountAccounting(){
  button.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)renderAccounting(panel);};
 }
 const cashCategories={
- 'materials':['Materials','Materiales'],'services':['Services','Servicios'],'subcontractors':['Subcontractors / workers','Subcontratistas / trabajadores'],'other-expense':['Other expense','Otro gasto'],
- 'other-revenue':['Other customer revenue','Otro ingreso de clientes'],'owner-contribution':['Owner contribution','Aporte del propietario'],'loan':['Loan received','Préstamo recibido'],'transfer-in':['Transfer in','Transferencia recibida'],
+ 'materials':['Project materials','Materiales del proyecto'],'employees':['Employee payments','Pagos a empleados'],'fuel':['Fuel / gasoline','Gasolina / combustible'],'utilities':['Utilities','Servicios básicos'],'vehicle':['Vehicle / transport','Vehículo / transporte'],'services':['Services','Servicios'],'subcontractors':['Subcontractors / workers','Subcontratistas / trabajadores'],'other-expense':['Other expense','Otro gasto'],
+ 'other-revenue':['Customer income without invoice','Ingreso de cliente sin factura'],'owner-contribution':['Owner contribution','Aporte del propietario'],'loan':['Loan received','Préstamo recibido'],'transfer-in':['Transfer in','Transferencia recibida'],
  'owner-withdrawal':['Owner withdrawal','Retiro del propietario'],'loan-payment':['Loan payment','Pago de préstamo'],'transfer-out':['Transfer out','Transferencia enviada']
 };
 function categoryLabel(key){const names=cashCategories[key];return names?t(...names):'';}
@@ -6468,7 +6468,7 @@ async function renderAccounting(panel,month=localDate().slice(0,7)){
   const note=document.createElement('p');note.textContent=t('Invoice payments are included automatically. Record those payments in Invoice to update the receipt and balance. Owner contributions, loans and transfers are tracked separately from customer revenue.','Los cobros de facturas se incluyen automáticamente. Regístralos en Factura para actualizar el recibo y el saldo. Los aportes, préstamos y transferencias se distinguen de los ingresos de clientes.');
   movementForm.before(note);
   function syncCategories(){
-   const options=movementForm.elements.kind.value==='income'?['other-revenue','owner-contribution','loan','transfer-in']:['materials','services','subcontractors','other-expense','owner-withdrawal','loan-payment','transfer-out'];
+   const options=movementForm.elements.kind.value==='income'?['other-revenue','owner-contribution','loan','transfer-in']:['employees','fuel','services','utilities','subcontractors','vehicle','other-expense','materials','owner-withdrawal','loan-payment','transfer-out'];
    movementForm.elements.category.replaceChildren(...options.map(value=>{const option=document.createElement('option');option.value=value;option.textContent=categoryLabel(value);return option;}));
   }
   movementForm.elements.kind.onchange=syncCategories;syncCategories();
@@ -6486,6 +6486,8 @@ async function renderAccounting(panel,month=localDate().slice(0,7)){
 }
 window.kn3xAdminAccounting={
  records,expenses,categoryLabel,parseCents,localDate,
+ projects:async()=>{await estimateDocumentStorage.initialize();return readEstimateStore().estimates.filter(r=>!r.hiddenFromPicker).map(r=>({id:r.id,number:estimateRecordNumber(r),clientName:r.document.clientName||'',name:r.document.clientName||'',address:r.document.address||''}));},
+
  attachImages:async(id,images)=>{
   if(!Array.isArray(images)||!images.length||images.length>5||images.some(image=>!image||typeof image.dataUrl!=='string'||image.dataUrl.length>1800000||!/^data:image\/(?:jpeg|png|webp);base64,/.test(image.dataUrl)))throw Error('Invalid receipt images');
   const database=await expenseDatabase();
@@ -7013,6 +7015,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=20261207-expense-up-administration" defer></script></body>
+</script><script src="admin-dashboard.js?v=20261207-unified-money-1" defer></script></body>
 </html>
 

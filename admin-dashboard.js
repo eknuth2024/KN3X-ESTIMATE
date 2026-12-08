@@ -25,12 +25,11 @@ const sections=[
  ['dashboard','dashboard','Dashboard','Resumen'],
  ['income','income','Income','Ingresos'],
  ['expense','expense','Expenses','Salidas'],
- ['payments','payments','Payments','Pagos'],
  ['materials','materials','Materials','Materiales'],
  ['receivables','receivables','Accounts receivable','Cuentas por cobrar']
 ];
 let selected='dashboard',period='month',active=false,generation=0,showAllReportRows=false;
-let allInvoices=[],allMovements=[],manual=[];
+let allInvoices=[],allMovements=[],manual=[],allProjects=[];
 const menu=document.createElement('aside');menu.id='adminBlueMenu';menu.hidden=true;menu.setAttribute('aria-label','Admin');
 main.append(menu);
 const backdrop=document.createElement('div');backdrop.id='adminMenuBackdrop';backdrop.hidden=true;document.body.append(backdrop);
@@ -61,10 +60,10 @@ function range(){
 function inRange(date){const {start,end}=range();return date>=start&&date<=end;}
 function extractMovements(invoices,expenses){
  const payments=invoices.filter(r=>r.status!=='void').flatMap(r=>(r.payments||[]).map(p=>({
-  id:p.id||p.number,kind:'income',date:p.date,party:r.clientName,description:t('Invoice payment','Cobro de factura'),category:'customer-payment',reference:p.number||p.reference||'',invoiceId:r.id,invoiceNumber:r.number,amount:p.amount,method:p.method||'',source:'invoice'
+  id:p.id||p.number,kind:'income',date:p.date,party:r.clientName,description:t('Invoice payment','Cobro de factura'),category:'customer-payment',reference:p.number||p.reference||'',invoiceId:r.id,invoiceNumber:r.number,projectId:r.id,projectNumber:r.estimateNumber||r.number,projectName:r.clientName,clientName:r.clientName,amount:p.amount,method:p.method||'',source:'invoice'
  })));
  return payments.concat(expenses.map(e=>({
-  id:e.id,kind:e.kind==='income'?'income':'expense',date:e.date,party:e.payee,description:e.description,category:e.category,reference:e.reference,invoiceId:e.invoiceId,invoiceNumber:invoices.find(r=>r.id===e.invoiceId)?.number||'',amount:e.amount,method:e.method||'',source:'manual',attachments:Array.isArray(e.attachments)?e.attachments:[]
+  id:e.id,kind:e.kind==='income'?'income':'expense',date:e.date,party:e.payee,description:e.description,category:e.category,reference:e.reference,invoiceId:e.invoiceId,invoiceNumber:invoices.find(r=>r.id===e.invoiceId)?.number||'',projectId:e.projectId||e.invoiceId||'',projectNumber:e.projectNumber||invoices.find(r=>r.id===e.invoiceId)?.estimateNumber||'',projectName:e.projectName||allProjects.find(p=>p.id===(e.projectId||e.invoiceId))?.name||'',clientName:e.clientName||allProjects.find(p=>p.id===(e.projectId||e.invoiceId))?.clientName||'',amount:e.amount,method:e.method||'',source:'manual',attachments:Array.isArray(e.attachments)?e.attachments:[]
  }))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 async function loadDashboard(){
@@ -72,19 +71,23 @@ async function loadDashboard(){
  root.setAttribute('aria-busy','true');
  if(!root.hasChildNodes())root.innerHTML='<div class="admin-card admin-empty">'+t('Loading financial activity…','Cargando actividad financiera…')+'</div>';
  try{
-  const [invoices,expenses]=await Promise.all([api.records(),api.expenses()]);
+  const [invoices,expenses,projects]=await Promise.all([api.records(),api.expenses(),api.projects().catch(()=>[])]);
   if(ticket!==generation)return;
-  allInvoices=invoices;manual=expenses;allMovements=extractMovements(invoices,expenses);renderDashboard();
+  allInvoices=invoices;manual=expenses;
+  const projectMap=new Map(projects.map(project=>[project.id,project]));
+  invoices.forEach(invoice=>{if(!projectMap.has(invoice.id))projectMap.set(invoice.id,{id:invoice.id,number:invoice.estimateNumber||invoice.number,name:invoice.clientName,clientName:invoice.clientName,address:invoice.address||''});});
+  allProjects=Array.from(projectMap.values());
+  allMovements=extractMovements(invoices,expenses);renderDashboard();
  }catch(error){
   if(ticket===generation)root.innerHTML='<div class="admin-card admin-error">'+t('Unable to load financial activity. Reload to try again.','No se pudo cargar la actividad financiera. Recarga para volver a intentar.')+'</div>';
  }finally{root.removeAttribute('aria-busy');}
 }
 function heading(){
  const label=sections.find(s=>s[0]===selected);
- return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select><button type="button" class="admin-btn red" data-new-expense>'+icon('plus')+t('Record expense','Registrar salida')+'</button><button type="button" class="admin-btn blue" data-receive>'+icon('payments')+t('Record income','Registrar ingreso')+'</button></div></div>';
+ return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select><button type="button" class="admin-btn red" data-new-expense>'+icon('plus')+(selected==='materials'?t('Record material purchase','Registrar compra de materiales'):t('Record expense','Registrar salida'))+'</button><button type="button" class="admin-btn blue" data-receive>'+icon('payments')+t('Record income','Registrar ingreso')+'</button></div></div>';
 }
 function table(rows,title){
- return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+(r.source==='manual'?'<button class="admin-receipt-link" type="button" data-movement-images="'+esc(r.id)+'">'+(r.attachments?.length?t('View receipt images','Ver fotos del recibo')+' ('+r.attachments.length+')':t('Attach receipt images','Adjuntar fotos del recibo'))+'</button>':'')+'<small style="display:block;color:#647184">'+esc(api.categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
+ return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+(r.projectName||r.projectNumber?'<small class="admin-movement-project">'+esc([r.projectNumber,r.projectName].filter(Boolean).join(' · '))+'</small>':'')+(r.source==='manual'?'<button class="admin-receipt-link" type="button" data-movement-images="'+esc(r.id)+'">'+(r.attachments?.length?t('View receipt images','Ver fotos del recibo')+' ('+r.attachments.length+')':t('Attach receipt images','Adjuntar fotos del recibo'))+'</button>':'')+'<small style="display:block;color:#647184">'+esc(api.categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
 }
 function barChart(){
  const now=new Date(api.localDate()+'T12:00:00'),points=[];
@@ -142,8 +145,8 @@ function exportAccountingCsv(){
  const facts=accountingFacts();
  const cell=value=>'"'+String(value??'').replace(/^\s*[=+@-]/,"'$&").replace(/"/g,'""')+'"';
  const rows=[
- [t('Date','Fecha'),t('Type','Tipo'),t('Client / vendor','Cliente / proveedor'),t('Description','Descripción'),t('Category','Categoría'),t('Reference','Referencia'),t('Invoice','Factura'),t('Method','Método'),t('Money in USD','Entrada USD'),t('Money out USD','Salida USD'),t('Receipt images','Fotos de recibo')],
- ...facts.rows.map(r=>[r.date,t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida'),r.party,r.description,api.categoryLabel(r.category),r.reference,r.invoiceNumber,r.method,r.kind==='income'?(r.amount/100).toFixed(2):'0.00',r.kind==='expense'?(r.amount/100).toFixed(2):'0.00',r.attachments?.length||0]),
+ [t('Date','Fecha'),t('Type','Tipo'),t('Client / vendor','Cliente / proveedor'),t('Description','Descripción'),t('Category','Categoría'),t('Reference','Referencia'),t('Invoice','Factura'),t('Method','Método'),t('Money in USD','Entrada USD'),t('Money out USD','Salida USD'),t('Receipt images','Fotos de recibo'),t('Customer project','Proyecto del cliente'),t('Customer','Cliente')],
+ ...facts.rows.map(r=>[r.date,t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida'),r.party,r.description,api.categoryLabel(r.category),r.reference,r.invoiceNumber,r.method,r.kind==='income'?(r.amount/100).toFixed(2):'0.00',r.kind==='expense'?(r.amount/100).toFixed(2):'0.00',r.attachments?.length||0,[r.projectNumber,r.projectName].filter(Boolean).join(' · '),r.clientName||'']),
  [],[t('Issued invoices incl. tax','Facturado con impuestos'),(facts.invoiced/100).toFixed(2)],[t('Tax on issued invoices','Impuesto facturado'),(facts.tax/100).toFixed(2)],
  [],[t('Invoice','Factura'),t('Client','Cliente'),t('Status','Estado'),t('Total USD','Total USD'),t('Paid to date','Cobrado a la fecha'),t('Current balance','Saldo actual'),t('Void reason','Motivo de anulación')],
  ...facts.invoices.map(r=>{const paid=(r.payments||[]).reduce((n,p)=>n+p.amount,0);return [r.number,r.clientName,t(r.status==='void'?'Void':'Issued',r.status==='void'?'Anulada':'Emitida'),(r.total/100).toFixed(2),(paid/100).toFixed(2),((r.status==='void'?0:Math.max(0,r.total-paid))/100).toFixed(2),r.voidReason||''];})
@@ -158,7 +161,7 @@ function printAccountingReport(){
  const summary=[
  [t('Money in','Entradas'),incoming],[t('Money out','Salidas'),outgoing],[t('Net cash movement','Balance neto de caja'),incoming-outgoing],[t('Issued invoices incl. tax','Facturado con impuestos'),facts.invoiced],[t('Tax on issued invoices','Impuesto facturado'),facts.tax]
  ].map(([label,value])=>'<div><span>'+label+'</span><strong>'+money(value)+'</strong></div>').join('');
- const movements='<table><thead><tr>'+[t('Date','Fecha'),t('Client / vendor','Cliente / proveedor'),t('Description / reference','Descripción / referencia'),t('Type','Tipo'),t('Amount','Importe')].map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+facts.rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.party)+'</td><td>'+esc(r.description)+'<small>'+esc(r.reference||'')+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table>';
+ const movements='<table><thead><tr>'+[t('Date','Fecha'),t('Client / vendor','Cliente / proveedor'),t('Description / reference','Descripción / referencia'),t('Type','Tipo'),t('Amount','Importe')].map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+facts.rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.party)+'</td><td>'+esc(r.description)+'<small>'+esc([r.projectNumber,r.projectName,r.reference].filter(Boolean).join(' · '))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table>';
  popup.document.open();popup.onload=()=>popup.print();
  popup.document.write('<!doctype html><html lang="'+document.documentElement.lang+'"><head><meta charset="utf-8"><title>KN3X '+reportTitle+'</title><style>body{font:12px Arial,sans-serif;color:#243449;margin:26px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #f47713;padding-bottom:15px;margin-bottom:15px}img{width:160px}h1{font-size:20px;margin:0 0 7px}h2{font-size:15px;margin-top:22px}header div{text-align:right}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.summary div{border:1px solid #ccd4de;border-radius:8px;padding:12px}.summary span,.summary strong{display:block}.summary strong{font-size:17px;margin-top:7px}table{width:100%;border-collapse:collapse;font-size:10px}th{background:#dbe4ed;text-align:left}th,td{padding:9px 6px;border-bottom:1px solid #d5dce5;vertical-align:top}td:last-child,th:last-child{text-align:right;white-space:nowrap}small{display:block;color:#68768a;margin-top:4px}tr{break-inside:avoid}footer{margin-top:25px;color:#68768a;font-size:10px}@media print{@page{size:letter;margin:14mm}body{margin:0}thead{display:table-header-group}}</style></head><body><header><img src="'+esc(new URL('logo.PNG',document.baseURI).href)+'" alt="KN3X Project LLC"><div><h1>'+reportTitle+'</h1><span>'+(period==='all'?t('Through ','Hasta ')+bounds.end:bounds.start+' — '+bounds.end)+'</span></div></header><div class="summary">'+summary+'</div><h2>'+t('Movements','Movimientos')+'</h2>'+movements+'<h2>'+t('Invoices · includes voided invoices','Facturas · incluye anuladas')+'</h2>'+invoiceReportTable(facts.invoices)+'<footer>KN3X Project LLC · '+t('Recorded financial activity. Current invoice balances include payments recorded to date.','Actividad financiera registrada. Los saldos de facturas incluyen pagos registrados a la fecha.')+'</footer></body></html>');popup.document.close();
 }
@@ -168,7 +171,7 @@ function renderDashboard(){
  let html=heading();
  html+='<div class="admin-kpis">'+[
  [t('Total money in','Ingresos totales'),income,'income',t('Recorded receipts and money in','Cobros y entradas registrados')],
- [t('Total money out','Salidas totales'),expense,'outflow',t('Recorded payments and money out','Pagos y salidas registrados')],
+ [t('Total money out','Salidas totales'),expense,'outflow',t('All payments, including project materials','Todos los pagos, incluidos materiales')],
  [t('Net cash movement','Balance neto de caja'),income-expense,'',t('Money in less money out','Entradas menos salidas')],
  [t('Accounts receivable','Cuentas por cobrar'),balance,'',t('Outstanding invoice balances · all periods','Saldos pendientes · todos los períodos')]
  ].map(([label,value,cls,note])=>'<article class="admin-card admin-kpi '+cls+'"><span>'+label+'</span><strong>'+money(value)+'</strong><small>'+note+'</small></article>').join('')+'</div>';
@@ -176,21 +179,31 @@ function renderDashboard(){
  html+='<div class="admin-charts"><section class="admin-card"><h3 class="admin-card-title">'+t('Income vs expenses','Ingresos vs salidas')+'</h3><div class="admin-legend"><span><i class="admin-dot" style="background:#13996c"></i>'+t('Income','Ingresos')+'</span><span><i class="admin-dot" style="background:#df5b43"></i>'+t('Expenses','Salidas')+'</span></div>'+barChart()+'<p class="admin-subtitle" style="text-align:center">'+t('Last 12 months within the selected period','Últimos 12 meses dentro del período seleccionado')+'</p></section><section class="admin-card"><h3 class="admin-card-title">'+t('Expense distribution','Distribución de salidas')+'</h3>'+donut(rows)+'</section></div>'+accountingCard();
  }else if(selected==='receivables')html+=receivables();
  else{
- const filtered=selected==='income'?rows.filter(r=>r.kind==='income'):selected==='expense'?rows.filter(r=>r.kind==='expense'):selected==='payments'?rows.filter(r=>r.source==='invoice'):rows.filter(r=>r.kind==='expense'&&r.category==='materials');
- if(selected==='income')html+='<div style="margin-bottom:12px"><button class="admin-btn blue" data-new-income>'+icon('plus')+t('Record other money in','Registrar otra entrada')+'</button></div>';
- if(selected==='payments')html+='<p class="admin-subtitle" style="margin-bottom:14px">'+t('Invoice payments and their receipts are recorded in Invoice.','Los pagos de facturas y sus recibos se registran en Factura.')+'</p>';
- if(selected==='materials')html+='<div style="margin-bottom:12px"><button class="admin-btn" data-project-materials>'+icon('materials')+t('Project materials & equipment','Materiales y equipos del proyecto')+'</button></div>';
- html+=table(filtered,t(sections.find(s=>s[0]===selected)[2],sections.find(s=>s[0]===selected)[3]));
+ if(selected==='income'){
+ html+='<div class="admin-section-actions"><button type="button" class="admin-btn blue" data-customer-payments>'+icon('income')+t('Customer payments','Cobros de clientes')+'</button><button type="button" class="admin-btn" data-new-income>'+icon('plus')+t('Other income','Otros ingresos')+'</button></div><p class="admin-subtitle admin-section-help">'+t('All customer collections and other recorded income in one place.','Todos los cobros de clientes y otras entradas registradas, en un solo lugar.')+'</p>';
+ html+=table(rows.filter(r=>r.kind==='income'),t('Income · customer payments and other receipts','Ingresos · cobros de clientes y otras entradas'));
+ }else if(selected==='expense'){
+ const general=rows.filter(r=>r.kind==='expense'&&r.category!=='materials');
+ html+='<p class="admin-subtitle admin-section-help">'+t('Employee payments, fuel, services and general expenses. Project material purchases are shown separately in Materials; total money out includes both.','Pagos a empleados, gasolina, servicios y gastos generales. Las compras del proyecto se muestran aparte en Materiales; el total de salidas incluye ambos.')+'</p>';
+ html+='<div class="admin-section-total"><span>'+t('General expenses in this period','Salidas generales del período')+'</span><strong>'+money(general.reduce((sum,r)=>sum+r.amount,0))+'</strong></div>';
+ html+=table(general,t('General payments & expenses','Pagos y gastos generales'));
+ }else if(selected==='materials'){
+ html+='<div class="admin-section-actions"><button type="button" class="admin-btn red" data-material-purchase>'+icon('plus')+t('Record material purchase','Registrar compra de materiales')+'</button><button class="admin-btn" type="button" data-project-materials>'+icon('materials')+t('Project materials & equipment','Materiales y equipos del proyecto')+'</button></div><p class="admin-subtitle admin-section-help">'+t('Material purchases are grouped by the customer project and remain included in total money out.','Las compras de materiales se agrupan por proyecto del cliente y siguen incluidas en el total de salidas.')+'</p>';
+ html+=materialPurchases(rows);
  }
+ }
+
  root.innerHTML=html;
  root.querySelector('.admin-period').onchange=event=>{period=event.target.value;showAllReportRows=false;renderDashboard();};
  root.querySelector('[data-report-csv]')?.addEventListener('click',exportAccountingCsv);
  root.querySelector('[data-report-print]')?.addEventListener('click',printAccountingReport);
  root.querySelector('[data-report-toggle]')?.addEventListener('click',()=>{showAllReportRows=!showAllReportRows;renderDashboard();});
  
- root.querySelector('[data-new-expense]').onclick=()=>openMovement('expense');
- root.querySelector('[data-receive]').onclick=()=>openMovement('income');
+ root.querySelector('[data-new-expense]').onclick=()=>openMovement('expense',selected==='materials'?'materials':null);
+ root.querySelector('[data-receive]').onclick=openIncomeChoice;
  root.querySelector('[data-new-income]')?.addEventListener('click',()=>openMovement('income'));
+ root.querySelector('[data-customer-payments]')?.addEventListener('click',openIncomeChoice);
+ root.querySelector('[data-material-purchase]')?.addEventListener('click',()=>openMovement('expense','materials'));
  root.querySelector('[data-project-materials]')?.addEventListener('click',()=>cambiarSeccion('materials'));
  root.querySelectorAll('[data-open-invoice]').forEach(button=>button.onclick=()=>api.openInvoice(button.dataset.openInvoice));
  root.querySelectorAll('[data-movement-images]').forEach(button=>button.onclick=()=>openReceiptImages(button.dataset.movementImages));
@@ -254,18 +267,56 @@ function openReceiptImages(id){
  }
  dialog.showModal();
 }
-function openMovement(kind){
- const income=kind==='income',categories=income?['other-revenue','owner-contribution','loan','transfer-in']:['materials','services','subcontractors','other-expense','owner-withdrawal','loan-payment','transfer-out'];
- dialog.innerHTML='<div class="dialog-heading"><h3>'+t(income?'Record money in':'Record expense',income?'Registrar entrada':'Registrar salida')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div><form><label>'+t('Category','Categoría')+' <span class="admin-required">*</span><select name="category" required>'+categories.map(k=>'<option value="'+k+'">'+esc(api.categoryLabel(k))+'</option>').join('')+'</select></label><label>'+t('Date','Fecha')+' <span class="admin-required">*</span><input type="date" name="date" required value="'+api.localDate()+'"></label><label>'+t('Person / company','Persona / empresa')+' <span class="admin-required">*</span><input name="payee" maxlength="150" required></label><label>'+t('Amount USD','Importe USD')+' <span class="admin-required">*</span><input type="number" inputmode="decimal" name="amount" min=".01" step=".01" required></label><label class="full">'+t('Description','Descripción')+' <span class="admin-required">*</span><input name="description" maxlength="300" required></label><label>'+t('Payment method','Método de pago')+' <span class="admin-required">*</span><input name="method" maxlength="60" required></label><label>'+t('Payment reference','Referencia del pago')+' <span class="admin-required">*</span><input name="reference" maxlength="200" required></label><label class="full">'+t('Invoice / project (optional)','Factura / proyecto (opcional)')+'<select name="invoiceId"><option value="">—</option>'+allInvoices.filter(r=>r.status!=='void').map(r=>'<option value="'+esc(r.id)+'">'+esc(r.number+' — '+r.clientName)+'</option>').join('')+'</select></label><section class="admin-attachment-upload full"></section><p class="admin-form-note full">'+(income?t('Invoice payments must be recorded in Invoice to update their receipt and balance.','Los cobros de facturas deben registrarse en Factura para actualizar su recibo y saldo.')+' <button type="button" class="admin-receipt-link" data-invoice-payment>'+t('Open invoice payments','Ir a cobros de facturas')+'</button>':t('Keep the purchase receipt or proof of payment.','Conserva el comprobante de compra o pago.'))+'</p><p class="full admin-form-note" role="status"></p><button class="admin-save full" type="submit">'+t('Save movement','Guardar movimiento')+'</button></form>';
+function openIncomeChoice(){
+ const invoices=allInvoices.filter(r=>r.status!=='void').map(r=>({...r,balance:Math.max(0,r.total-(r.payments||[]).reduce((sum,p)=>sum+p.amount,0))})).filter(r=>r.balance>0);
+ dialog.innerHTML='<div class="dialog-heading"><h3>'+t('Record income','Registrar ingreso')+'</h3><button class="dialog-close" type="button" aria-label="'+t('Close','Cerrar')+'">×</button></div><section class="admin-income-choice"><h4>'+t('Customer payments','Cobros de clientes')+'</h4><p class="admin-form-note">'+t('Choose the customer invoice to record the payment, issue its receipt and update its balance together.','Selecciona la factura del cliente para registrar el cobro, emitir su recibo y actualizar el saldo juntos.')+'</p>'+
+ (invoices.length?'<label>'+t('Customer / invoice','Cliente / factura')+'<select data-customer-invoice><option value="">'+t('Select invoice…','Seleccionar factura…')+'</option>'+invoices.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.clientName+' · '+r.number+' · '+money(r.balance))+'</option>').join('')+'</select></label><button type="button" class="admin-save" data-customer-payment disabled>'+t('Record customer payment','Registrar cobro del cliente')+'</button>':'<p class="admin-form-note">'+t('There are no outstanding invoices. Open Invoice to issue or review a customer invoice.','No hay facturas pendientes. Abre Factura para emitir o revisar una factura del cliente.')+'</p><button type="button" class="admin-save" data-invoices>'+t('Open invoices','Abrir facturas')+'</button>')+
+ '</section><section class="admin-other-income"><h4>'+t('Other income','Otros ingresos')+'</h4><p class="admin-form-note">'+t('Customer income without an invoice, owner contributions, loans or transfers.','Ingresos de clientes sin factura, aportes, préstamos o transferencias.')+'</p><button class="admin-secondary-action" type="button" data-other-income>'+t('Record other income','Registrar otro ingreso')+'</button></section>';
+ dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
+ const select=dialog.querySelector('[data-customer-invoice]');
+ if(select){const button=dialog.querySelector('[data-customer-payment]');select.onchange=()=>button.disabled=!select.value;button.onclick=()=>{const id=select.value;dialog.close();api.openInvoice(id);};}
+ dialog.querySelector('[data-invoices]')?.addEventListener('click',()=>{dialog.close();cambiarSeccion('invoice');});
+ dialog.querySelector('[data-other-income]').onclick=()=>{dialog.close();openMovement('income');};
+ dialog.showModal();
+}
+function materialPurchases(rows){
+ const items=rows.filter(r=>r.kind==='expense'&&r.category==='materials');
+ if(!items.length)return table([],t('Project material purchases','Compras de materiales por proyecto'));
+ const groups=new Map();
+ items.forEach(row=>{const key=row.projectId||[row.projectNumber,row.projectName,row.clientName].join('|');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);});
+ return '<div class="admin-material-projects">'+Array.from(groups.values()).map(group=>{
+ const r=group[0],label=[r.projectNumber,r.projectName].filter(Boolean).join(' · ')||t('Unassigned project','Sin proyecto asignado');
+ const total=group.reduce((sum,row)=>sum+row.amount,0);
+ return '<section class="admin-card"><h3 class="admin-card-title">'+esc(label)+'</h3><div class="admin-project-cost"><span>'+esc(r.clientName||t('Client not linked','Cliente sin vincular'))+'</span><strong>'+money(total)+'</strong></div>'+
+ table(group,t('Material purchases','Compras de materiales')).replace('<section class="admin-card">','<div class="admin-report-movements">').replace('</section>','</div>')+'</section>';
+ }).join('')+'</div>';
+}
+function openMovement(kind,presetCategory=null){
+ const income=kind==='income',categories=income?['other-revenue','owner-contribution','loan','transfer-in']:['employees','fuel','services','utilities','subcontractors','vehicle','other-expense','owner-withdrawal','loan-payment','transfer-out','materials'];
+ dialog.innerHTML='<div class="dialog-heading"><h3>'+(presetCategory==='materials'?t('Record material purchase','Registrar compra de materiales'):t(income?'Record money in':'Record expense',income?'Registrar entrada':'Registrar salida'))+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div><form><label>'+t('Category','Categoría')+' <span class="admin-required">*</span><select name="category" required><option value="" disabled selected>'+t('Select category…','Seleccionar categoría…')+'</option>'+categories.map(k=>'<option value="'+k+'">'+esc(api.categoryLabel(k))+'</option>').join('')+'</select></label><label>'+t('Date','Fecha')+' <span class="admin-required">*</span><input type="date" name="date" required value="'+api.localDate()+'"></label><label>'+t('Person / company','Persona / empresa')+' <span class="admin-required">*</span><input name="payee" maxlength="150" required></label><label>'+t('Amount USD','Importe USD')+' <span class="admin-required">*</span><input type="number" inputmode="decimal" name="amount" min=".01" step=".01" required></label><label class="full">'+t('Description','Descripción')+' <span class="admin-required">*</span><input name="description" maxlength="300" required></label><label>'+t('Payment method','Método de pago')+' <span class="admin-required">*</span><input name="method" maxlength="60" required></label><label>'+t('Payment reference','Referencia del pago')+' <span class="admin-required">*</span><input name="reference" maxlength="200" required></label><label class="full"><span data-project-label>'+t('Customer project (optional)','Proyecto del cliente (opcional)')+'</span><select name="projectId"><option value="">—</option>'+allProjects.map(project=>'<option value="'+esc(project.id)+'">'+esc(project.number+' — '+project.clientName)+'</option>').join('')+'<option value="__manual__">'+t('Enter client and project…','Indicar cliente y proyecto…')+'</option></select></label><div class="admin-manual-project full" hidden><label>'+t('Client','Cliente')+' <span class="admin-required">*</span><input name="projectClient" maxlength="150" disabled></label><label>'+t('Project / job name','Nombre del proyecto / trabajo')+' <span class="admin-required">*</span><input name="projectName" maxlength="180" disabled></label></div><p class="admin-form-note admin-project-help full" hidden>'+t('Material purchases require a client project. Choose a saved estimate or enter the client and project manually.','Las compras de materiales requieren un proyecto del cliente. Elige un presupuesto guardado o indica el cliente y proyecto manualmente.')+'</p><section class="admin-attachment-upload full"></section><p class="admin-form-note full">'+(income?t('Invoice payments must be recorded in Invoice to update their receipt and balance.','Los cobros de facturas deben registrarse en Factura para actualizar su recibo y saldo.')+' <button type="button" class="admin-receipt-link" data-invoice-payment>'+t('Open invoice payments','Ir a cobros de facturas')+'</button>':t('Keep the purchase receipt or proof of payment.','Conserva el comprobante de compra o pago.'))+'</p><p class="full admin-form-note" role="status"></p><button class="admin-save full" type="submit">'+t('Save movement','Guardar movimiento')+'</button></form>';
  dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
  const picker=mountReceiptPicker(dialog.querySelector('.admin-attachment-upload'));
+ const movementForm=dialog.querySelector('form'),projectFields=dialog.querySelector('.admin-manual-project');
+ if(presetCategory)movementForm.elements.category.value=presetCategory;
+ function syncProject(){
+  const materials=!income&&movementForm.elements.category.value==='materials',manualProject=movementForm.elements.projectId.value==='__manual__';
+  movementForm.elements.projectId.required=materials;
+  dialog.querySelector('[data-project-label]').textContent=materials?t('Customer project *','Proyecto del cliente *'):t('Customer project (optional)','Proyecto del cliente (opcional)');
+  dialog.querySelector('.admin-project-help').hidden=!materials;
+  projectFields.hidden=!manualProject;
+  ['projectClient','projectName'].forEach(name=>{movementForm.elements[name].disabled=!manualProject;movementForm.elements[name].required=manualProject;});
+ }
+ movementForm.elements.category.addEventListener('change',syncProject);
+ movementForm.elements.projectId.addEventListener('change',syncProject);syncProject();
  dialog.querySelector('[data-invoice-payment]')?.addEventListener('click',()=>{dialog.close();cambiarSeccion('invoice');});
  dialog.querySelector('form').onsubmit=async event=>{
   event.preventDefault();const form=event.target;if(picker.pending||!form.reportValidity())return;
+  const project=allProjects.find(p=>p.id===form.elements.projectId.value),manualProject=form.elements.projectId.value==='__manual__';
+  if(manualProject&&(!form.elements.projectClient.value.trim()||!form.elements.projectName.value.trim())){form.querySelector('[role="status"]').textContent=t('Enter the client and project name.','Indica el cliente y nombre del proyecto.');return;}
   const amount=api.parseCents(form.elements.amount.value);if(!Number.isSafeInteger(amount)||amount<=0)return;
   const button=form.querySelector('button[type="submit"]');button.disabled=true;
   try{
-   await api.save({id:crypto.randomUUID(),kind,category:form.elements.category.value,date:form.elements.date.value,payee:form.elements.payee.value.trim(),description:form.elements.description.value.trim(),amount,invoiceId:form.elements.invoiceId.value,method:form.elements.method.value.trim(),reference:form.elements.reference.value.trim(),attachments:picker.images,recordedAt:new Date().toISOString()});
+   await api.save({id:crypto.randomUUID(),kind,category:form.elements.category.value,date:form.elements.date.value,payee:form.elements.payee.value.trim(),description:form.elements.description.value.trim(),amount,invoiceId:allInvoices.find(r=>r.id===project?.id)?.id||'',projectId:project?.id||'',projectNumber:project?.number||'',projectName:manualProject?form.elements.projectName.value.trim():project?.name||'',clientName:manualProject?form.elements.projectClient.value.trim():project?.clientName||'',method:form.elements.method.value.trim(),reference:form.elements.reference.value.trim(),attachments:picker.images,recordedAt:new Date().toISOString()});
    dialog.close();await loadDashboard();
   }catch{form.querySelector('[role="status"]').textContent=t('Movement could not be saved. Please try again.','No se pudo guardar el movimiento. Vuelve a intentar.');button.disabled=false;}
  };

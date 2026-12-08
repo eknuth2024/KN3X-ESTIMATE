@@ -175,4 +175,25 @@ html #adminDashboardContainer .admin-report-summary{grid-template-columns:repeat
 html #adminDashboardContainer .admin-report-toolbar>div{width:100%!important}
 html #adminDashboardContainer .admin-report-toolbar .admin-btn{flex:1!important}
 }
+
+@media screen{
+html #adminDashboardContainer .admin-section-actions{display:flex!important;gap:9px!important;flex-wrap:wrap!important;margin-bottom:10px!important}
+html #adminDashboardContainer .admin-section-help{margin:0 0 16px!important;line-height:1.6!important}
+html #adminDashboardContainer .admin-section-total,html #adminDashboardContainer .admin-project-cost{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:12px 15px!important;margin:0 0 14px!important;background:#d4dbe2!important;border:1px solid #eaf0f4!important;border-radius:14px!important;font-size:12px!important}
+html #adminDashboardContainer .admin-section-total strong,html #adminDashboardContainer .admin-project-cost strong{font-size:18px!important;font-weight:800!important;white-space:nowrap!important}
+html #adminDashboardContainer .admin-material-projects{display:flex!important;flex-direction:column!important;gap:14px!important}
+html #adminDashboardContainer .admin-movement-project{display:block!important;font-size:10px!important;color:#486882!important;margin-top:5px!important}
+html #adminMovementDialog .admin-income-choice h4,html #adminMovementDialog .admin-other-income h4{font-size:15px!important;font-weight:800!important;margin:0 0 10px!important}
+html #adminMovementDialog .admin-income-choice label{margin:14px 0!important}
+html #adminMovementDialog .admin-income-choice .admin-save{width:100%!important;margin-top:10px!important}
+html #adminMovementDialog .admin-other-income{padding-top:18px!important;margin-top:20px!important;border-top:1px solid #aebccb!important}
+html #adminMovementDialog .admin-secondary-action{padding:10px 16px!important;border:1px solid #aab8c8!important;background:#e9eef3!important;color:#30465e!important;border-radius:999px!important;font-size:13px!important;font-weight:700!important;box-shadow:inset 0 1px 2px white,0 4px 8px #64748b22!important;margin-top:10px!important}
+html #adminMovementDialog .admin-manual-project{display:grid!important;grid-template-columns:1fr 1fr!important;gap:13px!important}
+html #adminMovementDialog .admin-manual-project[hidden],html #adminMovementDialog .admin-project-help[hidden]{display:none!important}
+}
+@media screen and (min-width:1024px){html #adminBlueMenu{height:320px!important}}
+@media screen and (max-width:1023px){
+html #adminMovementDialog .admin-manual-project{grid-template-columns:1fr!important}
+html #adminDashboardContainer .admin-section-actions .admin-btn{flex:1!important}
+}
 }
