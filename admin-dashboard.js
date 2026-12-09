@@ -211,8 +211,8 @@ function renderDashboard(){
  root.querySelectorAll('[data-movement-images]').forEach(button=>button.onclick=()=>openReceiptImages(button.dataset.movementImages));
 }
 const categoryColors={
- 'customer-payment':'#15803d','other-revenue':'#65a30d','owner-contribution':'#a16207',loan:'#92400e','transfer-in':'#0f766e',
- employees:'#7c3aed',fuel:'#9333ea',services:'#2563eb',utilities:'#c026d3',subcontractors:'#6366f1',vehicle:'#475569','other-expense':'#be185d','owner-withdrawal':'#312e81','loan-payment':'#64748b','transfer-out':'#a21caf',materials:'#0284c7'
+ 'customer-payment':'#00a651','other-revenue':'#0070c0','owner-contribution':'#ffc000',loan:'#7030a0','transfer-in':'#f0529c',
+ employees:'#ffc000',fuel:'#00a651',services:'#0070c0',utilities:'#e32636',subcontractors:'#7030a0',vehicle:'#f0529c','other-expense':'#00bcd4','owner-withdrawal':'#ed7d31','loan-payment':'#795548','transfer-out':'#607d8b',materials:'#92d050'
 };
 const categoryColor=key=>categoryColors[key]||'#475569';
 const categoryLabel=key=>key==='customer-payment'?t('Customer payment','Cobro de cliente'):api.categoryLabel(key)||key;
@@ -225,14 +225,14 @@ function mountCategoryPicker(form){
  const required=select.required;select.required=false;select.hidden=true;select.setAttribute('aria-hidden','true');select.tabIndex=-1;
  function sync(){
   const key=select.value;
-  button.innerHTML='<i style="background:'+categoryColor(key)+'"></i><span>'+esc(key?categoryLabel(key):t('Select category…','Seleccionar categoría…'))+'</span><b aria-hidden="true">⌄</b>';
+  button.innerHTML='<span>'+esc(key?categoryLabel(key):t('Select category…','Seleccionar categoría…'))+'</span><b aria-hidden="true">⌄</b>';
   button.disabled=select.disabled;
   list.querySelectorAll('[role="option"]').forEach(option=>option.setAttribute('aria-selected',String(option.dataset.value===key)));
  }
  function close(){list.hidden=true;button.setAttribute('aria-expanded','false');}
  Array.from(select.options).filter(option=>option.value).forEach(option=>{
   const item=document.createElement('button');item.type='button';item.role='option';item.dataset.value=option.value;
-  item.innerHTML='<i style="background:'+categoryColor(option.value)+'"></i><span>'+esc(categoryLabel(option.value))+'</span>';
+  item.innerHTML='<span>'+esc(categoryLabel(option.value))+'</span>';
   item.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));close();sync();button.focus();};
   list.append(item);
  });
