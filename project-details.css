@@ -131,4 +131,27 @@ html #projectPointEditor .project-saved-comment{font-size:13px!important;line-he
 html #projectPointEditor .project-saved-close{border:1px solid #c4d2e5!important;border-radius:16px!important;padding:10px 16px!important;color:#365f96!important;background:#e1eaf6!important;box-shadow:none!important;cursor:pointer!important}
 }
 @media screen{html #projectDetails .project-free-line-pending{position:absolute!important;top:41px!important;width:14px!important;height:14px!important;box-sizing:border-box!important;transform:translateX(-50%)!important;border:2px solid #3674c6!important;border-radius:50%!important;background:#c7ddfa!important;pointer-events:none!important}}
+@media screen{
+html #projectDetails .project-milestone-line{margin:14px 14px 6px!important;min-height:108px!important;isolation:isolate!important}
+html #projectDetails .project-milestone-label{position:absolute!important;box-sizing:border-box!important;padding:11px 13px!important;border:0!important;border-left:3px solid #268459!important;border-radius:0 9px 9px 0!important;background:linear-gradient(120deg,#f0f7f2,#fff)!important;box-shadow:0 3px 9px #294e3510!important;color:#3c5a4b!important;z-index:2!important;overflow-wrap:anywhere!important}
+html #projectDetails .project-milestone-meta{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:9px!important;margin-bottom:7px!important}
+html #projectDetails .project-milestone-meta strong{font-size:18px!important;line-height:1.25!important;font-weight:750!important;color:#167747!important}
+html #projectDetails .project-milestone-meta time{font-size:10px!important;line-height:1.4!important;font-weight:600!important;color:#718a7d!important;text-align:right!important}
+html #projectDetails .project-milestone-label h4{font-size:12px!important;line-height:1.45!important;font-weight:700!important;color:#3d6650!important;margin:0 0 5px!important;white-space:pre-wrap!important}
+html #projectDetails .project-milestone-label p{font-size:12px!important;line-height:1.55!important;color:#557260!important;margin:0!important;white-space:pre-wrap!important}
+html #projectDetails .project-milestone-leader{position:absolute!important;width:1px!important;border-left:1px solid #85ae96!important;box-sizing:border-box!important;pointer-events:none!important;z-index:0!important}
+html #projectDetails .project-milestone-line .project-free-line-hit{z-index:1!important}
+html #projectDetails .project-milestone-line .project-free-line-hit>span{height:4px!important;background:linear-gradient(90deg,#bddbc9,#63a47e)!important;border-radius:4px!important}
+html #projectDetails .project-milestone-line .project-free-line-hit:hover>span{background:#3c9664!important}
+html #projectDetails .project-milestone-line .project-free-line-point{z-index:3!important}
+html #projectDetails .project-milestone-line .project-free-line-point>span{width:13px!important;height:13px!important;border:2px solid #f8fafc!important;border-radius:2px!important;transform:rotate(45deg)!important;background:#23814f!important;box-shadow:0 0 0 1px #23814f!important}
+html #projectDetails .project-milestone-line .project-free-line-point:hover>span{box-shadow:0 0 0 4px #b7dbc6!important}
+html #projectDetails .project-milestone-line .project-free-line-pending{background:#bcdcc8!important;border-color:#23814f!important;border-radius:2px!important;transform:translateX(-50%) rotate(45deg)!important}
+@media(max-width:700px){
+html #projectDetails .project-milestone-label{padding:10px 11px!important}
+html #projectDetails .project-milestone-meta{gap:6px!important}
+html #projectDetails .project-milestone-meta strong{font-size:17px!important}
+html #projectDetails .project-milestone-label p{font-size:12px!important}
+}
+}
 }
