@@ -126,5 +126,19 @@ html #projectsContainer .project-name .project-address-top{font-size:11px!import
 html #projectsContainer .project-current-stage{font-size:11px!important;color:#526b8c!important;margin-top:8px!important;overflow-wrap:anywhere!important}
 html #projectsContainer .project-card footer .project-detail-button{background:#e1e8f1!important;border:1px solid #c5d1e1!important;border-radius:14px!important;padding:6px 12px!important;color:#355b8b!important}
 }
+@media screen{
+html #projectsContainer .projects-grid{align-items:stretch!important}
+html #projectsContainer .project-card{display:grid!important;grid-template-rows:92px 32px 24px 7px 22px 58px 48px!important;align-content:start!important;box-sizing:border-box!important}
+html #projectsContainer .project-card header{height:92px!important;min-height:0!important;margin:0!important;overflow:hidden!important}
+html #projectsContainer .project-name h3{height:18px!important;min-height:18px!important;line-height:18px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0 0 3px!important}
+html #projectsContainer .project-name .project-reference{height:16px!important;line-height:16px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0!important}
+html #projectsContainer .project-name .project-address-top{height:32px!important;min-height:32px!important;max-height:32px!important;line-height:16px!important;margin:6px 0 0!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important}
+html #projectsContainer .project-status-row{margin:0!important;align-content:start!important;align-items:flex-start!important;min-height:0!important;overflow:hidden!important}
+html #projectsContainer .project-progress-title{margin:0!important;align-items:center!important}
+html #projectsContainer .project-progress{height:7px!important;margin:0!important}
+html #projectsContainer .project-current-stage{height:22px!important;line-height:18px!important;margin:0!important;padding-top:4px!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html #projectsContainer .project-dates{margin:0!important;align-items:center!important}
+html #projectsContainer .project-card footer{margin:0!important;padding-top:12px!important;box-sizing:border-box!important;align-items:center!important;min-width:0!important}
+}
 @media print{#projectsContainer,#projectEditor{display:none!important}}
 }
