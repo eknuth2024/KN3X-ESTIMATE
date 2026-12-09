@@ -60,7 +60,7 @@ function applyProjectUpdate(existing,patch){
  const now=new Date().toISOString(),nextProgress=status==='completed'&&!manual?100:progress;
  let result={...existing,status,endDate,progress:nextProgress,updatedAt:now};
  if(manual||Number(existing.progress||0)!==nextProgress||existing.status!==status){
-  const entry={id:crypto.randomUUID(),sequence:Math.max(0,...(existing.progressHistory||[]).map(e=>Number(e.sequence)||0))+1,date:manual?patch.progressEntry.date:today(),progress:nextProgress,stage:manual?String(patch.progressEntry.stage||'').trim().slice(0,180):String(existing.progressStage||''),note:manual?String(patch.progressEntry.note||'').trim().slice(0,1200):'',status,recordedAt:now};
+  const entry={id:crypto.randomUUID(),sequence:Math.max(0,...(existing.progressHistory||[]).map(e=>Number(e.sequence)||0))+1,date:manual?patch.progressEntry.date:today(),progress:nextProgress,stage:manual?String(patch.progressEntry.stage||'').trim().slice(0,180):String(existing.progressStage||''),note:manual?String(patch.progressEntry.note||'').trim().slice(0,1200):'',status,recordedAt:now,...(manual&&Number.isFinite(patch.progressEntry.linePosition)?{linePosition:Math.min(1,Math.max(0,patch.progressEntry.linePosition))}:{})};
   if(!validProgressDate(entry.date)||entry.date>today())throw Error('Invalid progress date');
   result.progressHistory=[...(Array.isArray(existing.progressHistory)?existing.progressHistory:[]),entry];
   const latest=progressEntries(result).at(-1);
@@ -131,10 +131,10 @@ function renderCards(){
 async function refresh(){const g=++generation;try{let syncFailed=false;try{await reconcileInvoices();}catch{syncFailed=true;}const data=await read();if(g!==generation)return;rows=data;render();if(syncFailed)root.querySelector('.projects-storage').textContent=t('Some invoices could not be linked. Reload to try again.','No se pudieron vincular algunas facturas. Recarga para intentar nuevamente.');}catch{root.innerHTML='<div class="projects-empty"><h2>'+t('Projects could not be loaded','No se pudieron cargar los proyectos')+'</h2><p>'+t('Please reload the page and try again.','Recarga la página e intenta nuevamente.')+'</p></div>';}}
 function progressChart(project){
  const entries=progressEntries(project);
- return '<div class="project-timeline-scroll" tabindex="0" aria-label="'+t('Interactive progress line','Línea de avance interactiva')+'"><ol class="project-progress-timeline">'+entries.map(e=>{
-  const label=t('Edit progress point: ','Editar punto de avance: ')+dateText(e.date)+' · '+Number(e.progress)+'%';
-  return '<li><button type="button" class="project-timeline-comment project-timeline-card-trigger" data-progress-edit="'+escape(e.id)+'" aria-label="'+escape(label)+'"><strong>'+Number(e.progress)+'%</strong>'+(e.stage?'<span class="project-point-stage">'+escape(e.stage)+'</span>':'')+'<span class="project-point-note">'+escape(e.note||t('Tap to add comments','Toca para agregar comentarios'))+'</span><small>'+t('Tap to edit','Toca para editar')+'</small></button><div class="project-timeline-track"><button type="button" class="project-timeline-point" data-progress-edit="'+escape(e.id)+'" aria-expanded="false" aria-label="'+escape(label)+'"><span></span></button></div><time datetime="'+escape(e.date)+'">'+escape(dateText(e.date))+'</time></li>';
- }).join('')+'<li class="project-timeline-add"><button type="button" class="project-timeline-comment project-new-point" data-progress-new><strong>+</strong><span>'+t('New update','Nuevo avance')+'</span></button><div class="project-timeline-track"><button type="button" class="project-timeline-point project-timeline-add-point" data-progress-new aria-label="'+t('Add a progress point','Agregar un punto de avance')+'"><span>+</span></button></div><span class="project-point-date-help">'+t('Tap + to begin','Toca + para comenzar')+'</span></li></ol></div>';
+ return '<div class="project-free-line" aria-label="'+t('Click anywhere on the line to record progress','Haz clic en cualquier lugar de la línea para registrar un avance')+'"><button type="button" class="project-free-line-hit" data-progress-line aria-label="'+t('Add progress at this position on the line','Agregar avance en este lugar de la línea')+'"><span aria-hidden="true"></span></button>'+entries.map((e,i)=>{
+ const position=Number.isFinite(e.linePosition)?Math.min(1,Math.max(0,e.linePosition)):(i+1)/(entries.length+1);
+ return '<button type="button" class="project-free-line-point" style="left:'+(position*100)+'%" data-progress-view="'+escape(e.id)+'" aria-label="'+escape(t('View saved comment: ','Ver comentario guardado: ')+dateText(e.date))+'"><span aria-hidden="true"></span></button>';
+ }).join('')+'</div>';
 }
 function projectHistoryTable(project){
  const entries=progressEntries(project).slice().reverse();
@@ -190,29 +190,34 @@ function createProjectReport(project){
  const filename=('KN3X_Progress_'+(project.estimateNumber||project.name||project.id)).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,110)+'.pdf';
  return {blob:pdf.output('blob'),filename};
 }
-function openProgressPoint(project,entryId,anchor,onSaved){
+function openProgressPoint(project,entryId,anchor,onSaved,linePosition){
  if(document.getElementById('projectPointEditor'))return;
- const entry=entryId?progressEntries(project).find(e=>e.id===entryId):null;
- if(entryId&&!entry)return;
+ const entry=entryId?progressEntries(project).find(e=>e.id===entryId):null;if(entryId&&!entry)return;
  const dialog=document.createElement('dialog');dialog.id='projectPointEditor';dialog.setAttribute('aria-labelledby','projectPointEditorTitle');
- dialog.innerHTML='<form><header><div><p>'+escape(project.clientName)+'</p><h3 id="projectPointEditorTitle">'+(entry?t('Edit this point','Editar este punto'):t('New progress point','Nuevo punto de avance'))+'</h3></div><button type="button" data-point-close aria-label="'+t('Close','Cerrar')+'">×</button></header><div class="project-point-fields"><label>'+t('Date','Fecha')+'<input type="date" name="date" required max="'+today()+'" value="'+escape(entry?.date||today())+'"></label><label>'+t('Progress (%)','Avance (%)')+'<input type="number" name="progress" min="0" max="100" step="1" required value="'+Number(entry?.progress??project.progress??0)+'"></label></div><label>'+t('Stage (optional)','Etapa (opcional)')+'<input type="text" name="stage" maxlength="180" value="'+escape(entry?.stage||'')+'"></label><label>'+t('Comments','Comentarios')+'<textarea name="note" rows="4" maxlength="1200" placeholder="'+t('Describe the work completed at this point…','Describe lo realizado en este avance…')+'">'+escape(entry?.note||'')+'</textarea></label><p class="project-point-error" role="alert"></p><footer><button type="button" data-point-close>'+t('Cancel','Cancelar')+'</button><button type="submit">'+t('Save this point','Guardar este punto')+'</button></footer></form>';
+ const header='<header><div><p>'+escape(project.clientName)+'</p><h3 id="projectPointEditorTitle">'+(entry?t('Saved progress','Avance guardado'):t('Record progress here','Registrar avance aquí'))+'</h3></div><button type="button" data-point-close aria-label="'+t('Close','Cerrar')+'">×</button></header>';
+ if(entry){
+  dialog.innerHTML='<div class="project-saved-point">'+header+'<dl><div><dt>'+t('Date','Fecha')+'</dt><dd>'+escape(dateText(entry.date))+'</dd></div><div><dt>'+t('Progress','Avance')+'</dt><dd>'+Number(entry.progress)+'%</dd></div></dl>'+(entry.stage?'<h4>'+escape(entry.stage)+'</h4>':'')+'<p class="project-saved-comment">'+escape(entry.note||t('No comments recorded','Sin comentarios registrados'))+'</p><button type="button" class="project-saved-close" data-point-close>'+t('Close','Cerrar')+'</button></div>';
+ }else{
+  dialog.innerHTML='<form>'+header+'<div class="project-point-fields"><label>'+t('Date','Fecha')+'<input type="date" name="date" required max="'+today()+'" value="'+today()+'"></label><label>'+t('Progress (%)','Porcentaje (%)')+'<input type="number" name="progress" min="0" max="100" step="1" required value="" placeholder="0–100"></label></div><label>'+t('Comment','Comentario')+'<textarea name="note" rows="4" maxlength="1200" placeholder="'+t('Write your comment for this point…','Escribe tu comentario para este punto…')+'"></textarea></label><p class="project-point-error" role="alert"></p><footer><button type="button" data-point-close>'+t('Cancel','Cancelar')+'</button><button type="submit">'+t('Save progress','Guardar avance')+'</button></footer></form>';
+ }
  const rect=anchor?.getBoundingClientRect();anchor?.setAttribute('aria-expanded','true');
- dialog.addEventListener('close',()=>{anchor?.setAttribute('aria-expanded','false');dialog.remove();});
+ let pendingPoint=null;if(!entry&&anchor?.parentElement&&Number.isFinite(linePosition)){pendingPoint=document.createElement('span');pendingPoint.className='project-free-line-pending';pendingPoint.style.left=(linePosition*100)+'%';anchor.parentElement.append(pendingPoint);}
+ dialog.addEventListener('close',()=>{pendingPoint?.remove();anchor?.setAttribute('aria-expanded','false');dialog.remove();});
  document.body.append(dialog);dialog.showModal();
- const size=dialog.getBoundingClientRect();
- const left=Math.max(10,Math.min((rect?rect.left+rect.width/2-size.width/2:(innerWidth-size.width)/2),innerWidth-size.width-10));
+ const size=dialog.getBoundingClientRect(),pointX=rect&&Number.isFinite(linePosition)?rect.left+rect.width*linePosition:rect?rect.left+rect.width/2:innerWidth/2;
+ const left=Math.max(10,Math.min(pointX-size.width/2,innerWidth-size.width-10));
  const top=innerWidth<=700?Math.max(10,(innerHeight-size.height)/2):Math.max(10,Math.min(rect?rect.top-size.height-12:(innerHeight-size.height)/2,innerHeight-size.height-10));
  dialog.style.setProperty('left',left+'px','important');dialog.style.setProperty('top',top+'px','important');
  dialog.querySelectorAll('[data-point-close]').forEach(b=>b.onclick=()=>dialog.close());
+ if(entry)return;
  const form=dialog.querySelector('form');
  form.onsubmit=async event=>{
-  event.preventDefault();const error=form.querySelector('[role=alert]'),button=form.querySelector('[type=submit]');error.textContent='';button.disabled=true;
-  const patch={date:form.elements.date.value,progress:form.elements.progress.value,stage:form.elements.stage.value,note:form.elements.note.value};
-  try{
-   if(entry)await updateProject(project.id,{editProgressEntry:{id:entry.id,...patch}});
-   else await updateProject(project.id,current=>({status:current.status,endDate:current.endDate||'',progress:patch.progress,progressEntry:patch}));
-   await onSaved();dialog.close();
-  }catch{error.textContent=t('Check the date and percentage. If the project is completed, change its status before reducing the current percentage.','Revisa la fecha y el porcentaje. Si el proyecto está finalizado, cambia su estado antes de bajar el porcentaje actual.');button.disabled=false;}
+  event.preventDefault();const error=form.querySelector('[role=alert]'),button=form.querySelector('[type=submit]');error.textContent='';
+  if(!form.elements.progress.value.trim()){error.textContent=t('Enter the percentage for this point.','Escribe el porcentaje de este punto.');return;}
+  button.disabled=true;
+  const patch={date:form.elements.date.value,progress:form.elements.progress.value,stage:'',note:form.elements.note.value,linePosition:Math.min(1,Math.max(0,Number(linePosition)||0))};
+  try{await updateProject(project.id,current=>({status:current.status,endDate:current.endDate||'',progress:patch.progress,progressEntry:patch}));await onSaved();dialog.close();}
+  catch{error.textContent=t('Check the date and percentage. If the project is completed, change its status before lowering its current percentage.','Revisa la fecha y el porcentaje. Si el proyecto está finalizado, cambia su estado antes de bajar el porcentaje actual.');button.disabled=false;}
  };
 }
 
@@ -224,13 +229,14 @@ function openDetails(projectId){
  async function draw(){
   const project=(await read()).find(p=>p.id===selectedId);if(!project){close();return;}
   dialog.innerHTML='<header class="project-details-heading"><div><p class="project-details-eyebrow">'+t('PROJECT DETAILS','DETALLE DEL PROYECTO')+'</p><h2 id="projectDetailsTitle">'+escape(project.clientName)+'</h2><p>'+escape([project.estimateNumber,project.name!==project.estimateNumber?project.name:''].filter(Boolean).join(' · '))+'</p><p>'+escape(project.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button type="button" class="project-details-close" aria-label="'+t('Close','Cerrar')+'">×</button></header>'+
-  '<div class="project-details-content"><div class="project-detail-summary"><div><span>'+t('Current progress','Avance actual')+'</span><strong>'+Number(project.progress||0)+'%</strong></div><div><span>'+t('Status','Estado')+'</span><strong>'+escape(statusText(project.status))+'</strong></div><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(project.endDate))+'</strong></div></div>'+
-  '<div class="project-detail-layout"><section class="project-detail-chart-card"><h3>'+t('Progress line','Línea de avance')+'</h3>'+progressChart(project)+'<p>'+t('Tap a point or its comment to edit it. Tap + New update to add another point.','Toca un punto o su comentario para editarlo. Pulsa + Nuevo avance para agregar otro punto.')+'</p></section>'+
+  '<div class="project-details-content">'+
+  '<div class="project-detail-layout"><section class="project-detail-chart-card"><h3>'+t('Progress line','Línea de avance')+'</h3>'+progressChart(project)+'<p>'+t('Click anywhere on the line. Enter a comment, percentage and date, then save. Tap a saved point to read its comment.','Haz clic en cualquier lugar de la línea. Escribe el comentario, porcentaje y fecha, y guarda. Toca un punto guardado para leer su comentario.')+'</p></section>'+
   '</div>'+
   '<div class="project-report-actions"><button type="button" class="project-details-primary" data-progress-share>'+t('Share report / PDF','Compartir reporte / PDF')+'</button><button type="button" data-progress-copy>'+t('Copy summary','Copiar resumen')+'</button><span class="project-report-status" role="status"></span></div><div class="project-report-downloads" hidden></div></div>';
   dialog.querySelector('.project-details-close').onclick=close;
-  dialog.querySelectorAll('[data-progress-edit]').forEach(button=>button.onclick=()=>openProgressPoint(project,button.dataset.progressEdit,button,draw));
-  dialog.querySelectorAll('[data-progress-new]').forEach(button=>button.onclick=()=>openProgressPoint(project,null,button,draw));
+  const line=dialog.querySelector('[data-progress-line]');
+  line.onclick=event=>{const rect=line.getBoundingClientRect(),position=event.detail===0?.5:Math.min(1,Math.max(0,(event.clientX-rect.left)/rect.width));openProgressPoint(project,null,line,draw,position);};
+  dialog.querySelectorAll('[data-progress-view]').forEach(button=>button.onclick=()=>openProgressPoint(project,button.dataset.progressView,button,draw));
   dialog.querySelector('[data-progress-copy]').onclick=async()=>{const message=dialog.querySelector('.project-report-status');try{await navigator.clipboard.writeText(clientProjectSummary(project));message.textContent=t('Summary copied. Paste it into your message to the client.','Resumen copiado. Pégalo en tu mensaje al cliente.');}catch{message.textContent=t('Copy is unavailable in this browser. Use the PDF report.','Este navegador no permite copiar. Usa el reporte PDF.');}};
   dialog.querySelector('[data-progress-share]').onclick=async()=>{
    const button=dialog.querySelector('[data-progress-share]'),message=dialog.querySelector('.project-report-status'),links=dialog.querySelector('.project-report-downloads');button.disabled=true;
