@@ -106,8 +106,8 @@ function donut(rows){
  rows.filter(r=>r.kind==='expense').forEach(r=>groups.set(r.category,(groups.get(r.category)||0)+r.amount));
  const total=[...groups.values()].reduce((a,b)=>a+b,0);
  if(!total)return '<div class="admin-empty">'+t('Expense categories will appear when you record payments.','Las categorías aparecerán cuando registres salidas.')+'</div>';
- const categoryColors={materials:'#2563eb',employees:'#7c3aed',fuel:'#0891b2',services:'#4f46e5',utilities:'#a855f7',subcontractors:'#0e7490',vehicle:'#475569','other-expense':'#be185d','owner-withdrawal':'#312e81','loan-payment':'#64748b','transfer-out':'#9333ea'};
- const fallbackColors=['#1d4ed8','#6d28d9','#0e7490','#475569','#a21caf'];
+ const categoryColors={materials:'#2563eb',employees:'#7c3aed',fuel:'#9333ea',services:'#4f46e5',utilities:'#c026d3',subcontractors:'#6366f1',vehicle:'#475569','other-expense':'#be185d','owner-withdrawal':'#312e81','loan-payment':'#64748b','transfer-out':'#9333ea'};
+ const fallbackColors=['#1d4ed8','#6d28d9','#6366f1','#475569','#a21caf'];
  const colorFor=key=>categoryColors[key]||fallbackColors[Array.from(String(key)).reduce((n,c)=>n+c.charCodeAt(0),0)%fallbackColors.length];let offset=0;
  const entries=[...groups].sort((a,b)=>b[1]-a[1]);
  const stops=entries.map(([key,value],index)=>{const from=offset;offset+=value/total*100;return colorFor(key)+' '+from+'% '+offset+'%';});
