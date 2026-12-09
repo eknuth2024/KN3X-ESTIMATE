@@ -106,10 +106,12 @@ function donut(rows){
  rows.filter(r=>r.kind==='expense').forEach(r=>groups.set(r.category,(groups.get(r.category)||0)+r.amount));
  const total=[...groups.values()].reduce((a,b)=>a+b,0);
  if(!total)return '<div class="admin-empty">'+t('Expense categories will appear when you record payments.','Las categorías aparecerán cuando registres salidas.')+'</div>';
- const colors=['#169a71','#dd5b43','#1689bd','#e4a124','#8a6dc3','#5b8393','#b68b63'];let offset=0;
+ const categoryColors={materials:'#2563eb',employees:'#7c3aed',fuel:'#0891b2',services:'#4f46e5',utilities:'#a855f7',subcontractors:'#0e7490',vehicle:'#475569','other-expense':'#be185d','owner-withdrawal':'#312e81','loan-payment':'#64748b','transfer-out':'#9333ea'};
+ const fallbackColors=['#1d4ed8','#6d28d9','#0e7490','#475569','#a21caf'];
+ const colorFor=key=>categoryColors[key]||fallbackColors[Array.from(String(key)).reduce((n,c)=>n+c.charCodeAt(0),0)%fallbackColors.length];let offset=0;
  const entries=[...groups].sort((a,b)=>b[1]-a[1]);
- const stops=entries.map(([key,value],index)=>{const from=offset;offset+=value/total*100;return colors[index%colors.length]+' '+from+'% '+offset+'%';});
- return '<div class="admin-donut-wrap"><div class="admin-donut" role="img" aria-label="'+esc(t('Expense total ','Total de salidas ')+money(total))+'" style="background:conic-gradient('+stops.join(',')+')"></div><div class="admin-donut-legend">'+entries.map(([key,value],index)=>'<span><i class="admin-dot" style="background:'+colors[index%colors.length]+'"></i>'+esc(api.categoryLabel(key)||key)+' · '+money(value)+'</span>').join('')+'</div></div>';
+ const stops=entries.map(([key,value],index)=>{const from=offset;offset+=value/total*100;return colorFor(key)+' '+from+'% '+offset+'%';});
+ return '<div class="admin-donut-wrap"><div class="admin-donut" role="img" aria-label="'+esc(t('Expense total ','Total de salidas ')+money(total))+'" style="background:conic-gradient('+stops.join(',')+')"></div><div class="admin-donut-legend">'+entries.map(([key,value],index)=>'<span><i class="admin-dot" style="background:'+colorFor(key)+'"></i>'+esc(api.categoryLabel(key)||key)+' · '+money(value)+'</span>').join('')+'</div></div>';
 }
 function receivables(){
  const invoices=allInvoices.filter(r=>r.status!=='void').map(r=>({...r,balance:Math.max(0,r.total-(r.payments||[]).reduce((n,p)=>n+p.amount,0))})).filter(r=>r.balance>0);
