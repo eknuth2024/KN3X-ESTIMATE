@@ -12,7 +12,7 @@ html #topHeader #workspaceGreetingContext{display:none!important}
 html #topHeader .workspace-greeting-name{display:block!important;font-weight:800!important}
 html #topHeader #workspaceGreetingBlock{gap:0!important}
 }
-}</style><link rel="stylesheet" href="admin-dashboard.css?v=20261208-wide-bars"><style>@layer globalWorkspaceSearch{@media screen{
+}</style><link rel="stylesheet" href="admin-dashboard.css?v=20261208-audit-reasons"><style>@layer globalWorkspaceSearch{@media screen{
 html #mainWrapper #topHeader #invoiceHeaderSearch{display:flex!important;position:relative;align-items:center;gap:7px;width:clamp(130px,20vw,280px);height:36px;padding:0 12px;border:1px solid #bcc3cb;border-radius:999px;background:#f2f3f5;color:#283544}
 html #invoiceHeaderSearch svg{width:18px;height:18px;flex:none}
 html #invoiceHeaderSearch input{width:100%!important;min-width:0!important;height:32px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#283544!important;font-size:13px!important;outline:none}
@@ -6455,13 +6455,13 @@ async function expenseDatabase(){
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
  });
 }
-async function expenses(saved){
+async function expenses(saved,includeVoided=false){
  const database=await expenseDatabase();
  return new Promise((resolve,reject)=>{
   const tx=database.transaction('expenses',saved?'readwrite':'readonly'),store=tx.objectStore('expenses');let result=[];
   if(saved)store.add(saved);
   const req=store.getAll();req.onsuccess=()=>result=req.result;
-  tx.oncomplete=()=>{database.close();resolve(result);};
+  tx.oncomplete=()=>{database.close();resolve(includeVoided?result:result.filter(r=>r.status!=='void'));};
   tx.onabort=()=>{database.close();reject(tx.error||Error('Expense not saved'));};tx.onerror=()=>{};
  });
 }
@@ -6526,13 +6526,28 @@ async function renderAccounting(panel,month=localDate().slice(0,7)){
  }catch(error){console.error(error);panel.textContent=t('Unable to load report.','No se pudo cargar el reporte.');}
 }
 
+
+function adminAuditActor(){
+ return document.querySelector('#workspaceGreeting .workspace-greeting-name')?.textContent?.trim()||'Usuario local';
+}
+function adminAuditSnapshot(record){
+ const fields=['amount','date','category','payee','description','method','reference','stage','number','projectId','projectNumber','projectName','clientName'];
+ return Object.fromEntries(fields.filter(key=>record[key]!==undefined).map(key=>[key,record[key]]));
+}
+function adminAuditEntry(before,after,patch,action){
+ const reason=String(patch.reason||'').trim();
+ if(!reason||reason.length>500)throw Error('A correction reason is required');
+ return {id:crypto.randomUUID(),action,reason,at:new Date().toISOString(),date:localDate(),actor:adminAuditActor(),before:adminAuditSnapshot(before),after:after?adminAuditSnapshot(after):null};
+}
+
 function correctAdminInvoicePayment(record,paymentId,patch,remove=false){
  if(!record||record.status==='void')throw Error('Invoice unavailable');
+ if(!String(patch.reason||'').trim()||String(patch.reason).trim().length>500)throw Error('A correction reason is required');
  const index=(record.payments||[]).findIndex(p=>(p.id||p.number)===paymentId);
  if(index<0)throw Error('Payment not found');
  const result={...record,payments:(record.payments||[]).map(p=>({...p}))},previous=result.payments[index],now=new Date().toISOString();
  if(remove){
-  result.voidedPayments=[...(record.voidedPayments||[]),{...previous,voidedAt:now}];
+  result.voidedPayments=[...(record.voidedPayments||[]),{...previous,status:'void',voidedAt:now,voidReason:String(patch.reason).trim(),auditTrail:[...(previous.auditTrail||[]),adminAuditEntry(previous,null,patch,'void')] }];
   result.payments.splice(index,1);
  }else{
   if(!Number.isSafeInteger(patch.amount)||patch.amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(patch.date||''))throw Error('Invalid payment');
@@ -6541,7 +6556,8 @@ function correctAdminInvoicePayment(record,paymentId,patch,remove=false){
   const plan=planFor(record)||'same-day',stage=stages(record.total,plan)[previous.stage];
   const others=result.payments.filter((p,i)=>i!==index);
   if(!stage||updated.amount>stage.amount-others.filter(p=>p.stage===previous.stage).reduce((n,p)=>n+p.amount,0)||updated.amount>record.total-others.reduce((n,p)=>n+p.amount,0))throw Error('Amount exceeds remaining installment');
-  updated.revisions=[...(previous.revisions||[]),{amount:previous.amount,date:previous.date,method:previous.method,reference:previous.reference,description:previous.description,correctedAt:now}];
+  updated.auditTrail=[...(previous.auditTrail||[]),adminAuditEntry(previous,updated,patch,'edit')];
+  updated.revisions=[...(previous.revisions||[]),{amount:previous.amount,date:previous.date,method:previous.method,reference:previous.reference,description:previous.description,correctedAt:now,reason:String(patch.reason).trim(),actor:adminAuditActor()}];
   result.payments[index]=updated;
  }
  let paid=0;result.payments=result.payments.map(p=>{paid+=p.amount;return {...p,paidToDate:paid,balance:result.total-paid};});
@@ -6562,13 +6578,16 @@ async function correctAdminMovement(id,patch,remove=false){
   const tx=database.transaction('expenses','readwrite'),store=tx.objectStore('expenses');let failure;
   const req=store.get(id);req.onsuccess=()=>{try{
    const record=req.result;if(!record)throw Error('Movement not found');
-   if(remove){store.delete(id);return;}
+   if(record.status==='void')throw Error('Movement already voided');
+   if(!String(patch.reason||'').trim()||String(patch.reason).trim().length>500)throw Error('A correction reason is required');
+   if(remove){store.put({...record,status:'void',voidedAt:new Date().toISOString(),voidReason:String(patch.reason).trim(),auditTrail:[...(record.auditTrail||[]),adminAuditEntry(record,null,patch,'void')]});return;}
    if(!Number.isSafeInteger(patch.amount)||patch.amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(patch.date||''))throw Error('Invalid movement');
    const allowed=record.kind==='income'?['customer-payment','other-revenue','owner-contribution','loan','transfer-in']:['employees','fuel','services','utilities','subcontractors','vehicle','other-expense','owner-withdrawal','loan-payment','transfer-out','materials'];
    if(!allowed.includes(patch.category))throw Error('Invalid category');
    const result={...record,amount:patch.amount,date:patch.date,category:patch.category,updatedAt:new Date().toISOString()};
    for(const key of ['payee','description','method','reference']){result[key]=String(patch[key]||'').trim();if(!result[key])throw Error('Movement details required');}
    if(result.category==='materials'&&!result.projectId&&!result.projectName)throw Error('Material purchase requires project');
+   result.auditTrail=[...(record.auditTrail||[]),adminAuditEntry(record,result,patch,'edit')];
    store.put(result);
   }catch(error){failure=error;tx.abort();}};
   tx.oncomplete=()=>{database.close();window.dispatchEvent(new Event('kn3x:accountingchanged'));resolve();};
@@ -7111,6 +7130,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=20261208-wide-bars" defer></script><script src="projects-dashboard.js?v=20261208-simple-project-cards" defer></script><script src="finalized-selector.js?v=20261207-depth-align" defer></script></body>
+</script><script src="admin-dashboard.js?v=20261208-audit-reasons" defer></script><script src="projects-dashboard.js?v=20261208-simple-project-cards" defer></script><script src="finalized-selector.js?v=20261207-depth-align" defer></script></body>
 </html>
 

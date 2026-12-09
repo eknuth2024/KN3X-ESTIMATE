@@ -283,4 +283,13 @@ html #adminDashboardContainer .admin-comparison-chart .admin-chart{height:300px!
 @media screen and (max-width:699px){
 html #adminDashboardContainer .admin-comparison-chart .admin-chart{height:240px!important}
 }
+@media screen{
+html #adminDashboardContainer .admin-audit-history{margin-top:16px!important}
+html #adminDashboardContainer .admin-audit-history .admin-subtitle{margin-bottom:10px!important}
+html #adminDashboardContainer .admin-audit-history td{vertical-align:top!important;min-width:125px!important;white-space:normal!important;text-align:left!important}
+html #adminDashboardContainer .admin-audit-history td:last-child{min-width:180px!important}
+html #adminDashboardContainer .admin-audit-history small{display:block!important;color:#647184!important;margin-top:5px!important}
+html #adminDashboardContainer .admin-audit-badge{display:block!important;font-size:10px!important;color:#8a4b0b!important;font-weight:700!important;margin-top:5px!important}
+html #adminMovementDialog .admin-void-reason{margin-top:14px!important}
+}
 }

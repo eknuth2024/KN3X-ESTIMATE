@@ -29,7 +29,7 @@ const sections=[
  ['receivables','receivables','Accounts receivable','Cuentas por cobrar']
 ];
 let selected='dashboard',period='month',active=false,generation=0,showAllReportRows=false;
-let allInvoices=[],allMovements=[],manual=[],allProjects=[];
+let allInvoices=[],allMovements=[],manual=[],allProjects=[],auditEntries=[];
 const menu=document.createElement('aside');menu.id='adminBlueMenu';menu.hidden=true;menu.setAttribute('aria-label','Admin');
 main.append(menu);
 const backdrop=document.createElement('div');backdrop.id='adminMenuBackdrop';backdrop.hidden=true;document.body.append(backdrop);
@@ -60,10 +60,10 @@ function range(){
 function inRange(date){const {start,end}=range();return date>=start&&date<=end;}
 function extractMovements(invoices,expenses){
  const payments=invoices.filter(r=>r.status!=='void').flatMap(r=>(r.payments||[]).map(p=>({
-  id:p.id||p.number,kind:'income',date:p.date,party:r.clientName,description:p.description||t('Invoice payment','Cobro de factura'),category:'customer-payment',reference:p.number||p.reference||'',invoiceId:r.id,invoiceNumber:r.number,projectId:r.id,projectNumber:r.estimateNumber||r.number,projectName:r.clientName,clientName:r.clientName,amount:p.amount,method:p.method||'',source:'invoice',attachments:Array.isArray(p.attachments)?p.attachments:[]
+  id:p.id||p.number,kind:'income',date:p.date,party:r.clientName,description:p.description||t('Invoice payment','Cobro de factura'),category:'customer-payment',reference:p.number||p.reference||'',invoiceId:r.id,invoiceNumber:r.number,projectId:r.id,projectNumber:r.estimateNumber||r.number,projectName:r.clientName,clientName:r.clientName,amount:p.amount,method:p.method||'',source:'invoice',auditCount:(p.auditTrail||[]).length,attachments:Array.isArray(p.attachments)?p.attachments:[]
  })));
- return payments.concat(expenses.map(e=>({
-  id:e.id,kind:e.kind==='income'?'income':'expense',date:e.date,party:e.payee,description:e.description,category:e.category,reference:e.reference,invoiceId:e.invoiceId,invoiceNumber:invoices.find(r=>r.id===e.invoiceId)?.number||'',projectId:e.projectId||e.invoiceId||'',projectNumber:e.projectNumber||invoices.find(r=>r.id===e.invoiceId)?.estimateNumber||'',projectName:e.projectName||allProjects.find(p=>p.id===(e.projectId||e.invoiceId))?.name||'',clientName:e.clientName||allProjects.find(p=>p.id===(e.projectId||e.invoiceId))?.clientName||'',amount:e.amount,method:e.method||'',source:'manual',attachments:Array.isArray(e.attachments)?e.attachments:[]
+ return payments.concat(expenses.filter(e=>e.status!=='void').map(e=>({
+  id:e.id,kind:e.kind==='income'?'income':'expense',date:e.date,party:e.payee,description:e.description,category:e.category,reference:e.reference,invoiceId:e.invoiceId,invoiceNumber:invoices.find(r=>r.id===e.invoiceId)?.number||'',projectId:e.projectId||e.invoiceId||'',projectNumber:e.projectNumber||invoices.find(r=>r.id===e.invoiceId)?.estimateNumber||'',projectName:e.projectName||allProjects.find(p=>p.id===(e.projectId||e.invoiceId))?.name||'',clientName:e.clientName||allProjects.find(p=>p.id===(e.projectId||e.invoiceId))?.clientName||'',amount:e.amount,method:e.method||'',source:'manual',auditCount:(e.auditTrail||[]).length,attachments:Array.isArray(e.attachments)?e.attachments:[]
  }))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 }
 async function loadDashboard(){
@@ -71,9 +71,10 @@ async function loadDashboard(){
  root.setAttribute('aria-busy','true');
  if(!root.hasChildNodes())root.innerHTML='<div class="admin-card admin-empty">'+t('Loading financial activity…','Cargando actividad financiera…')+'</div>';
  try{
-  const [invoices,expenses,projects]=await Promise.all([api.records(),api.expenses(),api.projects().catch(()=>[])]);
+  const [invoices,expenses,projects]=await Promise.all([api.records(),api.expenses(null,true),api.projects().catch(()=>[])]);
   if(ticket!==generation)return;
   allInvoices=invoices;manual=expenses;
+  auditEntries=collectAuditEntries(invoices,expenses);
   const projectMap=new Map(projects.map(project=>[project.id,project]));
   invoices.forEach(invoice=>{if(!projectMap.has(invoice.id))projectMap.set(invoice.id,{id:invoice.id,number:invoice.estimateNumber||invoice.number,name:invoice.clientName,clientName:invoice.clientName,address:invoice.address||''});});
   allProjects=Array.from(projectMap.values());
@@ -88,7 +89,7 @@ function heading(){
 }
 const movementKey=r=>JSON.stringify([r.source,r.invoiceId||'',r.id]);
 function table(rows,title){
- return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe'),t('Actions','Acciones')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+(r.projectName||r.projectNumber?'<small class="admin-movement-project">'+esc([r.projectNumber,r.projectName].filter(Boolean).join(' · '))+'</small>':'')+(r.source==='manual'||r.attachments?.length?'<button class="admin-receipt-link" type="button" data-movement-images="'+esc(r.id)+'">'+(r.attachments?.length?t('View receipt images','Ver fotos del recibo')+' ('+r.attachments.length+')':t('Attach receipt images','Adjuntar fotos del recibo'))+'</button>':'')+'<small style="display:block;color:#647184">'+esc(categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td><td><div class="admin-movement-actions"><button type="button" data-edit-movement="'+esc(movementKey(r))+'">'+t('Edit','Editar')+'</button><button type="button" class="admin-delete-movement" data-delete-movement="'+esc(movementKey(r))+'">'+t('Delete','Eliminar')+'</button></div></td></tr>').join('')+'</tbody></table></div>')+'</section>';
+ return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe'),t('Actions','Acciones')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||categoryLabel(r.category))+(r.auditCount?'<small class="admin-audit-badge">'+t('Corrected - see history','Corregido - ver historial')+'</small>':'')+(r.projectName||r.projectNumber?'<small class="admin-movement-project">'+esc([r.projectNumber,r.projectName].filter(Boolean).join(' · '))+'</small>':'')+(r.source==='manual'||r.attachments?.length?'<button class="admin-receipt-link" type="button" data-movement-images="'+esc(r.id)+'">'+(r.attachments?.length?t('View receipt images','Ver fotos del recibo')+' ('+r.attachments.length+')':t('Attach receipt images','Adjuntar fotos del recibo'))+'</button>':'')+'<small style="display:block;color:#647184">'+esc(categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td><td><div class="admin-movement-actions"><button type="button" data-edit-movement="'+esc(movementKey(r))+'">'+t('Edit','Editar')+'</button><button type="button" class="admin-delete-movement" data-delete-movement="'+esc(movementKey(r))+'">'+t('Void','Anular')+'</button></div></td></tr>').join('')+'</tbody></table></div>')+'</section>';
 }
 function barChart(){
  const now=new Date(api.localDate()+'T12:00:00'),points=[];
@@ -117,6 +118,26 @@ function receivables(){
  const invoices=allInvoices.filter(r=>r.status!=='void').map(r=>({...r,balance:Math.max(0,r.total-(r.payments||[]).reduce((n,p)=>n+p.amount,0))})).filter(r=>r.balance>0);
  return '<section class="admin-card"><h3 class="admin-card-title">'+t('Current accounts receivable · all periods','Cuentas por cobrar actuales · todos los períodos')+'</h3>'+(!invoices.length?'<p class="admin-empty">'+t('There are no outstanding invoice balances.','No hay saldos pendientes en facturas.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Invoice','Factura'),t('Client','Cliente'),t('Issued','Emisión'),t('Total','Total'),t('Balance','Saldo')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+invoices.map(r=>'<tr><td><button class="admin-table-btn" data-open-invoice="'+esc(r.id)+'">'+esc(r.number)+'</button></td><td>'+esc(r.clientName)+'</td><td>'+esc(r.issueDate||(r.approvedAt||'').slice(0,10))+'</td><td>'+money(r.total)+'</td><td>'+money(r.balance)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
 }
+
+function collectAuditEntries(invoices,movements){
+ const manualEvents=movements.flatMap(record=>(record.auditTrail||[]).map(event=>({...event,kind:record.kind==='income'?'income':'expense',movementId:record.id,party:record.payee||'',reference:record.reference||'',source:'manual'})));
+ const paymentEvents=invoices.flatMap(invoice=>[...(invoice.payments||[]),...(invoice.voidedPayments||[])].flatMap(payment=>(payment.auditTrail||[]).map(event=>({...event,kind:'income',movementId:payment.id||payment.number,party:invoice.clientName||'',reference:payment.number||invoice.number,source:'invoice'}))));
+ return manualEvents.concat(paymentEvents).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+function auditSelection(){
+ return auditEntries.filter(entry=>inRange(entry.date||String(entry.at).slice(0,10))&&(selected==='income'?entry.kind==='income':selected==='expense'?entry.kind==='expense':selected==='materials'?(entry.before?.category==='materials'||entry.after?.category==='materials'):true));
+}
+function auditSnapshotText(record){
+ if(!record)return t('Voided - excluded from totals','Anulado - excluido de totales');
+ return [money(record.amount),record.date,record.category?categoryLabel(record.category):'',record.payee||'',record.description||'',record.method||'',record.reference||''].filter(Boolean).join(' · ');
+}
+function auditHistory(){
+ const rows=auditSelection();
+ return '<section class="admin-card admin-audit-history"><h3 class="admin-card-title">'+t('Movement corrections & voids','Correcciones y anulaciones de movimientos')+'</h3><p class="admin-subtitle">'+t('History by correction date. Voided movements are excluded from totals. Earlier changes are not reconstructed.','Historial por fecha de corrección. Los anulados no suman a los totales. No se reconstruyen cambios anteriores.')+'</p>'+
+ (!rows.length?'<p class="admin-empty">'+t('No recorded corrections or voids in this period.','No hay correcciones ni anulaciones registradas en este período.')+'</p>':
+ '<div class="admin-table-scroll"><table><thead><tr>'+[t('Changed at / user','Fecha del cambio / usuario'),t('Movement','Movimiento'),t('Status','Estado'),t('Before','Antes'),t('After','Después'),t('Reason','Motivo')].map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+rows.map(entry=>'<tr><td>'+esc(entry.at)+'<small>'+esc(entry.actor||t('Local user','Usuario local'))+'</small></td><td>'+esc([entry.reference,entry.party].filter(Boolean).join(' · '))+'</td><td>'+t(entry.action==='void'?'Voided':'Corrected',entry.action==='void'?'Anulado':'Corregido')+'</td><td>'+esc(auditSnapshotText(entry.before))+'</td><td>'+esc(auditSnapshotText(entry.after))+'</td><td>'+esc(entry.reason)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
+}
+
 function accountingFacts(){
  const rows=allMovements.filter(r=>inRange(r.date));
  const invoices=allInvoices.filter(r=>inRange(r.issueDate||String(r.approvedAt||'').slice(0,10)));
@@ -153,6 +174,7 @@ function exportAccountingCsv(){
  [],[t('Invoice','Factura'),t('Client','Cliente'),t('Status','Estado'),t('Total USD','Total USD'),t('Paid to date','Cobrado a la fecha'),t('Current balance','Saldo actual'),t('Void reason','Motivo de anulación')],
  ...facts.invoices.map(r=>{const paid=(r.payments||[]).reduce((n,p)=>n+p.amount,0);return [r.number,r.clientName,t(r.status==='void'?'Void':'Issued',r.status==='void'?'Anulada':'Emitida'),(r.total/100).toFixed(2),(paid/100).toFixed(2),((r.status==='void'?0:Math.max(0,r.total-paid))/100).toFixed(2),r.voidReason||''];})
  ];
+ rows.push([], [t('Movement corrections & voids','Correcciones y anulaciones')], [t('Changed at','Fecha del cambio'),t('User','Usuario'),t('Reference','Referencia'),t('Party','Persona'),t('Action','Acción'),t('Before','Antes'),t('After','Después'),t('Reason','Motivo')], ...auditSelection().map(entry=>[entry.at,entry.actor,entry.reference,entry.party,entry.action,auditSnapshotText(entry.before),auditSnapshotText(entry.after),entry.reason]));
  const blob=new Blob(['\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='KN3X-accounting-'+api.localDate()+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -165,7 +187,7 @@ function printAccountingReport(){
  ].map(([label,value])=>'<div><span>'+label+'</span><strong>'+money(value)+'</strong></div>').join('');
  const movements='<table><thead><tr>'+[t('Date','Fecha'),t('Client / vendor','Cliente / proveedor'),t('Description / reference','Descripción / referencia'),t('Type','Tipo'),t('Amount','Importe')].map(label=>'<th>'+label+'</th>').join('')+'</tr></thead><tbody>'+facts.rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.party)+'</td><td>'+esc(r.description)+'<small>'+esc([r.projectNumber,r.projectName,r.reference].filter(Boolean).join(' · '))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table>';
  popup.document.open();popup.onload=()=>popup.print();
- popup.document.write('<!doctype html><html lang="'+document.documentElement.lang+'"><head><meta charset="utf-8"><title>KN3X '+reportTitle+'</title><style>body{font:12px Arial,sans-serif;color:#243449;margin:26px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #f47713;padding-bottom:15px;margin-bottom:15px}img{width:160px}h1{font-size:20px;margin:0 0 7px}h2{font-size:15px;margin-top:22px}header div{text-align:right}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.summary div{border:1px solid #ccd4de;border-radius:8px;padding:12px}.summary span,.summary strong{display:block}.summary strong{font-size:17px;margin-top:7px}table{width:100%;border-collapse:collapse;font-size:10px}th{background:#dbe4ed;text-align:left}th,td{padding:9px 6px;border-bottom:1px solid #d5dce5;vertical-align:top}td:last-child,th:last-child{text-align:right;white-space:nowrap}small{display:block;color:#68768a;margin-top:4px}tr{break-inside:avoid}footer{margin-top:25px;color:#68768a;font-size:10px}@media print{@page{size:letter;margin:14mm}body{margin:0}thead{display:table-header-group}}</style></head><body><header><img src="'+esc(new URL('logo.PNG',document.baseURI).href)+'" alt="KN3X Project LLC"><div><h1>'+reportTitle+'</h1><span>'+(period==='all'?t('Through ','Hasta ')+bounds.end:bounds.start+' — '+bounds.end)+'</span></div></header><div class="summary">'+summary+'</div><h2>'+t('Movements','Movimientos')+'</h2>'+movements+'<h2>'+t('Invoices · includes voided invoices','Facturas · incluye anuladas')+'</h2>'+invoiceReportTable(facts.invoices)+'<footer>KN3X Project LLC · '+t('Recorded financial activity. Current invoice balances include payments recorded to date.','Actividad financiera registrada. Los saldos de facturas incluyen pagos registrados a la fecha.')+'</footer></body></html>');popup.document.close();
+ popup.document.write('<!doctype html><html lang="'+document.documentElement.lang+'"><head><meta charset="utf-8"><title>KN3X '+reportTitle+'</title><style>body{font:12px Arial,sans-serif;color:#243449;margin:26px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #f47713;padding-bottom:15px;margin-bottom:15px}img{width:160px}h1{font-size:20px;margin:0 0 7px}h2{font-size:15px;margin-top:22px}header div{text-align:right}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.summary div{border:1px solid #ccd4de;border-radius:8px;padding:12px}.summary span,.summary strong{display:block}.summary strong{font-size:17px;margin-top:7px}table{width:100%;border-collapse:collapse;font-size:10px}th{background:#dbe4ed;text-align:left}th,td{padding:9px 6px;border-bottom:1px solid #d5dce5;vertical-align:top}td:last-child,th:last-child{text-align:right;white-space:nowrap}small{display:block;color:#68768a;margin-top:4px}tr{break-inside:avoid}footer{margin-top:25px;color:#68768a;font-size:10px}@media print{@page{size:letter;margin:14mm}body{margin:0}thead{display:table-header-group}}</style></head><body><header><img src="'+esc(new URL('logo.PNG',document.baseURI).href)+'" alt="KN3X Project LLC"><div><h1>'+reportTitle+'</h1><span>'+(period==='all'?t('Through ','Hasta ')+bounds.end:bounds.start+' — '+bounds.end)+'</span></div></header><div class="summary">'+summary+'</div><h2>'+t('Movements','Movimientos')+'</h2>'+movements+auditHistory()+'<h2>'+t('Invoices · includes voided invoices','Facturas · incluye anuladas')+'</h2>'+invoiceReportTable(facts.invoices)+'<footer>KN3X Project LLC · '+t('Recorded financial activity. Current invoice balances include payments recorded to date.','Actividad financiera registrada. Los saldos de facturas incluyen pagos registrados a la fecha.')+'</footer></body></html>');popup.document.close();
 }
 function renderDashboard(){
  const rows=allMovements.filter(r=>inRange(r.date)),income=rows.filter(r=>r.kind==='income').reduce((n,r)=>n+r.amount,0),expense=rows.filter(r=>r.kind==='expense').reduce((n,r)=>n+r.amount,0);
@@ -195,6 +217,7 @@ function renderDashboard(){
  }
  }
 
+ html+=auditHistory();
  root.innerHTML=html;
  root.querySelector('.admin-period').onchange=event=>{period=event.target.value;showAllReportRows=false;renderDashboard();};
  root.querySelector('[data-mobile-admin-section]').onchange=event=>{selected=event.target.value;renderMenu();renderDashboard();document.getElementById('mainContent').scrollTop=0;};
@@ -394,7 +417,7 @@ function openMovementCorrection(key){
  '<label>'+t('Payment method','Método de pago')+' *<input name="method" maxlength="60" required></label>'+
  '<label>'+t('Payment reference','Referencia del pago')+' *<input name="reference" maxlength="200" required></label>'+
  '<p class="admin-form-note full">'+(invoice?t('This correction updates the invoice balance and payment receipt.','Esta corrección actualiza el saldo de la factura y su recibo de pago.'):t('The movement is updated without creating another entry. Receipt images are kept.','El movimiento se actualiza sin crear otro registro. Se conservan las fotos del recibo.'))+'</p>'+
- '<p class="admin-form-note full" role="status"></p><button class="admin-save full" type="submit">'+t('Save changes','Guardar cambios')+'</button></form>';
+ '<label class="full">'+t('Reason for correction','Motivo de la corrección')+' *<input name="reason" maxlength="500" required></label><p class="admin-form-note full" role="status"></p><button class="admin-save full" type="submit">'+t('Save changes','Guardar cambios')+'</button></form>';
  dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
  const form=dialog.querySelector('form');
  for(const name of ['date','description','method','reference'])form.elements[name].value=record[name]|| (name==='description'?row.description:'');
@@ -405,7 +428,7 @@ function openMovementCorrection(key){
  form.onsubmit=async event=>{
   event.preventDefault();if(saving||picker&&!picker.validate()||!form.reportValidity())return;
   const amount=api.parseCents(form.elements.amount.value);if(!Number.isSafeInteger(amount)||amount<=0)return;
-  const patch={amount,date:form.elements.date.value,description:form.elements.description.value.trim(),method:form.elements.method.value.trim(),reference:form.elements.reference.value.trim()};
+  const patch={amount,reason:form.elements.reason.value.trim(),date:form.elements.date.value,description:form.elements.description.value.trim(),method:form.elements.method.value.trim(),reference:form.elements.reference.value.trim()};
   if(!invoice){patch.category=form.elements.category.value;patch.payee=form.elements.payee.value.trim();}
   saving=true;form.querySelector('[type="submit"]').disabled=true;
   try{
@@ -418,16 +441,16 @@ function openMovementCorrection(key){
 }
 function openMovementDelete(key){
  const row=findMovement(key);if(!row)return;
- dialog.innerHTML='<div class="dialog-heading"><h3>'+t('Delete this movement?','¿Eliminar este movimiento?')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div>'+
+ dialog.innerHTML='<div class="dialog-heading"><h3>'+t('Void this movement?','¿Anular este movimiento?')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div>'+
  '<p class="admin-form-note">'+esc([row.date,row.party,row.description,money(row.amount)].filter(Boolean).join(' · '))+'</p>'+
- '<p class="admin-form-note">'+(row.source==='invoice'?t('The payment will be removed from income and the invoice balance will be recalculated. The invoice stays.','El cobro se quitará de ingresos y se recalculará el saldo de la factura. La factura se conserva.'):t('This deletes the movement and its receipt images from this device. Totals and charts will be recalculated.','Esto elimina el movimiento y sus fotos de este dispositivo. Los totales y gráficos se recalcularán.'))+'</p>'+
- '<div class="admin-correction-actions"><button type="button" data-cancel>'+t('Cancel','Cancelar')+'</button><button type="button" class="admin-delete-confirm" data-confirm>'+t('Delete movement','Eliminar movimiento')+'</button></div><p class="admin-form-note" role="status"></p>';
+ '<p class="admin-form-note">'+(row.source==='invoice'?t('The payment will be removed from income and the invoice balance will be recalculated. The invoice stays.','El cobro se quitará de ingresos y se recalculará el saldo de la factura. La factura se conserva.'):t('The movement and receipt images are kept as voided. Totals and charts will be recalculated.','El movimiento y sus fotos se conservan como anulados. Los totales y gráficos se recalcularán.'))+'</p>'+
+ '<label class="admin-void-reason">'+t('Reason for voiding','Motivo de la anulación')+' *<input name="voidReason" maxlength="500" required></label><div class="admin-correction-actions"><button type="button" data-cancel>'+t('Cancel','Cancelar')+'</button><button type="button" class="admin-delete-confirm" data-confirm>'+t('Void movement','Anular movimiento')+'</button></div><p class="admin-form-note" role="status"></p>';
  dialog.querySelector('.dialog-close').onclick=dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
  const button=dialog.querySelector('[data-confirm]');
  button.onclick=async()=>{
-  if(button.disabled)return;button.disabled=true;
-  try{if(row.source==='invoice')await api.correctPayment(row.invoiceId,row.id,{},true);else await api.correctMovement(row.id,{},true);dialog.close();await loadDashboard();}
-  catch{dialog.querySelector('[role="status"]').textContent=t('Could not delete. Reload and try again.','No se pudo eliminar. Recarga y vuelve a intentar.');button.disabled=false;}
+  if(button.disabled)return;const reasonInput=dialog.querySelector('[name="voidReason"]');if(!reasonInput.reportValidity()||!reasonInput.value.trim())return;const patch={reason:reasonInput.value.trim()};button.disabled=true;
+  try{if(row.source==='invoice')await api.correctPayment(row.invoiceId,row.id,patch,true);else await api.correctMovement(row.id,patch,true);dialog.close();await loadDashboard();}
+  catch{dialog.querySelector('[role="status"]').textContent=t('Could not void. Reload and try again.','No se pudo anular. Recarga y vuelve a intentar.');button.disabled=false;}
  };
  dialog.showModal();
 }
