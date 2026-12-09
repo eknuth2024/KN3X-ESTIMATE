@@ -96,18 +96,18 @@ html .estimate-mobile-dock [data-dock-label=projects]{font-size:9px!important}
 }
 }
 @media screen{
-html #projectsContainer [data-status="pending"],html #projectsContainer [data-project-filter="pending"]{--status-bg:#e9a900;--status-text:#392800;--status-accent:#d69800;--status-border:#d69800}
-html #projectsContainer [data-status="planned"],html #projectsContainer [data-project-filter="planned"]{--status-bg:#7934e8;--status-text:#fff;--status-accent:#7934e8;--status-border:#7934e8}
-html #projectsContainer [data-status="starting"],html #projectsContainer [data-project-filter="starting"]{--status-bg:#007e9a;--status-text:#fff;--status-accent:#007e9a;--status-border:#007e9a}
-html #projectsContainer [data-status="active"],html #projectsContainer [data-project-filter="active"]{--status-bg:#185ee8;--status-text:#fff;--status-accent:#185ee8;--status-border:#185ee8}
-html #projectsContainer [data-status="paused"],html #projectsContainer [data-project-filter="paused"]{--status-bg:#c54e00;--status-text:#fff;--status-accent:#c54e00;--status-border:#c54e00}
-html #projectsContainer [data-status="completed"],html #projectsContainer [data-project-filter="completed"]{--status-bg:#0a854c;--status-text:#fff;--status-accent:#0a854c;--status-border:#0a854c}
-html #projectsContainer [data-status="cancelled"],html #projectsContainer [data-project-filter="cancelled"]{--status-bg:#d51f2d;--status-text:#fff;--status-accent:#d51f2d;--status-border:#d51f2d}
+html #projectsContainer [data-status="pending"],html #projectsContainer [data-project-filter="pending"]{--status-bg:#fef3c7;--status-text:#854d0e;--status-accent:#ca8a04;--status-border:#ead18b}
+html #projectsContainer [data-status="planned"],html #projectsContainer [data-project-filter="planned"]{--status-bg:#ede9fe;--status-text:#6d28d9;--status-accent:#8b5cf6;--status-border:#cec0f4}
+html #projectsContainer [data-status="starting"],html #projectsContainer [data-project-filter="starting"]{--status-bg:#cffafe;--status-text:#155e75;--status-accent:#0891b2;--status-border:#9bdee8}
+html #projectsContainer [data-status="active"],html #projectsContainer [data-project-filter="active"]{--status-bg:#dbeafe;--status-text:#1e40af;--status-accent:#2563eb;--status-border:#adc8f0}
+html #projectsContainer [data-status="paused"],html #projectsContainer [data-project-filter="paused"]{--status-bg:#ffedd5;--status-text:#9a3412;--status-accent:#ea580c;--status-border:#f2c49c}
+html #projectsContainer [data-status="completed"],html #projectsContainer [data-project-filter="completed"]{--status-bg:#dcfce7;--status-text:#166534;--status-accent:#16a34a;--status-border:#a9d9ba}
+html #projectsContainer [data-status="cancelled"],html #projectsContainer [data-project-filter="cancelled"]{--status-bg:#fee2e2;--status-text:#b91c1c;--status-accent:#dc2626;--status-border:#efaaaa}
 html #projectsContainer .project-card[data-status]{border-color:var(--status-border)!important}
 html #projectsContainer .project-card[data-status] .project-status{background:var(--status-bg)!important;color:var(--status-text)!important}
 html #projectsContainer .project-card[data-status] .project-progress>span{background:var(--status-accent)!important}
 html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"]){background:var(--status-bg)!important;color:var(--status-text)!important;border-color:var(--status-border)!important}
-html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"])[aria-pressed=true]{background:var(--status-accent)!important;color:var(--status-text)!important;border-color:var(--status-accent)!important;filter:brightness(.88)!important;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--status-accent)!important}
+html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"])[aria-pressed=true]{background:var(--status-text)!important;color:#fff!important;border-color:var(--status-text)!important;filter:none!important;box-shadow:inset 0 1px 1px #ffffff33!important}
 }
 @media screen{
 html #projectEditor .project-update-client{margin:8px 0 0!important;color:#4c6078!important;font-size:13px!important;font-weight:700!important;overflow-wrap:anywhere!important}
@@ -141,4 +141,25 @@ html #projectsContainer .project-dates{margin:0!important;align-items:center!imp
 html #projectsContainer .project-card footer{margin:0!important;padding-top:12px!important;box-sizing:border-box!important;align-items:center!important;min-width:0!important}
 }
 @media print{#projectsContainer,#projectEditor{display:none!important}}
+@media screen{
+html #projectsContainer .project-delete-card{flex:0 0 28px!important;width:28px!important;height:28px!important;display:grid!important;place-items:center!important;padding:0!important;border:1px solid #dbc6c9!important;border-radius:50%!important;background:#f8eeee!important;color:#ad3a47!important;font:400 22px/1 Arial,sans-serif!important;box-shadow:none!important;cursor:pointer!important}
+html #projectsContainer .project-delete-card:hover{background:#f4dce0!important;border-color:#c87983!important}
+html #projectsContainer .project-card footer{justify-content:flex-end!important}
+html #projectDeleteDialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(390px,calc(100vw - 26px))!important;max-height:calc(100dvh - 30px)!important;padding:0!important;overflow:auto!important;box-sizing:border-box!important;border:1px solid #d1dae5!important;border-radius:22px!important;background:#eff3f8!important;box-shadow:0 20px 65px #1d304c44!important;color:#3e5673!important;font:13px/1.5 Arial,sans-serif!important}
+html #projectDeleteDialog:not([open]){display:none!important}
+html #projectDeleteDialog::backdrop{background:#192b4666!important;backdrop-filter:blur(3px)}
+html #projectDeleteDialog>div{padding:23px!important}
+html #projectDeleteDialog h3{font-size:18px!important;line-height:1.35!important;font-weight:700!important;color:#385373!important;margin:0 0 14px!important}
+html #projectDeleteDialog p{font-size:12px!important;line-height:1.6!important;color:#788aa1!important;margin:10px 0!important}
+html #projectDeleteDialog .project-delete-target{padding:12px!important;border-radius:14px!important;background:#e5ecf5!important}
+html #projectDeleteDialog .project-delete-target strong{display:block!important;color:#39577d!important;font-size:14px!important}
+html #projectDeleteDialog .project-delete-target span{display:block!important;font-size:11px!important;margin-top:3px!important;overflow-wrap:anywhere!important}
+html #projectDeleteDialog .project-delete-error{color:#b52e41!important}
+html #projectDeleteDialog footer{display:flex!important;justify-content:flex-end!important;gap:9px!important;margin-top:19px!important}
+html #projectDeleteDialog button{min-height:40px!important;padding:10px 14px!important;border:1px solid #c6d2e3!important;border-radius:17px!important;background:#dfe8f3!important;color:#54739a!important;box-shadow:none!important;font:600 12px/1.4 Arial,sans-serif!important;cursor:pointer!important}
+html #projectDeleteDialog button[data-delete-confirm]{background:#b63040!important;border-color:#a42b39!important;color:#fff!important}
+html #projectDeleteDialog button::before,html #projectDeleteDialog button::after{display:none!important}
+html #projectDeleteDialog button:disabled{opacity:.5!important;cursor:wait!important}
+}
+@media print{#projectDeleteDialog{display:none!important}}
 }

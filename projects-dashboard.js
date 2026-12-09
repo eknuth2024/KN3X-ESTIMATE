@@ -12,7 +12,7 @@ const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 let rows=[],filter='all',query='',generation=0;
 function database(){return new Promise((resolve,reject)=>{const r=indexedDB.open('kn3x-projects',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function read(){const db=await database();try{return await new Promise((resolve,reject)=>{const r=db.transaction('projects').objectStore('projects').getAll();r.onsuccess=()=>resolve(r.result.filter(p=>!p._deleted));r.onerror=()=>reject(r.error);});}finally{db.close();}}
-async function write(record,remove=false){const db=await database();try{await new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite');const s=tx.objectStore('projects');if(remove){if(record.invoiceId||record.estimateId)s.put({id:record.id,invoiceId:record.invoiceId||'',estimateId:record.estimateId||'',_deleted:true});else s.delete(record.id);}else s.put(record);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>{};});}finally{db.close();}window.dispatchEvent(new Event('kn3x:projectschanged'));}
+async function write(record,remove=false){const db=await database();try{await new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite');const s=tx.objectStore('projects');if(remove){s.get(record.id).onsuccess=event=>{const current=event.target.result;if(!current)return;if(current.invoiceId||current.estimateId)s.put({id:current.id,invoiceId:current.invoiceId||'',estimateId:current.estimateId||'',_deleted:true});else s.delete(current.id);};}else s.put(record);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>{};});}finally{db.close();}window.dispatchEvent(new Event('kn3x:projectschanged'));}
 function projectFromInvoice(invoice,existing){
  if(!invoice||!invoice.id||invoice.status==='void')return null;
  if(existing?._deleted)return null;
@@ -30,7 +30,8 @@ async function linkInvoice(invoice){
   const tx=db.transaction('projects','readwrite'),store=tx.objectStore('projects');
   const request=store.getAll();
   request.onsuccess=()=>{
-   const existing=request.result.find(p=>p.invoiceId===invoice.id||p.estimateId===invoice.id||p.id==='invoice-project:'+invoice.id);
+   const matches=p=>p.invoiceId===invoice.id||p.estimateId===invoice.id||p.id==='invoice-project:'+invoice.id;
+   const existing=request.result.find(p=>!p._deleted&&matches(p))||request.result.find(matches);
    const record=projectFromInvoice(invoice,existing);
    if(record)store.put(record);
   };
@@ -135,188 +136,20 @@ function renderCards(){
  if(!visible.length){grid.innerHTML='<div class="projects-empty">'+icon+'<h3>'+(!rows.length?t('Your projects, in one place','Tus proyectos, en un solo lugar'):t('No matching projects','No hay proyectos con este filtro'))+'</h3><p>'+(!rows.length?t('Create a project to start tracking dates and progress.','Crea un proyecto para comenzar a registrar fechas y avances.'):t('Try another status or search.','Prueba con otro estado o búsqueda.'))+'</p>'+(!rows.length?'<button class="projects-add" type="button" data-empty-new>+ '+t('Create project','Crear proyecto')+'</button>':'')+'</div>';grid.querySelector('[data-empty-new]')?.addEventListener('click',()=>openEditor());return;}
  grid.innerHTML=visible.map(r=>{
  const p=Math.min(100,Math.max(0,Number(r.progress)||0));
- return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-edit" type="button" data-project-edit="'+escape(r.id)+'" aria-label="'+t('Edit','Editar')+' '+escape(r.name)+'">•••</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><span style="width:'+p+'%"></span></div><p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button class="project-detail-button" type="button" data-project-detail="'+escape(r.id)+'">'+t('Details','Detalle')+'</button><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
+ return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><span style="width:'+p+'%"></span></div><p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
  }).join('');
  grid.querySelectorAll('[data-project-edit]').forEach(b=>b.onclick=()=>openUpdate(b.dataset.projectEdit));
- grid.querySelectorAll('[data-project-detail]').forEach(b=>b.onclick=()=>openDetails(b.dataset.projectDetail));
+ grid.querySelectorAll('[data-project-delete]').forEach(b=>b.onclick=()=>openProjectDelete(b.dataset.projectDelete));
 }
 async function refresh(){const g=++generation;try{let syncFailed=false;try{await reconcileInvoices();}catch{syncFailed=true;}const data=await read();if(g!==generation)return;rows=data;render();if(syncFailed)root.querySelector('.projects-storage').textContent=t('Some invoices could not be linked. Reload to try again.','No se pudieron vincular algunas facturas. Recarga para intentar nuevamente.');}catch{root.innerHTML='<div class="projects-empty"><h2>'+t('Projects could not be loaded','No se pudieron cargar los proyectos')+'</h2><p>'+t('Please reload the page and try again.','Recarga la página e intenta nuevamente.')+'</p></div>';}}
-function progressChart(project){
- const entries=lineProgressEntries(project);
- return '<div class="project-free-line project-milestone-line project-clean-timeline" aria-label="'+t('Click the line to add a dated progress comment','Haz clic en la línea para agregar un comentario de avance con fecha')+'"><button type="button" class="project-free-line-hit" data-progress-line aria-label="'+t('Add progress at this position on the line','Agregar avance en este lugar de la línea')+'"><span aria-hidden="true"></span></button><svg class="project-comment-connectors" aria-hidden="true"></svg>'+entries.map((e,i)=>{
- const position=Number.isFinite(e.linePosition)?Math.min(1,Math.max(0,e.linePosition)):(i+1)/(entries.length+1);
- return '<time class="project-milestone-date" datetime="'+escape(e.date)+'">'+escape(formatTimelineDate(e.date))+'</time><article class="project-milestone-label" data-milestone-position="'+position+'"><strong>'+Number(e.progress)+'%</strong>'+((e.stage||e.note)?'<p>'+(e.stage?'<span>'+escape(e.stage)+'</span>':'')+escape(e.note||'')+'</p>':'')+'</article><button type="button" class="project-free-line-point" style="left:'+(position*100)+'%" data-progress-view="'+escape(e.id)+'" aria-label="'+escape(dateText(e.date)+' · '+Number(e.progress)+'%'+(e.note?' · '+e.note:''))+'"><span aria-hidden="true"></span></button>';
- }).join('')+'</div>';
-}
-function milestoneLayout(items,width,labelWidth){
- const gap=12,lanes=[],dateLanes=[];
- const placed=items.map((item,index)=>({...item,index,left:Math.max(0,Math.min(width-labelWidth,item.position*width-labelWidth)),dateLeft:Math.max(0,Math.min(width-72,item.position*width+5))})).sort((a,b)=>a.left-b.left||a.index-b.index);
- for(const item of placed){
-  let lane=lanes.findIndex(l=>l.right+gap<=item.left);
-  if(lane<0){lane=lanes.length;lanes.push({right:0,height:0});}
-  lanes[lane].right=item.left+labelWidth;lanes[lane].height=Math.max(lanes[lane].height,item.height);item.lane=lane;
- }
- for(const item of placed.slice().sort((a,b)=>a.dateLeft-b.dateLeft)){
-  let lane=dateLanes.findIndex(right=>right+8<=item.dateLeft);
-  if(lane<0){lane=dateLanes.length;dateLanes.push(0);}
-  dateLanes[lane]=item.dateLeft+68;item.dateLane=lane;
- }
- const baseline=items.length?110+Math.max(0,dateLanes.length-1)*66:48;
- for(const item of placed){
-  item.top=baseline+32+lanes.slice(0,item.lane).reduce((s,l)=>s+l.height,0)+gap*item.lane;
-  item.dateTop=baseline-55-item.dateLane*66;
-  item.arrowX=item.position*width>=item.left+labelWidth/2?item.left+labelWidth-9:item.left+9;
- }
- const below=lanes.reduce((s,l)=>s+l.height,0)+gap*Math.max(0,lanes.length-1);
- return {baseline,height:items.length?baseline+32+below+18:95,items:placed.sort((a,b)=>a.index-b.index)};
-}
-function observeMilestoneLine(scope){
- const line=scope.querySelector('.project-milestone-line');if(!line)return {disconnect(){}};
- let frame=0;
- function layout(){
-  frame=0;if(!line.isConnected)return;
-  const width=line.clientWidth;if(!width)return;
-  const labels=Array.from(line.querySelectorAll('.project-milestone-label')),dates=Array.from(line.querySelectorAll('.project-milestone-date')),points=Array.from(line.querySelectorAll('.project-free-line-point'));
-  const labelWidth=Math.min(width,136);
-  labels.forEach(label=>label.style.setProperty('width',labelWidth+'px','important'));
-  const result=milestoneLayout(labels.map(label=>({position:Number(label.dataset.milestonePosition),height:label.offsetHeight})),width,labelWidth);
-  line.style.setProperty('height',result.height+'px','important');
-  line.querySelector('.project-free-line-hit').style.setProperty('top',(result.baseline-32)+'px','important');
-  let paths='';
-  result.items.forEach((item,i)=>{
-   labels[i].style.setProperty('left',item.left+'px','important');labels[i].style.setProperty('top',item.top+'px','important');
-   dates[i].style.setProperty('left',item.dateLeft+'px','important');dates[i].style.setProperty('top',item.dateTop+'px','important');
-   points[i].style.setProperty('top',(result.baseline-22)+'px','important');
-   const x=item.position*width,y=item.top+12,target=item.arrowX,direction=target<x?1:-1;
-   paths+='<path d="M '+x+' '+(result.baseline+10)+' V '+y+' H '+target+'"/><path d="M '+(target+direction*4)+' '+(y-3)+' L '+target+' '+y+' L '+(target+direction*4)+' '+(y+3)+'"/>';
-  });
-  const svg=line.querySelector('.project-comment-connectors');svg.setAttribute('viewBox','0 0 '+width+' '+result.height);svg.setAttribute('width',width);svg.setAttribute('height',result.height);svg.innerHTML=paths;
- }
- function schedule(){if(!frame)frame=requestAnimationFrame(layout);}
- const observer=new ResizeObserver(schedule);observer.observe(line);schedule();
- return {disconnect(){observer.disconnect();if(frame)cancelAnimationFrame(frame);}};
-}
-function projectHistoryTable(project){
- const entries=lineProgressEntries(project).slice().reverse();
- if(!entries.length)return '<p class="project-detail-empty">'+t('The history starts with your next update. You can also record earlier progress manually.','El historial comienza con tu próxima actualización. También puedes registrar avances anteriores manualmente.')+'</p>';
- return '<div class="project-history-scroll"><table><thead><tr><th>'+t('Date','Fecha')+'</th><th>'+t('Progress','Avance')+'</th><th>'+t('Stage / work performed','Etapa / trabajo realizado')+'</th></tr></thead><tbody>'+entries.map(e=>'<tr><td>'+escape(dateText(e.date))+'</td><td><strong>'+Number(e.progress)+'%</strong></td><td>'+escape(e.stage||statusText(e.status||project.status))+(e.note?'<p>'+escape(e.note)+'</p>':'')+'</td></tr>').join('')+'</tbody></table></div>';
-}
-function clientProjectSummary(project){
- const entries=lineProgressEntries(project),last=entries.at(-1);
- return [t('KN3X PROJECT — PROGRESS REPORT','KN3X PROJECT — REPORTE DE AVANCE'),project.clientName,project.estimateNumber||project.name,project.address||'',t('Status: ','Estado: ')+statusText(project.status),t('Current progress: ','Avance actual: ')+Number(project.progress||0)+'%',t('Delivery date: ','Fecha de entrega: ')+dateText(project.endDate),...(last?[t('Latest dated update: ','Último avance con fecha: ')+dateText(last.date)+' · '+last.progress+'%',last.stage||'',last.note||'']:[])].filter(Boolean).join('\n');
-}
-function createProjectReport(project){
- if(!window.jspdf?.jsPDF)throw Error('PDF generator unavailable');
- const pdf=new window.jspdf.jsPDF({unit:'mm',format:'letter'}),pageW=215.9,pageH=279.4,margin=17,usable=pageW-margin*2;
- const blue=[40,90,165],ink=[36,52,72],muted=[100,117,137];let y=18,page=1;
- const text=(value,x,yy,size=10,color=ink)=>{pdf.setFont('helvetica','normal');pdf.setFontSize(size);pdf.setTextColor(...color);pdf.text(Array.isArray(value)?value.map(line=>String(line)):String(value??''),x,yy);};
- function footer(){pdf.setDrawColor(214,223,233);pdf.line(margin,pageH-17,pageW-margin,pageH-17);text('KN3X Project LLC',margin,pageH-11,8,muted);text(String(page),pageW-margin-4,pageH-11,8,muted);}
- function next(needed){if(y+needed>pageH-25){footer();pdf.addPage();page++;y=20;}}
- function paragraph(value,size=10,color=ink){const lines=pdf.splitTextToSize(String(value||''),usable);next(lines.length*size*.43+3);text(lines,margin,y,size,color);y+=lines.length*size*.43+3;}
- pdf.setFillColor(...blue);pdf.roundedRect(margin,y,usable,15,3,3,'F');text(t('PROJECT PROGRESS REPORT','REPORTE DE AVANCE DEL PROYECTO'),margin+5,y+9.5,14,[255,255,255]);y+=25;
- paragraph(project.clientName,14);paragraph([project.estimateNumber,project.invoiceNumber].filter(Boolean).join(' · ')||project.name,10,muted);
- if(project.name&&project.name!==project.estimateNumber)paragraph(project.name,10);
- if(project.address)paragraph(project.address,10);
- paragraph(t('Report date: ','Fecha del reporte: ')+dateText(today()),9,muted);
- paragraph(t('Status: ','Estado: ')+statusText(project.status)+'   |   '+t('Current progress: ','Avance actual: ')+Number(project.progress||0)+'%',11);
- paragraph(t('Expected delivery: ','Entrega prevista: ')+dateText(project.endDate),10);
- pdf.setFillColor(226,233,241);pdf.roundedRect(margin,y,usable,4,2,2,'F');const current=Math.min(100,Math.max(0,Number(project.progress)||0));if(current){pdf.setFillColor(...blue);pdf.roundedRect(margin,y,usable*current/100,4,Math.min(2,usable*current/200),2,'F');}y+=15;
- const entries=lineProgressEntries(project);
- paragraph(t('PROGRESS LINE','LÍNEA DE AVANCE'),11,blue);
- const recent=entries.slice(-3);
- if(recent.length){
-  const cell=usable/recent.length;pdf.setFontSize(8);
-  const cards=recent.map(e=>{const summary=[e.stage,e.note].filter(Boolean).join('\n'),allLines=summary?pdf.splitTextToSize(summary,cell-10):[],lines=allLines.slice(0,5);if(allLines.length>5)lines[4]=lines[4].replace(/.{3}$/,'')+'...';return {e,lines};});
-  const noteHeight=Math.max(0,...cards.map(card=>card.lines.length))*3.3+5;next(25+16+noteHeight+12);const baseY=y+25;
-  pdf.setDrawColor(11,52,69);pdf.setLineWidth(1);pdf.line(margin,baseY,pageW-margin,baseY);
-  cards.forEach(({e,lines},i)=>{
-   const x=margin+cell*(i+.5);pdf.setFontSize(9);pdf.setTextColor(...ink);pdf.text(formatTimelineDate(e.date),x+1,baseY-5,{angle:50});
-   pdf.setFillColor(23,97,124);pdf.setDrawColor(11,52,69);pdf.setLineWidth(.4);pdf.circle(x,baseY,2,'FD');
-   pdf.setDrawColor(23,97,124);pdf.setLineWidth(.3);pdf.line(x,baseY+2,x,baseY+9);pdf.line(x,baseY+9,x-4,baseY+9);pdf.line(x-4,baseY+9,x-2.5,baseY+8);pdf.line(x-4,baseY+9,x-2.5,baseY+10);
-   text(Number(e.progress)+'%',x-17,baseY+11,12,ink);
-   if(lines.length){pdf.setFillColor(255,255,0);pdf.rect(margin+cell*i+5,baseY+16,cell-10,lines.length*3.3+5,'F');text(lines,margin+cell*i+7,baseY+20,8,ink);}
-  });
-  y=baseY+16+noteHeight+11;
-  if(entries.length>3)paragraph(t('The latest three updates are shown above; the full saved history follows.','Arriba se muestran los tres avances más recientes; debajo está todo el historial guardado.'),8,muted);
- }else paragraph(t('No dated updates recorded','Aún no hay avances con fecha'),10,muted);
- paragraph(t('DATED UPDATES','HISTORIAL DE AVANCES'),11,blue);
- if(!entries.length)paragraph(t('No dated updates have been recorded for this project.','No se han registrado avances con fecha para este proyecto.'),10,muted);
- for(const e of entries.slice().reverse()){
-  const stage=e.stage||statusText(e.status||project.status),lines=pdf.splitTextToSize(stage+(e.note?'\n'+e.note:''),usable-47);
-  // Long client notes continue across pages rather than clipping.
-  next(12);text(dateText(e.date),margin,y,9,muted);text(Number(e.progress)+'%',margin+31,y,10,blue);
-  for(let i=0;i<lines.length;i++){next(6);text(lines[i],margin+47,y,9);y+=4.4;}
-  y+=4;pdf.setDrawColor(226,232,240);pdf.line(margin,y-2,pageW-margin,y-2);y+=4;
- }
- footer();pdf.setProperties({title:t('Project progress report','Reporte de avance del proyecto'),subject:project.estimateNumber||project.name,author:'KN3X Project LLC'});
- const filename=('KN3X_Progress_'+(project.estimateNumber||project.name||project.id)).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,110)+'.pdf';
- return {blob:pdf.output('blob'),filename};
-}
-function openProgressPoint(project,entryId,anchor,onSaved,linePosition){
- if(document.getElementById('projectPointEditor'))return;
- const entry=entryId?progressEntries(project).find(e=>e.id===entryId):null;if(entryId&&!entry)return;
- const dialog=document.createElement('dialog');dialog.id='projectPointEditor';dialog.setAttribute('aria-labelledby','projectPointEditorTitle');
- const header='<header><div><p>'+escape(project.clientName)+'</p><h3 id="projectPointEditorTitle">'+(entry?t('Saved progress','Avance guardado'):t('Record progress here','Registrar avance aquí'))+'</h3></div><button type="button" data-point-close aria-label="'+t('Close','Cerrar')+'">×</button></header>';
- if(entry){
-  dialog.innerHTML='<div class="project-saved-point">'+header+'<dl><div><dt>'+t('Date','Fecha')+'</dt><dd>'+escape(dateText(entry.date))+'</dd></div><div><dt>'+t('Progress','Avance')+'</dt><dd>'+Number(entry.progress)+'%</dd></div></dl>'+(entry.stage?'<h4>'+escape(entry.stage)+'</h4>':'')+'<p class="project-saved-comment">'+escape(entry.note||t('No comments recorded','Sin comentarios registrados'))+'</p><button type="button" class="project-saved-close" data-point-close>'+t('Close','Cerrar')+'</button></div>';
- }else{
-  dialog.innerHTML='<form>'+header+'<div class="project-point-fields"><label>'+t('Date','Fecha')+'<input type="date" name="date" required max="'+today()+'" value="'+today()+'"></label><label>'+t('Progress (%)','Porcentaje (%)')+'<input type="number" name="progress" min="0" max="100" step="1" required value="" placeholder="0–100"></label></div><label>'+t('Comment','Comentario')+'<textarea name="note" rows="4" maxlength="1200" placeholder="'+t('Write your comment for this point…','Escribe tu comentario para este punto…')+'"></textarea></label><p class="project-point-error" role="alert"></p><footer><button type="button" data-point-close>'+t('Cancel','Cancelar')+'</button><button type="submit">'+t('Save progress','Guardar avance')+'</button></footer></form>';
- }
- const rect=anchor?.getBoundingClientRect();anchor?.setAttribute('aria-expanded','true');
- let pendingPoint=null;if(!entry&&anchor?.parentElement&&Number.isFinite(linePosition)){pendingPoint=document.createElement('span');pendingPoint.className='project-free-line-pending';pendingPoint.style.left=(linePosition*100)+'%';pendingPoint.style.setProperty('top',((parseFloat(anchor.style.top)||16)+25)+'px','important');anchor.parentElement.append(pendingPoint);}
- dialog.addEventListener('close',()=>{pendingPoint?.remove();anchor?.setAttribute('aria-expanded','false');dialog.remove();});
- document.body.append(dialog);dialog.showModal();
- const size=dialog.getBoundingClientRect(),pointX=rect&&Number.isFinite(linePosition)?rect.left+rect.width*linePosition:rect?rect.left+rect.width/2:innerWidth/2;
- const left=Math.max(10,Math.min(pointX-size.width/2,innerWidth-size.width-10));
- const top=innerWidth<=700?Math.max(10,(innerHeight-size.height)/2):Math.max(10,Math.min(rect?rect.top-size.height-12:(innerHeight-size.height)/2,innerHeight-size.height-10));
- dialog.style.setProperty('left',left+'px','important');dialog.style.setProperty('top',top+'px','important');
- dialog.querySelectorAll('[data-point-close]').forEach(b=>b.onclick=()=>dialog.close());
- if(entry)return;
- const form=dialog.querySelector('form');
- form.onsubmit=async event=>{
-  event.preventDefault();const error=form.querySelector('[role=alert]'),button=form.querySelector('[type=submit]');error.textContent='';
-  if(!form.elements.progress.value.trim()){error.textContent=t('Enter the percentage for this point.','Escribe el porcentaje de este punto.');return;}
-  button.disabled=true;
-  const patch={date:form.elements.date.value,progress:form.elements.progress.value,stage:'',note:form.elements.note.value,linePosition:Math.min(1,Math.max(0,Number(linePosition)||0))};
-  try{await updateProject(project.id,current=>({status:current.status,endDate:current.endDate||'',progress:patch.progress,progressEntry:patch}));await onSaved();dialog.close();}
-  catch{error.textContent=t('Check the date and percentage. If the project is completed, change its status before lowering its current percentage.','Revisa la fecha y el porcentaje. Si el proyecto está finalizado, cambia su estado antes de bajar el porcentaje actual.');button.disabled=false;}
- };
-}
-
-function openDetails(projectId){
- if(document.getElementById('projectDetails'))return;
- const dialog=document.createElement('dialog');dialog.id='projectDetails';dialog.setAttribute('aria-labelledby','projectDetailsTitle');
- const reportUrls=[];let selectedId=projectId;let milestoneObserver=null;
- const close=()=>{dialog.close();dialog.remove();};dialog.addEventListener('close',()=>{milestoneObserver?.disconnect();reportUrls.forEach(url=>URL.revokeObjectURL(url));dialog.remove();});
- async function draw(){
-  const project=(await read()).find(p=>p.id===selectedId);if(!project){close();return;}
-  dialog.innerHTML='<header class="project-details-heading"><div><p class="project-details-eyebrow">'+t('PROJECT DETAILS','DETALLE DEL PROYECTO')+'</p><h2 id="projectDetailsTitle">'+escape(project.clientName)+'</h2><p>'+escape([project.estimateNumber,project.name!==project.estimateNumber?project.name:''].filter(Boolean).join(' · '))+'</p><p>'+escape(project.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button type="button" class="project-details-close" aria-label="'+t('Close','Cerrar')+'">×</button></header>'+
-  '<div class="project-details-content">'+
-  '<div class="project-detail-layout"><section class="project-detail-chart-card"><h3>'+t('Progress line','Línea de avance')+'</h3>'+progressChart(project)+'<p>'+t('Click the line to record an update. Dates appear above; your saved percentage and comment appear below.','Haz clic en la línea para registrar un avance. La fecha queda arriba; tu porcentaje y comentario guardados quedan debajo.')+'</p></section>'+
-  '</div>'+
-  '<div class="project-report-actions"><button type="button" class="project-details-primary" data-progress-share>'+t('Share report / PDF','Compartir reporte / PDF')+'</button><button type="button" data-progress-copy>'+t('Copy summary','Copiar resumen')+'</button><span class="project-report-status" role="status"></span></div><div class="project-report-downloads" hidden></div></div>';
-  dialog.querySelector('.project-details-close').onclick=close;
-  milestoneObserver?.disconnect();milestoneObserver=observeMilestoneLine(dialog);
-  const line=dialog.querySelector('[data-progress-line]');
-  line.onclick=event=>{const rect=line.getBoundingClientRect(),position=event.detail===0?.5:Math.min(1,Math.max(0,(event.clientX-rect.left)/rect.width));openProgressPoint(project,null,line,draw,position);};
-  dialog.querySelectorAll('[data-progress-view]').forEach(button=>button.onclick=()=>openProgressPoint(project,button.dataset.progressView,button,draw));
-  dialog.querySelector('[data-progress-copy]').onclick=async()=>{const message=dialog.querySelector('.project-report-status');try{await navigator.clipboard.writeText(clientProjectSummary(project));message.textContent=t('Summary copied. Paste it into your message to the client.','Resumen copiado. Pégalo en tu mensaje al cliente.');}catch{message.textContent=t('Copy is unavailable in this browser. Use the PDF report.','Este navegador no permite copiar. Usa el reporte PDF.');}};
-  dialog.querySelector('[data-progress-share]').onclick=async()=>{
-   const button=dialog.querySelector('[data-progress-share]'),message=dialog.querySelector('.project-report-status'),links=dialog.querySelector('.project-report-downloads');button.disabled=true;
-   try{
-    const {blob,filename}=createProjectReport(project),url=URL.createObjectURL(blob);reportUrls.push(url);
-    links.hidden=false;links.innerHTML='<a href="'+url+'" download="'+escape(filename)+'">'+t('Download PDF','Descargar PDF')+'</a><a href="'+url+'" target="_blank" rel="noopener">'+t('Open / print PDF','Abrir / imprimir PDF')+'</a>';
-    const file=new File([blob],filename,{type:'application/pdf'});
-    message.textContent=t('PDF ready. Download it or share it with your client.','PDF listo. Descárgalo o compártelo con tu cliente.');
-    if(navigator.canShare?.({files:[file]})){
-     const share=document.createElement('button');share.type='button';share.textContent=t('Share PDF','Compartir PDF');links.append(share);
-     share.onclick=async()=>{try{await navigator.share({files:[file],title:t('Project progress','Avance del proyecto')});message.textContent=t('Report shared.','Reporte compartido.');}catch(error){message.textContent=error.name==='AbortError'?t('PDF ready to download.','PDF listo para descargar.'):t('Use Download PDF to attach the report to your message.','Usa Descargar PDF para adjuntarlo a tu mensaje.');}};
-    }
-   }catch{message.textContent=t('The report could not be generated. Your progress history is saved.','No se pudo generar el reporte. Tu historial de avances está guardado.');}
-   finally{button.disabled=false;}
-  };
- }
- document.body.append(dialog);dialog.showModal();draw().catch(()=>{dialog.innerHTML='<p>'+t('Unable to load project details.','No se pudo cargar el detalle del proyecto.')+'</p><button type="button">'+t('Close','Cerrar')+'</button>';dialog.querySelector('button').onclick=close;});
+async function openProjectDelete(projectId){
+ if(document.getElementById('projectDeleteDialog'))return;
+ const record=(await read()).find(p=>p.id===projectId);if(!record)return;
+ const dialog=document.createElement('dialog');dialog.id='projectDeleteDialog';dialog.setAttribute('aria-labelledby','projectDeleteTitle');
+ dialog.innerHTML='<div><h3 id="projectDeleteTitle">'+t('Delete this project?','¿Eliminar este proyecto?')+'</h3><p class="project-delete-target"><strong>'+escape(record.clientName)+'</strong><span>'+escape(record.estimateNumber||record.name)+'</span></p><p>'+t('This removes this project card and its tracking data. Its estimate and invoice will remain.','Se eliminarán esta tarjeta y sus datos de seguimiento. Su presupuesto y factura se conservarán.')+'</p><p class="project-delete-error" role="alert"></p><footer><button type="button" data-delete-cancel>'+t('Cancel','Cancelar')+'</button><button type="button" data-delete-confirm>'+t('Delete project','Eliminar proyecto')+'</button></footer></div>';
+ dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+ dialog.querySelector('[data-delete-cancel]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-delete-confirm]').onclick=async event=>{const button=event.currentTarget;button.disabled=true;try{await write(record,true);dialog.close();}catch{dialog.querySelector('[role=alert]').textContent=t('Project could not be deleted. Please try again.','No se pudo eliminar el proyecto. Intenta nuevamente.');button.disabled=false;}};
 }
 
 function openUpdate(projectId){
@@ -327,7 +160,7 @@ function openUpdate(projectId){
  const dialog=document.createElement('dialog');dialog.id='projectEditor';dialog.setAttribute('aria-labelledby','projectEditorTitle');
  dialog.innerHTML='<form><header><div><h2 id="projectEditorTitle">'+t('Update project','Actualizar proyecto')+'</h2><p class="project-update-client">'+escape(record.clientName)+'<br><span>'+escape(record.name)+'</span></p></div><button type="button" data-close aria-label="'+t('Close','Cerrar')+'">×</button></header>'+
  '<div class="project-form-grid"><label>'+t('Status','Estado')+'<select name="status">'+statusOptions(record.status)+'</select></label><label>'+t('Delivery date','Fecha de entrega')+'<input name="endDate" type="date" value="'+escape(record.endDate)+'" min="'+escape(record.startDate)+'"></label>'+
- '<div class="project-wide project-progress-editor"><label>'+t('Progress (%)','Avance (%)')+'<input name="progress" type="number" min="0" max="100" step="1" required value="'+Number(record.progress||0)+'"></label><input name="progressRange" type="range" min="0" max="100" step="1" value="'+Number(record.progress||0)+'" aria-label="'+t('Adjust project progress','Ajustar avance del proyecto')+'"><output aria-live="polite">'+Number(record.progress||0)+'%</output></div></div><p class="project-form-error" role="alert"></p><footer><button type="button" class="project-delete">'+t('Delete project','Eliminar proyecto')+'</button><button type="button" data-close>'+t('Cancel','Cancelar')+'</button><button type="submit" class="projects-add">'+t('Save changes','Guardar cambios')+'</button></footer></form>';
+ '<div class="project-wide project-progress-editor"><label>'+t('Progress (%)','Avance (%)')+'<input name="progress" type="number" min="0" max="100" step="1" required value="'+Number(record.progress||0)+'"></label><input name="progressRange" type="range" min="0" max="100" step="1" value="'+Number(record.progress||0)+'" aria-label="'+t('Adjust project progress','Ajustar avance del proyecto')+'"><output aria-live="polite">'+Number(record.progress||0)+'%</output></div></div><p class="project-form-error" role="alert"></p><footer><button type="button" data-close>'+t('Cancel','Cancelar')+'</button><button type="submit" class="projects-add">'+t('Save changes','Guardar cambios')+'</button></footer></form>';
  document.body.append(dialog);dialog.showModal();
  const form=dialog.querySelector('form'),field=name=>form.elements.namedItem(name),number=field('progress'),range=field('progressRange'),output=dialog.querySelector('output');
  const close=()=>{dialog.close();dialog.remove();};dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);dialog.addEventListener('close',()=>dialog.remove());
@@ -339,10 +172,6 @@ function openUpdate(projectId){
   try{await updateProject(selectedId,{status:field('status').value,endDate:field('endDate').value,progress:number.value});close();}
   catch{error.textContent=t('Check the delivery date and progress (0–100), then try again.','Revisa la fecha de entrega y el avance (0–100) e intenta nuevamente.');button.disabled=false;}
  };
- dialog.querySelector('.project-delete').addEventListener('click',async event=>{
-  const button=event.currentTarget;if(button.dataset.confirm!=='yes'){button.dataset.confirm='yes';button.textContent=t('Confirm delete','Confirmar eliminación');dialog.querySelector('.project-form-error').textContent=t('Click Confirm delete to permanently remove this project. Its estimate and customer will remain.','Pulsa Confirmar eliminación para borrar este proyecto definitivamente. Su presupuesto y cliente se conservarán.');return;}
-  button.disabled=true;try{await write(record,true);close();}catch{dialog.querySelector('.project-form-error').textContent=t('Project could not be deleted.','No se pudo eliminar el proyecto.');button.disabled=false;}
- });
 }
 
 async function openEditor(record){
