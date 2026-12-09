@@ -96,10 +96,11 @@ function barChart(){
  const list=allMovements.filter(r=>String(r.date).startsWith(key)&&inRange(r.date));
  points.push({label:d.toLocaleDateString(document.documentElement.lang==='es'?'es-US':'en-US',{month:'short'}),income:list.filter(r=>r.kind==='income').reduce((n,r)=>n+r.amount,0),expense:list.filter(r=>r.kind==='expense').reduce((n,r)=>n+r.amount,0)});
  }
+ const compact=innerWidth<700,width=compact?520:1040,left=compact?60:85,right=width-12,baseline=250,plotHeight=220,step=(right-left)/12,barWidth=compact?16:28,barGap=compact?3:5;
  const max=Math.max(100,...points.flatMap(p=>[p.income,p.expense])),ticks=4;
- let svg='<svg class="admin-chart" viewBox="0 0 520 230" role="img" aria-label="'+t('Monthly income and expenses for the selected period','Ingresos y salidas mensuales del período seleccionado')+'">';
- for(let i=0;i<=ticks;i++){const y=185-i*40;svg+='<line x1="60" y1="'+y+'" x2="510" y2="'+y+'" stroke="#aab5c655"/><text x="52" y="'+(y+4)+'" text-anchor="end" fill="#627184" font-size="9">'+esc(money(max*i/ticks))+'</text>';}
- points.forEach((p,i)=>{const x=68+i*36.6;svg+='<rect x="'+x+'" y="'+(185-p.income/max*160)+'" width="10" height="'+(p.income/max*160)+'" rx="2" fill="#13996c"><title>'+esc(p.label+' '+t('Income','Ingresos')+': '+money(p.income))+'</title></rect><rect x="'+(x+12)+'" y="'+(185-p.expense/max*160)+'" width="10" height="'+(p.expense/max*160)+'" rx="2" fill="#df5b43"><title>'+esc(p.label+' '+t('Expenses','Salidas')+': '+money(p.expense))+'</title></rect><text x="'+(x+10)+'" y="206" text-anchor="middle" font-size="9" fill="#627184">'+esc(p.label)+'</text>';});
+ let svg='<svg class="admin-chart" viewBox="0 0 '+width+' 300" role="img" aria-label="'+t('Monthly income and expenses for the selected period','Ingresos y salidas mensuales del período seleccionado')+'">';
+ for(let i=0;i<=ticks;i++){const y=baseline-i*(plotHeight/ticks);svg+='<line x1="'+left+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="#aab5c655"/><text x="'+(left-8)+'" y="'+(y+4)+'" text-anchor="end" fill="#627184" font-size="9">'+esc(money(max*i/ticks))+'</text>';}
+ points.forEach((p,i)=>{const x=left+i*step+(step-2*barWidth-barGap)/2;svg+='<rect x="'+x+'" y="'+(baseline-p.income/max*plotHeight)+'" width="'+barWidth+'" height="'+(p.income/max*plotHeight)+'" rx="3" fill="#13996c"><title>'+esc(p.label+' '+t('Income','Ingresos')+': '+money(p.income))+'</title></rect><rect x="'+(x+barWidth+barGap)+'" y="'+(baseline-p.expense/max*plotHeight)+'" width="'+barWidth+'" height="'+(p.expense/max*plotHeight)+'" rx="3" fill="#df5b43"><title>'+esc(p.label+' '+t('Expenses','Salidas')+': '+money(p.expense))+'</title></rect><text x="'+(left+(i+.5)*step)+'" y="276" text-anchor="middle" font-size="9" fill="#627184">'+esc(p.label)+'</text>';});
  return svg+'</svg>';
 }
 function donut(rows,kind='expense'){
@@ -442,6 +443,7 @@ function syncView(view){
 }
 window.addEventListener('kn3x:viewchange',event=>syncView(event.detail));
 window.addEventListener('kn3x:accountingchanged',()=>{if(!root.classList.contains('hidden'))loadDashboard();});
+matchMedia('(min-width:700px)').addEventListener('change',()=>{if(active)renderDashboard();});
 matchMedia('(min-width:1024px)').addEventListener('change',()=>{if(!active)return;if(innerWidth>=1024)showMenu();else{document.body.append(menu);closeMenu();}});
 new MutationObserver(()=>{renderMenu();if(!root.classList.contains('hidden')){document.getElementById('topBarTitle').textContent=t('ADMINISTRATION','ADMINISTRACIÓN');loadDashboard();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 

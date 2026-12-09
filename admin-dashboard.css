@@ -277,4 +277,10 @@ html #adminMovementDialog .admin-correction-actions .admin-delete-confirm{backgr
 html #adminMovementDialog .admin-correction-actions button:disabled{opacity:.5!important;cursor:wait!important}
 }
 
+@media screen{
+html #adminDashboardContainer .admin-comparison-chart .admin-chart{height:300px!important;width:100%!important}
+}
+@media screen and (max-width:699px){
+html #adminDashboardContainer .admin-comparison-chart .admin-chart{height:240px!important}
+}
 }
