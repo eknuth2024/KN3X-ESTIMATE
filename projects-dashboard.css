@@ -96,18 +96,18 @@ html .estimate-mobile-dock [data-dock-label=projects]{font-size:9px!important}
 }
 }
 @media screen{
-html #projectsContainer [data-status="pending"],html #projectsContainer [data-project-filter="pending"]{--status-bg:#fef3c7;--status-text:#854d0e;--status-accent:#ca8a04;--status-border:#ead18b}
-html #projectsContainer [data-status="planned"],html #projectsContainer [data-project-filter="planned"]{--status-bg:#ede9fe;--status-text:#6d28d9;--status-accent:#8b5cf6;--status-border:#cec0f4}
-html #projectsContainer [data-status="starting"],html #projectsContainer [data-project-filter="starting"]{--status-bg:#cffafe;--status-text:#155e75;--status-accent:#0891b2;--status-border:#9bdee8}
-html #projectsContainer [data-status="active"],html #projectsContainer [data-project-filter="active"]{--status-bg:#dbeafe;--status-text:#1e40af;--status-accent:#2563eb;--status-border:#adc8f0}
-html #projectsContainer [data-status="paused"],html #projectsContainer [data-project-filter="paused"]{--status-bg:#ffedd5;--status-text:#9a3412;--status-accent:#ea580c;--status-border:#f2c49c}
-html #projectsContainer [data-status="completed"],html #projectsContainer [data-project-filter="completed"]{--status-bg:#dcfce7;--status-text:#166534;--status-accent:#16a34a;--status-border:#a9d9ba}
-html #projectsContainer [data-status="cancelled"],html #projectsContainer [data-project-filter="cancelled"]{--status-bg:#fee2e2;--status-text:#b91c1c;--status-accent:#dc2626;--status-border:#efaaaa}
+html #projectsContainer [data-status="pending"],html #projectsContainer [data-project-filter="pending"]{--status-bg:#e9a900;--status-text:#392800;--status-accent:#d69800;--status-border:#d69800}
+html #projectsContainer [data-status="planned"],html #projectsContainer [data-project-filter="planned"]{--status-bg:#7934e8;--status-text:#fff;--status-accent:#7934e8;--status-border:#7934e8}
+html #projectsContainer [data-status="starting"],html #projectsContainer [data-project-filter="starting"]{--status-bg:#007e9a;--status-text:#fff;--status-accent:#007e9a;--status-border:#007e9a}
+html #projectsContainer [data-status="active"],html #projectsContainer [data-project-filter="active"]{--status-bg:#185ee8;--status-text:#fff;--status-accent:#185ee8;--status-border:#185ee8}
+html #projectsContainer [data-status="paused"],html #projectsContainer [data-project-filter="paused"]{--status-bg:#c54e00;--status-text:#fff;--status-accent:#c54e00;--status-border:#c54e00}
+html #projectsContainer [data-status="completed"],html #projectsContainer [data-project-filter="completed"]{--status-bg:#0a854c;--status-text:#fff;--status-accent:#0a854c;--status-border:#0a854c}
+html #projectsContainer [data-status="cancelled"],html #projectsContainer [data-project-filter="cancelled"]{--status-bg:#d51f2d;--status-text:#fff;--status-accent:#d51f2d;--status-border:#d51f2d}
 html #projectsContainer .project-card[data-status]{border-color:var(--status-border)!important}
 html #projectsContainer .project-card[data-status] .project-status{background:var(--status-bg)!important;color:var(--status-text)!important}
 html #projectsContainer .project-card[data-status] .project-progress>span{background:var(--status-accent)!important}
 html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"]){background:var(--status-bg)!important;color:var(--status-text)!important;border-color:var(--status-border)!important}
-html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"])[aria-pressed=true]{background:var(--status-text)!important;color:#fff!important;border-color:var(--status-text)!important}
+html #projectsContainer .projects-filters button[data-project-filter]:not([data-project-filter="all"])[aria-pressed=true]{background:var(--status-accent)!important;color:var(--status-text)!important;border-color:var(--status-accent)!important;filter:brightness(.88)!important;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--status-accent)!important}
 }
 @media screen{
 html #projectEditor .project-update-client{margin:8px 0 0!important;color:#4c6078!important;font-size:13px!important;font-weight:700!important;overflow-wrap:anywhere!important}
@@ -118,6 +118,13 @@ html #projectEditor input[type=range]::-webkit-slider-thumb{appearance:none;-web
 html #projectEditor input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid #3877ce;box-shadow:0 2px 5px #20345022}
 html #projectEditor .project-progress-editor output{font-size:14px!important;font-weight:700!important;color:#315c98!important;text-align:right!important;padding-bottom:10px!important}
 @media(max-width:600px){html #projectEditor .project-progress-editor{grid-template-columns:84px minmax(0,1fr) 40px!important;gap:10px!important}}
+}
+@media screen{
+html #projectsContainer .project-card header{align-items:flex-start!important;margin-bottom:16px!important}
+html #projectsContainer .project-name .project-reference{font-size:11px!important;font-weight:700!important;color:#426288!important;margin-top:4px!important}
+html #projectsContainer .project-name .project-address-top{font-size:11px!important;line-height:1.45!important;color:#65768b!important;margin-top:6px!important}
+html #projectsContainer .project-current-stage{font-size:11px!important;color:#526b8c!important;margin-top:8px!important;overflow-wrap:anywhere!important}
+html #projectsContainer .project-card footer .project-detail-button{background:#e1e8f1!important;border:1px solid #c5d1e1!important;border-radius:14px!important;padding:6px 12px!important;color:#355b8b!important}
 }
 @media print{#projectsContainer,#projectEditor{display:none!important}}
 }

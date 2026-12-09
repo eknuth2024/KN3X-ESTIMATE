@@ -1,0 +1,64 @@
+@layer projectDetailsView{
+@media screen{
+html #projectDetails{position:fixed!important;inset:0!important;margin:auto!important;width:min(1020px,calc(100vw - 30px))!important;max-height:calc(100dvh - 36px)!important;padding:0!important;box-sizing:border-box!important;border:1px solid #ffffffc9!important;border-radius:26px!important;background:#edf1f5!important;color:#2e4058!important;box-shadow:0 24px 80px #16263f55!important;font:13px/1.45 Arial,sans-serif!important;overflow:auto!important}
+html #projectDetails:not([open]){display:none!important}
+html #projectDetails::backdrop{background:#17274080!important;backdrop-filter:blur(5px)}
+html #projectDetails .project-details-heading{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;gap:16px!important;padding:23px 26px 18px!important;background:#e5ebf2!important;border-bottom:1px solid #d1dbe6!important}
+html #projectDetails h2{font-size:22px!important;line-height:1.25!important;font-weight:750!important;margin:0 0 6px!important;color:#283d59!important;overflow-wrap:anywhere!important}
+html #projectDetails .project-details-heading p{font-size:12px!important;color:#6c7e94!important;margin:3px 0!important;overflow-wrap:anywhere!important}
+html #projectDetails .project-details-heading .project-details-eyebrow{font-size:10px!important;letter-spacing:.12em!important;font-weight:700!important;color:#5075a6!important;margin:0 0 6px!important}
+html #projectDetails .project-details-close{background:transparent!important;border:0!important;box-shadow:none!important;font-size:25px!important;color:#627a97!important;cursor:pointer!important;padding:0 5px!important}
+html #projectDetails .project-details-content{padding:20px 26px 24px!important}
+html #projectDetails .project-detail-summary{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin-bottom:18px!important}
+html #projectDetails .project-detail-summary>div{padding:13px 16px!important;border:1px solid #d5dfe9!important;border-radius:17px!important;background:#f7f9fb!important}
+html #projectDetails .project-detail-summary span{display:block!important;font-size:11px!important;color:#7a8ba0!important;margin-bottom:4px!important}
+html #projectDetails .project-detail-summary strong{display:block!important;font-size:17px!important;line-height:1.35!important;color:#345982!important;font-weight:700!important}
+html #projectDetails .project-detail-layout{display:grid!important;grid-template-columns:minmax(0,1fr) 280px!important;gap:17px!important;align-items:start!important}
+html #projectDetails h3{font-size:14px!important;font-weight:700!important;line-height:1.4!important;margin:0 0 14px!important;color:#3a577a!important}
+html #projectDetails .project-detail-chart-card,html #projectDetails .project-progress-form,html #projectDetails .project-detail-history{padding:18px!important;background:#f8fafc!important;border:1px solid #d7e0ea!important;border-radius:19px!important;min-width:0!important}
+html #projectDetails .project-history-chart{display:block!important;width:100%!important;height:auto!important;min-height:180px!important;overflow:visible!important}
+html #projectDetails .project-detail-chart-card p{font-size:10px!important;line-height:1.5!important;color:#8190a2!important;margin:12px 0 0!important}
+html #projectDetails .project-progress-form{display:flex!important;flex-direction:column!important;gap:10px!important}
+html #projectDetails .project-progress-form h3{margin-bottom:2px!important}
+html #projectDetails label{display:flex!important;flex-direction:column!important;gap:5px!important;font-size:11px!important;font-weight:600!important;color:#60748e!important}
+html #projectDetails input,html #projectDetails textarea{width:100%!important;min-width:0!important;box-sizing:border-box!important;border:1px solid #c7d2df!important;border-radius:12px!important;padding:9px 11px!important;min-height:39px!important;color:#304966!important;font:13px/1.4 Arial,sans-serif!important;background:#fff!important;box-shadow:inset 0 2px 5px #263e5610!important}
+html #projectDetails button{cursor:pointer!important;font-family:inherit!important}
+html #projectDetails .project-details-primary{background:#2864bd!important;border:1px solid #245bad!important;color:white!important;font-size:12px!important;font-weight:700!important;min-height:39px!important;box-shadow:0 3px 8px #3261aa1c!important;border-radius:18px!important;padding:10px 16px!important}
+html #projectDetails button::before,html #projectDetails button::after{display:none!important}
+html #projectDetails button:disabled{opacity:.55!important;cursor:wait!important}
+html #projectDetails .project-details-error{margin:0!important;color:#b32f38!important;font-size:11px!important;line-height:1.45!important}
+html #projectDetails .project-detail-history{margin-top:18px!important}
+html #projectDetails .project-history-scroll{overflow-x:auto!important}
+html #projectDetails table{width:100%!important;border-collapse:collapse!important;background:transparent!important;table-layout:fixed!important}
+html #projectDetails th,html #projectDetails td{padding:11px 9px!important;border-bottom:1px solid #dee6ee!important;text-align:left!important;vertical-align:top!important;font-size:12px!important;line-height:1.5!important;color:#4e657f!important;overflow-wrap:anywhere!important}
+html #projectDetails th{font-size:10px!important;letter-spacing:.04em!important;text-transform:uppercase!important;font-weight:700!important;color:#7b8fa7!important}
+html #projectDetails th:first-child{width:125px!important}
+html #projectDetails th:nth-child(2){width:85px!important}
+html #projectDetails td strong{color:#3168b0!important}
+html #projectDetails td p{font-size:11px!important;color:#8795a7!important;margin:4px 0 0!important;white-space:pre-wrap!important}
+html #projectDetails .project-detail-empty{font-size:12px!important;color:#8797aa!important;line-height:1.6!important;margin:10px 0!important}
+html #projectDetails .project-report-actions,html #projectDetails .project-report-downloads:not([hidden]){display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;margin-top:18px!important}
+html #projectDetails .project-report-actions>button:not(.project-details-primary),html #projectDetails .project-report-downloads a,html #projectDetails .project-report-downloads button{font-size:12px!important;background:#e1e8f1!important;border:1px solid #c6d3e3!important;border-radius:18px!important;padding:10px 14px!important;color:#41638f!important;box-shadow:none!important;text-decoration:none!important}
+html #projectDetails .project-report-status{font-size:11px!important;color:#7b8fa7!important;line-height:1.5!important;flex:1 1 180px!important}
+html #projectDetails .project-report-downloads[hidden]{display:none!important}
+html #projectDetails button:focus-visible,html #projectDetails a:focus-visible{outline:2px solid #4a82cd!important;outline-offset:3px!important}
+@media(max-width:700px){
+html #projectDetails{width:calc(100vw - 18px)!important;max-height:calc(100dvh - 20px)!important;border-radius:22px!important}
+html #projectDetails .project-details-heading{padding:18px 17px 15px!important}
+html #projectDetails h2{font-size:19px!important}
+html #projectDetails .project-details-content{padding:15px!important}
+html #projectDetails .project-detail-summary{gap:7px!important}
+html #projectDetails .project-detail-summary>div{padding:10px 9px!important}
+html #projectDetails .project-detail-summary strong{font-size:13px!important}
+html #projectDetails .project-detail-summary span{font-size:10px!important}
+html #projectDetails .project-detail-layout{grid-template-columns:1fr!important}
+html #projectDetails .project-detail-chart-card,html #projectDetails .project-progress-form,html #projectDetails .project-detail-history{padding:14px!important}
+html #projectDetails input,html #projectDetails textarea{font-size:16px!important}
+html #projectDetails th:first-child{width:82px!important}
+html #projectDetails th:nth-child(2){width:62px!important}
+html #projectDetails th,html #projectDetails td{padding:9px 5px!important;font-size:11px!important}
+html #projectDetails .project-report-actions>button{flex:1 1 auto!important}
+}
+}
+@media print{#projectDetails{display:none!important}}
+}
