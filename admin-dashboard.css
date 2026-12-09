@@ -228,4 +228,43 @@ html #adminDashboardContainer .admin-kpis[data-card-count="3"]{grid-template-col
 @media screen and (max-width:1023px){
 html #adminDashboardContainer .admin-kpis[data-card-count="3"]>.admin-kpi:last-child{grid-column:1/-1!important}
 }
+@media screen{
+html #adminMovementDialog{box-sizing:border-box!important;max-width:560px!important;width:calc(100vw - 24px)!important;padding:16px!important;max-height:calc(100dvh - 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;scrollbar-width:none!important}
+html #adminMovementDialog::-webkit-scrollbar{display:none!important}
+html #adminMovementDialog *{box-sizing:border-box!important;min-width:0}
+html #adminMovementDialog .dialog-heading{margin-bottom:10px!important}
+html #adminMovementDialog h3{font-size:16px!important}
+html #adminMovementDialog form{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px 10px!important}
+html #adminMovementDialog label{gap:3px!important}
+html #adminMovementDialog :is(input,select){height:36px!important;padding:6px 10px!important}
+html #adminMovementDialog [hidden]{display:none!important}
+html #adminMovementDialog .admin-form-note{font-size:10px!important;line-height:1.35!important;margin:2px 0!important}
+html #adminMovementDialog .admin-manual-project{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+html #adminMovementDialog .admin-save{min-height:36px!important}
+html #adminMovementDialog .admin-receipt-details{border:1px solid #b6c0ca!important;border-radius:12px!important;padding:8px 10px!important}
+html #adminMovementDialog .admin-receipt-details summary{cursor:pointer!important;font-size:11px!important;font-weight:700!important;color:#344b64!important}
+html #adminMovementDialog .admin-attachment-upload{padding:8px!important;margin:7px 0 0!important}
+html #adminMovementDialog .admin-receipt-thumbnails:empty,html #adminMovementDialog .admin-upload-status:empty{display:none!important}
+html #adminMovementDialog .admin-category-field{position:relative!important}
+html #adminMovementDialog .admin-category-trigger{width:100%!important;min-height:36px!important;display:flex!important;align-items:center!important;gap:7px!important;padding:6px 10px!important;border:1px solid #d1c49d!important;border-radius:999px!important;background:#f5e5bb!important;color:#26374a!important;box-shadow:inset 0 3px 7px #68552740,inset 0 -2px 3px #ffffffe0!important;font-family:inherit!important;font-size:12px!important;font-weight:600!important;line-height:1.2!important;text-align:left!important;cursor:pointer!important}
+html #adminMovementDialog .admin-category-trigger span{flex:1!important}
+html #adminMovementDialog .admin-category-trigger b{font-size:14px!important}
+html #adminMovementDialog .admin-category-trigger:disabled{cursor:default!important}
+html #adminMovementDialog .admin-category-field i{display:inline-block!important;width:10px!important;height:10px!important;border-radius:50%!important;flex:none!important;box-shadow:0 0 0 1px #00000016!important}
+html #adminMovementDialog .admin-category-options{position:absolute!important;left:0!important;top:100%!important;z-index:10!important;width:min(430px,calc(100vw - 58px))!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3px!important;padding:6px!important;border:1px solid #c8b98f!important;border-radius:14px!important;background:#f5e5bb!important;box-shadow:0 10px 25px #1e293b40!important}
+html #adminMovementDialog .admin-category-options[hidden]{display:none!important}
+html #adminMovementDialog .admin-category-options button{display:flex!important;align-items:center!important;gap:7px!important;padding:8px!important;min-height:34px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#26374a!important;box-shadow:none!important;font-size:11px!important;line-height:1.25!important;text-align:left!important;cursor:pointer!important}
+html #adminMovementDialog .admin-category-options button:is(:hover,[aria-selected="true"]){background:#ffffffaa!important}
+html #adminMovementDialog .admin-category-trigger:focus-visible,html #adminMovementDialog .admin-category-options button:focus-visible{outline:2px solid #2563eb!important;outline-offset:1px!important}
+html #adminDashboardContainer .admin-income-breakdown{margin-bottom:14px!important}
+html #adminDashboardContainer .admin-comparison-chart{grid-column:1/-1!important}
+}
+@media screen and (max-width:600px){
+html #adminMovementDialog{padding:12px!important}
+html #adminMovementDialog :is(input,select){font-size:16px!important}
+html #adminMovementDialog .admin-category-trigger{font-size:12px!important}
+html #adminMovementDialog .admin-category-options{width:calc(100vw - 50px)!important}
+html #adminMovementDialog .admin-attachment-upload .admin-form-note{display:none!important}
+}
+
 }
