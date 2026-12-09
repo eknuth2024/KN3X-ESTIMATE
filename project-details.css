@@ -74,4 +74,43 @@ html #projectDetails .project-timeline-track::before{content:""!important;positi
 html #projectDetails .project-timeline-track i{position:absolute!important;left:calc(50% - 7px)!important;top:6px!important;width:14px!important;height:14px!important;box-sizing:border-box!important;border-radius:50%!important;background:#3674c6!important;border:3px solid #f8fafc!important;box-shadow:0 0 0 1px #3674c6!important}
 html #projectDetails .project-progress-timeline time{display:block!important;text-align:center!important;font-size:11px!important;line-height:1.5!important;font-weight:650!important;color:#5e7898!important;padding:6px 5px 0!important}
 }
+@media screen{
+html #projectDetails .project-detail-layout{grid-template-columns:minmax(0,1fr)!important}
+html #projectDetails .project-progress-timeline>li{grid-template-rows:1fr 44px auto!important}
+html #projectDetails .project-timeline-card-trigger{display:block!important;width:calc(100% - 14px)!important;min-height:145px!important;text-align:left!important;font-family:inherit!important;cursor:pointer!important;color:#456488!important;box-shadow:none!important}
+html #projectDetails .project-point-stage{display:block!important;font-size:12px!important;font-weight:700!important;line-height:1.45!important;margin-bottom:5px!important;overflow-wrap:anywhere!important}
+html #projectDetails .project-point-note{display:block!important;font-size:12px!important;line-height:1.55!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;color:#677f9d!important}
+html #projectDetails .project-timeline-comment small{display:block!important;font-size:10px!important;color:#3674c6!important;margin-top:11px!important;font-weight:700!important}
+html #projectDetails .project-timeline-card-trigger:hover{border-color:#6496d6!important;background:#e5eefb!important}
+html #projectDetails .project-timeline-track{height:44px!important}
+html #projectDetails .project-timeline-track::before{top:21px!important}
+html #projectDetails .project-timeline-point{position:absolute!important;left:calc(50% - 22px)!important;top:0!important;width:44px!important;height:44px!important;display:grid!important;place-items:center!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:50%!important}
+html #projectDetails .project-timeline-point>span{display:grid!important;place-items:center!important;width:16px!important;height:16px!important;box-sizing:border-box!important;border-radius:50%!important;background:#3674c6!important;border:3px solid #f8fafc!important;box-shadow:0 0 0 1px #3674c6!important}
+html #projectDetails .project-timeline-point:hover>span,html #projectDetails .project-timeline-point[aria-expanded=true]>span{box-shadow:0 0 0 4px #8eb4e6!important}
+html #projectDetails .project-new-point{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-height:145px!important;border:1px dashed #7ca6dd!important;background:#e7effa!important;box-shadow:none!important;color:#316dbb!important;cursor:pointer!important;font-size:13px!important;font-weight:700!important}
+html #projectDetails .project-new-point strong{font-size:30px!important;margin:0!important}
+html #projectDetails .project-timeline-add-point>span{width:24px!important;height:24px!important;font-size:18px!important;font-weight:700!important;line-height:18px!important;color:#fff!important}
+html #projectDetails .project-point-date-help{display:block!important;text-align:center!important;font-size:11px!important;color:#6481a5!important;padding:6px 5px 0!important}
+html #projectPointEditor{position:fixed!important;inset:auto!important;margin:0!important;width:min(370px,calc(100vw - 20px))!important;max-height:calc(100dvh - 20px)!important;overflow:auto!important;padding:0!important;box-sizing:border-box!important;border:1px solid #c3d4e9!important;border-radius:22px!important;background:#f2f6fc!important;color:#345070!important;font:13px/1.45 Arial,sans-serif!important;box-shadow:0 18px 65px #142f5855!important}
+html #projectPointEditor:not([open]){display:none!important}
+html #projectPointEditor::backdrop{background:#142a4638!important;backdrop-filter:blur(1px)}
+html #projectPointEditor form{padding:20px!important;display:flex!important;flex-direction:column!important;gap:12px!important}
+html #projectPointEditor header{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:10px!important}
+html #projectPointEditor header p{font-size:11px!important;color:#7a8fa8!important;margin:0 0 3px!important;overflow-wrap:anywhere!important}
+html #projectPointEditor h3{font-size:18px!important;line-height:1.3!important;font-weight:700!important;color:#345b8a!important;margin:0!important}
+html #projectPointEditor header button{font-size:24px!important;line-height:1!important;padding:0 4px!important;border:0!important;background:transparent!important;color:#758ba5!important;box-shadow:none!important;cursor:pointer!important}
+html #projectPointEditor .project-point-fields{display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px!important}
+html #projectPointEditor label{display:flex!important;flex-direction:column!important;gap:5px!important;font-size:11px!important;font-weight:650!important;color:#617b9b!important}
+html #projectPointEditor input,html #projectPointEditor textarea{display:block!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;min-height:40px!important;padding:9px 11px!important;border:1px solid #c3d2e6!important;border-radius:12px!important;background:#fff!important;color:#314e73!important;box-shadow:inset 0 2px 5px #183e6810!important;font:13px/1.4 Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+html #projectPointEditor textarea{min-height:95px!important;max-height:200px!important;resize:vertical!important}
+html #projectPointEditor .project-point-error{font-size:11px!important;line-height:1.45!important;color:#b52c3b!important;margin:0!important}
+html #projectPointEditor footer{display:flex!important;justify-content:flex-end!important;gap:8px!important}
+html #projectPointEditor footer button{min-height:40px!important;padding:10px 14px!important;border:1px solid #c4d2e5!important;border-radius:17px!important;background:#e1eaf6!important;color:#54739b!important;box-shadow:none!important;font:600 12px/1.4 Arial,sans-serif!important;cursor:pointer!important}
+html #projectPointEditor footer button[type=submit]{background:#2864bd!important;border-color:#2459a6!important;color:#fff!important}
+html #projectPointEditor button::before,html #projectPointEditor button::after{display:none!important}
+html #projectPointEditor button:disabled{opacity:.5!important;cursor:wait!important}
+html #projectPointEditor :is(input,textarea,button):focus-visible{outline:2px solid #5b91d7!important;outline-offset:2px!important}
+@media(max-width:700px){html #projectPointEditor input,html #projectPointEditor textarea{font-size:16px!important}}
+}
+@media print{#projectPointEditor{display:none!important}}
 }
