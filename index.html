@@ -6527,6 +6527,8 @@ async function renderAccounting(panel,month=localDate().slice(0,7)){
 }
 window.kn3xAdminAccounting={
  records,expenses,categoryLabel,parseCents,localDate,
+ paymentOptions:r=>{const plan=planFor(r)||'same-day';return stages(r.total,plan).map((s,stage)=>({...s,stage,remaining:Math.max(0,s.amount-paidFor(r,stage))})).filter(s=>s.remaining>0);},
+ recordPayment:async(id,payment)=>{const invoice=(await records()).find(r=>r.id===id);if(!invoice)throw Error('Invoice unavailable');const saved=await savePayment(id,payment,planFor(invoice)||'same-day');window.dispatchEvent(new Event('kn3x:accountingchanged'));return saved;},
  projects:async()=>{await estimateDocumentStorage.initialize();return readEstimateStore().estimates.filter(r=>!r.hiddenFromPicker).map(r=>({id:r.id,number:estimateRecordNumber(r),clientName:r.document.clientName||'',name:r.document.clientName||'',address:r.document.address||''}));},
 
  attachImages:async(id,images)=>{
@@ -7057,6 +7059,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=20261207-section-kpis" defer></script><script src="projects-dashboard.js?v=20261208-simple-project-cards" defer></script><script src="finalized-selector.js?v=20261207-depth-align" defer></script></body>
+</script><script src="admin-dashboard.js?v=20261208-inline-income" defer></script><script src="projects-dashboard.js?v=20261208-simple-project-cards" defer></script><script src="finalized-selector.js?v=20261207-depth-align" defer></script></body>
 </html>
 
