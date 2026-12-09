@@ -51,6 +51,17 @@ function progressEntries(project){
  return (Array.isArray(project.progressHistory)?project.progressHistory:[]).filter(e=>e&&validProgressDate(e.date)&&Number.isFinite(Number(e.progress))&&Number(e.progress)>=0&&Number(e.progress)<=100).slice().sort((a,b)=>a.date.localeCompare(b.date)||(Number(a.sequence)||0)-(Number(b.sequence)||0)||String(a.recordedAt||'').localeCompare(String(b.recordedAt||''))||String(a.id).localeCompare(String(b.id)));
 }
 function validProgressDate(value){return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value+'T12:00:00Z'))&&new Date(value+'T12:00:00Z').toISOString().slice(0,10)===value;}
+function lineProgressEntries(project){
+ const seen=new Set();
+ return progressEntries(project).filter(entry=>{
+  if(entry.source==='manual-line'||Number.isFinite(entry.linePosition))return true;
+  if(!String(entry.note||'').trim()&&!String(entry.stage||'').trim())return false;
+  const key=[entry.date,entry.progress,entry.stage||'',entry.note||''].join('\u001f');
+  if(seen.has(key))return false;seen.add(key);return true;
+ });
+}
+function formatTimelineDate(value){if(!validProgressDate(value))return '';const [year,month,day]=value.split('-');return month+'/'+day+'/'+year;}
+
 function applyProjectUpdate(existing,patch){
  if(!existing||existing._deleted)throw Error('Project not found');
  const progress=Number(patch.progress),status=patch.status,endDate=patch.endDate||'';
@@ -59,8 +70,9 @@ function applyProjectUpdate(existing,patch){
  const manual=!!patch.progressEntry;
  const now=new Date().toISOString(),nextProgress=status==='completed'&&!manual?100:progress;
  let result={...existing,status,endDate,progress:nextProgress,updatedAt:now};
- if(manual||Number(existing.progress||0)!==nextProgress||existing.status!==status){
-  const entry={id:crypto.randomUUID(),sequence:Math.max(0,...(existing.progressHistory||[]).map(e=>Number(e.sequence)||0))+1,date:manual?patch.progressEntry.date:today(),progress:nextProgress,stage:manual?String(patch.progressEntry.stage||'').trim().slice(0,180):String(existing.progressStage||''),note:manual?String(patch.progressEntry.note||'').trim().slice(0,1200):'',status,recordedAt:now,...(manual&&Number.isFinite(patch.progressEntry.linePosition)?{linePosition:Math.min(1,Math.max(0,patch.progressEntry.linePosition))}:{})};
+ if(!manual&&Number(existing.progress||0)!==nextProgress)result.progressAsOfDate=today();
+ if(manual){
+  const entry={id:crypto.randomUUID(),sequence:Math.max(0,...(existing.progressHistory||[]).map(e=>Number(e.sequence)||0))+1,date:manual?patch.progressEntry.date:today(),progress:nextProgress,stage:manual?String(patch.progressEntry.stage||'').trim().slice(0,180):String(existing.progressStage||''),note:manual?String(patch.progressEntry.note||'').trim().slice(0,1200):'',status,recordedAt:now,source:'manual-line',...(manual&&Number.isFinite(patch.progressEntry.linePosition)?{linePosition:Math.min(1,Math.max(0,patch.progressEntry.linePosition))}:{})};
   if(!validProgressDate(entry.date)||entry.date>today())throw Error('Invalid progress date');
   result.progressHistory=[...(Array.isArray(existing.progressHistory)?existing.progressHistory:[]),entry];
   const latest=progressEntries(result).at(-1);
@@ -130,26 +142,33 @@ function renderCards(){
 }
 async function refresh(){const g=++generation;try{let syncFailed=false;try{await reconcileInvoices();}catch{syncFailed=true;}const data=await read();if(g!==generation)return;rows=data;render();if(syncFailed)root.querySelector('.projects-storage').textContent=t('Some invoices could not be linked. Reload to try again.','No se pudieron vincular algunas facturas. Recarga para intentar nuevamente.');}catch{root.innerHTML='<div class="projects-empty"><h2>'+t('Projects could not be loaded','No se pudieron cargar los proyectos')+'</h2><p>'+t('Please reload the page and try again.','Recarga la página e intenta nuevamente.')+'</p></div>';}}
 function progressChart(project){
- const entries=progressEntries(project);
- return '<div class="project-free-line project-milestone-line" aria-label="'+t('Project milestones; click the line to add progress','Hitos del proyecto; haz clic en la línea para agregar un avance')+'"><button type="button" class="project-free-line-hit" data-progress-line aria-label="'+t('Add progress at this position on the line','Agregar avance en este lugar de la línea')+'"><span aria-hidden="true"></span></button>'+entries.map((e,i)=>{
+ const entries=lineProgressEntries(project);
+ return '<div class="project-free-line project-milestone-line project-clean-timeline" aria-label="'+t('Click the line to add a dated progress comment','Haz clic en la línea para agregar un comentario de avance con fecha')+'"><button type="button" class="project-free-line-hit" data-progress-line aria-label="'+t('Add progress at this position on the line','Agregar avance en este lugar de la línea')+'"><span aria-hidden="true"></span></button><svg class="project-comment-connectors" aria-hidden="true"></svg>'+entries.map((e,i)=>{
  const position=Number.isFinite(e.linePosition)?Math.min(1,Math.max(0,e.linePosition)):(i+1)/(entries.length+1);
- return '<article class="project-milestone-label" data-milestone-position="'+position+'"><div class="project-milestone-meta"><strong>'+Number(e.progress)+'%</strong><time datetime="'+escape(e.date)+'">'+escape(dateText(e.date))+'</time></div>'+(e.stage?'<h4>'+escape(e.stage)+'</h4>':'')+(e.note?'<p>'+escape(e.note)+'</p>':'')+'</article><span class="project-milestone-leader" data-milestone-position="'+position+'" aria-hidden="true"></span><button type="button" class="project-free-line-point" style="left:'+(position*100)+'%" data-progress-view="'+escape(e.id)+'" aria-label="'+escape(dateText(e.date)+' · '+Number(e.progress)+'%'+(e.note?' · '+e.note:''))+'"><span aria-hidden="true"></span></button>';
+ return '<time class="project-milestone-date" datetime="'+escape(e.date)+'">'+escape(formatTimelineDate(e.date))+'</time><article class="project-milestone-label" data-milestone-position="'+position+'"><strong>'+Number(e.progress)+'%</strong>'+((e.stage||e.note)?'<p>'+(e.stage?'<span>'+escape(e.stage)+'</span>':'')+escape(e.note||'')+'</p>':'')+'</article><button type="button" class="project-free-line-point" style="left:'+(position*100)+'%" data-progress-view="'+escape(e.id)+'" aria-label="'+escape(dateText(e.date)+' · '+Number(e.progress)+'%'+(e.note?' · '+e.note:''))+'"><span aria-hidden="true"></span></button>';
  }).join('')+'</div>';
 }
 function milestoneLayout(items,width,labelWidth){
- const gutter=14,lanes=[],placed=items.map((item,index)=>({...item,index,left:Math.max(0,Math.min(width-labelWidth,item.position*width-labelWidth/2))})).sort((a,b)=>a.left-b.left||a.index-b.index);
+ const gap=12,lanes=[],dateLanes=[];
+ const placed=items.map((item,index)=>({...item,index,left:Math.max(0,Math.min(width-labelWidth,item.position*width-labelWidth)),dateLeft:Math.max(0,Math.min(width-72,item.position*width+5))})).sort((a,b)=>a.left-b.left||a.index-b.index);
  for(const item of placed){
-  let lane=lanes.findIndex(l=>l.right+gutter<=item.left);
+  let lane=lanes.findIndex(l=>l.right+gap<=item.left);
   if(lane<0){lane=lanes.length;lanes.push({right:0,height:0});}
   lanes[lane].right=item.left+labelWidth;lanes[lane].height=Math.max(lanes[lane].height,item.height);item.lane=lane;
  }
- const baseline=lanes.length?16+lanes.reduce((sum,l)=>sum+l.height,0)+gutter*Math.max(0,lanes.length-1)+32:48;
- for(const item of placed){
-  const lower=lanes.slice(0,item.lane).reduce((sum,l)=>sum+l.height,0)+gutter*item.lane;
-  const bottom=baseline-32-lower;
-  item.top=bottom-item.height;item.leaderTop=bottom+2;item.leaderHeight=baseline-10-item.leaderTop;
+ for(const item of placed.slice().sort((a,b)=>a.dateLeft-b.dateLeft)){
+  let lane=dateLanes.findIndex(right=>right+8<=item.dateLeft);
+  if(lane<0){lane=dateLanes.length;dateLanes.push(0);}
+  dateLanes[lane]=item.dateLeft+68;item.dateLane=lane;
  }
- return {baseline,height:baseline+47,items:placed.sort((a,b)=>a.index-b.index)};
+ const baseline=items.length?110+Math.max(0,dateLanes.length-1)*66:48;
+ for(const item of placed){
+  item.top=baseline+32+lanes.slice(0,item.lane).reduce((s,l)=>s+l.height,0)+gap*item.lane;
+  item.dateTop=baseline-55-item.dateLane*66;
+  item.arrowX=item.position*width>=item.left+labelWidth/2?item.left+labelWidth-9:item.left+9;
+ }
+ const below=lanes.reduce((s,l)=>s+l.height,0)+gap*Math.max(0,lanes.length-1);
+ return {baseline,height:items.length?baseline+32+below+18:95,items:placed.sort((a,b)=>a.index-b.index)};
 }
 function observeMilestoneLine(scope){
  const line=scope.querySelector('.project-milestone-line');if(!line)return {disconnect(){}};
@@ -157,29 +176,33 @@ function observeMilestoneLine(scope){
  function layout(){
   frame=0;if(!line.isConnected)return;
   const width=line.clientWidth;if(!width)return;
-  const labels=Array.from(line.querySelectorAll('.project-milestone-label')),leaders=Array.from(line.querySelectorAll('.project-milestone-leader')),points=Array.from(line.querySelectorAll('.project-free-line-point'));
-  const labelWidth=Math.min(width,Math.min(240,Math.max(170,width*.27)));
+  const labels=Array.from(line.querySelectorAll('.project-milestone-label')),dates=Array.from(line.querySelectorAll('.project-milestone-date')),points=Array.from(line.querySelectorAll('.project-free-line-point'));
+  const labelWidth=Math.min(width,136);
   labels.forEach(label=>label.style.setProperty('width',labelWidth+'px','important'));
   const result=milestoneLayout(labels.map(label=>({position:Number(label.dataset.milestonePosition),height:label.offsetHeight})),width,labelWidth);
   line.style.setProperty('height',result.height+'px','important');
   line.querySelector('.project-free-line-hit').style.setProperty('top',(result.baseline-32)+'px','important');
+  let paths='';
   result.items.forEach((item,i)=>{
    labels[i].style.setProperty('left',item.left+'px','important');labels[i].style.setProperty('top',item.top+'px','important');
-   leaders[i].style.setProperty('left',(item.position*width)+'px','important');leaders[i].style.setProperty('top',item.leaderTop+'px','important');leaders[i].style.setProperty('height',Math.max(0,item.leaderHeight)+'px','important');
+   dates[i].style.setProperty('left',item.dateLeft+'px','important');dates[i].style.setProperty('top',item.dateTop+'px','important');
    points[i].style.setProperty('top',(result.baseline-22)+'px','important');
+   const x=item.position*width,y=item.top+12,target=item.arrowX,direction=target<x?1:-1;
+   paths+='<path d="M '+x+' '+(result.baseline+10)+' V '+y+' H '+target+'"/><path d="M '+(target+direction*4)+' '+(y-3)+' L '+target+' '+y+' L '+(target+direction*4)+' '+(y+3)+'"/>';
   });
+  const svg=line.querySelector('.project-comment-connectors');svg.setAttribute('viewBox','0 0 '+width+' '+result.height);svg.setAttribute('width',width);svg.setAttribute('height',result.height);svg.innerHTML=paths;
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(layout);}
  const observer=new ResizeObserver(schedule);observer.observe(line);schedule();
  return {disconnect(){observer.disconnect();if(frame)cancelAnimationFrame(frame);}};
 }
 function projectHistoryTable(project){
- const entries=progressEntries(project).slice().reverse();
+ const entries=lineProgressEntries(project).slice().reverse();
  if(!entries.length)return '<p class="project-detail-empty">'+t('The history starts with your next update. You can also record earlier progress manually.','El historial comienza con tu próxima actualización. También puedes registrar avances anteriores manualmente.')+'</p>';
  return '<div class="project-history-scroll"><table><thead><tr><th>'+t('Date','Fecha')+'</th><th>'+t('Progress','Avance')+'</th><th>'+t('Stage / work performed','Etapa / trabajo realizado')+'</th></tr></thead><tbody>'+entries.map(e=>'<tr><td>'+escape(dateText(e.date))+'</td><td><strong>'+Number(e.progress)+'%</strong></td><td>'+escape(e.stage||statusText(e.status||project.status))+(e.note?'<p>'+escape(e.note)+'</p>':'')+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function clientProjectSummary(project){
- const entries=progressEntries(project),last=entries.at(-1);
+ const entries=lineProgressEntries(project),last=entries.at(-1);
  return [t('KN3X PROJECT — PROGRESS REPORT','KN3X PROJECT — REPORTE DE AVANCE'),project.clientName,project.estimateNumber||project.name,project.address||'',t('Status: ','Estado: ')+statusText(project.status),t('Current progress: ','Avance actual: ')+Number(project.progress||0)+'%',t('Delivery date: ','Fecha de entrega: ')+dateText(project.endDate),...(last?[t('Latest dated update: ','Último avance con fecha: ')+dateText(last.date)+' · '+last.progress+'%',last.stage||'',last.note||'']:[])].filter(Boolean).join('\n');
 }
 function createProjectReport(project){
@@ -198,20 +221,22 @@ function createProjectReport(project){
  paragraph(t('Status: ','Estado: ')+statusText(project.status)+'   |   '+t('Current progress: ','Avance actual: ')+Number(project.progress||0)+'%',11);
  paragraph(t('Expected delivery: ','Entrega prevista: ')+dateText(project.endDate),10);
  pdf.setFillColor(226,233,241);pdf.roundedRect(margin,y,usable,4,2,2,'F');const current=Math.min(100,Math.max(0,Number(project.progress)||0));if(current){pdf.setFillColor(...blue);pdf.roundedRect(margin,y,usable*current/100,4,Math.min(2,usable*current/200),2,'F');}y+=15;
- const entries=progressEntries(project);
+ const entries=lineProgressEntries(project);
  paragraph(t('PROGRESS LINE','LÍNEA DE AVANCE'),11,blue);
  const recent=entries.slice(-3);
  if(recent.length){
   const cell=usable/recent.length;pdf.setFontSize(8);
-  const cards=recent.map(e=>{const summary=(e.stage?e.stage+'\n':'')+(e.note||t('No additional comments','Sin comentarios adicionales'));const allLines=pdf.splitTextToSize(summary,cell-8),lines=allLines.slice(0,5);if(allLines.length>5)lines[4]=lines[4].replace(/.{3}$/,'')+'...';return {e,lines};});
-  const lineOffset=14+Math.max(...cards.map(card=>card.lines.length))*3.5;next(lineOffset+16);const baseY=y+lineOffset;
-  pdf.setDrawColor(176,198,225);pdf.setLineWidth(.8);pdf.line(margin,baseY,pageW-margin,baseY);
+  const cards=recent.map(e=>{const summary=[e.stage,e.note].filter(Boolean).join('\n'),allLines=summary?pdf.splitTextToSize(summary,cell-10):[],lines=allLines.slice(0,5);if(allLines.length>5)lines[4]=lines[4].replace(/.{3}$/,'')+'...';return {e,lines};});
+  const noteHeight=Math.max(0,...cards.map(card=>card.lines.length))*3.3+5;next(25+16+noteHeight+12);const baseY=y+25;
+  pdf.setDrawColor(11,52,69);pdf.setLineWidth(1);pdf.line(margin,baseY,pageW-margin,baseY);
   cards.forEach(({e,lines},i)=>{
-   const x=margin+cell*(i+.5);
-   text(Number(e.progress)+'%',x-5,y+3,12,blue);text(lines,margin+cell*i+4,y+11,8,muted);
-   pdf.setFillColor(...blue);pdf.circle(x,baseY,1.6,'F');text(dateText(e.date),x-13,baseY+7,8,muted);
+   const x=margin+cell*(i+.5);pdf.setFontSize(9);pdf.setTextColor(...ink);pdf.text(formatTimelineDate(e.date),x+1,baseY-5,{angle:50});
+   pdf.setFillColor(23,97,124);pdf.setDrawColor(11,52,69);pdf.setLineWidth(.4);pdf.circle(x,baseY,2,'FD');
+   pdf.setDrawColor(23,97,124);pdf.setLineWidth(.3);pdf.line(x,baseY+2,x,baseY+9);pdf.line(x,baseY+9,x-4,baseY+9);pdf.line(x-4,baseY+9,x-2.5,baseY+8);pdf.line(x-4,baseY+9,x-2.5,baseY+10);
+   text(Number(e.progress)+'%',x-17,baseY+11,12,ink);
+   if(lines.length){pdf.setFillColor(255,255,0);pdf.rect(margin+cell*i+5,baseY+16,cell-10,lines.length*3.3+5,'F');text(lines,margin+cell*i+7,baseY+20,8,ink);}
   });
-  y=baseY+16;
+  y=baseY+16+noteHeight+11;
   if(entries.length>3)paragraph(t('The latest three updates are shown above; the full saved history follows.','Arriba se muestran los tres avances más recientes; debajo está todo el historial guardado.'),8,muted);
  }else paragraph(t('No dated updates recorded','Aún no hay avances con fecha'),10,muted);
  paragraph(t('DATED UPDATES','HISTORIAL DE AVANCES'),11,blue);
@@ -267,7 +292,7 @@ function openDetails(projectId){
   const project=(await read()).find(p=>p.id===selectedId);if(!project){close();return;}
   dialog.innerHTML='<header class="project-details-heading"><div><p class="project-details-eyebrow">'+t('PROJECT DETAILS','DETALLE DEL PROYECTO')+'</p><h2 id="projectDetailsTitle">'+escape(project.clientName)+'</h2><p>'+escape([project.estimateNumber,project.name!==project.estimateNumber?project.name:''].filter(Boolean).join(' · '))+'</p><p>'+escape(project.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button type="button" class="project-details-close" aria-label="'+t('Close','Cerrar')+'">×</button></header>'+
   '<div class="project-details-content">'+
-  '<div class="project-detail-layout"><section class="project-detail-chart-card"><h3>'+t('Progress line','Línea de avance')+'</h3>'+progressChart(project)+'<p>'+t('Click the line to add progress. Saved dates, percentages and comments stay visible above each milestone.','Haz clic en la línea para agregar un avance. La fecha, el porcentaje y los comentarios guardados quedan visibles sobre cada hito.')+'</p></section>'+
+  '<div class="project-detail-layout"><section class="project-detail-chart-card"><h3>'+t('Progress line','Línea de avance')+'</h3>'+progressChart(project)+'<p>'+t('Click the line to record an update. Dates appear above; your saved percentage and comment appear below.','Haz clic en la línea para registrar un avance. La fecha queda arriba; tu porcentaje y comentario guardados quedan debajo.')+'</p></section>'+
   '</div>'+
   '<div class="project-report-actions"><button type="button" class="project-details-primary" data-progress-share>'+t('Share report / PDF','Compartir reporte / PDF')+'</button><button type="button" data-progress-copy>'+t('Copy summary','Copiar resumen')+'</button><span class="project-report-status" role="status"></span></div><div class="project-report-downloads" hidden></div></div>';
   dialog.querySelector('.project-details-close').onclick=close;
