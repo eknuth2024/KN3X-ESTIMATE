@@ -10,7 +10,7 @@ html #estimateContainer #estimateTotalsPanel .estimate-internal-commission .esti
 html #estimateContainer #estimateTotalsPanel .estimate-commission-amount{display:flex!important;justify-content:space-between!important;gap:10px!important;font-size:12px!important;color:#4c617b!important;padding:5px 0!important}
 html #estimateContainer #estimateTotalsPanel .estimate-internal-commission p{font-size:10px!important;line-height:1.5!important;color:#697d94!important;margin:4px 0 0!important}
 @media(max-width:1023px){
-html #estimateContainer:not(.pdf-export) .estimate-company-banner{background-color:#0d2944!important;background-image:linear-gradient(145deg,rgba(5,19,39,.50),rgba(12,61,111,.35) 47%,rgba(1,7,17,.72)),url("https://kn3xproject.com/casa-austin.JPG")!important;background-blend-mode:normal,luminosity!important;background-size:cover!important;background-position:center,center 52%!important}
+html #estimateContainer:not(.pdf-export) .estimate-company-banner{background-color:#252527!important;background-image:linear-gradient(145deg,rgba(10,10,11,.50),rgba(42,42,44,.38) 47%,rgba(0,0,0,.76)),url("https://kn3xproject.com/casa-austin.JPG")!important;background-blend-mode:normal,luminosity!important;background-size:cover!important;background-position:center,center 52%!important}
 html #estimateContainer #estimateTotalsPanel .estimate-adjustment-editor input{font-size:16px!important}
 }
 }
