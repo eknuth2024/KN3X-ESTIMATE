@@ -86,8 +86,9 @@ function heading(){
  const label=sections.find(s=>s[0]===selected);
  return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><label class="admin-mobile-section"><span>'+t('Section','Sección')+'</span><select data-mobile-admin-section aria-label="'+t('Administration section','Sección de administración')+'">'+sections.map(([key,symbol,en,es])=>'<option value="'+key+'" '+(key===selected?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select></label><label class="admin-period-field"><span>'+t('Period','Período')+'</span><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select></label></div></div>';
 }
+const movementKey=r=>JSON.stringify([r.source,r.invoiceId||'',r.id]);
 function table(rows,title){
- return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+(r.projectName||r.projectNumber?'<small class="admin-movement-project">'+esc([r.projectNumber,r.projectName].filter(Boolean).join(' · '))+'</small>':'')+(r.source==='manual'||r.attachments?.length?'<button class="admin-receipt-link" type="button" data-movement-images="'+esc(r.id)+'">'+(r.attachments?.length?t('View receipt images','Ver fotos del recibo')+' ('+r.attachments.length+')':t('Attach receipt images','Adjuntar fotos del recibo'))+'</button>':'')+'<small style="display:block;color:#647184">'+esc(api.categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td></tr>').join('')+'</tbody></table></div>')+'</section>';
+ return '<section class="admin-card"><h3 class="admin-card-title">'+esc(title)+'</h3>'+(!rows.length?'<p class="admin-empty">'+t('No recorded movements in this period.','No hay movimientos registrados en este período.')+'</p>':'<div class="admin-table-scroll"><table><thead><tr>'+[t('Date','Fecha'),t('Description / category','Concepto / categoría'),t('Type','Tipo'),t('Reference','Referencia'),t('Client / vendor','Cliente / proveedor'),t('Amount','Importe'),t('Actions','Acciones')].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.date)+'</td><td>'+esc(r.description||api.categoryLabel(r.category))+(r.projectName||r.projectNumber?'<small class="admin-movement-project">'+esc([r.projectNumber,r.projectName].filter(Boolean).join(' · '))+'</small>':'')+(r.source==='manual'||r.attachments?.length?'<button class="admin-receipt-link" type="button" data-movement-images="'+esc(r.id)+'">'+(r.attachments?.length?t('View receipt images','Ver fotos del recibo')+' ('+r.attachments.length+')':t('Attach receipt images','Adjuntar fotos del recibo'))+'</button>':'')+'<small style="display:block;color:#647184">'+esc(categoryLabel(r.category))+'</small></td><td>'+t(r.kind==='income'?'Income':'Expense',r.kind==='income'?'Ingreso':'Salida')+'</td><td>'+esc(r.reference||r.invoiceNumber||'—')+'</td><td>'+esc(r.party||'—')+'</td><td class="'+(r.kind==='income'?'amount-in':'amount-out')+'">'+(r.kind==='expense'?'−':'')+money(r.amount)+'</td><td><div class="admin-movement-actions"><button type="button" data-edit-movement="'+esc(movementKey(r))+'">'+t('Edit','Editar')+'</button><button type="button" class="admin-delete-movement" data-delete-movement="'+esc(movementKey(r))+'">'+t('Delete','Eliminar')+'</button></div></td></tr>').join('')+'</tbody></table></div>')+'</section>';
 }
 function barChart(){
  const now=new Date(api.localDate()+'T12:00:00'),points=[];
@@ -208,6 +209,8 @@ function renderDashboard(){
  root.querySelector('[data-material-purchase]')?.addEventListener('click',()=>openMovement('expense','materials'));
  root.querySelector('[data-project-materials]')?.addEventListener('click',()=>cambiarSeccion('materials'));
  root.querySelectorAll('[data-open-invoice]').forEach(button=>button.onclick=()=>api.openInvoice(button.dataset.openInvoice));
+ root.querySelectorAll('[data-edit-movement]').forEach(button=>button.onclick=()=>openMovementCorrection(button.dataset.editMovement));
+ root.querySelectorAll('[data-delete-movement]').forEach(button=>button.onclick=()=>openMovementDelete(button.dataset.deleteMovement));
  root.querySelectorAll('[data-movement-images]').forEach(button=>button.onclick=()=>openReceiptImages(button.dataset.movementImages));
 }
 const categoryColors={
@@ -370,6 +373,64 @@ function openMovement(kind,presetCategory=null){
  };
  dialog.showModal();
 }
+
+function findMovement(key){return allMovements.find(r=>movementKey(r)===key);}
+function movementTarget(row){
+ return row.source==='invoice'?allInvoices.find(r=>r.id===row.invoiceId)?.payments?.find(p=>(p.id||p.number)===row.id):manual.find(r=>r.id===row.id);
+}
+function openMovementCorrection(key){
+ const row=findMovement(key);if(!row)return;
+ const record=movementTarget(row);if(!record)return;
+ const invoice=row.source==='invoice',kind=row.kind;
+ const categories=kind==='income'?['customer-payment','other-revenue','owner-contribution','loan','transfer-in']:['employees','fuel','services','utilities','subcontractors','vehicle','other-expense','owner-withdrawal','loan-payment','transfer-out','materials'];
+ dialog.innerHTML='<div class="dialog-heading"><h3>'+t('Edit movement','Editar movimiento')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div>'+
+ '<p class="admin-form-note">'+esc([row.invoiceNumber,row.party].filter(Boolean).join(' · '))+'</p><form>'+
+ (invoice?'':'<label>'+t('Category','Categoría')+' *<select name="category" required>'+categories.map(c=>'<option value="'+c+'">'+esc(categoryLabel(c))+'</option>').join('')+'</select></label>')+
+ '<label>'+t('Date','Fecha')+' *<input type="date" name="date" required></label>'+
+ (invoice?'':'<label>'+t('Person / company','Persona / empresa')+' *<input name="payee" maxlength="150" required></label>')+
+ '<label>'+t('Amount USD','Importe USD')+' *<input type="number" name="amount" inputmode="decimal" min=".01" step=".01" required></label>'+
+ '<label class="full">'+t('Description','Concepto')+' *<input name="description" maxlength="300" required></label>'+
+ '<label>'+t('Payment method','Método de pago')+' *<input name="method" maxlength="60" required></label>'+
+ '<label>'+t('Payment reference','Referencia del pago')+' *<input name="reference" maxlength="200" required></label>'+
+ '<p class="admin-form-note full">'+(invoice?t('This correction updates the invoice balance and payment receipt.','Esta corrección actualiza el saldo de la factura y su recibo de pago.'):t('The movement is updated without creating another entry. Receipt images are kept.','El movimiento se actualiza sin crear otro registro. Se conservan las fotos del recibo.'))+'</p>'+
+ '<p class="admin-form-note full" role="status"></p><button class="admin-save full" type="submit">'+t('Save changes','Guardar cambios')+'</button></form>';
+ dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
+ const form=dialog.querySelector('form');
+ for(const name of ['date','description','method','reference'])form.elements[name].value=record[name]|| (name==='description'?row.description:'');
+ form.elements.amount.value=(record.amount/100).toFixed(2);
+ let picker=null;
+ if(!invoice){form.elements.payee.value=record.payee||'';form.elements.category.value=record.category;picker=mountCategoryPicker(form);}
+ let saving=false;
+ form.onsubmit=async event=>{
+  event.preventDefault();if(saving||picker&&!picker.validate()||!form.reportValidity())return;
+  const amount=api.parseCents(form.elements.amount.value);if(!Number.isSafeInteger(amount)||amount<=0)return;
+  const patch={amount,date:form.elements.date.value,description:form.elements.description.value.trim(),method:form.elements.method.value.trim(),reference:form.elements.reference.value.trim()};
+  if(!invoice){patch.category=form.elements.category.value;patch.payee=form.elements.payee.value.trim();}
+  saving=true;form.querySelector('[type="submit"]').disabled=true;
+  try{
+   if(invoice)await api.correctPayment(row.invoiceId,row.id,patch);
+   else await api.correctMovement(row.id,patch);
+   dialog.close();await loadDashboard();
+  }catch(error){form.querySelector('[role="status"]').textContent=invoice?t('Could not save. Check the amount: it cannot exceed the remaining installment or invoice balance. Reload if this record changed elsewhere.','No se pudo guardar. Revisa el monto: no puede superar la cuota ni el saldo disponible. Recarga si el registro cambió en otra ventana.'):t('Could not save. Check the fields; material purchases must have a linked project.','No se pudo guardar. Revisa los campos; las compras de materiales deben tener un proyecto vinculado.');saving=false;form.querySelector('[type="submit"]').disabled=false;}
+ };
+ dialog.showModal();
+}
+function openMovementDelete(key){
+ const row=findMovement(key);if(!row)return;
+ dialog.innerHTML='<div class="dialog-heading"><h3>'+t('Delete this movement?','¿Eliminar este movimiento?')+'</h3><button type="button" class="dialog-close" aria-label="'+t('Close','Cerrar')+'">×</button></div>'+
+ '<p class="admin-form-note">'+esc([row.date,row.party,row.description,money(row.amount)].filter(Boolean).join(' · '))+'</p>'+
+ '<p class="admin-form-note">'+(row.source==='invoice'?t('The payment will be removed from income and the invoice balance will be recalculated. The invoice stays.','El cobro se quitará de ingresos y se recalculará el saldo de la factura. La factura se conserva.'):t('This deletes the movement and its receipt images from this device. Totals and charts will be recalculated.','Esto elimina el movimiento y sus fotos de este dispositivo. Los totales y gráficos se recalcularán.'))+'</p>'+
+ '<div class="admin-correction-actions"><button type="button" data-cancel>'+t('Cancel','Cancelar')+'</button><button type="button" class="admin-delete-confirm" data-confirm>'+t('Delete movement','Eliminar movimiento')+'</button></div><p class="admin-form-note" role="status"></p>';
+ dialog.querySelector('.dialog-close').onclick=dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+ const button=dialog.querySelector('[data-confirm]');
+ button.onclick=async()=>{
+  if(button.disabled)return;button.disabled=true;
+  try{if(row.source==='invoice')await api.correctPayment(row.invoiceId,row.id,{},true);else await api.correctMovement(row.id,{},true);dialog.close();await loadDashboard();}
+  catch{dialog.querySelector('[role="status"]').textContent=t('Could not delete. Reload and try again.','No se pudo eliminar. Recarga y vuelve a intentar.');button.disabled=false;}
+ };
+ dialog.showModal();
+}
+
 function syncView(view){
  active=view==='admin'||active&&view==='cashflow';
  main.classList.toggle('admin-workspace-active',active);
