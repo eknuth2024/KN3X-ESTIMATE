@@ -1,0 +1,46 @@
+@layer mobileEstimateMenu {
+ @media screen and (max-width:1023px) {
+  html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading {
+   background:transparent!important;background-image:none!important;
+  }
+  html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading > .estimate-heading-actions {
+   background:rgba(48,50,54,.50)!important;background-image:none!important;
+   -webkit-backdrop-filter:blur(12px) saturate(110%)!important;backdrop-filter:blur(12px) saturate(110%)!important;
+   border:1px solid rgba(255,255,255,.18)!important;border-top:0!important;
+   box-shadow:none!important;
+  }
+  html #estimateContainer:not(.pdf-export) :is(#estimateTopActions,#estimateActionToolbar,#estimateActionToolbar > div,#estimateActionToolbar > div > div) {
+   background:transparent!important;background-image:none!important;
+   box-shadow:none!important;
+  }
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button,
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button:hover,
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button:active {
+   background:transparent!important;background-image:none!important;
+   border-color:transparent!important;border-radius:999px!important;
+   box-shadow:none!important;color:#fff!important;text-shadow:none!important;
+   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;
+   transform:none!important;
+  }
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button:active {
+   background:#292b2f!important;
+  }
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button > :is(.optical-edge,.toolbar-trial-photo,.action-cast-shadow,.command-lens-glint),
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button::after {
+   display:none!important;content:none!important;
+  }
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button:not(#generateEstimatePdfButton)::before {
+   background-color:#fff!important;box-shadow:none!important;filter:none!important;
+  }
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar #generateEstimatePdfButton::before {
+   color:#fff!important;-webkit-text-fill-color:#fff!important;background:transparent!important;
+   box-shadow:none!important;filter:none!important;text-shadow:none!important;
+  }
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button > img.stable-command-symbol {
+   filter:brightness(0) invert(1)!important;
+  }
+  html #estimateContainer:not(.pdf-export) #estimateActionToolbar button:focus-visible {
+   outline:2px solid #fff!important;outline-offset:2px!important;
+  }
+ }
+}
