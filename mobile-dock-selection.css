@@ -1,7 +1,7 @@
 @layer mobileDockSelection {
  @media screen and (max-width:1023px) {
   html.kn3x-workspace-shell .estimate-mobile-dock {
-   padding:3px 6px!important;height:50px!important;min-height:50px!important;box-sizing:border-box!important;align-items:center!important;
+   width:calc(100% - 36px)!important;max-width:604px!important;padding:5px 6px!important;height:56px!important;min-height:56px!important;box-sizing:border-box!important;align-items:center!important;
   }
   html.kn3x-workspace-shell .estimate-mobile-dock > :is(button,a) {
    height:42px!important;min-height:42px!important;padding:2px!important;gap:2px!important;
