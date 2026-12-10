@@ -1,12 +1,12 @@
 @layer mobileDockSelection {
  @media screen and (max-width:1023px) {
   html.kn3x-workspace-shell .estimate-mobile-dock {
-   background:transparent!important;background-image:none!important;
+   background:rgba(32,34,38,.45)!important;background-image:none!important;
    -webkit-backdrop-filter:blur(12px) saturate(110%)!important;backdrop-filter:blur(12px) saturate(110%)!important;
    border-color:rgba(255,255,255,.18)!important;
   }
   html.kn3x-workspace-shell .estimate-mobile-dock > :is(button,a):not([aria-current="page"]):not([aria-expanded="true"]),
-  html.kn3x-workspace-shell .estimate-mobile-dock > :is(button,a):not([aria-current="page"]):not([aria-expanded="true"]) :is(svg,span) {color:#34373b!important;-webkit-text-fill-color:#34373b!important;}
+  html.kn3x-workspace-shell .estimate-mobile-dock > :is(button,a):not([aria-current="page"]):not([aria-expanded="true"]) :is(svg,span) {color:#fff!important;-webkit-text-fill-color:#fff!important;}
   html.kn3x-workspace-shell .estimate-mobile-dock > :is(button,a) {
    box-shadow:none!important;border-color:transparent!important;text-shadow:none!important;
   }

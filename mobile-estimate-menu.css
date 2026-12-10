@@ -8,7 +8,7 @@
    background:transparent!important;background-image:none!important;
   }
   html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading > .estimate-heading-actions {
-   background:transparent!important;background-image:none!important;
+   background:rgba(32,34,38,.45)!important;background-image:none!important;
    -webkit-backdrop-filter:blur(12px) saturate(110%)!important;backdrop-filter:blur(12px) saturate(110%)!important;
    border:1px solid rgba(255,255,255,.18)!important;border-top:0!important;
    box-shadow:none!important;
@@ -22,7 +22,7 @@
   html #estimateContainer:not(.pdf-export) #estimateActionToolbar button:active {
    background:transparent!important;background-image:none!important;
    border-color:transparent!important;border-radius:999px!important;
-   box-shadow:none!important;color:#34373b!important;text-shadow:none!important;
+   box-shadow:none!important;color:#fff!important;text-shadow:none!important;
    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;
    transform:none!important;
   }
@@ -34,14 +34,14 @@
    display:none!important;content:none!important;
   }
   html #estimateContainer:not(.pdf-export) #estimateActionToolbar button:not(#generateEstimatePdfButton)::before {
-   background-color:#34373b!important;box-shadow:none!important;filter:none!important;
+   background-color:#fff!important;box-shadow:none!important;filter:none!important;
   }
   html #estimateContainer:not(.pdf-export) #estimateActionToolbar #generateEstimatePdfButton::before {
-   color:#34373b!important;-webkit-text-fill-color:#34373b!important;background:transparent!important;
+   color:#fff!important;-webkit-text-fill-color:#fff!important;background:transparent!important;
    box-shadow:none!important;filter:none!important;text-shadow:none!important;
   }
   html #estimateContainer:not(.pdf-export) #estimateActionToolbar button > img.stable-command-symbol {
-   filter:brightness(0)!important;
+   filter:brightness(0) invert(1)!important;
   }
   html #estimateContainer:not(.pdf-export) #estimateActionToolbar button:active:not(#generateEstimatePdfButton)::before {background-color:#fff!important;}
   html #estimateContainer:not(.pdf-export) #estimateActionToolbar #generateEstimatePdfButton:active::before {color:#fff!important;-webkit-text-fill-color:#fff!important;}
