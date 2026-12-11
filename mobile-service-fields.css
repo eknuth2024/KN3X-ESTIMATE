@@ -1,0 +1,37 @@
+@layer mobileServiceFieldLayout {
+ @media screen and (max-width:1023px) {
+  html #estimateContainer:not(.pdf-export) .mobile-add-room {display:none!important;}
+  html #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools {
+   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+   gap:4px 10px!important;align-items:start!important;width:100%!important;margin:0!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools > :is(.estimate-group-control,.service-row-tools) {
+   display:contents!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .estimate-group-control > .service-field-label {
+   grid-column:1!important;grid-row:1!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .estimate-group-control > .estimate-group-input {
+   grid-column:1!important;grid-row:2!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .service-row-tools > .service-field-label:first-child {
+   grid-column:2!important;grid-row:1!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .service-row-tools > .service-search {
+   display:block!important;grid-column:2!important;grid-row:2!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .service-row-tools > .service-field-label:nth-child(3) {
+   grid-column:1/-1!important;grid-row:3!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .service-row-tools > .nota-input {
+   grid-column:1/-1!important;grid-row:4!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools .service-field-label {
+   margin:0!important;min-height:18px!important;line-height:18px!important;font-size:10px!important;
+  }
+  html #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools input {
+   width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;
+   height:36px!important;min-height:36px!important;
+  }
+ }
+}
