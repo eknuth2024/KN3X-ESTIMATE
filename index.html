@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><link rel="stylesheet" href="mobile-estimate-menu.css?v=20261210-clear-overlay"><link rel="stylesheet" href="mobile-dock-selection.css?v=20261210-final-spacing"><link rel="stylesheet" href="selector-depth.css?v=20261207-all-selectors"><link rel="stylesheet" href="finalized-selector.css?v=20261207-depth-align"><link rel="stylesheet" href="estimate-adjustments.css?v=20261208-dark-mobile-banner"><link rel="stylesheet" href="projects-dashboard.css?v=20261208-soft-colors-delete"><style id="screenTypographyUtilities">@media screen{[class~="text-xs"]{font-size:11px!important}@media(min-width:768px){[class~="md:text-sm"]{font-size:13px!important}}[class~="text-sm"]{font-size:13px!important}@media(min-width:768px){[class~="md:text-xs"]{font-size:11px!important}}[class~="text-[13px]"]{font-size:12px!important}@media(min-width:768px){[class~="md:text-lg"]{font-size:16px!important}}[class~="text-[11px]"]{font-size:10px!important}@media(min-width:768px){[class~="md:text-[11px]"]{font-size:10px!important}}@media(min-width:768px){[class~="md:text-2xl"]{font-size:22px!important}}[class~="text-base"]{font-size:15px!important}@media(min-width:768px){[class~="md:text-xl"]{font-size:18px!important}}[class~="text-lg"]{font-size:16px!important}@media(min-width:768px){[class~="md:text-base"]{font-size:15px!important}}[class~="text-xl"]{font-size:18px!important}@media(min-width:768px){[class~="md:text-3xl"]{font-size:28px!important}}}</style><style>@layer personalWorkspaceGreeting{@media screen{
+<head><link rel="stylesheet" href="mobile-form-fields.css?v=20261210-white-no-zoom"><link rel="stylesheet" href="mobile-estimate-menu.css?v=20261210-clear-overlay"><link rel="stylesheet" href="mobile-dock-selection.css?v=20261210-final-spacing"><link rel="stylesheet" href="selector-depth.css?v=20261207-all-selectors"><link rel="stylesheet" href="finalized-selector.css?v=20261207-depth-align"><link rel="stylesheet" href="estimate-adjustments.css?v=20261208-dark-mobile-banner"><link rel="stylesheet" href="projects-dashboard.css?v=20261208-soft-colors-delete"><style id="screenTypographyUtilities">@media screen{[class~="text-xs"]{font-size:11px!important}@media(min-width:768px){[class~="md:text-sm"]{font-size:13px!important}}[class~="text-sm"]{font-size:13px!important}@media(min-width:768px){[class~="md:text-xs"]{font-size:11px!important}}[class~="text-[13px]"]{font-size:12px!important}@media(min-width:768px){[class~="md:text-lg"]{font-size:16px!important}}[class~="text-[11px]"]{font-size:10px!important}@media(min-width:768px){[class~="md:text-[11px]"]{font-size:10px!important}}@media(min-width:768px){[class~="md:text-2xl"]{font-size:22px!important}}[class~="text-base"]{font-size:15px!important}@media(min-width:768px){[class~="md:text-xl"]{font-size:18px!important}}[class~="text-lg"]{font-size:16px!important}@media(min-width:768px){[class~="md:text-base"]{font-size:15px!important}}[class~="text-xl"]{font-size:18px!important}@media(min-width:768px){[class~="md:text-3xl"]{font-size:28px!important}}}</style><style>@layer personalWorkspaceGreeting{@media screen{
 html #topHeader #topBarTitle{display:none!important}
 html #topHeader #workspaceGreetingBlock{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;flex:1 1 auto!important;gap:3px!important}
 html #topHeader #workspaceGreeting{margin:0!important;padding:0!important;font-size:15px!important;font-weight:750!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;color:#253447!important;white-space:normal!important;overflow-wrap:anywhere!important}
@@ -1446,7 +1446,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 .dock-touch-lens{display:none;}
 @media screen and (max-width:1023px){
  html.kn3x-workspace-shell:not(.workspace-keyboard-open) .estimate-mobile-dock.dock-compact:not(.dock-scrubbing){
- transform:translateX(-50%) scale(.88);transform-origin:center bottom;
+ transform:translateX(-50%);transform-origin:center bottom;
  }
  .estimate-mobile-dock{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
  .estimate-mobile-dock .dock-touch-lens{
@@ -3279,7 +3279,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
                                         </div>
                                         <div id="estimatePaymentSchedule" class="workspace-dark-panel bg-gray-200 border border-gray-300 rounded-lg p-3 md:p-4 print:bg-gray-200 print:border-gray-300 print:p-3 shadow-sm print:shadow-none w-full">
                                             <h4 class="text-[9px] md:text-[10px] font-bold text-slate-600 uppercase tracking-widest mb-2" data-i18n="payment_schedule">Payment Schedule</h4>
-                                            <div id="pagoDesglose" class="text-[10px] md:text-sm text-slate-800 flex flex-col print:text-xs"></div>
+                                            <p id="estimateSelectedPaymentPlan" class="text-[10px] md:text-sm text-slate-700 font-semibold mb-2 print:text-xs"></p><div id="pagoDesglose" class="text-[10px] md:text-sm text-slate-800 flex flex-col print:text-xs"></div>
                                         </div>
                                     </div>
                                     <div class="flex flex-col gap-3 md:gap-4">
@@ -3776,7 +3776,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
                 photos_title: "Site Conditions & Notes (Appendix)", add_photo: "Add Photo", back_to_estimate: "← Back to Estimate",
                 photo_title: "Enter title (e.g., Master Bedroom Wall)", photo_desc: "Describe the damage, repair needed, or current state...",
                 info_title: "Estimate Validity", validity_label: "Estimate Validity", 
-                select_plan: "Select Payment Plan (Hidden in PDF)", payment_schedule: "Payment Schedule",
+                select_plan: "Select Payment Plan", payment_schedule: "Payment Schedule",
                 duration_label: "Estimated Work Duration", duration_placeholder: "e.g., 2-3 Weeks (Subject to change)",
                 tc_main_title: "Standard Terms & Conditions",
                 t1_title: "1. Change Orders & Extra Work", t1_text: "Any alteration or deviation from the above specifications involving extra costs will be executed only upon written change orders, and will become an extra charge over and above the estimate.",
@@ -3796,13 +3796,13 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
             es: {discount_percent:"Descuento (%)",discount:"Descuento",referral_commission:"Comisión por referido (%) · Solo uso interno",commission_amount:"Importe de la comisión",commission_help:"Se calcula después del descuento, sin impuestos. No aparece en documentos del cliente.",add_group:"+ Agregar habitación / zona",group_title:"Nueva habitación / zona",group_name:"Nombre de habitación / zona",group_help:"Ejemplos: Kitchen, comedor, habitación principal. Las nuevas partidas usarán este grupo hasta que agregues otro.",group_create:"Crear grupo",group_cancel:"Cancelar",
                 title: "Presupuesto", est_num: "Folio:", client: "Nombre del Cliente / Proyecto", date: "Fecha",
                 email: "Correo Electrónico", phone: "Teléfono", address: "Dirección de la Obra",
-                service: "Servicio / Material", unit: "Unidad", qty: "Cant.", price: "Precio Unitario", total: "Total",
+                service: "Servicio / Material", unit: "Unidad", qty: "Cant.", price: "P/U", total: "Total",
                 add_item: "+ Añadir Servicio", subtotal: "Subtotal:", tax: "Impuesto (8.25%):", total_usd: "Total USD:",
                 generate_pdf: "Generar PDF", select: "Seleccione un servicio...", notes: "+ Agregar notas (opcional)",
                 photos_title: "Condiciones del Sitio y Notas (Anexo)", add_photo: "Añadir Foto", back_to_estimate: "← Volver a Estimate",
                 photo_title: "Escriba un título (ej. Pared Cuarto Principal)", photo_desc: "Describa el daño, reparación necesaria o estado actual...",
                 info_title: "Validez del presupuesto", validity_label: "Validez del Presupuesto", 
-                select_plan: "Elegir Plan de Pago (Oculto en PDF)", payment_schedule: "Cronograma de Pagos",
+                select_plan: "Elegir Plan de Pago", payment_schedule: "Cronograma de Pagos",
                 duration_label: "Tiempo estimado de ejecución", duration_placeholder: "ej. 2 a 3 Semanas (Sujeto a cambios)",
                 tc_main_title: "Términos y Condiciones Estándar",
                 t1_title: "1. Órdenes de Cambio y Trabajo Extra", t1_text: "Cualquier alteración o desviación de las especificaciones que involucre costos adicionales se ejecutará solo mediante órdenes de cambio por escrito, y se facturará por encima del presupuesto original.",
@@ -4554,7 +4554,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
                 </td>
                 
                 <td class="p-1 md:p-2 print:py-1 print:px-0 align-top pt-2 md:pt-3 print:pt-1">
-                    <span class="service-field-label no-print" data-service-label-en="Unit price" data-service-label-es="Precio unitario">${currentLang === 'es' ? 'Precio unitario' : 'Unit price'}</span>
+                    <span class="service-field-label no-print" data-service-label-en="Unit price" data-service-label-es="P/U">${currentLang === 'es' ? 'P/U' : 'Unit price'}</span>
                     <div class="flex items-center justify-end mt-5 md:mt-6 print:mt-0">
                         <span class="text-slate-400 mr-0.5 md:mr-1 text-[10px] md:text-sm print:text-xs">$</span>
                         <input type="number" inputmode="decimal" readonly aria-readonly="true" title="Precio del catálogo / Catalog price" aria-label="Precio unitario / Unit price" min="0" value="0.00" step="0.01" class="w-full max-w-[60px] md:max-w-[80px] p-1 border border-transparent hover:border-gray-200 focus:border-slate-500 rounded focus:outline-none bg-transparent text-right transition price text-[10px] md:text-sm print:p-0 print:text-xs">
@@ -4708,6 +4708,8 @@ function validateEstimateAdjustments(){
         function actualizarDesglosePago() {
             const valPago = document.getElementById('pagoSelect').value || 'thirds';
             const contenedor = document.getElementById('pagoDesglose');
+            const selectedPlan=pagoOptions.find(option=>option.id===valPago);
+            document.getElementById('estimateSelectedPaymentPlan').textContent=(currentLang==='es'?'Plan de pago: ':'Payment plan: ')+(selectedPlan?(currentLang==='es'?selectedPlan.es:selectedPlan.en):'');
             const fmt = (val) => '$' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             let html = '';
             if (valPago === 'thirds') {
@@ -6338,7 +6340,7 @@ sync();
    frame=0;const current=scroller.scrollTop,delta=current-previous;
    if(mobile.matches&&!gesture&&!reduced.matches){
     if(current<30||delta<-5)dock.classList.remove('dock-compact');
-    else if(delta>5&&current>80)dock.classList.add('dock-compact');
+    else dock.classList.remove('dock-compact');
    }
    previous=current;
   });
