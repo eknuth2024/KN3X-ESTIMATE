@@ -85,7 +85,7 @@ async function loadDashboard(){
 }
 function heading(){
  const label=sections.find(s=>s[0]===selected);
- return '<div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><label class="admin-mobile-section"><span>'+t('Section','Sección')+'</span><select data-mobile-admin-section aria-label="'+t('Administration section','Sección de administración')+'">'+sections.map(([key,symbol,en,es])=>'<option value="'+key+'" '+(key===selected?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select></label><label class="admin-period-field"><span>'+t('Period','Período')+'</span><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select></label></div></div>';
+ return '<nav class="admin-mobile-commands" aria-label="'+t('Administration sections','Secciones de administración')+'">'+sections.map(([key,symbol,en,es])=>'<button type="button" data-mobile-admin-command="'+key+'" aria-label="'+esc(t(en,es))+'" title="'+esc(t(en,es))+'" '+(key===selected?'aria-current="page"':'')+'>'+icon(symbol)+'<span>'+esc(t(key==='receivables'?'Receivables':en,key==='receivables'?'Por cobrar':es))+'</span></button>').join('')+'</nav><div class="admin-heading"><div><h2>'+t(selected==='dashboard'?'Financial dashboard':label[2],selected==='dashboard'?'Panel financiero':label[3])+'</h2><p class="admin-subtitle">KN3X Project LLC · '+t('Recorded financial activity','Actividad financiera registrada')+'</p></div><div class="admin-actions"><label class="admin-period-field"><span>'+t('Period','Período')+'</span><select class="admin-period" aria-label="'+t('Period','Período')+'">'+[['month','This month','Este mes'],['30','Last 30 days','Últimos 30 días'],['year','This year','Este año'],['all','All activity','Todo el historial']].map(([value,en,es])=>'<option value="'+value+'" '+(value===period?'selected':'')+'>'+t(en,es)+'</option>').join('')+'</select></label></div></div>';
 }
 const movementKey=r=>JSON.stringify([r.source,r.invoiceId||'',r.id]);
 function table(rows,title){
@@ -220,7 +220,9 @@ function renderDashboard(){
  html+=auditHistory();
  root.innerHTML=html;
  root.querySelector('.admin-period').onchange=event=>{period=event.target.value;showAllReportRows=false;renderDashboard();};
- root.querySelector('[data-mobile-admin-section]').onchange=event=>{selected=event.target.value;renderMenu();renderDashboard();document.getElementById('mainContent').scrollTop=0;};
+ root.querySelectorAll('[data-mobile-admin-command]').forEach(button=>button.onclick=()=>{
+  selected=button.dataset.mobileAdminCommand;renderMenu();renderDashboard();document.getElementById('mainContent').scrollTop=0;
+ });
  root.querySelector('[data-report-csv]')?.addEventListener('click',exportAccountingCsv);
  root.querySelector('[data-report-print]')?.addEventListener('click',printAccountingReport);
  root.querySelector('[data-report-toggle]')?.addEventListener('click',()=>{showAllReportRows=!showAllReportRows;renderDashboard();});

@@ -1,0 +1,30 @@
+@layer adminMobileCommandBar {
+ @media screen {html #adminDashboardContainer .admin-mobile-commands{display:none!important;}}
+ @media screen and (max-width:1023px) {
+  html #adminDashboardContainer .admin-mobile-commands {
+   display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+   position:sticky!important;top:0!important;z-index:60!important;
+   width:100%!important;box-sizing:border-box!important;gap:4px!important;padding:5px 6px!important;margin:0 0 12px!important;
+   border:1px solid rgba(255,255,255,.18)!important;border-radius:16px!important;
+   background:rgba(14,66,110,.45)!important;background-image:none!important;
+   -webkit-backdrop-filter:blur(1px) saturate(110%)!important;backdrop-filter:blur(1px) saturate(110%)!important;
+   box-shadow:none!important;
+  }
+  html #adminDashboardContainer .admin-mobile-commands button {
+   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+   min-width:0!important;width:100%!important;height:46px!important;min-height:46px!important;
+   padding:3px 1px!important;gap:3px!important;border:0!important;border-radius:12px!important;
+   background:transparent!important;background-image:none!important;
+   color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:none!important;text-shadow:none!important;
+   filter:none!important;transform:none!important;cursor:pointer!important;
+  }
+  html #adminDashboardContainer .admin-mobile-commands button::before,
+  html #adminDashboardContainer .admin-mobile-commands button::after {content:none!important;display:none!important;}
+  html #adminDashboardContainer .admin-mobile-commands button[aria-current="page"] {background:rgba(14,66,110,.90)!important;}
+  html #adminDashboardContainer .admin-mobile-commands button:active {background:rgba(14,66,110,.75)!important;}
+  html #adminDashboardContainer .admin-mobile-commands button:focus-visible {outline:2px solid #fff!important;outline-offset:1px!important;}
+  html #adminDashboardContainer .admin-mobile-commands svg {display:block!important;width:23px!important;height:23px!important;flex:none!important;color:inherit!important;}
+  html #adminDashboardContainer .admin-mobile-commands span {display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-family:inherit!important;font-size:9px!important;line-height:11px!important;font-weight:650!important;color:inherit!important;}
+  html #adminDashboardContainer .admin-actions {grid-template-columns:minmax(0,1fr)!important;}
+ }
+}
