@@ -12,6 +12,7 @@
   html body [role="combobox"]:not(input),
   html body [role="listbox"] [role="option"],
   html body [role="listbox"] [role="option"] > span,
+  html body .saved-estimate-option > button:first-child,
   html body .mobile-service-list button {
    font-size:var(--kn-selector-font-size)!important;
   }
