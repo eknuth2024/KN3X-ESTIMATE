@@ -15,7 +15,7 @@
 
   html.kn3x-workspace-shell .estimate-mobile-dock {
    background:rgba(32,34,38,.45)!important;background-image:none!important;
-   -webkit-backdrop-filter:blur(12px) saturate(110%)!important;backdrop-filter:blur(12px) saturate(110%)!important;
+   -webkit-backdrop-filter:blur(1px) saturate(110%)!important;backdrop-filter:blur(1px) saturate(110%)!important;
    border-color:rgba(255,255,255,.18)!important;
   }
   html.kn3x-workspace-shell .estimate-mobile-dock > :is(button,a):not([aria-current="page"]):not([aria-expanded="true"]),
