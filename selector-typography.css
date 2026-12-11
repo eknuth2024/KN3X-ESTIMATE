@@ -1,0 +1,22 @@
+@layer uniformSelectorTypography {
+ @media screen {
+  html {--kn-selector-font-size:13px;}
+  html body select,
+  html body select option,
+  html body .mobile-service-trigger,
+  html body .mobile-service-trigger span,
+  html body .saved-estimate-menu > summary,
+  html body .saved-estimate-menu > summary span,
+  html body button[aria-haspopup="listbox"],
+  html body button[aria-haspopup="listbox"] > span,
+  html body [role="combobox"]:not(input),
+  html body [role="listbox"] [role="option"],
+  html body [role="listbox"] [role="option"] > span,
+  html body .mobile-service-list button {
+   font-size:var(--kn-selector-font-size)!important;
+  }
+ }
+ @media screen and (max-width:1023px) {
+  html {--kn-selector-font-size:16px;}
+ }
+}
