@@ -4,7 +4,7 @@
  if(!main||!header||!root||!actions||!input)return;
  const sourceLogo=root.querySelector('.estimate-company-banner img');
  const brand=document.createElement('div');brand.id='mobileBrandBanner';brand.className='no-print';brand.setAttribute('aria-label','KN3X Project LLC');
- const logo=document.createElement('img');logo.src=sourceLogo?.getAttribute('src')||'logo.PNG';logo.alt=sourceLogo?.alt||'KN3X Project LLC';brand.append(logo);header.after(brand);
+ const logo=document.createElement('img');logo.src=sourceLogo?.getAttribute('src')||'logo.PNG';logo.alt=sourceLogo?.alt||'KN3X Project LLC';brand.append(logo);header.prepend(brand);
  const number=document.createElement('div');number.className='mobile-estimate-number no-print';
  const prefix=document.createElement('span');prefix.className='mobile-estimate-prefix';
  const value=document.createElement('strong');value.className='est-display';number.append(prefix,value);actions.append(number);
