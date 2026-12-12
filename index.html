@@ -5853,11 +5853,12 @@ function validEstimateForFinalizing() {
         closeTeam();
         if (panel.contains(button)) teamToggle.focus();
     }));
-    teamToggle.addEventListener('click',() => {
+    teamToggle.addEventListener('click',event => {
         panel.hidden = !panel.hidden;
         teamToggle.setAttribute('aria-expanded',String(!panel.hidden));
-        if (!panel.hidden) panel.querySelector('button').focus();
+        if (!panel.hidden && event.detail === 0) panel.querySelector('button').focus();
     });
+    teamToggle.addEventListener('contextmenu',event => event.preventDefault());
     document.addEventListener('click',event => { if (!dock.contains(event.target) && !panel.contains(event.target)) closeTeam(); });
     document.addEventListener('keydown',event => { if (event.key === 'Escape' && !panel.hidden) { closeTeam(); teamToggle.focus(); } });
     window.addEventListener('kn3x:viewchange',event => {selectView(event.detail);selectDesktopView(event.detail);});
@@ -6312,7 +6313,7 @@ sync();
   lens.style.left=(r.left-d.left)/scale+'px';lens.style.top=(r.top-d.top)/scale+'px';
  }
  dock.addEventListener('pointerdown',e=>{
-  if(!mobile.matches||e.pointerType==='mouse'||!e.isPrimary||!e.target.closest('button,a'))return;
+  if(!mobile.matches||e.pointerType==='mouse'||!e.isPrimary||!e.target.closest('button,a')||e.target.closest('#estimate-team-toggle'))return;
   clear();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,active:false,target:null};
   gesture.active=true;dock.classList.add('dock-scrubbing');try{dock.setPointerCapture(gesture.id);}catch{}preview(gesture.x,gesture.y);
  });
