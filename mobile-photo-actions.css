@@ -1,5 +1,5 @@
 @layer mobilePhotoActions {
- @media screen and (max-width:1023px) {
+ @media screen {
   html #estimatePhotoActionsRow > td {padding:12px 16px 0!important;}
   html #estimatePhotoActionsRow > td > div {margin:0!important;width:100%!important;display:block!important;}
   html #estimatePhotoActionsRow .estimate-bottom-photo-actions {
@@ -32,5 +32,5 @@
    font-size:14px!important;font-weight:800!important;line-height:1!important;letter-spacing:.03em!important;
   }
  }
- @media screen and (min-width:1024px) {#estimatePhotoActionsRow .mobile-clear-icon {display:none!important;}}
+
 }
