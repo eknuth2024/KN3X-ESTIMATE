@@ -1,5 +1,9 @@
 @layer mobileBrandBanner {
  @media screen {
+  html #topHeader #langBtn,html #topHeader #langBtn:hover {
+   background:#ffeb3b!important;background-image:none!important;
+   color:#24272b!important;-webkit-text-fill-color:#24272b!important;border-color:#eed52b!important;
+  }
   html #mainWrapper #topHeader {background:#35383c!important;background-image:none!important;border-color:#35383c!important;}
   html #topHeader #workspaceGreeting {color:#fff!important;}
   html #topHeader #workspaceGreetingContext {color:#d1d5db!important;}
@@ -12,9 +16,9 @@
    background:#35383c!important;background-image:none!important;border:0!important;box-shadow:none!important;
   }
   html #topHeader #langBtn,html #topHeader #langBtn:hover {
-   background:#ffff00!important;background-image:none!important;
+   background:#ffeb3b!important;background-image:none!important;
    color:#24272b!important;-webkit-text-fill-color:#24272b!important;
-   border-color:#e6e600!important;
+   border-color:#eed52b!important;
   }
   html #estimateContainer .mobile-estimate-number,
   html #estimateContainer .mobile-estimate-number * {
