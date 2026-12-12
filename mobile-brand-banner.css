@@ -14,12 +14,12 @@
    box-sizing:border-box!important;padding:0!important;margin:0!important;
    background:transparent!important;border:0!important;box-shadow:none!important;
   }
-  html #topHeader #workspaceGreetingBlock {flex:1 1 100px!important;min-width:0!important;}
+  html #topHeader #workspaceGreetingBlock {flex:1 1 100px!important;min-width:0!important;margin-left:8px!important;}
   html #topHeader #workspaceGreeting {color:#fff!important;}
   html #topHeader .workspace-greeting-name {overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
   html #topHeader > div:last-child {flex:0 0 auto!important;min-width:0!important;margin-left:0!important;gap:6px!important;}
   html #mainWrapper #topHeader #invoiceHeaderSearch {
-   width:88px!important;min-width:0!important;box-sizing:border-box!important;padding:0 8px!important;gap:4px!important;
+   width:108px!important;min-width:0!important;box-sizing:border-box!important;padding:0 8px!important;gap:4px!important;
   }
   html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading > .estimate-heading-actions {
    top:calc(100% + 8px)!important;border-radius:18px!important;
