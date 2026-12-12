@@ -5,7 +5,7 @@
  @media screen and (max-width:1023px) {
   html #mainWrapper #topHeader {
    display:flex!important;align-items:center!important;gap:6px!important;
-   height:56px!important;min-height:56px!important;padding:8px!important;
+   height:56px!important;min-height:56px!important;padding:8px 4px!important;
    background:#35383c!important;background-image:none!important;border:0!important;box-shadow:none!important;
   }
   html #topHeader #langBtn,html #topHeader #langBtn:hover {
@@ -26,12 +26,12 @@
   html #topHeader #workspaceGreetingBlock {flex:1 1 100px!important;min-width:0!important;margin-left:20px!important;}
   html #topHeader #workspaceGreeting {color:#fff!important;line-height:1.1!important;}
   html #topHeader .workspace-greeting-name {overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
-  html #topHeader > div:last-child {flex:0 0 auto!important;min-width:0!important;margin-left:0!important;gap:6px!important;}
+  html #topHeader > div:last-child {flex:0 0 auto!important;min-width:0!important;margin-left:0!important;gap:16px!important;}
   html #mainWrapper #topHeader #invoiceHeaderSearch {
    width:120px!important;min-width:0!important;box-sizing:border-box!important;padding:0 8px!important;gap:4px!important;
   }
   html #topHeader #invoiceHeaderSearch::after {
-   content:""!important;position:absolute!important;right:-4px!important;top:50%!important;
+   content:""!important;position:absolute!important;right:-8.5px!important;top:50%!important;
    width:1px!important;height:24px!important;transform:translateY(-50%)!important;
    background:rgba(255,255,255,.42)!important;border:0!important;box-shadow:none!important;pointer-events:none!important;
   }
@@ -42,7 +42,7 @@
   html #mobileBrandBanner img {
    display:block!important;width:auto!important;height:36px!important;max-height:36px!important;
    max-width:90px!important;object-fit:contain!important;margin:0!important;padding:0!important;
-   transform:scale(1.12)!important;transform-origin:left center!important;
+   transform:scale(1.22)!important;transform-origin:left center!important;
   }
   html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading > .estimate-company-banner {
    display:none!important;
