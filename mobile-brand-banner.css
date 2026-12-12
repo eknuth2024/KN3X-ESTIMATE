@@ -10,7 +10,7 @@
   }
   html #mobileBrandBanner {
    display:flex!important;align-items:center!important;justify-content:flex-start!important;
-   flex:0 0 106px!important;width:106px!important;height:36px!important;min-height:36px!important;
+   flex:0 0 90px!important;width:90px!important;height:36px!important;min-height:36px!important;
    box-sizing:border-box!important;padding:0!important;margin:0!important;
    background:transparent!important;border:0!important;box-shadow:none!important;
   }
@@ -27,7 +27,7 @@
   }
   html #mobileBrandBanner img {
    display:block!important;width:auto!important;height:36px!important;max-height:36px!important;
-   max-width:210px!important;object-fit:contain!important;margin:0!important;padding:0!important;
+   max-width:90px!important;object-fit:contain!important;margin:0!important;padding:0!important;
   }
   html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading > .estimate-company-banner {
    display:none!important;
