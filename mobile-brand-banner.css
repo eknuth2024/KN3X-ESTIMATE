@@ -30,6 +30,11 @@
   html #mainWrapper #topHeader #invoiceHeaderSearch {
    width:120px!important;min-width:0!important;box-sizing:border-box!important;padding:0 8px!important;gap:4px!important;
   }
+  html #topHeader #invoiceHeaderSearch::after {
+   content:""!important;position:absolute!important;right:-4px!important;top:50%!important;
+   width:1px!important;height:24px!important;transform:translateY(-50%)!important;
+   background:rgba(255,255,255,.42)!important;border:0!important;box-shadow:none!important;pointer-events:none!important;
+  }
   html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading > .estimate-heading-actions {
    top:calc(100% + 8px)!important;border-radius:18px!important;
    border-top:1px solid rgba(255,255,255,.18)!important;
@@ -37,6 +42,7 @@
   html #mobileBrandBanner img {
    display:block!important;width:auto!important;height:36px!important;max-height:36px!important;
    max-width:90px!important;object-fit:contain!important;margin:0!important;padding:0!important;
+   transform:scale(1.12)!important;transform-origin:left center!important;
   }
   html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading > .estimate-company-banner {
    display:none!important;
