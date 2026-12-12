@@ -1,5 +1,19 @@
 @layer mobileBrandBanner {
  @media screen {
+  html #mainWrapper #topHeader #invoiceHeaderSearch,
+  html #mainWrapper #topHeader #invoiceHeaderSearch:focus-within {
+   background:#c6e5f5!important;background-image:linear-gradient(180deg,#b6d9ed 0%,#d5effc 100%)!important;
+   border:1px solid #99bfd5!important;
+   box-shadow:inset 0 3px 6px rgba(38,77,104,.3),inset 0 -2px 3px rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.24)!important;
+   color:#233e52!important;
+  }
+  html #mainWrapper #topHeader #invoiceHeaderSearch input,
+  html #mainWrapper #topHeader #invoiceHeaderSearch input:focus {
+   background:transparent!important;background-image:none!important;box-shadow:none!important;
+   color:#233e52!important;-webkit-text-fill-color:#233e52!important;
+  }
+  html #topHeader #invoiceHeaderSearch input::placeholder {color:#516e82!important;-webkit-text-fill-color:#516e82!important;opacity:1!important;}
+
   html #topHeader #langBtn,html #topHeader #langBtn:hover {
    background:#ffeb3b!important;background-image:none!important;
    color:#24272b!important;-webkit-text-fill-color:#24272b!important;border-color:#eed52b!important;
