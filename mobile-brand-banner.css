@@ -1,5 +1,7 @@
 @layer mobileBrandBanner {
  @media screen {
+  html #mainWrapper:has(#estimateContainer.hidden) #estimateTopActions {display:none!important;}
+
   html #mainWrapper #topHeader #invoiceHeaderSearch,
   html #mainWrapper #topHeader #invoiceHeaderSearch:focus-within {
    background:#c6e5f5!important;background-image:linear-gradient(180deg,#b6d9ed 0%,#d5effc 100%)!important;
