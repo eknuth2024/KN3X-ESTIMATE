@@ -2,6 +2,13 @@
  const panel=document.getElementById('estimate-team-panel'),toggle=document.getElementById('estimate-team-toggle'),dock=document.querySelector('.estimate-mobile-dock');
  if(!panel||!toggle||!dock)return;
  const media=matchMedia('(max-width:1023px)'),shade=document.createElement('div');shade.id='adminBubbleBackdrop';shade.className='no-print';shade.hidden=true;shade.setAttribute('aria-hidden','true');document.body.append(shade);
+ // Opening Admin only controls this menu; navigation belongs to its option buttons.
+ toggle.addEventListener('click',event=>{
+  if(!media.matches)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));
+  if(!panel.hidden&&event.detail===0)panel.querySelector('button')?.focus();
+ },true);
  let opened=false,timer;
  function position(){const r=toggle.getBoundingClientRect(),d=dock.getBoundingClientRect(),w=innerWidth,width=Math.min(270,w-28);
   panel.style.setProperty('--admin-bubble-width',width+'px');panel.style.setProperty('--admin-bubble-right',Math.max(14,Math.min(w-r.right,w-width-14))+'px');
