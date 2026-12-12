@@ -8,6 +8,15 @@
    height:56px!important;min-height:56px!important;padding:8px!important;
    background:#35383c!important;background-image:none!important;border:0!important;box-shadow:none!important;
   }
+  html #topHeader #langBtn,html #topHeader #langBtn:hover {
+   background:#f5ca52!important;background-image:none!important;
+   color:#24272b!important;-webkit-text-fill-color:#24272b!important;
+   border-color:#e6ba42!important;
+  }
+  html #estimateContainer .mobile-estimate-number,
+  html #estimateContainer .mobile-estimate-number * {
+   color:#fff!important;-webkit-text-fill-color:#fff!important;
+  }
   html #mobileBrandBanner {
    display:flex!important;align-items:center!important;justify-content:flex-start!important;
    flex:0 0 90px!important;width:90px!important;height:36px!important;min-height:36px!important;
