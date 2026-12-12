@@ -1,5 +1,8 @@
 @layer mobileBrandBanner {
  @media screen {
+  html #mainWrapper #topHeader {background:#35383c!important;background-image:none!important;border-color:#35383c!important;}
+  html #topHeader #workspaceGreeting {color:#fff!important;}
+  html #topHeader #workspaceGreetingContext {color:#d1d5db!important;}
   html #mobileBrandBanner,html .mobile-estimate-number {display:none!important;}
  }
  @media screen and (max-width:1023px) {
