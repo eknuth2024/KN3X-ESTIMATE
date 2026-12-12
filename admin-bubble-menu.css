@@ -1,0 +1,74 @@
+@layer adminBubbleMenu {
+ @media screen and (max-width:1023px) {
+  html #estimate-team-panel:not([hidden]),html #estimate-team-panel.admin-bubble-closing {
+   display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:12px!important;
+   position:fixed!important;left:auto!important;right:var(--admin-bubble-right,24px)!important;
+   bottom:var(--admin-bubble-bottom,92px)!important;width:var(--admin-bubble-width,270px)!important;
+   max-width:calc(100% - 28px)!important;padding:0!important;margin:0!important;
+   background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important;z-index:2101!important;
+  }
+  html #estimate-team-panel[hidden]:not(.admin-bubble-closing) {display:none!important;}
+  html #estimate-team-panel h2 {display:none!important;}
+  html #estimate-team-panel button {
+   display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;
+   width:max-content!important;max-width:100%!important;min-height:48px!important;padding:13px 20px!important;
+   margin:0!important;border:1px solid rgba(255,255,255,.035)!important;border-radius:999px!important;
+   background:#27272b!important;background-image:none!important;color:#f4f4f5!important;-webkit-text-fill-color:#f4f4f5!important;
+   font-size:14px!important;font-weight:500!important;line-height:20px!important;text-align:left!important;
+   box-shadow:0 4px 14px #0002!important;text-shadow:none!important;filter:none!important;
+   transform-origin:calc(100% - 22px) bottom!important;
+   transition:background .18s ease,color .18s ease,box-shadow .18s ease!important;
+  }
+  html #estimate-team-panel:not([hidden]) button {animation:adminBubbleIn .55s cubic-bezier(.22,1.3,.35,1) both!important;}
+  html #estimate-team-panel:not([hidden]) button:nth-of-type(1) {animation-delay:.1s!important;}
+  html #estimate-team-panel:not([hidden]) button:nth-of-type(2) {animation-delay:.05s!important;}
+  html #estimate-team-panel:not([hidden]) button:nth-of-type(3) {animation-delay:0s!important;}
+  html #estimate-team-panel button::before {
+   content:""!important;display:block!important;position:static!important;inset:auto!important;flex:0 0 22px!important;
+   width:22px!important;height:22px!important;background:currentColor!important;box-shadow:none!important;filter:none!important;
+   mask:var(--bubble-symbol) center/contain no-repeat!important;-webkit-mask:var(--bubble-symbol) center/contain no-repeat!important;
+  }
+  html #estimate-team-panel button::after {display:none!important;content:none!important;}
+  html #estimate-team-panel button:is(:hover,:focus-visible,:active) {
+   background:linear-gradient(180deg,#fff,#c9c9cf)!important;color:#171719!important;-webkit-text-fill-color:#171719!important;
+   border-color:#ffffffb3!important;box-shadow:inset 0 1px 2px #fff,0 2px 8px #0002!important;outline:0!important;
+  }
+  html #estimate-team-panel.admin-bubble-closing {pointer-events:none!important;}
+  html #estimate-team-panel.admin-bubble-closing button {animation:adminBubbleOut .23s ease-in both!important;}
+  html #estimate-team-toggle[aria-expanded="true"] {
+   background:linear-gradient(180deg,#fff,#c9c9cf)!important;border:1px solid #ffffffaa!important;
+   border-radius:50%!important;color:#171719!important;
+   box-shadow:inset 0 1px 2px #fff,0 2px 6px #0003!important;
+  }
+  html #estimate-team-toggle[aria-expanded="true"] > :is(svg,.dock-label) {visibility:hidden!important;}
+  html #estimate-team-toggle[aria-expanded="true"]::before {
+   content:"×"!important;display:flex!important;position:absolute!important;inset:0!important;
+   align-items:center!important;justify-content:center!important;color:#171719!important;-webkit-text-fill-color:#171719!important;
+   font-size:31px!important;font-weight:500!important;background:none!important;border:0!important;box-shadow:none!important;mask:none!important;
+  }
+  html #estimate-team-toggle[aria-expanded="true"]::after {display:none!important;}
+  html body.admin-bubble-open .dock-touch-lens {display:none!important;}
+  html #adminBubbleBackdrop {
+   display:block!important;position:fixed!important;inset:0!important;z-index:2090!important;
+   background:rgba(9,9,11,.48)!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important;
+   animation:adminBubbleShade .2s ease-out both!important;
+  }
+  html #adminBubbleBackdrop[hidden] {display:none!important;}
+ }
+ @media screen and (min-width:1024px) {#adminBubbleBackdrop{display:none!important;}}
+ @keyframes adminBubbleIn {
+  0% {opacity:0;transform:translateY(70px) scale(.2,.7);filter:blur(5px);}
+  48% {opacity:1;transform:translateY(-6px) scale(1.035,.94);filter:blur(.4px);}
+  72% {transform:translateY(2px) scale(.99,1.035);}
+  100% {opacity:1;transform:none;filter:none;}
+ }
+ @keyframes adminBubbleOut {to {opacity:0;transform:translateY(45px) scale(.25,.65);filter:blur(4px);}}
+ @keyframes adminBubbleShade {from{opacity:0;}to{opacity:1;}}
+ @media(prefers-reduced-motion:reduce) {
+  html #estimate-team-panel button,html #adminBubbleBackdrop {animation:none!important;transition:none!important;}
+ }
+}
+html #estimate-team-panel [data-team-item="admin"] {--bubble-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%2214%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%2021h8M12%2018v3M7%2013v-3m5%203V7m5%206v-5%22%2F%3E%3C%2Fsvg%3E");}
+html #estimate-team-panel [data-team-item="contract"] {--bubble-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%202H6v20h14V8zM14%202v6h6M8%2012h8M8%2016h5%22%2F%3E%3C%2Fsvg%3E");}
+html #estimate-team-panel [data-team-item="ledger"] {--bubble-symbol:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%2216%22%20height%3D%2218%22%20rx%3D%222%22%2F%3E%3Cpath%20d%3D%22M8%207h8M8%2011h8M8%2015h2m4%200h2M8%2018h2m4%200h2%22%2F%3E%3C%2Fsvg%3E");}
