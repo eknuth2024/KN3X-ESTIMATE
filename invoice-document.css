@@ -1,0 +1,40 @@
+@layer invoiceCompactDocument {
+
+/* Compact invoice layout; receipt and handover documents keep their own styles. */
+.kn-document.kn-invoice {font:9pt/1.25 Arial,sans-serif!important;}
+.kn-invoice :is(p,span,strong,div,h3,th,td) {font-size:9pt!important;line-height:1.25!important;}
+.kn-invoice .kn-doc-header {gap:16px;padding-bottom:8px;margin-bottom:10px;border-bottom-width:2px;}
+.kn-invoice .kn-brand img {width:150px;height:46px;}
+.kn-invoice .kn-brand p {font-size:8pt!important;line-height:1.25!important;margin:3px 0 0!important;}
+.kn-invoice .kn-doc-title h1 {font-size:14pt!important;line-height:1.15!important;margin:0 0 4px!important;}
+.kn-invoice .kn-doc-number {font-size:9pt!important;}
+.kn-invoice .kn-doc-grid {grid-template-columns:1fr 1fr;gap:12px;margin:10px 0;}
+.kn-invoice .kn-doc-box {padding:8px;border-radius:5px;}
+.kn-invoice .kn-doc-box h3 {margin:0 0 5px!important;letter-spacing:.03em;}
+.kn-invoice .kn-doc-box p {margin:2px 0!important;}
+.kn-invoice .kn-doc-meta {gap:8px;margin:2px 0;}
+.kn-invoice .kn-doc-table-wrap {overflow:visible;}
+.kn-invoice table {table-layout:fixed;width:100%;min-width:0!important;margin:10px 0;}
+.kn-invoice thead {display:table-header-group;}
+.kn-invoice tbody {break-inside:auto;}
+.kn-invoice tr {break-inside:avoid;page-break-inside:avoid;}
+.kn-invoice th {padding:5px 6px!important;letter-spacing:0;font-size:8pt!important;}
+.kn-invoice td {padding:4px 6px!important;overflow-wrap:anywhere;}
+.kn-invoice :is(th,td):nth-child(1) {width:52%;white-space:normal;}
+.kn-invoice :is(th,td):nth-child(2) {width:8%;}
+.kn-invoice :is(th,td):nth-child(3) {width:10%;white-space:normal;}
+.kn-invoice :is(th,td):nth-child(4),.kn-invoice :is(th,td):nth-child(5) {width:15%;}
+.kn-invoice .kn-doc-note {font-size:8pt!important;line-height:1.25!important;margin-top:2px;}
+.kn-invoice .kn-doc-totals {width:270px;margin:10px 0 8px auto;padding:8px;border-radius:5px;break-inside:avoid;page-break-inside:avoid;}
+.kn-invoice .kn-doc-total {padding:2px 0;gap:12px;}
+.kn-invoice .kn-doc-total.grand {font-size:9pt!important;margin-top:4px;padding-top:5px;}
+.kn-invoice .kn-doc-footer {margin-top:12px;padding-top:6px;gap:12px;break-inside:avoid;}
+.kn-invoice .kn-doc-footer span {font-size:8pt!important;}
+@media print {
+
+ .kn-invoice {max-width:none!important;}
+ .kn-invoice .kn-doc-grid {grid-template-columns:1fr 1fr!important;}
+ .kn-invoice .kn-doc-footer {flex-direction:row!important;}
+}
+
+}
