@@ -477,3 +477,14 @@ html #adminMovementDialog form>label:has(input[type="date"]),
 html #adminMovementDialog .admin-category-field{grid-column:1/-1!important}
 }
 }
+
+@layer workspaceTheme {
+@media screen {
+html #mainWrapper #mainContent #invoiceContainer #invoiceRecent>h3{
+ background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;
+}
+html #mainWrapper #mainContent #adminDashboardContainer :is([data-receive],[data-new-expense]){
+ font-size:14px!important;line-height:1.25!important;font-weight:700!important;
+}
+}
+}
