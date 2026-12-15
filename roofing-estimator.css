@@ -56,6 +56,9 @@ html #roofingEstimator .roof-model-drawings{display:grid;grid-template-columns:r
 html #roofingEstimator .roof-model-drawings figure{margin:0;min-width:0;padding:8px;background:#f3f6fa;border-radius:14px}
 html #roofingEstimator .roof-model-drawings figcaption{font-size:11px;font-weight:700;line-height:1.4}
 html #roofingEstimator .roof-model-drawings svg{display:block;width:100%!important;height:auto!important;filter:none!important;overflow:visible}
+html #roofVisualGuide{container-type:inline-size}
+html #roofingEstimator .roof-model-drawings svg text{font-size:16px!important}
+@container(max-width:520px){html #roofingEstimator .roof-model-drawings{grid-template-columns:1fr}}
 html #roofingEstimator .roof-model-drawings [data-preview-face]{cursor:pointer}
 html #roofingEstimator .roof-model-drawings [data-preview-face]:is(:focus,:hover) polygon{stroke:#ffd44b!important;stroke-width:4!important;outline:none}
 html #roofingEstimator .roof-check{flex-direction:row!important;align-items:flex-start;gap:8px;margin:12px 0;font-weight:500;line-height:1.5}
