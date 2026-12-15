@@ -31,6 +31,16 @@ html[data-workspace-theme="night"] #mainContent .project-progress{background:#47
 html[data-workspace-theme="night"] #mainContent .project-progress-date{color:#c4d2e3!important}
 html[data-workspace-theme="night"] #mainContent :is(.kn-document,.invoice-paper){background:#fff!important;color:#1e293b!important;color-scheme:light!important}
 html[data-workspace-theme="night"] #mainContent :is(.kn-document,.invoice-paper) :is(h1,h2,h3,h4,label,th,td){color:inherit!important}
+html[data-workspace-theme="night"] #mainContent *{-webkit-text-fill-color:currentColor!important}
+html[data-workspace-theme="night"] #mainContent :is(p,small,strong,b,label>span:not(.text-red-500),.desktop-estimate-number,.admin-kpi>span,.admin-period-field>span,.admin-legend span,.admin-donut-legend span){color:#cbd7e6!important}
+html[data-workspace-theme="night"] #mainContent :is(.admin-kpi strong,.projects-summary strong){color:#eef5ff!important}
+html[data-workspace-theme="night"] #mainContent :is(#customerPickerBar,#estimateServiceModeLabel,#customerLedgerContainer h3,#materialsContainer>h2,.admin-card-title,#invoiceContainer>h2,#invoiceRecent>h3){background:#354458!important;background-image:none!important;color:#e8f1fb!important;box-shadow:inset 0 1px 1px #ffffff24!important;border-color:#526178!important}
+html[data-workspace-theme="night"] #mainContent :is(#customerPickerBar span,#estimateServiceModeHint,#estimateTermsNotice){color:#cbd7e6!important}
+html[data-workspace-theme="night"] #mainContent :is(#invoiceContainer,#invoiceRecent,.projects-summary>div,.projects-empty){background:#242e3b!important;background-image:none!important;border-color:#435164!important;box-shadow:inset 0 1px 1px #ffffff15,0 8px 20px #0002!important}
+html[data-workspace-theme="night"] #mainContent :is(.admin-chart,.admin-comparison-chart) svg text{fill:#bdcddd!important}
+html[data-workspace-theme="night"] #mainContent :is(.kn-document,.invoice-paper) :is(p,small,strong,b,label>span,span){color:inherit!important}
+html[data-workspace-theme="night"] #mainContent :is(input,textarea,select){-webkit-text-fill-color:currentColor!important}
+
 }
 @media screen and (max-width:1023px),print{.workspace-theme-control{display:none!important}}
 @media(prefers-reduced-motion:reduce){.workspace-theme-control *{transition:none!important}}
