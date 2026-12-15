@@ -85,7 +85,7 @@ function applyProjectUpdate(existing,patch){
  if(endDate&&(!validProgressDate(endDate)||(existing.startDate&&endDate<existing.startDate)))throw Error('Invalid delivery date');
  const manual=!!patch.progressEntry;
  const now=new Date().toISOString(),nextProgress=status==='completed'&&!manual?100:progress;
- let result={...existing,status,endDate,progress:nextProgress,updatedAt:now};
+ let result={...existing,status,endDate,startDate:existing.startDate||(status==='starting'?today():''),progress:nextProgress,updatedAt:now};
  if(!manual&&Number(existing.progress||0)!==nextProgress)result.progressAsOfDate=today();
  if(manual){
   const entry={id:crypto.randomUUID(),sequence:Math.max(0,...(existing.progressHistory||[]).map(e=>Number(e.sequence)||0))+1,date:manual?patch.progressEntry.date:today(),progress:nextProgress,stage:manual?String(patch.progressEntry.stage||'').trim().slice(0,180):String(existing.progressStage||''),note:manual?String(patch.progressEntry.note||'').trim().slice(0,1200):'',status,recordedAt:now,source:'manual-line',...(manual&&Number.isFinite(patch.progressEntry.linePosition)?{linePosition:Math.min(1,Math.max(0,patch.progressEntry.linePosition))}:{})};
