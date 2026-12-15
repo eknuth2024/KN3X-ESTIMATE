@@ -488,3 +488,21 @@ html #mainWrapper #mainContent #adminDashboardContainer :is([data-receive],[data
 }
 }
 }
+
+@layer workspaceTheme {
+@media screen{
+html #mainContent #estimateContainer:not(.pdf-export) #tablaPresupuesto thead{
+ padding-top:0!important;padding-bottom:0!important;height:42px!important;min-height:42px!important;box-sizing:border-box!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #tablaPresupuesto thead tr{
+ height:42px!important;min-height:42px!important;padding:0!important;margin:0!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #tablaPresupuesto thead th:first-child{
+ position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ height:42px!important;min-height:42px!important;padding:0!important;box-sizing:border-box!important;vertical-align:middle!important;
+}
+html #mainContent #estimateContainer:not(.pdf-export) #tablaPresupuesto thead th:first-child .estimate-column-title{
+ position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ height:auto!important;min-height:0!important;line-height:1!important;padding:0!important;margin:0!important;transform:none!important;
+}
+}}
