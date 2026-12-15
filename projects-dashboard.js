@@ -63,21 +63,33 @@ function lineProgressEntries(project){
 }
 function formatTimelineDate(value){if(!validProgressDate(value))return '';const [year,month,day]=value.split('-');return month+'/'+day+'/'+year;}
 
+const progressStatusColors={pending:'#ca8a04',planned:'#8b5cf6',starting:'#0891b2',active:'#2563eb',paused:'#ea580c',completed:'#16a34a',cancelled:'#dc2626'};
+function progressStatusColor(status){return progressStatusColors[status]||'#64748b';}
 function projectProgressMarkers(project){
  const saved=(Array.isArray(project.progressMarkers)?project.progressMarkers:[]).filter(entry=>entry&&Number.isInteger(Number(entry.progress))&&Number(entry.progress)>=0&&Number(entry.progress)<=100);
  const current=Number(project.progress||0),entries=saved.slice();
- if(current>0&&!entries.some(entry=>Number(entry.progress)===current))entries.push({progress:current,date:project.progressAsOfDate||String(project.updatedAt||'').slice(0,10)});
- const positions=new Map();for(const entry of entries)positions.set(Number(entry.progress),entry);
+ if(current>0&&!entries.some(entry=>Number(entry.progress)===current))entries.push({progress:current,date:project.progressAsOfDate||String(project.updatedAt||'').slice(0,10),status:project.status});
+ const positions=new Map();for(const entry of entries)positions.set(Number(entry.progress),{...entry,status:statuses.includes(entry.status)?entry.status:project.status});
  return [...positions.values()].sort((a,b)=>Number(a.progress)-Number(b.progress));
 }
-function recordProgressMarker(existing,nextProgress,now){
- const previous=Number(existing.progress||0),markers=Array.isArray(existing.progressMarkers)?existing.progressMarkers.slice():[];
- if(previous===nextProgress)return markers;
- if(previous>0&&!markers.some(entry=>Number(entry.progress)===previous))markers.push({progress:previous,date:existing.progressAsOfDate||String(existing.updatedAt||'').slice(0,10),recordedAt:existing.updatedAt||now});
- markers.push({progress:nextProgress,date:today(),recordedAt:now});
+function recordProgressMarker(existing,nextProgress,nextStatus,now){
+ const previous=Number(existing.progress||0),markers=(Array.isArray(existing.progressMarkers)?existing.progressMarkers:[]).map(entry=>({...entry,status:statuses.includes(entry.status)?entry.status:existing.status}));
+ if(previous>0&&!markers.some(entry=>Number(entry.progress)===previous))markers.push({progress:previous,date:existing.progressAsOfDate||String(existing.updatedAt||'').slice(0,10),status:existing.status,recordedAt:existing.updatedAt||now});
+ if(previous!==nextProgress)markers.push({progress:nextProgress,date:today(),status:nextStatus,recordedAt:now});
  return markers;
 }
-
+function progressSegmentBackground(project,progress){
+ if(progress<=0)return 'none';
+ const stops=[];let previous=0;
+ for(const entry of projectProgressMarkers(project)){
+  const end=Math.min(progress,Number(entry.progress));if(end>previous){
+   const color=progressStatusColor(entry.status);stops.push(color+' '+(previous/progress*100)+'%',color+' '+(end/progress*100)+'%');previous=end;
+  }
+  if(previous>=progress)break;
+ }
+ if(previous<progress){const color=progressStatusColor(project.status);stops.push(color+' '+(previous/progress*100)+'%',color+' 100%');}
+ return 'linear-gradient(to right,'+stops.join(',')+')';
+}
 function applyProjectUpdate(existing,patch){
  if(!existing||existing._deleted)throw Error('Project not found');
  const progress=Number(patch.progress),status=patch.status,endDate=patch.endDate||'';
@@ -97,7 +109,7 @@ function applyProjectUpdate(existing,patch){
   if(latest?.id!==entry.id||(manual&&cutoff&&entry.date<cutoff))result={...result,status:existing.status,progress:existing.progress,progressStage:existing.progressStage||''};
   else{if(status==='completed'&&nextProgress<100)throw Error('Reopen completed project before reducing current progress');result.progressStage=entry.stage;result.progressAsOfDate=entry.date;}
  }
- if(Number(existing.progress||0)!==Number(result.progress))result.progressMarkers=recordProgressMarker(existing,Number(result.progress),now);
+ if(Number(existing.progress||0)!==Number(result.progress)||existing.status!==result.status)result.progressMarkers=recordProgressMarker(existing,Number(result.progress),result.status,now);
  return result;
 }
 function applyProgressEntryEdit(existing,entryId,patch){
@@ -148,9 +160,9 @@ function render(){
 function compactProgressDate(value){if(!validProgressDate(value))return '—';return value.slice(5,7)+'/'+value.slice(8,10)+'/'+value.slice(2,4);}
 function projectProgressTrack(project,progress){
  const entries=projectProgressMarkers(project);
- return '<div class="project-progress-track"><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress+'"><span style="width:'+progress+'%"></span>'+
- entries.map(entry=>'<i class="project-progress-marker" style="left:'+Number(entry.progress)+'%" title="'+escape(Number(entry.progress)+'%'+(validProgressDate(entry.date)?' · '+dateText(entry.date):''))+'" aria-hidden="true"></i>').join('')+'</div>'+
- '<div class="project-progress-dates">'+entries.map(entry=>'<small class="project-progress-date" data-progress-position="'+Number(entry.progress)+'" title="'+escape(Number(entry.progress)+'%'+(validProgressDate(entry.date)?' · '+dateText(entry.date):''))+'">'+compactProgressDate(entry.date)+'</small>').join('')+'</div></div>';
+ return '<div class="project-progress-track"><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress+'"><span style="width:'+progress+'%;--progress-segment-background:'+progressSegmentBackground(project,progress)+'"></span>'+
+ entries.map(entry=>'<i class="project-progress-marker" style="left:'+Number(entry.progress)+'%;--progress-marker-color:'+progressStatusColor(entry.status)+'" title="'+escape(Number(entry.progress)+'% · '+statusText(entry.status)+(validProgressDate(entry.date)?' · '+dateText(entry.date):''))+'" aria-hidden="true"></i>').join('')+'</div>'+
+ '<div class="project-progress-dates">'+entries.map(entry=>'<small class="project-progress-date" data-progress-position="'+Number(entry.progress)+'" title="'+escape(Number(entry.progress)+'% · '+statusText(entry.status)+(validProgressDate(entry.date)?' · '+dateText(entry.date):''))+'">'+compactProgressDate(entry.date)+'</small>').join('')+'</div></div>';
 }
 function layoutProgressDates(){
  root.querySelectorAll('.project-progress-dates').forEach(container=>{

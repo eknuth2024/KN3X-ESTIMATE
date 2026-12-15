@@ -194,3 +194,15 @@ html #projectDeleteDialog button:disabled{opacity:.5!important;cursor:wait!impor
   }
  }
 }
+
+@layer projectsWorkspace {
+ @media screen {
+  html #projectsContainer .project-card[data-status] .project-progress > span {
+   background:var(--progress-segment-background,var(--status-accent,#4967d8))!important;
+  }
+  html #projectsContainer .project-card .project-progress-marker {
+   background:var(--progress-marker-color,var(--status-accent,#4967d8))!important;
+   box-shadow:0 0 0 1px var(--progress-marker-color,var(--status-accent,#4967d8))!important;
+  }
+ }
+}
