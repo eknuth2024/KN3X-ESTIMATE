@@ -68,6 +68,19 @@ html[data-workspace-theme="night"] #mainContent #customerLedgerContainer :is(the
 html #desktopCommandRail #estimateActionToolbar .rail-pdf{color:#f1f5f9!important;-webkit-text-fill-color:#f1f5f9!important}
 html[data-workspace-theme="night"] #mainContent #estimateContainer label:has(+select){background-image:none!important;background-color:#354458!important;box-shadow:none!important}
 
+/* Administrative reports and movement tables in desktop night mode. */
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer :is(.admin-report-summary>div,.admin-project-cost){background:#1c2735!important;background-image:none!important;border:1px solid #435164!important;box-shadow:none!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer :is(.admin-report-summary span,.admin-report-summary strong,.admin-report-invoices summary,.admin-section-total,.admin-movement-project,.admin-donut-legend,.admin-legend){color:#e0eaf6!important;-webkit-text-fill-color:currentColor!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer :is(td,td small,td span,td p,td div,dt,dd,.admin-project-cost span,.admin-project-cost strong){color:#d4dfed!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer :is(thead,thead tr,thead th){background:#354458!important;background-image:none!important;color:#f0f5fc!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer tbody tr{background:#242e3b!important;background-image:none!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer tbody tr:hover{background:#2d3b4e!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer .amount-in{color:#70e5a7!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer .amount-out{color:#ff9eaa!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer :is(.admin-receipt-link,.admin-movement-project a,td a){color:#9fd5ff!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer .admin-audit-badge{background:#3b4659!important;color:#f0f5fc!important;border-color:#65778f!important}
+html[data-workspace-theme="night"] #mainContent #adminDashboardContainer .admin-report-invoices summary::marker{color:#b9cce3!important}
+
 }
 @media screen and (max-width:1023px),print{.workspace-theme-control{display:none!important}}
 @media(prefers-reduced-motion:reduce){.workspace-theme-control *{transition:none!important}}
