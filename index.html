@@ -7088,7 +7088,25 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  }
  let rows=[],timer=0,generation=0;
  const names={projects:['Projects','Proyectos'],customerLedger:['Customers','Clientes'],estimate:['Estimates','Presupuestos'],invoice:['Invoices / receipts','Facturas / recibos'],ledger:['Team / vendors','Equipo / proveedores'],cashflow:['Transactions','Movimientos'],materials:['Materials / equipment','Materiales / equipos'],services:['Services','Servicios']};
- function add(view,label,value,recordId=value?.id){const details=text(value);if(details)rows.push({view,recordId,label:String(label||details.slice(0,70)),details});}
+
+ function resultSummary(view,value){
+  const r=value||{},pick=(...values)=>values.find(v=>typeof v==='string'&&v.trim())||'';
+  const date=value=>{const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[2]+'/'+m[3]+'/'+m[1]:'';};
+  const amount=value=>Number.isFinite(Number(value))?new Intl.NumberFormat(es()?'es-US':'en-US',{style:'currency',currency:'USD'}).format(Number(value)/100):'';
+  const status=value=>({pending:['Pending','Pendiente'],planned:['Planned','Programado'],starting:['Starting','Comenzando'],active:['In progress','En progreso'],paused:['On hold','En pausa'],completed:['Completed','Finalizado'],cancelled:['Cancelled','Cancelado'],void:['Void','Anulada'],approved:['Approved','Aprobado'],issued:['Issued','Emitida'],paid:['Paid','Pagada']})[value]?.[es()?1:0]||'';
+  let parts=[];
+  if(view==='projects')parts=[pick(r.address,r.jobAddress),pick(r.estimateNumber,r.invoiceNumber),status(r.status),Number.isFinite(Number(r.progress))?Number(r.progress)+'%':'',r.startDate?(es()?'Inicio: ':'Start: ')+date(r.startDate):'',r.endDate?(es()?'Entrega: ':'Due: ')+date(r.endDate):''];
+  else if(view==='invoice')parts=[pick(r.address,r.jobAddress),r.estimateNumber,date(r.date||r.approvedAt),status(r.status)];
+  else if(view==='estimate')parts=[pick(r.address,r.jobAddress),r.estNum,date(r.fecha||r.date)];
+  else if(view==='customerLedger')parts=[r.phone,r.email,pick(r.addr,r.address)];
+  else if(view==='ledger')parts=[r.trade,r.phone,pick(r.addr,r.address),r.w9==='Received'?(es()?'W-9 recibido':'W-9 received'):r.w9==='Pending'?(es()?'W-9 pendiente':'W-9 pending'):''];
+  else if(view==='cashflow')parts=[pick(r.payee,r.party,r.vendor),date(r.date),r.amount!=null?amount(r.amount):'',r.reference,r.projectNumber];
+  else if(view==='services')parts=[(es()?r.cat_es:r.cat_en)||r.cat_en,Number.isFinite(Number(r.precio))?new Intl.NumberFormat(es()?'es-US':'en-US',{style:'currency',currency:'USD'}).format(Number(r.precio)):''];
+  else if(view==='materials'&&Array.isArray(r))parts=[[r[2],r[3]].filter(v=>v!==''&&v!=null).join(' ')];
+  return [...new Set(parts.filter(v=>v!==''&&v!=null).map(v=>String(v).trim()).filter(v=>v&&!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v)))].join(' · ');
+ }
+
+ function add(view,label,value,recordId=value?.id){const details=text(value);if(details)rows.push({view,recordId,label:String(label||''),details,summary:resultSummary(view,value)});}
  async function stored(name,store){
   if(!indexedDB.databases)return [];
   try{const dbs=await indexedDB.databases();if(!dbs.some(db=>db.name===name))return [];
@@ -7105,9 +7123,9 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
   try{catalogoPrecios.forEach(r=>add('services',(es()?r.nom_es:r.nom_en)||r.nom_en||r.name||'Service',r));}catch{}
   document.querySelectorAll('#materialsContainer tbody tr').forEach(r=>add('materials',r.querySelector('input')?.value||r.textContent,[r.textContent,...Array.from(r.querySelectorAll('input,select')).map(f=>f.value)],r.querySelector('[data-row]')?.dataset.row));
   const loaded=await Promise.all([stored('kn3x-invoices','invoices'),stored('kn3x-accounting','expenses'),stored('kn3x-projects','projects')]);if(token!==generation)return;
-  loaded[0].forEach(r=>add('invoice',(r.number||r.id)+' — '+(r.clientName||''),r));
+  loaded[0].forEach(r=>add('invoice',(r.number||(es()?'Factura':'Invoice'))+' — '+(r.clientName||''),r));
   loaded[1].filter(r=>r.status!=='void').forEach(r=>add('cashflow',r.description||r.concept||r.vendor||r.date,r));
- loaded[2].filter(r=>!r._deleted).forEach(r=>add('projects',r.clientName+' — '+r.name,r));
+ loaded[2].filter(r=>!r._deleted).forEach(r=>add('projects',[r.clientName,r.name||r.estimateNumber||r.invoiceNumber].filter(Boolean).join(' — '),r));
   render();
  }
 
@@ -7178,7 +7196,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
    const button=document.createElement('button');button.type='button';
    const title=document.createElement('strong');title.textContent=row.label;button.append(title);
    const section=document.createElement('small');section.textContent=(names[row.view]||['Data','Datos'])[es()?1:0];button.append(section);
-   const details=document.createElement('small');const at=norm(row.details).indexOf(terms[0]),from=Math.max(0,at-45);details.textContent=(from?'…':'')+row.details.slice(from,from+220);button.append(details);
+   const details=document.createElement('small');const preview=row.summary||'';details.textContent=preview.slice(0,220);button.append(details);
    button.onclick=async()=>{results.hidden=true;try{await window.kn3xOpenSearchResult(row);}catch(error){alert(error.message);}};
    results.append(button);
   });results.hidden=false;position();
@@ -7193,6 +7211,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=20261215-search-open" defer></script><script src="projects-dashboard.js?v=20261215-search-open" defer></script><script src="finalized-selector.js?v=20261207-depth-align" defer></script><script src="mobile-estimate-menu.js?v=20261211-rounded-gap" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=20261212-menu-only" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-category-label-icons"></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script></body>
 </html>
 

@@ -74,9 +74,9 @@ function render(){
   const b=document.createElement('button');b.type='button';b.className='workspace-search-result';b.id='workspace-search-option-'+i;b.tabIndex=-1;b.setAttribute('role','option');b.dataset.category=row.view;const colors=iconColors[row.view]||iconColors.services;b.style.setProperty('--search-category-color',colors[0]);b.style.setProperty('--search-category-night',colors[1]);
   const glyph=document.createElement('span');glyph.className='workspace-search-result-icon';glyph.setAttribute('aria-hidden','true');glyph.append(resultIcon(row.view));
   const body=document.createElement('span');body.className='workspace-search-result-content';const title=document.createElement('strong');highlight(title,row.label,terms);
-  const detail=document.createElement('small');const p=normalize(row.details).indexOf(terms[0]),from=Math.max(0,p-35);highlight(detail,(from?'…':'')+row.details.slice(from,from+160),terms);
+  const detail=document.createElement('small');const preview=row.summary||'';highlight(detail,preview,terms);
   const type=document.createElement('span');type.className='workspace-search-result-type';type.textContent=(names[row.view]||['Data','Datos'])[es()?1:0];
-  const titleLine=document.createElement('span');titleLine.className='workspace-search-title-line';titleLine.append(title,type);body.append(titleLine,detail);b.append(glyph,body);b.onclick=async()=>{hide();try{await window.kn3xOpenSearchResult(row);}catch(error){alert(error.message);}};list.append(b);
+  const titleLine=document.createElement('span');titleLine.className='workspace-search-title-line';titleLine.append(title,type);body.append(titleLine);if(preview)body.append(detail);b.append(glyph,body);b.onclick=async()=>{hide();try{await window.kn3xOpenSearchResult(row);}catch(error){alert(error.message);}};list.append(b);
  });
  select();help.textContent=es()?'↑ ↓ Navegar · Enter Abrir · Esc Cerrar':'↑ ↓ Navigate · Enter Open · Esc Close';
  more.hidden=loading||filtered.length<=limit;more.textContent=es()?'Ver más':'Show more';
