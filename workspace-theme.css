@@ -41,6 +41,27 @@ html[data-workspace-theme="night"] #mainContent :is(.admin-chart,.admin-comparis
 html[data-workspace-theme="night"] #mainContent :is(.kn-document,.invoice-paper) :is(p,small,strong,b,label>span,span){color:inherit!important}
 html[data-workspace-theme="night"] #mainContent :is(input,textarea,select){-webkit-text-fill-color:currentColor!important}
 
+/* Estimate command rail: same light surface in both desktop themes. */
+html #desktopCommandRail::before{background:#cbd0d6!important;filter:drop-shadow(2px 5px 5px #0003)!important}
+html #desktopCommandRail #estimateActionToolbar button{color:#263343!important;background:transparent!important;box-shadow:none!important;border:0!important}
+html #desktopCommandRail #estimateActionToolbar button:hover{background:#aeb8c5!important}
+html #desktopCommandRail #estimateActionToolbar button>.stable-command-symbol{filter:brightness(0) saturate(100%)!important;opacity:.82!important}
+html #desktopCommandRail #estimateActionToolbar button::before{color:#263343!important;background-color:#263343!important}
+html #desktopCommandRail #estimateActionToolbar #generateEstimatePdfButton::before{color:#263343!important;background:none!important;-webkit-text-fill-color:#263343!important}
+/* Remove daytime highlights from Estimate's nested panels. */
+html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#desktopRightWorkspace) :is(div,section,td){box-shadow:none!important}
+html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#desktopRightWorkspace) :is(.workspace-dark-panel,.estimate-mode-picker,.service-editor-panel,.estimate-acceptance-panel,.materials-category),
+html[data-workspace-theme="night"] #mainContent #customerLedgerContainer>div,
+html[data-workspace-theme="night"] #mainContent #materialsContainer{background:#242e3b!important;background-image:none!important;border:1px solid #435164!important;box-shadow:0 4px 12px #0003!important}
+html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#desktopRightWorkspace) :is(span:not(button span):not(.text-red-500),h1,h2,h3,h4,label,p,small,td,th){color:#dce6f2!important}
+html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#desktopRightWorkspace) :is(.text-red-500,.admin-required){color:#ff666e!important}
+html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#desktopRightWorkspace) :is(input,textarea)::placeholder{color:#adc0d4!important;-webkit-text-fill-color:#adc0d4!important}
+html[data-workspace-theme="night"] #mainContent #customerLedgerContainer>div>div:first-child,
+html[data-workspace-theme="night"] #mainContent :is(#customerPickerBar,#estimateServiceModeLabel,.estimate-column-title,#customerLedgerContainer h3,#materialsContainer>h2){background:#354458!important;background-image:none!important;box-shadow:none!important;color:#edf4fc!important}
+html[data-workspace-theme="night"] #mainContent #customerLedgerContainer>div>div:first-child{border-radius:999px!important}
+html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#desktopRightWorkspace) :is(thead,tr.bg-slate-100){background:#354458!important;background-image:none!important}
+html[data-workspace-theme="night"] #mainContent #estimateTermsNotice{background:#303d4f!important;border-color:#435164!important}
+
 }
 @media screen and (max-width:1023px),print{.workspace-theme-control{display:none!important}}
 @media(prefers-reduced-motion:reduce){.workspace-theme-control *{transition:none!important}}
