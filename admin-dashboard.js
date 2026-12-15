@@ -457,6 +457,13 @@ function openMovementDelete(key){
  dialog.showModal();
 }
 
+window.kn3xAdminSearch={openMovement:async id=>{
+ await loadDashboard();
+ const row=allMovements.find(r=>r.source==='manual'&&String(r.id)===String(id));
+ if(!row)throw Error(t('Movement unavailable','Movimiento no disponible'));
+ selected=row.kind==='income'?'income':'expense';period='all';renderMenu();renderDashboard();
+ openMovementCorrection(movementKey(row));
+}};
 function syncView(view){
  active=view==='admin'||active&&view==='cashflow';
  main.classList.toggle('admin-workspace-active',active);

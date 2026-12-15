@@ -1,5 +1,5 @@
 @layer workspaceSearchGlass{
-@media screen and (min-width:1024px){
+@media screen{
 html #desktopWorkspaceSearch .workspace-search-more{padding:5px 10px!important;border-radius:999px!important;border:1px solid #98b9df77!important;background:#cadff36b!important;color:inherit!important;font-size:10px!important;cursor:pointer!important}
 html #desktopWorkspaceSearch .workspace-search-more[hidden]{display:none!important}
 html #workspaceSearchShade{position:fixed!important;inset:0!important;z-index:6000!important;background:#13254222!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
@@ -38,7 +38,38 @@ html[data-workspace-theme="night"] #desktopWorkspaceSearch .workspace-search-res
 html[data-workspace-theme="night"] #desktopWorkspaceSearch mark{background:#4173aab8!important}
 }
 html #desktopWorkspaceSearch[hidden],html #workspaceSearchShade[hidden]{display:none!important}
-@media screen and (max-width:1023px),print{#desktopWorkspaceSearch,#workspaceSearchShade{display:none!important}}
+@media print{#desktopWorkspaceSearch,#workspaceSearchShade{display:none!important}}
 @keyframes workspaceSearchExpand{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.95)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#desktopWorkspaceSearch{animation:none!important}}
 }
+@layer workspaceSearchGlass{
+@media screen and (max-width:1023px){
+ html #desktopWorkspaceSearch{left:50%!important;top:calc(var(--search-viewport-top,0px) + 12px)!important;width:calc(100vw - 24px)!important;max-height:calc(var(--search-viewport-height,100dvh) - 24px)!important;border-radius:24px!important}
+ html #desktopWorkspaceSearch .workspace-search-top{gap:10px!important;padding:12px 14px!important}
+ html #desktopWorkspaceSearch .workspace-search-top input{font-size:16px!important;height:36px!important}
+ html #desktopWorkspaceSearch .workspace-search-magnifier{width:20px!important;height:20px!important;flex-basis:20px!important}
+ html #desktopWorkspaceSearch .workspace-search-close{font-size:0!important;min-width:30px!important;height:30px!important;padding:0!important}
+ html #desktopWorkspaceSearch .workspace-search-close::before{content:"×"!important;display:block!important;font-size:23px!important;line-height:28px!important}
+ html #desktopWorkspaceSearch .workspace-search-scopes{border-radius:18px!important;margin:12px 12px 6px!important;align-self:stretch!important}
+ html #desktopWorkspaceSearch .workspace-search-scopes button{flex:1 0 auto!important;font-size:10px!important;min-height:32px!important;padding:7px 9px!important}
+ html #desktopWorkspaceSearch #desktopSearchList{max-height:none!important;min-height:100px!important;flex:1 1 auto!important;padding:4px 10px 10px!important}
+ html #desktopWorkspaceSearch .workspace-search-result{display:grid!important;grid-template-columns:32px minmax(0,1fr)!important;gap:4px 10px!important;padding:10px!important;min-height:78px!important}
+ html #desktopWorkspaceSearch .workspace-search-result-icon{grid-column:1!important;grid-row:1/3!important;width:32px!important;height:36px!important;font-size:20px!important}
+ html #desktopWorkspaceSearch .workspace-search-result-content{grid-column:2!important;min-width:0!important}
+ html #desktopWorkspaceSearch .workspace-search-result strong{font-size:13px!important}
+ html #desktopWorkspaceSearch .workspace-search-result small{font-size:10px!important;-webkit-line-clamp:2!important}
+ html #desktopWorkspaceSearch .workspace-search-result-type{grid-column:2!important;text-align:left!important;font-size:9px!important}
+ html #desktopWorkspaceSearch .workspace-search-footer{padding:11px 16px!important}
+ html #desktopWorkspaceSearch .workspace-search-footer>span:first-child{display:none!important}
+ html #workspaceSearchResults{left:12px!important;right:12px!important;width:auto!important;max-width:calc(100vw - 24px)!important}
+}
+@media screen{
+html dialog.search-service-preview{max-width:480px!important;width:calc(100% - 32px)!important;border:1px solid #ccd6e3!important;border-radius:24px!important;padding:24px!important;background:#edf3f9!important;color:#24354a!important;box-shadow:0 20px 60px #0005!important}
+html dialog.search-service-preview::backdrop{background:#10233b55!important;backdrop-filter:blur(3px)!important}
+html dialog.search-service-preview h3{font-size:18px!important;line-height:1.4!important;margin:0 0 12px!important}
+html dialog.search-service-preview p{font-size:13px!important;margin:0 0 12px!important}
+html dialog.search-service-preview strong{font-size:22px!important}
+html dialog.search-service-preview footer{display:flex!important;justify-content:flex-end!important;gap:10px!important;margin-top:24px!important}
+html dialog.search-service-preview button{border-radius:999px!important;padding:10px 16px!important;border:1px solid #bacce0!important;background:#dce7f3!important;color:#263f5c!important;font-size:12px!important}
+html dialog.search-service-preview button:last-child{background:#326ac0!important;border-color:#326ac0!important;color:#fff!important}
+}}

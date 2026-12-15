@@ -43,7 +43,7 @@ async function reconcileInvoices(){
  const invoices=await window.kn3xAdminAccounting.records();
  for(const invoice of invoices)await linkInvoice(invoice);
 }
-window.kn3xProjects={fromInvoice:async invoice=>{await linkInvoice(invoice);window.dispatchEvent(new Event('kn3x:projectschanged'));}};
+window.kn3xProjects={openFromSearch:async id=>{const data=await read();const record=data.find(r=>String(r.id)===String(id));if(!record)throw Error(t('Project unavailable','Proyecto no disponible'));rows=data;filter='all';query='';render();const card=Array.from(root.querySelectorAll('[data-project-id]')).find(e=>e.dataset.projectId===String(id));card?.scrollIntoView({block:'center',behavior:'smooth'});openUpdate(record.id);},fromInvoice:async invoice=>{await linkInvoice(invoice);window.dispatchEvent(new Event('kn3x:projectschanged'));}};
 
 function stableProjectOrder(a,b){
  return String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id));
