@@ -446,3 +446,34 @@ html #mainWrapper #topHeader #mobileThemeControl .workspace-theme-symbol{top:11p
 html #mainWrapper #topHeader #mobileThemeControl .workspace-theme-switch[aria-checked="true"] .workspace-theme-lens{transform:translateX(28px)!important}
 }
 }
+
+
+@layer workspaceTheme {
+@media screen {
+/* Date controls use a dark surface so the white calendar remains visible. */
+html[data-workspace-theme="night"] body :is(#mainWrapper,dialog):is(#mainWrapper,dialog) :is(input[type="date"],input[type="datetime-local"],input[type="time"]){
+ background:#17212d!important;background-image:none!important;color:#edf4fc!important;-webkit-text-fill-color:#edf4fc!important;
+ border-color:#5c7188!important;color-scheme:light!important;box-shadow:inset 0 2px 5px #0005,0 1px 0 #ffffff12!important;
+}
+html[data-workspace-theme="night"] body :is(input[type="date"],input[type="datetime-local"],input[type="time"])::-webkit-calendar-picker-indicator{
+ filter:brightness(0) invert(1)!important;opacity:1!important;cursor:pointer;
+}
+}
+@media screen and (max-width:1023px){
+html #adminMovementDialog form{min-width:0!important;max-width:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html #adminMovementDialog form>label,
+html #adminMovementDialog .admin-manual-project>label{min-width:0!important;max-width:100%!important}
+html #adminMovementDialog :is(input[type="date"],input[type="datetime-local"],input[type="time"]){
+ display:block!important;appearance:none!important;-webkit-appearance:none!important;
+ box-sizing:border-box!important;min-width:0!important;max-width:100%!important;width:100%!important;
+ flex:0 1 auto!important;overflow:hidden!important;padding:6px 8px!important;
+}
+html #adminMovementDialog input[type="date"]::-webkit-date-and-time-value{min-width:0!important;text-align:left!important;width:100%!important}
+html #adminMovementDialog input[type="date"]::-webkit-datetime-edit{min-width:0!important;padding:0!important;overflow:hidden!important}
+html #adminMovementDialog input[type="date"]::-webkit-calendar-picker-indicator{flex-shrink:0!important;margin:0 0 0 3px!important;padding:0!important}
+}
+@media screen and (max-width:360px){
+html #adminMovementDialog form>label:has(input[type="date"]),
+html #adminMovementDialog .admin-category-field{grid-column:1/-1!important}
+}
+}
