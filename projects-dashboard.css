@@ -206,3 +206,14 @@ html #projectDeleteDialog button:disabled{opacity:.5!important;cursor:wait!impor
   }
  }
 }
+
+@layer projectsWorkspace {
+@media screen and (min-width:1024px) {
+ html #projectsContainer .projects-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important}
+ html #projectsContainer .project-dates{gap:16px!important}
+ html #projectsContainer .project-dates strong{white-space:nowrap!important}
+}
+@media screen and (min-width:1024px) and (max-width:1199px) {
+ html #projectsContainer .projects-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+}

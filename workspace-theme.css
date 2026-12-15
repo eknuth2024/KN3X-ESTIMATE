@@ -81,6 +81,23 @@ html[data-workspace-theme="night"] #mainContent #adminDashboardContainer :is(.ad
 html[data-workspace-theme="night"] #mainContent #adminDashboardContainer .admin-audit-badge{background:#3b4659!important;color:#f0f5fc!important;border-color:#65778f!important}
 html[data-workspace-theme="night"] #mainContent #adminDashboardContainer .admin-report-invoices summary::marker{color:#b9cce3!important}
 
+/* Contractor and vendor ledger share the desktop night palette. */
+html[data-workspace-theme="night"] #mainContent :is(#contractContainer,#ledgerContainer){color:#dce6f2!important}
+html[data-workspace-theme="night"] #mainContent #contractContainer,
+html[data-workspace-theme="night"] #mainContent #ledgerDashboard{background:#242e3b!important;background-image:none!important;border-color:#435164!important;box-shadow:0 4px 12px #0003!important}
+html[data-workspace-theme="night"] #mainContent :is(#contractContainer,#ledgerContainer) :is(div,section){box-shadow:none!important}
+html[data-workspace-theme="night"] #mainContent :is(#contractContainer,#ledgerContainer) :is(.bg-blue-50,.bg-blue-100,.bg-red-100,.bg-green-100,.bg-white,.bg-slate-50,#formVendor){background:#1c2735!important;background-image:none!important;border-color:#435164!important}
+html[data-workspace-theme="night"] #mainContent :is(#contractContainer,#ledgerContainer) :is(p,strong,b,h1,h2,h3,h4,label,span:not(button span):not(.text-red-500),td,th,small){color:#dce6f2!important;-webkit-text-fill-color:currentColor!important}
+html[data-workspace-theme="night"] #mainContent :is(#contractContainer,#ledgerContainer) .text-red-500{color:#ff6d78!important}
+html[data-workspace-theme="night"] #mainContent :is(#contractContainer,#ledgerContainer) :is(thead,thead tr,thead th,.bg-blue-800){background:#354458!important;background-image:none!important;color:#eff5fc!important}
+html[data-workspace-theme="night"] #mainContent :is(#contractContainer,#ledgerContainer) :is(input,textarea)::placeholder{color:#adc0d4!important;-webkit-text-fill-color:#adc0d4!important}
+html[data-workspace-theme="night"] #mainContent #ledgerTableBody tr{background:#242e3b!important;background-image:none!important}
+html[data-workspace-theme="night"] #mainContent #ledgerTableBody tr:hover{background:#2d3b4e!important}
+html[data-workspace-theme="night"] #mainContent :is(#contractContainer,#ledgerContainer) :is(a,.text-blue-600){color:#a4d6ff!important}
+html[data-workspace-theme="night"] #mainContent #dashTotalPaid{color:#a4d6ff!important}
+html[data-workspace-theme="night"] #mainContent #dashPendingW9{color:#ff9eaa!important}
+html[data-workspace-theme="night"] #mainContent #dashActive{color:#78e4ac!important}
+
 }
 @media screen and (max-width:1023px),print{.workspace-theme-control{display:none!important}}
 @media(prefers-reduced-motion:reduce){.workspace-theme-control *{transition:none!important}}
