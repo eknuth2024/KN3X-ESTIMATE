@@ -432,3 +432,17 @@ html #mainContent #estimateContainer #listaItems .service-field-label{
 }
 }
 }
+
+@layer workspaceTheme {
+@media screen and (max-width:1023px){
+html #mainWrapper #topHeader{--mobile-header-control-height:40px}
+html #mainWrapper #topHeader #invoiceHeaderSearch,
+html #mainWrapper #topHeader #mobileThemeControl .workspace-theme-switch{
+ height:var(--mobile-header-control-height)!important;min-height:var(--mobile-header-control-height)!important;
+ box-sizing:border-box!important;
+}
+html #mainWrapper #topHeader #mobileThemeControl .workspace-theme-lens{width:32px!important}
+html #mainWrapper #topHeader #mobileThemeControl .workspace-theme-symbol{top:11px!important}
+html #mainWrapper #topHeader #mobileThemeControl .workspace-theme-switch[aria-checked="true"] .workspace-theme-lens{transform:translateX(28px)!important}
+}
+}
