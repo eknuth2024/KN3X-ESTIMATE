@@ -163,3 +163,18 @@ html #projectDeleteDialog button:disabled{opacity:.5!important;cursor:wait!impor
 }
 @media print{#projectDeleteDialog{display:none!important}}
 }
+@layer projectsWorkspace {
+ @media screen {
+  html #projectsContainer .project-card .project-progress {
+   position:relative!important;overflow:visible!important;
+  }
+  html #projectsContainer .project-card .project-progress-marker {
+   display:block!important;position:absolute!important;top:50%!important;
+   width:11px!important;height:11px!important;box-sizing:border-box!important;
+   transform:translate(-50%,-50%)!important;border-radius:50%!important;
+   border:2px solid #fff!important;background:var(--status-accent,#4967d8)!important;
+   box-shadow:0 0 0 1px var(--status-accent,#4967d8)!important;
+   z-index:1!important;pointer-events:auto!important;
+  }
+ }
+}

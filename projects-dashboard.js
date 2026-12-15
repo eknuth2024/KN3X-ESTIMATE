@@ -63,6 +63,21 @@ function lineProgressEntries(project){
 }
 function formatTimelineDate(value){if(!validProgressDate(value))return '';const [year,month,day]=value.split('-');return month+'/'+day+'/'+year;}
 
+function projectProgressMarkers(project){
+ const saved=(Array.isArray(project.progressMarkers)?project.progressMarkers:[]).filter(entry=>entry&&Number.isInteger(Number(entry.progress))&&Number(entry.progress)>=0&&Number(entry.progress)<=100);
+ const current=Number(project.progress||0),entries=saved.slice();
+ if(current>0&&!entries.some(entry=>Number(entry.progress)===current))entries.push({progress:current,date:project.progressAsOfDate||String(project.updatedAt||'').slice(0,10)});
+ const positions=new Map();for(const entry of entries)positions.set(Number(entry.progress),entry);
+ return [...positions.values()].sort((a,b)=>Number(a.progress)-Number(b.progress));
+}
+function recordProgressMarker(existing,nextProgress,now){
+ const previous=Number(existing.progress||0),markers=Array.isArray(existing.progressMarkers)?existing.progressMarkers.slice():[];
+ if(previous===nextProgress)return markers;
+ if(previous>0&&!markers.some(entry=>Number(entry.progress)===previous))markers.push({progress:previous,date:existing.progressAsOfDate||String(existing.updatedAt||'').slice(0,10),recordedAt:existing.updatedAt||now});
+ markers.push({progress:nextProgress,date:today(),recordedAt:now});
+ return markers;
+}
+
 function applyProjectUpdate(existing,patch){
  if(!existing||existing._deleted)throw Error('Project not found');
  const progress=Number(patch.progress),status=patch.status,endDate=patch.endDate||'';
@@ -82,6 +97,7 @@ function applyProjectUpdate(existing,patch){
   if(latest?.id!==entry.id||(manual&&cutoff&&entry.date<cutoff))result={...result,status:existing.status,progress:existing.progress,progressStage:existing.progressStage||''};
   else{if(status==='completed'&&nextProgress<100)throw Error('Reopen completed project before reducing current progress');result.progressStage=entry.stage;result.progressAsOfDate=entry.date;}
  }
+ if(Number(existing.progress||0)!==Number(result.progress))result.progressMarkers=recordProgressMarker(existing,Number(result.progress),now);
  return result;
 }
 function applyProgressEntryEdit(existing,entryId,patch){
@@ -136,7 +152,7 @@ function renderCards(){
  if(!visible.length){grid.innerHTML='<div class="projects-empty">'+icon+'<h3>'+(!rows.length?t('Your projects, in one place','Tus proyectos, en un solo lugar'):t('No matching projects','No hay proyectos con este filtro'))+'</h3><p>'+(!rows.length?t('Create a project to start tracking dates and progress.','Crea un proyecto para comenzar a registrar fechas y avances.'):t('Try another status or search.','Prueba con otro estado o búsqueda.'))+'</p>'+(!rows.length?'<button class="projects-add" type="button" data-empty-new>+ '+t('Create project','Crear proyecto')+'</button>':'')+'</div>';grid.querySelector('[data-empty-new]')?.addEventListener('click',()=>openEditor());return;}
  grid.innerHTML=visible.map(r=>{
  const p=Math.min(100,Math.max(0,Number(r.progress)||0));
- return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><span style="width:'+p+'%"></span></div><p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
+ return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><span style="width:'+p+'%"></span>'+projectProgressMarkers(r).map(entry=>'<i class="project-progress-marker" style="left:'+Number(entry.progress)+'%" title="'+escape(Number(entry.progress)+'%'+(validProgressDate(entry.date)?' · '+dateText(entry.date):''))+'" aria-hidden="true"></i>').join('')+'</div><p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
  }).join('');
  grid.querySelectorAll('[data-project-edit]').forEach(b=>b.onclick=()=>openUpdate(b.dataset.projectEdit));
  grid.querySelectorAll('[data-project-delete]').forEach(b=>b.onclick=()=>openProjectDelete(b.dataset.projectDelete));
