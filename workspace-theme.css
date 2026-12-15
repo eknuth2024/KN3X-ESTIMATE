@@ -424,3 +424,11 @@ html[data-workspace-theme="night"] #mainWrapper #mainContent #ledgerDashboard #v
 }
 }
 }
+
+@layer workspaceTheme {
+@media screen {
+html #mainContent #estimateContainer #listaItems .service-field-label{
+ background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;
+}
+}
+}
