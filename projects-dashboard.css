@@ -178,3 +178,19 @@ html #projectDeleteDialog button:disabled{opacity:.5!important;cursor:wait!impor
   }
  }
 }
+
+@layer projectsWorkspace {
+ @media screen {
+  html #projectsContainer .project-card {
+   grid-template-rows:92px 32px 24px auto 22px 58px 48px!important;
+  }
+  html #projectsContainer .project-progress-track {min-width:0!important;padding-top:1px!important;}
+  html #projectsContainer .project-progress-dates {position:relative!important;width:100%!important;margin-top:9px!important;min-height:0!important;}
+  html #projectsContainer .project-progress-date {
+   position:absolute!important;display:block!important;white-space:nowrap!important;
+   transform:translateX(-50%)!important;margin:0!important;padding:0!important;
+   font:500 10px/14px Arial,sans-serif!important;font-variant-numeric:tabular-nums!important;
+   color:#42566e!important;
+  }
+ }
+}

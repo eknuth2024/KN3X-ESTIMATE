@@ -145,6 +145,26 @@ function render(){
  root.querySelectorAll('[data-project-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.projectFilter;render();});
  renderCards();
 }
+function compactProgressDate(value){if(!validProgressDate(value))return '—';return value.slice(5,7)+'/'+value.slice(8,10)+'/'+value.slice(2,4);}
+function projectProgressTrack(project,progress){
+ const entries=projectProgressMarkers(project);
+ return '<div class="project-progress-track"><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress+'"><span style="width:'+progress+'%"></span>'+
+ entries.map(entry=>'<i class="project-progress-marker" style="left:'+Number(entry.progress)+'%" title="'+escape(Number(entry.progress)+'%'+(validProgressDate(entry.date)?' · '+dateText(entry.date):''))+'" aria-hidden="true"></i>').join('')+'</div>'+
+ '<div class="project-progress-dates">'+entries.map(entry=>'<small class="project-progress-date" data-progress-position="'+Number(entry.progress)+'" title="'+escape(Number(entry.progress)+'%'+(validProgressDate(entry.date)?' · '+dateText(entry.date):''))+'">'+compactProgressDate(entry.date)+'</small>').join('')+'</div></div>';
+}
+function layoutProgressDates(){
+ root.querySelectorAll('.project-progress-dates').forEach(container=>{
+  const width=container.getBoundingClientRect().width;if(!width)return;
+  const ends=[];container.querySelectorAll('.project-progress-date').forEach(label=>{
+   const half=label.getBoundingClientRect().width/2;
+   const x=Math.max(half,Math.min(width-half,Number(label.dataset.progressPosition)/100*width));
+   let lane=ends.findIndex(end=>x-half>=end+6);if(lane<0)lane=ends.length;
+   ends[lane]=x+half;label.style.left=x+'px';label.style.top=(lane*15)+'px';
+  });
+  container.style.height=(ends.length*15)+'px';
+ });
+}
+
 function renderCards(){
  const grid=root.querySelector('.projects-grid');if(!grid)return;
  const q=query.trim().toLocaleLowerCase();
@@ -152,10 +172,11 @@ function renderCards(){
  if(!visible.length){grid.innerHTML='<div class="projects-empty">'+icon+'<h3>'+(!rows.length?t('Your projects, in one place','Tus proyectos, en un solo lugar'):t('No matching projects','No hay proyectos con este filtro'))+'</h3><p>'+(!rows.length?t('Create a project to start tracking dates and progress.','Crea un proyecto para comenzar a registrar fechas y avances.'):t('Try another status or search.','Prueba con otro estado o búsqueda.'))+'</p>'+(!rows.length?'<button class="projects-add" type="button" data-empty-new>+ '+t('Create project','Crear proyecto')+'</button>':'')+'</div>';grid.querySelector('[data-empty-new]')?.addEventListener('click',()=>openEditor());return;}
  grid.innerHTML=visible.map(r=>{
  const p=Math.min(100,Math.max(0,Number(r.progress)||0));
- return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div><div class="project-progress" role="progressbar" aria-label="'+t('Project progress','Avance del proyecto')+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p+'"><span style="width:'+p+'%"></span>'+projectProgressMarkers(r).map(entry=>'<i class="project-progress-marker" style="left:'+Number(entry.progress)+'%" title="'+escape(Number(entry.progress)+'%'+(validProgressDate(entry.date)?' · '+dateText(entry.date):''))+'" aria-hidden="true"></i>').join('')+'</div><p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
+ return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div>'+projectProgressTrack(r,p)+'<p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
  }).join('');
  grid.querySelectorAll('[data-project-edit]').forEach(b=>b.onclick=()=>openUpdate(b.dataset.projectEdit));
  grid.querySelectorAll('[data-project-delete]').forEach(b=>b.onclick=()=>openProjectDelete(b.dataset.projectDelete));
+ layoutProgressDates();
 }
 async function refresh(){const g=++generation;try{let syncFailed=false;try{await reconcileInvoices();}catch{syncFailed=true;}const data=await read();if(g!==generation)return;rows=data;render();if(syncFailed)root.querySelector('.projects-storage').textContent=t('Some invoices could not be linked. Reload to try again.','No se pudieron vincular algunas facturas. Recarga para intentar nuevamente.');}catch{root.innerHTML='<div class="projects-empty"><h2>'+t('Projects could not be loaded','No se pudieron cargar los proyectos')+'</h2><p>'+t('Please reload the page and try again.','Recarga la página e intenta nuevamente.')+'</p></div>';}}
 async function openProjectDelete(projectId){
@@ -213,6 +234,8 @@ async function openEditor(record){
  dialog.querySelector('.project-delete')?.addEventListener('click',async event=>{const button=event.currentTarget;if(button.dataset.confirm!=='yes'){button.dataset.confirm='yes';button.textContent=t('Confirm delete','Confirmar eliminación');dialog.querySelector('.project-form-error').textContent=t('Click Confirm delete to permanently remove this project. Its estimate and customer will remain.','Pulsa Confirmar eliminación para borrar este proyecto definitivamente. Su presupuesto y cliente se conservarán.');return;}button.disabled=true;try{await write(r,true);close();}catch{dialog.querySelector('.project-form-error').textContent=t('Project could not be deleted.','No se pudo eliminar el proyecto.');}});
  try{sources=await window.kn3xAdminAccounting.projects();if(!dialog.isConnected)return;field('source').innerHTML='<option value="">'+t('Enter details manually','Ingresar datos manualmente')+'</option>'+sources.map(s=>'<option value="'+escape(s.id)+'">'+escape(s.number+' — '+(s.clientName||s.name))+'</option>').join('');field('source').value=sourceId;}catch{}
 }
+let progressLayoutWidth=0;
+new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width||0;if(width&&width!==progressLayoutWidth){progressLayoutWidth=width;layoutProgressDates();}}).observe(root);
 window.addEventListener('kn3x:viewchange',e=>{if(e.detail==='projects')refresh();});
 window.addEventListener('kn3x:projectschanged',refresh);
 window.addEventListener('focus',()=>{if(!root.classList.contains('hidden'))refresh();});
