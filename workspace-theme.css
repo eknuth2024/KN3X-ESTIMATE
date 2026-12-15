@@ -65,6 +65,9 @@ html[data-workspace-theme="night"] #mainContent #estimateTermsNotice{background:
 html #desktopCommandRail #estimateActionToolbar button>.rail-symbol{filter:brightness(0) saturate(100%)!important;opacity:.82!important}
 html[data-workspace-theme="night"] #mainContent #customerLedgerContainer :is(thead,thead tr,thead th){background:#354458!important;background-image:none!important;color:#edf4fc!important}
 
+html #desktopCommandRail #estimateActionToolbar .rail-pdf{color:#263343!important;-webkit-text-fill-color:#263343!important}
+html[data-workspace-theme="night"] #mainContent #estimateContainer label:has(+select){background-image:none!important;background-color:#354458!important;box-shadow:none!important}
+
 }
 @media screen and (max-width:1023px),print{.workspace-theme-control{display:none!important}}
 @media(prefers-reduced-motion:reduce){.workspace-theme-control *{transition:none!important}}
