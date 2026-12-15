@@ -1,5 +1,7 @@
 @layer workspaceSearchGlass{
 @media screen and (min-width:1024px){
+html #desktopWorkspaceSearch .workspace-search-more{padding:5px 10px!important;border-radius:999px!important;border:1px solid #98b9df77!important;background:#cadff36b!important;color:inherit!important;font-size:10px!important;cursor:pointer!important}
+html #desktopWorkspaceSearch .workspace-search-more[hidden]{display:none!important}
 html #workspaceSearchShade{position:fixed!important;inset:0!important;z-index:6000!important;background:#13254222!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
 html #desktopWorkspaceSearch{position:fixed!important;z-index:6001!important;left:calc(50% + 90px)!important;top:clamp(80px,12vh,120px)!important;transform:translateX(-50%)!important;width:min(760px,calc(100vw - 250px))!important;max-height:calc(100dvh - 150px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;border-radius:28px!important;border:1px solid #ffffffb8!important;background:linear-gradient(130deg,#f4faffcf,#bad8f48c)!important;color:#20344d!important;box-shadow:inset 0 1px 1px #fff,0 24px 65px #142c514d,0 4px 12px #142c512b!important;backdrop-filter:blur(24px) saturate(140%)!important;-webkit-backdrop-filter:blur(24px) saturate(140%)!important;animation:workspaceSearchExpand .32s cubic-bezier(.2,.8,.2,1)!important;font-family:Arial,sans-serif!important}
 html #desktopWorkspaceSearch *{box-sizing:border-box!important;-webkit-text-fill-color:currentColor!important}
