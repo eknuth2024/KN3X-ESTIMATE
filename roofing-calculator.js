@@ -14,12 +14,11 @@
     }
     return polygonArea(points)>1e-8;
   }
-  function calculate(s){
+  function measureFacets(s){
     if(!s.facets?.length)throw new Error('facets');
-    const waste=number(s.waste,'waste');if(waste>100)throw new Error('waste');
-    const facets=s.facets.map(f=>{
+    return s.facets.map(f=>{
       const pitch=number(f.pitch,'pitch');if(pitch>36)throw new Error('pitch');
-      let ground;
+      const factor=Math.hypot(1,pitch/12);let ground,area;
       if(f.points?.length){
         if(!simplePolygon(f.points))throw new Error('polygon');
         number(s.imageWidth,'scale',true);number(s.imageHeight,'scale',true);
@@ -28,11 +27,47 @@
         if(pixels<2)throw new Error('scale');
         const ftPerPixel=number(s.scale.feet,'scale',true)/pixels;
         ground=polygonArea(f.points.map(p=>[p[0]*s.imageWidth,p[1]*s.imageHeight]))*ftPerPixel*ftPerPixel;
-      }else ground=number(f.length,'dimensions',true)*number(f.width,'dimensions',true);
-      const area=ground*Math.hypot(1,pitch/12);
+        area=ground*factor;
+      }else {
+        const length=number(f.length,'dimensions',true),width=number(f.width,'dimensions',true);
+        const flat=f.shape==='triangle'?length*width/2:f.shape==='trapezoid'?length*(width+number(f.topWidth,'dimensions'))/2:length*width;
+        area=f.basis==='surface'?flat:flat*factor;ground=f.basis==='surface'?flat/factor:flat;
+      }
       if(!Number.isFinite(area)||area<=0)throw new Error('dimensions');
       return {...f,ground,area};
     });
+  }
+  function createTemplate(b){
+    const kind=b.kind||'gable';if(!['gable','shed','hip','flat'].includes(kind))throw new Error('template');
+    const house=b.basis!=='roof';let length=number(b.length,'dimensions',true),width=number(b.width,'dimensions',true);
+    const over=house?['north','south','east','west'].map(k=>number(b[k]??0,'overhang')):[0,0,0,0];
+    length+=over[2]+over[3];width+=over[0]+over[1];
+    const pitch=kind==='flat'?0:number(b.pitch,'pitch',true);if(pitch>36)throw new Error('pitch');
+    if(kind==='hip'&&width>length)[length,width]=[width,length];
+    const half=width/2,factor=Math.hypot(1,pitch/12),facets=[];
+    const face=(shape,run,base,topWidth,plan)=>facets.push({name:'F'+(facets.length+1),shape,length:String(run),width:String(base),topWidth:String(topWidth),pitch:String(pitch),basis:'horizontal',plan});
+    let ridge=0,hips=0,eaves=0,rakes=0;
+    if(kind==='gable'){
+      face('rectangle',half,length,0,[[0,0],[length,0],[length,half],[0,half]]);
+      face('rectangle',half,length,0,[[0,half],[length,half],[length,width],[0,width]]);
+      ridge=length;eaves=2*length;rakes=2*width*factor;
+    }else if(kind==='hip'){
+      ridge=length-width;const left=half,right=length-half;
+      face(ridge===0?'triangle':'trapezoid',half,length,ridge,[[0,0],[length,0],[right,half],[left,half]].filter((p,i,a)=>!i||p[0]!==a[i-1][0]||p[1]!==a[i-1][1]));
+      face('triangle',half,width,0,[[length,0],[length,width],[right,half]]);
+      face(ridge===0?'triangle':'trapezoid',half,length,ridge,[[length,width],[0,width],[left,half],[right,half]].filter((p,i,a)=>!i||p[0]!==a[i-1][0]||p[1]!==a[i-1][1]));
+      face('triangle',half,width,0,[[0,width],[0,0],[left,half]]);
+      hips=4*Math.hypot(half,half,half*pitch/12);eaves=2*(length+width);
+    }else{
+      face('rectangle',width,length,0,[[0,0],[length,0],[length,width],[0,width]]);
+      eaves=kind==='flat'?2*(length+width):length;rakes=kind==='flat'?0:2*width*factor;
+    }
+    const measured=measureFacets({facets}),area=measured.reduce((n,f)=>n+f.area,0);
+    return {kind,length,width,pitch,facets,area,ground:length*width,ridge,hips,eaves,rakes,edges:{ridge:ridge+hips,starter:kind==='flat'?0:eaves+rakes,drip:kind==='shed'?2*length+rakes:eaves+rakes},rise:(kind==='shed'?width:half)*pitch/12};
+  }
+  function calculate(s){
+    const waste=number(s.waste,'waste');if(waste>100)throw new Error('waste');
+    const facets=measureFacets(s);
     const area=facets.reduce((v,f)=>v+f.area,0),orderArea=area*(1+waste/100);
     const coverage=number(s.coverage,'coverage',true),underlay=number(s.underlay,'underlay',true);
     const round=v=>Math.round(v*10000)/10000;
@@ -43,9 +78,9 @@
     for(const key of ['starter','drip','ridge','valley','flashing','barrier']){const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(qty)lines.push({key,qty,unit:'linft'});}
     for(const key of ['boots','vents','decking','disposal']){const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(qty)lines.push({key,qty,unit:key==='decking'?'sqft':'each'});}
     const panelWidth=s.material==='metal'?coverage/12:null;
-    const panels=s.material==='metal'?facets.filter(f=>!f.points?.length).map(f=>({name:f.name,count:Math.ceil(Number(f.width)/panelWidth),length:Number(f.length)*Math.hypot(1,Number(f.pitch)/12)})):[];
+    const panels=s.material==='metal'?facets.filter(f=>!f.points?.length&&(!f.shape||f.shape==='rectangle')).map(f=>({name:f.name,count:Math.ceil(Number(f.width)/panelWidth),length:Number(f.length)*(f.basis==='surface'?1:Math.hypot(1,Number(f.pitch)/12))})):[];
     return {area,orderArea,squares:area/100,facets,lines,panels};
   }
-  const api={calculate,polygonArea,simplePolygon};
+  const api={calculate,measureFacets,createTemplate,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);
