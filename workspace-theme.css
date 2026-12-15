@@ -42,7 +42,7 @@ html[data-workspace-theme="night"] #mainContent :is(.kn-document,.invoice-paper)
 html[data-workspace-theme="night"] #mainContent :is(input,textarea,select){-webkit-text-fill-color:currentColor!important}
 
 /* Estimate command rail: same light surface in both desktop themes. */
-html #desktopCommandRail::before{background:#cbd0d6!important;filter:drop-shadow(2px 5px 5px #0003)!important}
+html #desktopCommandRail::before{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2072%20340%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%23cbd0d6%22%20d%3D%22M0%200C8%2016%2020%2024%2040%2032C62%2040%2072%2048%2072%2070V270C72%20292%2062%20300%2040%20308C20%20316%208%20324%200%20340Z%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat!important;filter:drop-shadow(2px 5px 5px #0003)!important}
 html #desktopCommandRail #estimateActionToolbar button{color:#263343!important;background:transparent!important;box-shadow:none!important;border:0!important}
 html #desktopCommandRail #estimateActionToolbar button:hover{background:#aeb8c5!important}
 html #desktopCommandRail #estimateActionToolbar button>.stable-command-symbol{filter:brightness(0) saturate(100%)!important;opacity:.82!important}
@@ -61,6 +61,9 @@ html[data-workspace-theme="night"] #mainContent :is(#customerPickerBar,#estimate
 html[data-workspace-theme="night"] #mainContent #customerLedgerContainer>div>div:first-child{border-radius:999px!important}
 html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#desktopRightWorkspace) :is(thead,tr.bg-slate-100){background:#354458!important;background-image:none!important}
 html[data-workspace-theme="night"] #mainContent #estimateTermsNotice{background:#303d4f!important;border-color:#435164!important}
+
+html #desktopCommandRail #estimateActionToolbar button>.rail-symbol{filter:brightness(0) saturate(100%)!important;opacity:.82!important}
+html[data-workspace-theme="night"] #mainContent #customerLedgerContainer :is(thead,thead tr,thead th){background:#354458!important;background-image:none!important;color:#edf4fc!important}
 
 }
 @media screen and (max-width:1023px),print{.workspace-theme-control{display:none!important}}
