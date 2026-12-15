@@ -73,3 +73,40 @@ html dialog.search-service-preview footer{display:flex!important;justify-content
 html dialog.search-service-preview button{border-radius:999px!important;padding:10px 16px!important;border:1px solid #bacce0!important;background:#dce7f3!important;color:#263f5c!important;font-size:12px!important}
 html dialog.search-service-preview button:last-child{background:#326ac0!important;border-color:#326ac0!important;color:#fff!important}
 }}
+
+@layer workspaceSearchGlass{
+@media screen{
+html #desktopWorkspaceSearch .workspace-search-result .workspace-search-title-line{
+ display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;gap:3px 10px!important;min-width:0!important;
+}
+html #desktopWorkspaceSearch .workspace-search-result .workspace-search-title-line>strong{
+ display:inline!important;flex:0 1 auto!important;min-width:0!important;font-size:14px!important;line-height:1.4!important;
+}
+html #desktopWorkspaceSearch .workspace-search-result .workspace-search-title-line>.workspace-search-result-type{
+ display:inline!important;flex:0 0 auto!important;color:#147d46!important;-webkit-text-fill-color:#147d46!important;
+ font-size:14px!important;line-height:1.4!important;font-weight:700!important;text-align:left!important;white-space:nowrap!important;
+}
+html[data-workspace-theme="night"] #desktopWorkspaceSearch .workspace-search-result .workspace-search-title-line>.workspace-search-result-type{
+ color:#77e6a7!important;-webkit-text-fill-color:#77e6a7!important;
+}
+html #desktopWorkspaceSearch .workspace-search-result .workspace-search-result-icon{
+ color:var(--search-category-color)!important;
+ background:color-mix(in srgb,var(--search-category-color) 13%,#f1f6fc 87%)!important;
+ border-color:color-mix(in srgb,var(--search-category-color) 28%,transparent)!important;
+}
+html #desktopWorkspaceSearch .workspace-search-result-icon .workspace-search-category-svg{
+ display:block!important;width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;
+ color:inherit!important;filter:none!important;flex:none!important;
+}
+html[data-workspace-theme="night"] #desktopWorkspaceSearch .workspace-search-result .workspace-search-result-icon{
+ color:var(--search-category-night)!important;
+ background:color-mix(in srgb,var(--search-category-color) 24%,#263b53 76%)!important;
+ border-color:color-mix(in srgb,var(--search-category-night) 35%,transparent)!important;
+}
+}
+@media screen and (max-width:1023px){
+html #desktopWorkspaceSearch .workspace-search-result-icon{grid-row:1!important}
+html #desktopWorkspaceSearch .workspace-search-result .workspace-search-title-line>strong,
+html #desktopWorkspaceSearch .workspace-search-result .workspace-search-title-line>.workspace-search-result-type{font-size:13px!important}
+html #desktopWorkspaceSearch .workspace-search-result-icon .workspace-search-category-svg{width:23px!important;height:23px!important}
+}}

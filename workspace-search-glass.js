@@ -7,7 +7,26 @@ const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036
 let opened=false,scope='all',active=0,rows=[],matches=[],loading=false,limit=60;
 const scopes={all:['All','Todo'],people:['People','Personas'],documents:['Documents','Documentos'],projects:['Projects','Proyectos'],accounting:['Movements','Movimientos'],services:['Services / materials','Servicios / materiales']};
 const groups={people:['customerLedger','ledger'],documents:['estimate','invoice'],projects:['projects'],accounting:['cashflow'],services:['services','materials']};
-const names={projects:['Projects','Proyectos'],customerLedger:['Customers','Clientes'],estimate:['Estimates','Presupuestos'],invoice:['Invoices / receipts','Facturas / recibos'],ledger:['Vendors','Proveedores'],cashflow:['Movements','Movimientos'],materials:['Materials / equipment','Materiales / equipos'],services:['Services','Servicios']};
+const names={projects:['Projects','Proyectos'],customerLedger:['Customers','Clientes'],estimate:['Estimate','Presupuesto'],invoice:['Invoice','Factura'],ledger:['Vendors','Proveedores'],cashflow:['Movements','Movimientos'],materials:['Materials / equipment','Materiales / equipos'],services:['Services','Servicios']};
+
+const iconColors={
+ estimate:['#2563eb','#8ab8ff'],invoice:['#c75b14','#ffb578'],projects:['#7c3aed','#c5a4ff'],
+ customerLedger:['#087f91','#74dcea'],ledger:['#be185d','#ff9dc3'],cashflow:['#a96b08','#f9d36b'],
+ materials:['#0b875b','#79e4b1'],services:['#d13438','#ff9da2']
+};
+function resultIcon(view){
+ const selector={estimate:'[data-sidebar-view="estimate"] svg',invoice:'[data-sidebar-view="invoice"] svg',projects:'[data-sidebar-view="projects"] svg',ledger:'#desktop-team-toggle .desktop-menu-icon'}[view];
+ const source=selector&&document.querySelector(selector);
+ if(source){const copy=source.cloneNode(true);copy.removeAttribute('id');copy.setAttribute('class','workspace-search-category-svg');copy.setAttribute('aria-hidden','true');return copy;}
+ const paths={
+ customerLedger:'<path d="M5 3h15v18H5zM2 7h5M2 12h5M2 17h5"/><circle cx="12.5" cy="9" r="2.5"/><path d="M9 17v-1a3.5 3.5 0 0 1 7 0v1"/>',
+ cashflow:'<path d="M7 20V4M3 8l4-4 4 4M17 4v16M13 16l4 4 4-4"/>',
+ materials:'<path d="m3 7 9-4 9 4v11l-9 4-9-4V7Zm0 0 9 4 9-4M12 11v11M7.5 5 16.5 9"/>',
+ services:'<path d="m14 6 4-4 4 4-4 4M15 9 5 19l-3-3L12 6M3 2l5 2 1 4-3 1-4-4 1-3ZM14 14l7 7M18 14l3 3"/>'
+ };
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','workspace-search-category-svg');svg.innerHTML=paths[view]||paths.services;return svg;
+}
+
 const shade=document.createElement('div');shade.id='workspaceSearchShade';shade.hidden=true;
 const dialog=document.createElement('section');dialog.id='desktopWorkspaceSearch';dialog.hidden=true;dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
 const top=document.createElement('div');top.className='workspace-search-top';
@@ -52,12 +71,12 @@ function render(){
  list.replaceChildren();const terms=normalize(field.value.trim()).split(/\s+/).filter(Boolean);
  if(!matches.length){const empty=document.createElement('div');empty.className='workspace-search-empty';empty.textContent=!terms.length?(es()?'Escribe para buscar clientes, presupuestos, facturas, proyectos y servicios.':'Type to find customers, estimates, invoices, projects and services.'):loading?(es()?'Buscando…':'Searching…'):(es()?'No se encontraron coincidencias. Prueba con otro nombre o número.':'No matches found. Try another name or number.');list.append(empty);}
  matches.forEach((row,i)=>{
-  const b=document.createElement('button');b.type='button';b.className='workspace-search-result';b.id='workspace-search-option-'+i;b.tabIndex=-1;b.setAttribute('role','option');
-  const glyph=document.createElement('span');glyph.className='workspace-search-result-icon';glyph.setAttribute('aria-hidden','true');glyph.textContent=({customerLedger:'◎',ledger:'◎',estimate:'▤',invoice:'▤',projects:'▣',cashflow:'$',materials:'◇',services:'⌁'})[row.view]||'⌕';
+  const b=document.createElement('button');b.type='button';b.className='workspace-search-result';b.id='workspace-search-option-'+i;b.tabIndex=-1;b.setAttribute('role','option');b.dataset.category=row.view;const colors=iconColors[row.view]||iconColors.services;b.style.setProperty('--search-category-color',colors[0]);b.style.setProperty('--search-category-night',colors[1]);
+  const glyph=document.createElement('span');glyph.className='workspace-search-result-icon';glyph.setAttribute('aria-hidden','true');glyph.append(resultIcon(row.view));
   const body=document.createElement('span');body.className='workspace-search-result-content';const title=document.createElement('strong');highlight(title,row.label,terms);
   const detail=document.createElement('small');const p=normalize(row.details).indexOf(terms[0]),from=Math.max(0,p-35);highlight(detail,(from?'…':'')+row.details.slice(from,from+160),terms);
   const type=document.createElement('span');type.className='workspace-search-result-type';type.textContent=(names[row.view]||['Data','Datos'])[es()?1:0];
-  body.append(title,detail);b.append(glyph,body,type);b.onclick=async()=>{hide();try{await window.kn3xOpenSearchResult(row);}catch(error){alert(error.message);}};list.append(b);
+  const titleLine=document.createElement('span');titleLine.className='workspace-search-title-line';titleLine.append(title,type);body.append(titleLine,detail);b.append(glyph,body);b.onclick=async()=>{hide();try{await window.kn3xOpenSearchResult(row);}catch(error){alert(error.message);}};list.append(b);
  });
  select();help.textContent=es()?'↑ ↓ Navegar · Enter Abrir · Esc Cerrar':'↑ ↓ Navigate · Enter Open · Esc Close';
  more.hidden=loading||filtered.length<=limit;more.textContent=es()?'Ver más':'Show more';
