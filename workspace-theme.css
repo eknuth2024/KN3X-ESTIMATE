@@ -98,6 +98,15 @@ html[data-workspace-theme="night"] #mainContent #dashTotalPaid{color:#a4d6ff!imp
 html[data-workspace-theme="night"] #mainContent #dashPendingW9{color:#ff9eaa!important}
 html[data-workspace-theme="night"] #mainContent #dashActive{color:#78e4ac!important}
 
+/* Strong category colors keep material headings readable in either theme. */
+html[data-workspace-theme] #mainContent #materialsContainer .materials-category>h3{
+ color:#fff!important;-webkit-text-fill-color:#fff!important;background-image:none!important;
+ box-shadow:none!important;border:1px solid #ffffff28!important;text-shadow:none!important;
+}
+html[data-workspace-theme] #mainContent #materialsContainer .materials-category:first-of-type>h3{background-color:#197bb5!important}
+html[data-workspace-theme] #mainContent #materialsContainer .materials-category:nth-of-type(2)>h3{background-color:#168459!important}
+html[data-workspace-theme="night"] #mainContent #materialsContainer :is(thead,thead tr,thead th){background:#354458!important;background-image:none!important;color:#edf4fc!important;-webkit-text-fill-color:#edf4fc!important}
+
 }
 @media screen and (max-width:1023px),print{.workspace-theme-control{display:none!important}}
 @media(prefers-reduced-motion:reduce){.workspace-theme-control *{transition:none!important}}
