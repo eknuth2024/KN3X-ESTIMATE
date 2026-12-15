@@ -1,0 +1,146 @@
+/* Manual/calibrated roofing workspace. Measurements stay in the estimate document. */
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id),es=()=>document.documentElement.lang==='es',t=(en,sp)=>es()?sp:en;
+  const names={shingle:['Shingles — bundles','Shingles — paquetes'],metal:['Metal panels — material SqFt','Paneles metálicos — material SqFt'],underlay:['Underlayment — rolls','Membrana base — rollos'],labor:['Roof installation — squares','Instalación de techo — squares'],tearoff:['Tear-off — squares × layers','Retiro — squares × capas'],starter:['Starter strip — LinFt','Tira de arranque — LinFt'],drip:['Drip edge — LinFt','Borde de goteo — LinFt'],ridge:['Ridge / hip caps — LinFt','Cumbreras / limatesas — LinFt'],valley:['Valley treatment — LinFt','Tratamiento de valles — LinFt'],flashing:['Flashing — LinFt','Tapajuntas — LinFt'],barrier:['Ice / water barrier — LinFt','Barrera de agua — LinFt'],boots:['Pipe boots — each','Sellos de tubería — unidades'],vents:['Roof vents — each','Ventilaciones — unidades'],decking:['Decking replacement — SqFt','Reemplazo de base — SqFt'],disposal:['Disposal / hauling — loads','Escombros / transporte — cargas']};
+  const defaults=()=>({version:1,material:'shingle',waste:'10',coverage:'',underlay:'',layers:'',facets:[],scale:{points:[],feet:''},image:'',imageWidth:0,imageHeight:0,rates:{},...Object.fromEntries(['starter','drip','ridge','valley','flashing','barrier','boots','vents','decking','disposal'].map(k=>[k,'']))});
+  let state=defaults(),drawing=null,pending=[],result=null,imageBusy=false,imageGeneration=0;
+  const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const panel=document.createElement('section');panel.id='roofingEstimator';panel.className='no-print';panel.hidden=true;
+  $('estimateServicePanel').before(panel);
+  const label=(title,control)=>`<label>${title}${control}</label>`;
+  function input(key,title,opts={}){return label(title,`<input data-roof-key="${key}" type="number" min="0" step="any" inputmode="decimal" value="${escape(state[key])}" ${opts.positive?'min="0.0001"':''}>`);}
+  function render(){
+    const active=document.activeElement?.dataset?.roofKey;
+    panel.innerHTML=`<h3>${t('ROOFING · MEASUREMENTS & MATERIALS','ROOFING · MEDIDAS Y MATERIALES')}</h3>
+      <p>${t('Measure a top-down image with a known scale, or enter horizontal dimensions and pitch per roof face. All measurements are manual; no AI or aerial-report service is connected.','Mide una imagen superior con escala conocida o introduce medidas horizontales y pendiente por cada sección. Las medidas son manuales; no hay IA ni servicio de reportes conectado.')}</p>
+      <div class="roof-grid">${label(t('Roofing material','Material del techo'),`<select data-roof-key="material"><option value="shingle">Shingles</option><option value="metal">${t('Metal','Metal')}</option></select>`)}${input('waste',t('Material waste (%) — adjustable','Desperdicio de material (%) — ajustable'))}</div>
+      <h4>1. ${t('Aerial image (optional)','Imagen aérea (opcional)')}</h4>
+      ${label(t('Upload JPG, PNG or WebP · top-down view','Subir JPG, PNG o WebP · vista superior'),'<input type="file" id="roofImageFile" accept="image/jpeg,image/png,image/webp">')}
+      <p>${t('Avoid angled photos. Calibrate a known horizontal distance; the image does not determine pitch. Tap vertices in order; do not overlap roof faces.','Evita fotos inclinadas. Calibra una distancia horizontal conocida; la imagen no determina la pendiente. Toca los vértices en orden y no superpongas secciones.')}</p>
+      ${state.image?`<div class="roof-stage"><img id="roofImage" alt="${t('Uploaded roof measurement reference','Referencia del techo para medición')}" src="${state.image}"><svg id="roofOverlay" viewBox="0 0 ${state.imageWidth} ${state.imageHeight}" aria-label="${t('Tap to mark measurement points','Toca para marcar puntos de medición')}"></svg></div>
+      <div class="roof-actions"><button type="button" data-action="scale">${t('Mark 2 scale points','Marcar 2 puntos de escala')}</button><button type="button" data-action="polygon">${t('Draw roof face','Dibujar sección')}</button><button type="button" data-action="undo">${t('Undo point','Deshacer punto')}</button><button type="button" data-action="finish">${t('Finish face','Cerrar sección')}</button><button type="button" data-action="cancel">${t('Cancel drawing','Cancelar dibujo')}</button></div>
+      <div class="roof-grid">${label(t('Real distance between scale points (ft)','Distancia real entre puntos de escala (ft)'),`<input id="roofScaleFeet" type="number" min="0.0001" step="any" inputmode="decimal" value="${escape(state.scale.feet)}">`)}<p id="roofScaleStatus"></p></div>`:''}
+      <div id="roofDrawingStatus" role="status"></div>
+      <h4>2. ${t('Roof faces','Secciones del techo')}</h4>
+      <p>${t('Manual dimensions are horizontal projections in feet, not distances measured on the slope. Pitch is rise per 12 inches (e.g. 6 for 6/12; enter 0 for flat).','Las dimensiones manuales son proyecciones horizontales en pies, no medidas sobre la inclinación. Pendiente: subida por cada 12 pulgadas (ej. 6 para 6/12; introduce 0 si es plano).')}</p>
+      <div id="roofFacets"></div><button type="button" data-action="facet">+ ${t('Add manual roof face','Agregar sección manual')}</button>
+      <h4>3. ${t('Product coverage & accessories','Cobertura del producto y accesorios')}</h4>
+      <div class="roof-grid">${input('coverage',state.material==='metal'?t('Metal panel effective width (in)','Ancho útil del panel metálico (in)'):t('Shingle bundle coverage (SqFt)','Cobertura por paquete de shingles (SqFt)'))}${input('underlay',t('Underlayment usable coverage / roll (SqFt)','Cobertura útil de membrana / rollo (SqFt)'))}${input('layers',t('Existing layers to remove (blank = none)','Capas existentes a retirar (vacío = ninguna)'))}${Object.entries(names).filter(([k])=>!['shingle','metal','underlay','labor','tearoff'].includes(k)).map(([k,v])=>input(k,v[es()?1:0])).join('')}</div>
+      <p>${t('Accessory lengths are entered separately. Use product coverage after overlaps. Metal is priced by material area; rectangular-face panel counts are layout references, not a fabrication cut list. Hidden decking damage is not inferred.','Las longitudes de accesorios se introducen por separado. Usa cobertura útil después de solapes. El metal se cotiza por área de material; los paneles de secciones rectangulares son orientativos, no una lista de corte. No se deducen daños ocultos de la base.')}</p>
+      <h4>4. ${t('Review quantities & prices','Revisar cantidades y precios')}</h4>
+      <div class="roof-actions"><button type="button" data-action="calculate">${t('Calculate quantities','Calcular cantidades')}</button><button type="button" data-action="reset">${t('Reset roofing measurements','Reiniciar medidas de roofing')}</button></div>
+      <div id="roofOutput" role="status"></div><div id="roofPrices"></div>
+      <p>${t('Enter your price for every generated item. No market prices are assumed. Labor and removal use actual area, without material waste.','Introduce tu precio para cada partida generada. No se asumen precios de mercado. La mano de obra y el retiro usan el área real, sin desperdicio de material.')}</p>
+      <button type="button" class="roof-primary" data-action="transfer">${t('Add / update roofing items in estimate','Agregar / actualizar partidas de roofing en el presupuesto')}</button>
+      <p>${t('The image and measurement worksheet stay in the saved estimate; only transferred service items go into the customer PDF. Recalculate and update items after changing measurements.','La imagen y la hoja de medidas se guardan con el presupuesto; solo las partidas transferidas pasan al PDF del cliente. Recalcula y actualiza las partidas después de cambiar medidas.')}</p>`;
+    panel.querySelector('[data-roof-key=material]').value=state.material;
+    renderFacets();draw();if(active)panel.querySelector(`[data-roof-key="${active}"]`)?.focus();
+  }
+  function renderFacets(){
+    $('roofFacets').innerHTML=state.facets.map((f,i)=>`<div class="roof-facet" data-facet="${i}"><div class="roof-facet-head"><input data-facet-key="name" aria-label="${t('Roof face name','Nombre de sección')}" maxlength="80" value="${escape(f.name)}"><button type="button" data-remove="${i}" aria-label="${t('Remove roof face','Eliminar sección')}">×</button></div><div class="roof-grid">${f.points?.length?`<p>${t('Drawn face · calibrated projected area','Sección dibujada · área proyectada calibrada')}</p>`:label(t('Horizontal run: eave to ridge (ft)','Recorrido horizontal: alero a cumbrera (ft)'),`<input data-facet-key="length" type="number" min="0" step="any" inputmode="decimal" value="${escape(f.length)}">`)+label(t('Width along eave (ft)','Ancho a lo largo del alero (ft)'),`<input data-facet-key="width" type="number" min="0" step="any" inputmode="decimal" value="${escape(f.width)}">`)}${label(t('Pitch — rise / 12','Pendiente — subida / 12'),`<input data-facet-key="pitch" type="number" min="0" max="36" step="any" inputmode="decimal" placeholder="6 = 6/12" value="${escape(f.pitch)}">`)}</div></div>`).join('');
+  }
+  function changed(){result=null;$('roofOutput').textContent=t('Measurements changed. Calculate again to review quantities.','Medidas modificadas. Calcula de nuevo para revisar cantidades.');$('roofPrices').replaceChildren();}
+  function draw(){
+    const svg=$('roofOverlay');if(!svg)return;
+    const pos=p=>`${p[0]*state.imageWidth},${p[1]*state.imageHeight}`;
+    svg.innerHTML=state.facets.filter(f=>f.points?.length).map(f=>`<polygon points="${f.points.map(pos).join(' ')}"/>`).join('')+(state.scale.points.length?`<polyline points="${state.scale.points.map(pos).join(' ')}"/>`:'')+(pending.length?`<polyline points="${pending.map(pos).join(' ')}"/>`:'')+pending.map(p=>`<circle cx="${p[0]*state.imageWidth}" cy="${p[1]*state.imageHeight}" r="${state.imageWidth/90}"/>`).join('');
+    $('roofScaleStatus').textContent=state.scale.points.length===2&&Number(state.scale.feet)>0?t('Scale calibrated.','Escala calibrada.'):t('Scale not calibrated yet.','Escala pendiente de calibración.');
+    $('roofDrawingStatus').textContent=drawing==='scale'?t(`Scale: ${pending.length}/2 points. Tap the ends of a known distance.`,`Escala: ${pending.length}/2 puntos. Toca los extremos de una distancia conocida.`):drawing==='polygon'?t(`Face: ${pending.length} vertices. Finish after at least 3 points.`,`Sección: ${pending.length} vértices. Cierra después de al menos 3 puntos.`):'';
+  }
+  function showError(code){
+    const errors={facets:['Add at least one roof face.','Agrega al menos una sección.'],pitch:['Enter the pitch for every face (0–36).','Introduce la pendiente de cada sección (0–36).'],dimensions:['Enter positive horizontal length and width.','Introduce largo y ancho horizontales mayores que cero.'],scale:['Mark two scale points and enter their real distance.','Marca dos puntos de escala e introduce su distancia real.'],polygon:['The face crosses itself or has no area. Draw it again.','La sección se cruza o no tiene área. Dibújala de nuevo.'],waste:['Waste must be between 0 and 100%.','El desperdicio debe estar entre 0 y 100%.'],coverage:['Enter positive product coverage / panel width.','Introduce una cobertura o ancho útil mayor que cero.'],underlay:['Enter usable underlayment coverage per roll.','Introduce la cobertura útil de membrana por rollo.']};
+    $('roofOutput').textContent=(errors[code]||['Check quantities: use nonnegative numbers.','Revisa las cantidades: usa números no negativos.'])[es()?1:0];
+  }
+  function calculate(){
+    try{result=KN3XRoofMath.calculate(state);}catch(err){result=null;showError(err.message);return false;}
+    const fmt=n=>Number(n).toLocaleString(es()?'es-US':'en-US',{maximumFractionDigits:2});
+    const out=$('roofOutput');out.replaceChildren();const summary=document.createElement('div');summary.className='roof-summary';summary.textContent=t(`Actual roof: ${fmt(result.area)} SqFt · ${fmt(result.squares)} squares · Material + waste: ${fmt(result.orderArea)} SqFt`,`Techo real: ${fmt(result.area)} SqFt · ${fmt(result.squares)} squares · Material + desperdicio: ${fmt(result.orderArea)} SqFt`);out.append(summary);
+    result.facets.forEach(f=>{const p=document.createElement('p');p.textContent=`${f.name}: ${fmt(f.area)} SqFt · ${f.pitch}/12`;out.append(p);});
+    result.panels.forEach(p=>{const el=document.createElement('p');el.textContent=t(`${p.name}: approximately ${p.count} panels × ${fmt(p.length)} ft long (before cuts / waste; verify layout).`,`${p.name}: aproximadamente ${p.count} paneles × ${fmt(p.length)} ft de largo (antes de cortes / desperdicio; verifica distribución).`);out.append(el);});
+    if(state.material==='shingle'&&result.facets.some(f=>Number(f.pitch)<2)){const p=document.createElement('p');p.textContent=t('Shingles selected on a pitch below 2/12: choose an appropriate roof system before transferring.','Shingles con pendiente menor que 2/12: selecciona un sistema adecuado antes de transferir.');out.append(p);}
+    $('roofPrices').innerHTML=result.lines.map(l=>`<div class="roof-price-line"><span>${names[l.key][es()?1:0]}</span><strong>${fmt(l.qty)}</strong>${label(t('$ / unit','$ / unidad'),`<input data-roof-rate="${l.key}" type="number" min="0" step="0.01" inputmode="decimal" value="${escape(state.rates[l.key]??'')}">`)}</div>`).join('');return true;
+  }
+  function transfer(){
+    if(imageBusy){alert(t('Wait for the image to finish loading.','Espera a que termine de cargar la imagen.'));return;}
+    if(!calculate())return;
+    if(state.material==='shingle'&&result.facets.some(f=>Number(f.pitch)<2)){alert(t('Shingles need a suitable roof system; review low-slope faces.','Revisa el sistema de cubierta de las secciones de baja pendiente.'));return;}
+    const missing=result.lines.find(l=>state.rates[l.key]===''||state.rates[l.key]==null||!Number.isFinite(Number(state.rates[l.key]))||Number(state.rates[l.key])<0);
+    if(missing){$('roofOutput').textContent=t('Enter a price for every item, including an explicit 0 if included in another item.','Introduce un precio para cada partida; usa 0 explícito si está incluida en otra.');return;}
+    const previous=[...document.querySelectorAll('#listaItems tr[data-roof-line]')];
+    if(previous.length&&!confirm(t('Replace previously generated roofing items with these quantities and prices? Other items will stay.','¿Reemplazar las partidas generadas de roofing con estas cantidades y precios? Las demás se conservarán.')))return;
+    previous.forEach(row=>row.remove());
+    for(const line of result.lines){
+      const blank=[...document.querySelectorAll('#listaItems tr')].find(r=>!r.querySelector('.catalogo-select')?.selectedOptions[0]?.dataset.id&&!r.querySelector('.qty')?.value&&!r.querySelector('.nota-input')?.value&&!r.querySelector('.estimate-group-input')?.value);
+      if(!blank)agregarFila();const row=blank||$('listaItems').lastElementChild,select=row.querySelector('.catalogo-select');
+      select.innerHTML=`<option value="0" disabled>${i18n[currentLang].select}</option>${generarOpcionesCatalogo('roof_'+line.key)}`;
+      select.selectedIndex=[...select.options].find(o=>o.dataset.id==='roof_'+line.key).index;
+      row.dataset.roofLine=line.key;row.querySelector('.qty').value=line.qty;row.querySelector('.price').value=Number(state.rates[line.key]).toFixed(2);syncRoofPriceField(row);
+      row.querySelector('.estimate-group-input').value='Roofing';
+      row.querySelector('.nota-input').value=['shingle','metal'].includes(line.key)?t(`Material allowance includes ${state.waste}% waste.`,`Material incluye ${state.waste}% de desperdicio.`):'';
+      restoreEstimateUnit(row,{unit:line.unit});
+    }
+    calcularTotales();$('roofOutput').append(document.createTextNode(t(' Items added to estimate.',' Partidas agregadas al presupuesto.')));
+  }
+  panel.addEventListener('input',event=>{
+    const el=event.target;
+    if(el.dataset.roofRate){state.rates[el.dataset.roofRate]=el.value;return;}
+    if(el.dataset.roofKey&&el.dataset.roofKey!=='material'){state[el.dataset.roofKey]=el.value;changed();}
+    if(el.dataset.facetKey){state.facets[Number(el.closest('[data-facet]').dataset.facet)][el.dataset.facetKey]=el.value;changed();}
+    if(el.id==='roofScaleFeet'){state.scale.feet=el.value;changed();draw();}
+  });
+  panel.addEventListener('change',event=>{
+    if(event.target.dataset.roofKey==='material'){state.material=event.target.value;state.coverage='';changed();render();}
+    if(event.target.id==='roofImageFile')loadImage(event.target.files[0]);
+  });
+  panel.addEventListener('click',event=>{
+    const el=event.target.closest('button');if(!el)return;
+    if(el.dataset.remove!=null){state.facets.splice(Number(el.dataset.remove),1);changed();renderFacets();draw();return;}
+    switch(el.dataset.action){
+      case 'facet':state.facets.push({name:t('Roof face ','Sección ')+(state.facets.length+1),length:'',width:'',pitch:''});changed();renderFacets();break;
+      case 'scale':drawing='scale';pending=[];draw();break;
+      case 'polygon':drawing='polygon';pending=[];draw();break;
+      case 'undo':pending.pop();draw();break;
+      case 'cancel':drawing=null;pending=[];draw();break;
+      case 'finish':if(drawing==='polygon'&&KN3XRoofMath.simplePolygon(pending)){state.facets.push({name:t('Roof face ','Sección ')+(state.facets.length+1),pitch:'',points:pending.slice()});drawing=null;pending=[];changed();renderFacets();draw();}else showError('polygon');break;
+      case 'calculate':calculate();break;
+      case 'transfer':transfer();break;
+      case 'reset':if(confirm(t('Clear the roofing worksheet? Estimate items are kept until you remove or update them.','¿Borrar la hoja de medidas? Las partidas se conservarán hasta que las elimines o actualices.'))){state=defaults();drawing=null;pending=[];result=null;render();}break;
+    }
+  });
+  panel.addEventListener('click',event=>{
+    if(event.target.closest('svg')?.id!=='roofOverlay'||!drawing)return;
+    const rect=$('roofOverlay').getBoundingClientRect(),p=[(event.clientX-rect.left)/rect.width,(event.clientY-rect.top)/rect.height];
+    if(pending.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.003))return;
+    pending.push(p);if(drawing==='scale'&&pending.length===2){state.scale.points=pending.slice();pending=[];drawing=null;changed();}draw();
+  });
+  async function loadImage(file){
+    if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20000000){alert(t('Use a JPG, PNG or WebP image under 20 MB.','Usa JPG, PNG o WebP de menos de 20 MB.'));return;}
+    if(state.image&&!confirm(t('Replace image? Image-drawn faces and scale will be cleared; manual faces stay.','¿Reemplazar imagen? Se borrarán la escala y las secciones dibujadas; las manuales se conservarán.')))return;
+    const generation=++imageGeneration;imageBusy=true;const url=URL.createObjectURL(file);
+    try{const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});if(generation!==imageGeneration)return;const ratio=Math.min(1,1600/image.width,1600/image.height);const canvas=document.createElement('canvas');canvas.width=Math.round(image.width*ratio);canvas.height=Math.round(image.height*ratio);canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);state.image=canvas.toDataURL('image/jpeg',.85);state.imageWidth=canvas.width;state.imageHeight=canvas.height;state.scale={points:[],feet:''};state.facets=state.facets.filter(f=>!f.points?.length);drawing=null;pending=[];result=null;render();}catch{if(generation===imageGeneration)alert(t('The image could not be opened.','No se pudo abrir la imagen.'));}finally{URL.revokeObjectURL(url);if(generation===imageGeneration)imageBusy=false;}
+  }
+  function restore(value){
+    imageGeneration++;imageBusy=false;
+    const base=defaults();
+    if(value&&value.version===1){
+      for(const k of Object.keys(base))if(['string','number'].includes(typeof value[k]))base[k]=value[k];
+      base.material=value.material==='metal'?'metal':'shingle';
+      base.image=typeof value.image==='string'&&value.image.length<2500000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value.image)?value.image:'';
+      for(const key of ['imageWidth','imageHeight'])base[key]=Number.isFinite(Number(value[key]))&&Number(value[key])>0&&Number(value[key])<=1600?Number(value[key]):0;
+      const validPoints=p=>Array.isArray(p)&&p.length<=1000&&p.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
+      base.scale={feet:String(value.scale?.feet??''),points:validPoints(value.scale?.points)?value.scale.points:[]};
+      base.facets=Array.isArray(value.facets)?value.facets.slice(0,100).map(f=>({name:String(f.name??'Roof').slice(0,80),length:String(f.length??''),width:String(f.width??''),pitch:String(f.pitch??''),...(validPoints(f.points)&&f.points.length>=3?{points:f.points}:{})})):[];
+      base.rates=Object.fromEntries(Object.keys(names).map(k=>[k,String(value.rates?.[k]??'')]));
+    }
+    state=base;drawing=null;pending=[];result=null;render();
+  }
+  // Register ordinary estimate catalog items, so existing totals, PDF and invoice flows are reused.
+  const unitOf=k=>k==='shingle'?'bundle':k==='underlay'?'roll':['labor','tearoff'].includes(k)?'square':['metal','decking'].includes(k)?'sqft':['boots','vents','disposal'].includes(k)?'each':'linft';
+  for(const [key,v] of Object.entries(names))catalogoPrecios.push({id:'roof_'+key,cat_en:'Roofing',cat_es:'Roofing',nom_en:v[0],nom_es:v[1],precio:0,unit:unitOf(key)});
+  for(const u of [{id:'square',en:'Square',es:'Square',descriptionEn:'100 square feet',descriptionEs:'100 pies cuadrados'},{id:'bundle',en:'Bundle',es:'Paq.',descriptionEn:'Manufacturer bundle',descriptionEs:'Paquete del fabricante'},{id:'roll',en:'Roll',es:'Rollo',descriptionEn:'Roll with configured usable coverage',descriptionEs:'Rollo con cobertura útil configurada'}])if(!estimateUnits.some(x=>x.id===u.id))estimateUnits.push(u);
+  window.KN3XRoofing={snapshot:()=>JSON.parse(JSON.stringify(state)),restore,reset:()=>restore(null),sync(){panel.hidden=estimateServiceMode!=='roofing';},ready:()=>!imageBusy};
+  render();window.KN3XRoofing.sync();
+  new MutationObserver(()=>{render();window.KN3XRoofing.sync();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
