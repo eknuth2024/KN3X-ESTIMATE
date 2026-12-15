@@ -125,6 +125,55 @@ html[data-workspace-theme="night"] #mainWrapper #mainContent :is(.mobile-service
 }
 html[data-workspace-theme="night"] body dialog .admin-category-trigger *{color:#30291b!important;-webkit-text-fill-color:#30291b!important}
 
+/* The ledger uses separate aligned cards, without a second glass shell. */
+html #mainContent #ledgerContainer{
+ width:100%!important;max-width:1500px!important;box-sizing:border-box!important;
+ padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important;
+}
+html #mainContent #ledgerContainer>div:first-child{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;margin:0 0 16px!important;
+}
+html #mainContent #ledgerContainer>div:first-child>div{
+ min-width:0!important;min-height:100px!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ padding:16px!important;border-radius:24px!important;
+}
+html #mainContent #ledgerDashboard{
+ box-sizing:border-box!important;width:100%!important;margin:0!important;padding:16px!important;border-radius:28px!important;
+}
+html #mainContent #ledgerDashboard>div:first-child{padding:0!important;margin:0 0 16px!important;border:0!important;background:none!important}
+html #mainContent #ledgerDashboard>div:first-child>div{width:100%!important}
+html #mainContent #ledgerDashboard>div:first-child h3{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:42px!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:8px 16px!important;
+ border-radius:999px!important;font-size:14px!important;line-height:1.3!important;
+}
+html #mainContent #ledgerDashboard>div:first-child p{margin:8px 4px 0!important;line-height:1.5!important}
+html #mainContent #ledgerDashboard>div:nth-child(2){padding:0!important}
+html #mainContent #ledgerDashboard #formVendor{
+ box-sizing:border-box!important;width:100%!important;margin:0 0 20px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+}
+html #mainContent #ledgerDashboard #vendorFormTitle{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:42px!important;box-sizing:border-box!important;padding:8px 16px!important;margin:0 0 16px!important;
+ border:0!important;border-radius:999px!important;font-size:14px!important;line-height:1.3!important;
+}
+html #mainContent #ledgerDashboard #formVendor .grid{align-items:start!important;column-gap:16px!important;row-gap:16px!important}
+html #mainContent #ledgerDashboard #formVendor .grid>div{min-width:0!important}
+html #mainContent #ledgerDashboard #formVendor label{
+ display:block!important;min-height:18px!important;margin:0 0 6px!important;line-height:1.4!important;
+}
+html #mainContent #ledgerDashboard #formVendor :is(input:not([type="hidden"]),select){height:40px!important;min-height:40px!important;box-sizing:border-box!important;width:100%!important}
+html[data-workspace-theme="night"] #mainContent #ledgerDashboard,
+html[data-workspace-theme="night"] #mainContent #ledgerContainer>div:first-child>div{
+ background:#242e3b!important;background-image:none!important;border:1px solid #435164!important;box-shadow:0 4px 12px #0003!important;
+}
+html[data-workspace-theme="night"] #mainContent #ledgerDashboard>div:first-child h3,
+html[data-workspace-theme="night"] #mainContent #ledgerDashboard #vendorFormTitle{
+ background:#354458!important;background-image:none!important;color:#edf4fc!important;box-shadow:none!important;
+}
+html[data-workspace-theme="night"] #mainContent #ledgerDashboard :is(th,td){border-color:#435164!important}
+
 }
 @media screen and (max-width:1023px),print{.workspace-theme-control{display:none!important}}
 @media(prefers-reduced-motion:reduce){.workspace-theme-control *{transition:none!important}}
