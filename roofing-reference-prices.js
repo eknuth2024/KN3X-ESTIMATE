@@ -24,7 +24,7 @@
  sources.services='https://www.redboxplus.com/greater-austin/our-prices/';
  sources.market='https://www.theroofshepherd.com/service-areas/austin/roof-replacement/';
  const markup=25;
- for(const e of Object.values(entries)){e.cost=e.price;e.price=Math.round((e.cost*(1+markup/100)+Number.EPSILON)*100)/100;}
+ for(const e of Object.values(entries)){e.cost=e.price;e.price=Math.round(Math.round(e.cost*100)*(100+markup)/100)/100;}
  const isBlank=v=>v===''||v==null;
  function upgrade(state){
   state.rates=state.rates||{};
