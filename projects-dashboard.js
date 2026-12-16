@@ -9,6 +9,14 @@ const statusText=value=>({pending:t('Pending','Pendiente'),starting:t('Starting'
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const dateText=value=>value?new Intl.DateTimeFormat(es()?'es-US':'en-US',{month:'short',day:'numeric',year:'numeric'}).format(new Date(value+'T12:00:00')):t('Not set','Sin definir');
 const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h7l2 2h9v11H3z"/><path d="M3 7V4h7l2 3M7 13h10M7 16h6"/></svg>';
+const shareStyle=document.createElement('style');shareStyle.textContent=`
+html #projectsContainer [data-project-share]{display:inline-flex!important;align-items:center!important;gap:6px!important;margin-right:auto!important;min-height:40px!important}
+html #projectsContainer [data-project-share] svg{width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;display:block!important}
+html #projectShareDialog button,html #projectShareDialog a{font:600 14px/1.3 Arial,sans-serif!important;color:#24476e!important;background:#dfe9f4!important;border:1px solid #b8cbe1!important;border-radius:18px!important;padding:10px 14px!important;box-shadow:none!important;text-decoration:none!important;cursor:pointer!important;min-height:40px!important}
+html #projectShareDialog button::before,html #projectShareDialog button::after{display:none!important}
+html #projectShareDialog button[hidden]{display:none!important}
+html #projectShareDialog::backdrop{background:#15253b88;backdrop-filter:blur(3px)}
+`;document.head.append(shareStyle);
 let rows=[],filter='all',query='',generation=0;
 function database(){return new Promise((resolve,reject)=>{const r=indexedDB.open('kn3x-projects',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function read(){const db=await database();try{return await new Promise((resolve,reject)=>{const r=db.transaction('projects').objectStore('projects').getAll();r.onsuccess=()=>resolve(r.result.filter(p=>!p._deleted));r.onerror=()=>reject(r.error);});}finally{db.close();}}
@@ -184,12 +192,81 @@ function renderCards(){
  if(!visible.length){grid.innerHTML='<div class="projects-empty">'+icon+'<h3>'+(!rows.length?t('Your projects, in one place','Tus proyectos, en un solo lugar'):t('No matching projects','No hay proyectos con este filtro'))+'</h3><p>'+(!rows.length?t('Create a project to start tracking dates and progress.','Crea un proyecto para comenzar a registrar fechas y avances.'):t('Try another status or search.','Prueba con otro estado o búsqueda.'))+'</p>'+(!rows.length?'<button class="projects-add" type="button" data-empty-new>+ '+t('Create project','Crear proyecto')+'</button>':'')+'</div>';grid.querySelector('[data-empty-new]')?.addEventListener('click',()=>openEditor());return;}
  grid.innerHTML=visible.map(r=>{
  const p=Math.min(100,Math.max(0,Number(r.progress)||0));
- return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div>'+projectProgressTrack(r,p)+'<p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
+ return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div>'+projectProgressTrack(r,p)+'<p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-share="'+escape(r.id)+'" aria-label="'+t('Share project','Compartir proyecto')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg> '+t('Share','Compartir')+'</button><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
  }).join('');
  grid.querySelectorAll('[data-project-edit]').forEach(b=>b.onclick=()=>openUpdate(b.dataset.projectEdit));
  grid.querySelectorAll('[data-project-delete]').forEach(b=>b.onclick=()=>openProjectDelete(b.dataset.projectDelete));
+ grid.querySelectorAll('[data-project-share]').forEach(b=>b.onclick=()=>shareProject(b));
  layoutProgressDates();
 }
+
+async function shareProject(button){
+ if(document.getElementById('projectShareDialog'))return;
+ const card=button.closest('.project-card');if(!card)return;
+ button.disabled=true;
+ let dialog,url;
+ try{
+  if(!window.html2canvas)throw Error('Renderer unavailable');
+  await document.fonts.ready;
+  const width=Math.max(380,Math.ceil(card.getBoundingClientRect().width));
+  const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;pointer-events:none;width:'+width+'px';
+  const capture=card.cloneNode(true);capture.style.cssText+=';width:'+width+'px;height:auto;min-height:0;transform:none;box-sizing:border-box';
+  capture.querySelectorAll('footer,.project-delete-card').forEach(el=>el.remove());
+  capture.querySelectorAll('.project-name h3,.project-address-top,.project-current-stage').forEach(el=>{el.style.setProperty('-webkit-line-clamp','unset','important');el.style.setProperty('white-space','normal','important');el.style.setProperty('overflow','visible','important');el.style.setProperty('height','auto','important');el.style.setProperty('max-height','none','important');});
+  capture.style.setProperty('grid-template-rows','auto 32px 24px auto auto 58px','important');capture.querySelector('header').style.setProperty('height','auto','important');capture.querySelector('header').style.setProperty('min-height','92px','important');capture.querySelector('header').style.setProperty('overflow','visible','important');
+  host.append(capture);root.append(host);
+  let canvas;try{canvas=await window.html2canvas(capture,{
+   scale:2,useCORS:true,logging:false,backgroundColor:null,width,
+   onclone(doc){
+    const copy=Array.from(doc.querySelectorAll('.project-card')).filter(el=>el.dataset.projectId===card.dataset.projectId).at(-1);
+    if(!copy)return;
+    copy.style.setProperty('width',width+'px','important');copy.style.setProperty('height','auto','important');
+    copy.style.setProperty('min-height','0','important');copy.style.setProperty('grid-template-rows','auto 32px 24px auto auto 58px','important');copy.querySelector('header').style.setProperty('height','auto','important');copy.querySelector('header').style.setProperty('min-height','92px','important');copy.querySelector('header').style.setProperty('overflow','visible','important');copy.style.setProperty('transform','none','important');
+    copy.querySelectorAll('footer,.project-delete-card').forEach(el=>el.remove());
+    copy.querySelectorAll('.project-name h3,.project-address-top,.project-current-stage').forEach(el=>{
+     el.style.setProperty('white-space','normal','important');el.style.setProperty('overflow','visible','important');el.style.setProperty('height','auto','important');el.style.setProperty('max-height','none','important');
+    });
+    copy.querySelectorAll('.project-progress-dates').forEach(container=>{
+     const labels=[...container.querySelectorAll('.project-progress-date')],ends=[];
+     labels.forEach(label=>{
+      const half=label.getBoundingClientRect().width/2,w=container.getBoundingClientRect().width;
+      const x=Math.max(half,Math.min(w-half,Number(label.dataset.progressPosition)/100*w));
+      let lane=ends.findIndex(end=>x-half>=end+6);if(lane<0)lane=ends.length;
+      ends[lane]=x+half;label.style.left=x+'px';label.style.top=lane*15+'px';
+     });container.style.height=ends.length*15+'px';
+    });
+   }
+  });
+  }finally{host.remove();}
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error('Image unavailable')),'image/png'));
+  const record=rows.find(r=>r.id===card.dataset.projectId);
+  const name=('KN3X-'+(record?.estimateNumber||record?.clientName||'project')).replace(/[^a-z0-9_-]/gi,'-')+'.png';
+  const file=new File([blob],name,{type:'image/png'});
+  url=URL.createObjectURL(blob);
+  dialog=document.createElement('dialog');dialog.id='projectShareDialog';
+  dialog.style.cssText='width:min(460px,calc(100vw - 32px));max-height:90dvh;box-sizing:border-box;border:1px solid #9bafc6;border-radius:22px;padding:20px;color:#24364c;background:#eef3f8;overflow:auto';
+  dialog.setAttribute('aria-labelledby','projectShareTitle');
+  dialog.innerHTML='<h3 id="projectShareTitle" style="margin:0 0 12px">'+t('Share project progress','Compartir avance del proyecto')+'</h3><img alt="'+t('Project card preview','Vista previa de la ficha')+'" style="display:block;width:100%;height:auto;border-radius:18px"><p role="status" style="font-size:14px">'+t('Share the image, or download it and attach it to an email.','Comparte la imagen o descárgala y adjúntala a un correo.')+'</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" data-share-native>'+t('Share image','Compartir imagen')+'</button><a data-share-download style="padding:10px" download>'+t('Download PNG','Descargar PNG')+'</a><button type="button" data-share-close>'+t('Close','Cerrar')+'</button></div>';
+  dialog.querySelector('img').src=url;
+  const download=dialog.querySelector('[data-share-download]');download.href=url;download.download=name;
+  const native=dialog.querySelector('[data-share-native]');
+  let supported=false;try{supported=!!navigator.canShare?.({files:[file]});}catch{}
+  native.hidden=!supported;
+  native.onclick=async()=>{
+   native.disabled=true;
+   try{await navigator.share({files:[file],title:t('Project progress','Avance del proyecto')+' · '+(record?.clientName||'KN3X')});}
+   catch(error){if(error.name!=='AbortError')dialog.querySelector('[role=status]').textContent=t('Sharing is unavailable. Download the PNG and attach it to your email.','No se pudo compartir. Descarga el PNG y adjúntalo a tu correo.');}
+   finally{native.disabled=false;}
+  };
+  dialog.querySelector('[data-share-close]').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{URL.revokeObjectURL(url);dialog.remove();},{once:true});
+  document.body.append(dialog);dialog.showModal();
+ }catch(error){
+  if(url)URL.revokeObjectURL(url);dialog?.remove();
+  alert(t('The project image could not be created. Please try again.','No se pudo crear la imagen del proyecto. Intenta nuevamente.'));
+ }finally{button.disabled=false;}
+}
+
 async function refresh(){const g=++generation;try{let syncFailed=false;try{await reconcileInvoices();}catch{syncFailed=true;}const data=await read();if(g!==generation)return;rows=data;render();if(syncFailed)root.querySelector('.projects-storage').textContent=t('Some invoices could not be linked. Reload to try again.','No se pudieron vincular algunas facturas. Recarga para intentar nuevamente.');}catch{root.innerHTML='<div class="projects-empty"><h2>'+t('Projects could not be loaded','No se pudieron cargar los proyectos')+'</h2><p>'+t('Please reload the page and try again.','Recarga la página e intenta nuevamente.')+'</p></div>';}}
 async function openProjectDelete(projectId){
  if(document.getElementById('projectDeleteDialog'))return;
