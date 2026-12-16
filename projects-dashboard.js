@@ -208,36 +208,25 @@ async function shareProject(button){
  try{
   if(!window.html2canvas)throw Error('Renderer unavailable');
   await document.fonts.ready;
-  const width=Math.max(380,Math.ceil(card.getBoundingClientRect().width));
-  const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;pointer-events:none;width:'+width+'px';
-  const capture=card.cloneNode(true);capture.style.cssText+=';width:'+width+'px;height:auto;min-height:0;transform:none;box-sizing:border-box';
-  capture.querySelectorAll('footer,.project-delete-card').forEach(el=>el.remove());
-  capture.querySelectorAll('.project-name h3,.project-address-top,.project-current-stage').forEach(el=>{el.style.setProperty('-webkit-line-clamp','unset','important');el.style.setProperty('white-space','normal','important');el.style.setProperty('overflow','visible','important');el.style.setProperty('height','auto','important');el.style.setProperty('max-height','none','important');});
-  capture.style.setProperty('grid-template-rows','auto 32px 24px auto auto 58px','important');capture.querySelector('header').style.setProperty('height','auto','important');capture.querySelector('header').style.setProperty('min-height','92px','important');capture.querySelector('header').style.setProperty('overflow','visible','important');
-  host.append(capture);root.append(host);
-  let canvas;try{canvas=await window.html2canvas(capture,{
-   scale:2,useCORS:true,logging:false,backgroundColor:null,width,
+  // Capture the existing card at its actual size and theme. Do not rebuild its grid.
+  const bounds=card.getBoundingClientRect();
+  const canvas=await window.html2canvas(card,{
+   scale:2,useCORS:true,logging:false,backgroundColor:null,
+   width:bounds.width,height:bounds.height,
    onclone(doc){
-    const copy=Array.from(doc.querySelectorAll('.project-card')).filter(el=>el.dataset.projectId===card.dataset.projectId).at(-1);
+    const copy=Array.from(doc.querySelectorAll('.project-card')).find(el=>el.dataset.projectId===card.dataset.projectId);
     if(!copy)return;
-    copy.style.setProperty('width',width+'px','important');copy.style.setProperty('height','auto','important');
-    copy.style.setProperty('min-height','0','important');copy.style.setProperty('grid-template-rows','auto 32px 24px auto auto 58px','important');copy.querySelector('header').style.setProperty('height','auto','important');copy.querySelector('header').style.setProperty('min-height','92px','important');copy.querySelector('header').style.setProperty('overflow','visible','important');copy.style.setProperty('transform','none','important');
-    copy.querySelectorAll('footer,.project-delete-card').forEach(el=>el.remove());
-    copy.querySelectorAll('.project-name h3,.project-address-top,.project-current-stage').forEach(el=>{
-     el.style.setProperty('white-space','normal','important');el.style.setProperty('overflow','visible','important');el.style.setProperty('height','auto','important');el.style.setProperty('max-height','none','important');
-    });
-    copy.querySelectorAll('.project-progress-dates').forEach(container=>{
-     const labels=[...container.querySelectorAll('.project-progress-date')],ends=[];
-     labels.forEach(label=>{
-      const half=label.getBoundingClientRect().width/2,w=container.getBoundingClientRect().width;
-      const x=Math.max(half,Math.min(w-half,Number(label.dataset.progressPosition)/100*w));
-      let lane=ends.findIndex(end=>x-half>=end+6);if(lane<0)lane=ends.length;
-      ends[lane]=x+half;label.style.left=x+'px';label.style.top=lane*15+'px';
-     });container.style.height=ends.length*15+'px';
-    });
+    // Keep the card's layout intact; controls are invisible only in the image.
+    copy.querySelectorAll('footer,.project-delete-card').forEach(el=>el.style.setProperty('visibility','hidden','important'));
+    copy.style.setProperty('animation','none','important');
+    copy.style.setProperty('transition','none','important');
+    // Tailwind's block image reset changes html2canvas's font-metric probe,
+    // shifting text baselines and clipping short labels. Reset it only in this clone.
+    const style=doc.createElement('style');
+    style.textContent='img{display:inline-block!important}';
+    doc.head.append(style);
    }
   });
-  }finally{host.remove();}
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error('Image unavailable')),'image/png'));
   const record=rows.find(r=>r.id===card.dataset.projectId);
   const name=('KN3X-'+(record?.estimateNumber||record?.clientName||'project')).replace(/[^a-z0-9_-]/gi,'-')+'.png';
