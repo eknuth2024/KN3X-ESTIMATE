@@ -66,6 +66,9 @@ html #roofingEstimator .roof-check input{width:18px!important;height:18px!import
 html #roofingEstimator .roof-face-index{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:30px;height:30px;flex:0 0 30px;background:var(--roof-face-color);color:#fff;-webkit-text-fill-color:#fff;font-size:11px;font-weight:800}
 html #roofingEstimator .roof-facet{border-left:3px solid var(--roof-face-color)}
 html #roofingEstimator .roof-face-area{font-weight:650}
+html #roofingEstimator .roof-reference-box{padding:12px;margin:12px 0;border:1px solid #739bb8;border-radius:18px;overflow-wrap:anywhere}
+html #roofingEstimator .roof-reference-box a{color:#1264aa;text-decoration:underline}
+html[data-workspace-theme=night] #roofingEstimator .roof-reference-box a{color:#8cd2ff}
 html #roofingEstimator .roof-product-settings{padding:12px;margin:12px 0;border:1px solid #aebed0;border-radius:18px;min-width:0}
 html #roofingEstimator .roof-product-settings>.roof-grid{margin:12px 0}
 html #roofingEstimator .roof-purchase-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}
