@@ -53,8 +53,8 @@
     if(includeEdges){for(const key of ['starter','drip','ridge']){state[key]=String(Math.round(model.edges[key]*100)/100);panel.querySelector(`[data-roof-key="${key}"]`).value=state[key];}
       state.products.dripRuns=model.edges.dripRuns.map(n=>(Math.round(n*100)/100).toString()).join(', ');const field=panel.querySelector('[data-roof-product=dripRuns]');if(field)field.value=state.products.dripRuns;
     }
-    drawing=null;pending=[];changed();renderFacets();draw();
-    $('roofOutput').textContent=t('Model added. Review faces and product coverage, calculate quantities, then update estimate items.','Modelo agregado. Revisa las caras y la cobertura del producto, calcula cantidades y actualiza las partidas.');return true;
+    prepareFirstRoof();drawing=null;pending=[];changed();renderFacets();draw();
+    if(!result)$('roofOutput').textContent=t('Model added. Complete product coverage to calculate purchase quantities.','Modelo agregado. Completa las coberturas para calcular cantidades de compra.');return true;
   }
   function renderFacets(){
     $('roofFacets').innerHTML=state.facets.map((f,i)=>`<div class="roof-facet" data-facet="${i}" style="--roof-face-color:${['#2286c8','#d97627','#24957d','#9567cb'][i%4]}"><div class="roof-facet-head"><span class="roof-face-index">F${i+1}</span><input data-facet-key="name" aria-label="${t('Roof face name','Nombre de sección')}" maxlength="80" value="${escape(f.name)}"><button type="button" data-remove="${i}" aria-label="${t('Remove roof face','Eliminar sección')}">×</button></div><div class="roof-grid">${f.points?.length?`<p>${t('Drawn face · calibrated horizontal projection; outer roof edge includes overhangs.','Cara dibujada · proyección horizontal calibrada; el borde exterior ya incluye aleros.')}</p>`:
@@ -67,7 +67,18 @@
     updateFaceAreas();
   }
   function updateFaceAreas(){state.facets.forEach((f,i)=>{const el=panel.querySelector(`[data-face-area="${i}"]`);if(!el)return;try{const a=KN3XRoofMath.measureFacets({...state,facets:[f]})[0],fmt=n=>n.toLocaleString(es()?'es-US':'en-US',{maximumFractionDigits:2});el.textContent=t(`Horizontal: ${fmt(a.ground)} SqFt → actual: ${fmt(a.area)} SqFt${f.basis==='surface'?' · pitch already included':''}`,`Horizontal: ${fmt(a.ground)} SqFt → real: ${fmt(a.area)} SqFt${f.basis==='surface'?' · pendiente ya incluida':''}`);}catch{el.textContent=t('Complete the measurements to see this face area.','Completa las medidas para ver el área de esta cara.');}});}
-  function changed(){result=null;$('roofOutput').textContent=t('Measurements changed. Calculate again to review quantities.','Medidas modificadas. Calcula de nuevo para revisar cantidades.');$('roofPrices').replaceChildren();$('roofPurchaseList')?.replaceChildren();}
+  function prepareFirstRoof(){
+    if(state.coverage!==''||state.underlay!=='')return;
+    window.KN3XRoofReferences?.prepare(state);
+    for(const key of ['coverage','underlay']){const el=panel.querySelector(`[data-roof-key="${key}"]`);if(el)el.value=state[key];}
+    window.KN3XRoofProducts?.render($('roofProductSettings'),state);
+  }
+  function changed(){
+    result=null;$('roofOutput').textContent=t('Complete the measurements and product coverage. Purchase quantities update automatically.','Completa medidas y coberturas. Las cantidades de compra se actualizan automáticamente.');$('roofPrices').replaceChildren();$('roofPurchaseList')?.replaceChildren();
+    if(!state.facets.length)return;
+    try{KN3XRoofMath.calculate(state);}catch{return;}
+    calculate();
+  }
   function draw(){
     const svg=$('roofOverlay');if(!svg)return;
     const pos=p=>`${p[0]*state.imageWidth},${p[1]*state.imageHeight}`;
@@ -125,7 +136,7 @@
     const el=event.target;
     if(el.dataset.roofProduct){state.products[el.dataset.roofProduct]=el.value;changed();return;}
     if(el.dataset.roofRate){state.rates[el.dataset.roofRate]=el.value;priceSummary();return;}
-    if(el.dataset.roofKey&&el.dataset.roofKey!=='material'){state[el.dataset.roofKey]=el.value;changed();if(el.dataset.roofKey==='drip'){state.products.dripRuns='';const runs=panel.querySelector('[data-roof-product=dripRuns]');if(runs)runs.value='';}}
+    if(el.dataset.roofKey&&el.dataset.roofKey!=='material'){state[el.dataset.roofKey]=el.value;if(el.dataset.roofKey==='drip'){state.products.dripRuns='';const runs=panel.querySelector('[data-roof-product=dripRuns]');if(runs)runs.value='';}changed();}
     if(el.dataset.facetKey){state.facets[Number(el.closest('[data-facet]').dataset.facet)][el.dataset.facetKey]=el.value;changed();updateFaceAreas();}
     if(el.id==='roofScaleFeet'){state.scale.feet=el.value;changed();draw();updateFaceAreas();}
   });
@@ -138,13 +149,13 @@
     const el=event.target.closest('button');if(!el)return;
     if(el.dataset.remove!=null){state.facets.splice(Number(el.dataset.remove),1);changed();renderFacets();draw();return;}
     switch(el.dataset.action){
-      case 'facet':state.facets.push({name:t('Roof face ','Sección ')+(state.facets.length+1),length:'',width:'',pitch:''});changed();renderFacets();break;
+      case 'facet':prepareFirstRoof();state.facets.push({name:t('Roof face ','Sección ')+(state.facets.length+1),length:'',width:'',pitch:''});changed();renderFacets();break;
       case 'scale':drawing='scale';pending=[];draw();break;
       case 'polygon':drawing='polygon';pending=[];draw();break;
       case 'undo':pending.pop();draw();break;
       case 'cancel':drawing=null;pending=[];draw();break;
-      case 'finish':if(drawing==='polygon'&&KN3XRoofMath.simplePolygon(pending)){state.facets.push({name:t('Roof face ','Sección ')+(state.facets.length+1),pitch:'',points:pending.slice()});drawing=null;pending=[];changed();renderFacets();draw();}else showError('polygon');break;
-      case 'reference':window.KN3XRoofReferences?.prepare(state);changed();render();$('roofOutput').textContent=t('Reference products loaded into empty fields. Existing prices preserved. Review coverage, lengths, fastening and selling prices, then calculate.','Referencias cargadas en campos vacíos. Se conservaron los precios existentes. Revisa coberturas, longitudes, fijaciones y precios de venta; luego calcula.');break;
+      case 'finish':if(drawing==='polygon'&&KN3XRoofMath.simplePolygon(pending)){state.facets.push({name:t('Roof face ','Sección ')+(state.facets.length+1),pitch:'',points:pending.slice()});drawing=null;pending=[];prepareFirstRoof();changed();renderFacets();draw();}else showError('polygon');break;
+      case 'reference':window.KN3XRoofReferences?.prepare(state);render();changed();if(!result)$('roofOutput').textContent=t('Reference products loaded into empty fields. Existing prices preserved. Review coverage, lengths, fastening and selling prices, then calculate.','Referencias cargadas en campos vacíos. Se conservaron los precios existentes. Revisa coberturas, longitudes, fijaciones y precios de venta; luego calcula.');break;
       case 'calculate':calculate();break;
       case 'transfer':transfer();break;
       case 'reset':if(confirm(t('Clear the roofing worksheet? Estimate items are kept until you remove or update them.','¿Borrar la hoja de medidas? Las partidas se conservarán hasta que las elimines o actualices.'))){restore(null);}break;
