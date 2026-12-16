@@ -4698,11 +4698,6 @@ function validateEstimateAdjustments(){
             field.readOnly=!roofing;field.setAttribute('aria-readonly',String(!roofing));
             field.title=roofing?(currentLang==='es'?'Tu precio por unidad':'Your price per unit'):'Precio del catálogo / Catalog price';
             field.oninput=roofing?calcularTotales:null;
-            const wrap=row.querySelector('.service-select-field');
-            let hint=wrap?.querySelector('.roof-unit-help');
-            if(!roofing){hint?.remove();return;}
-            if(wrap&&!hint){hint=document.createElement('small');hint.className='roof-unit-help no-print';hint.style.cssText='display:block;font-size:11px;line-height:1.4;margin-top:6px;white-space:normal';wrap.append(hint);}
-            if(hint)hint.textContent=currentLang==='es'?'La cantidad corresponde a la unidad indicada, no al área del techo. Para convertir pies² a paquetes, usa Calcular cantidades y Agregar / actualizar arriba. Precios de referencia editables, antes de impuestos y entrega.':'Quantity uses the displayed unit, not roof area. To convert SqFt to bundles, use Calculate quantities and Add / update above. Editable reference prices, before tax and delivery.';
 
         }
         function actualizarPrecioDesdeCatalogo(selectElement) {
