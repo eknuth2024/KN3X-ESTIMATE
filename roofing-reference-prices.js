@@ -18,7 +18,26 @@
   labor:{price:150,product:'Austin planning allowance · installation $100–$200/square; review pitch/access and accessory labor',source:'labor',allowance:true},
   tearoff:{price:65,product:'Austin planning allowance · tear-off $50–$80/square/layer; disposal separate',source:'labor',allowance:true}
  };
+ // Separate supplier/crew references from the selling rates used by quotes.
+ const allowances={starter:0.50,drip:0.88,ridge:2.52,valley:1.48,flashing:5,barrier:2.50,decking:0.43,disposal:650,barrier_roll:139,valley_roll:73.93,screws_box:50,decking_labor:100,chimney:450,ridge_vent:20,cap_nails:35,sealant:12.97,protection:150,cleanup:150,delivery:250,permit_allowance:250,extra_ton:80};
+ for(const [key,cost] of Object.entries(allowances))if(!entries[key])entries[key]={price:cost,product:'Planning allowance / provisión editable; verify product, coverage and job scope',source:['delivery','disposal','extra_ton'].includes(key)?'services':'labor',allowance:true};
+ sources.services='https://www.redboxplus.com/greater-austin/our-prices/';
+ sources.market='https://www.theroofshepherd.com/service-areas/austin/roof-replacement/';
+ const markup=25;
+ for(const e of Object.values(entries)){e.cost=e.price;e.price=Math.round((e.cost*(1+markup/100)+Number.EPSILON)*100)/100;}
  const isBlank=v=>v===''||v==null;
+ function upgrade(state){
+  state.rates=state.rates||{};
+  for(const [key,e] of Object.entries(entries)){
+   if(state.material==='metal'&&['shingle','starter_bundle','ridge_bundle','nails_box','labor','tearoff'].includes(key))continue;
+   if(e.field){const owner=['coverage','underlay'].includes(e.field)?state:(state.products||{});if(!isBlank(owner[e.field])&&e.field!=='underlay'&&Math.abs(Number(owner[e.field])-e.coverage)>.001)continue;}
+   const value=state.rates[key];
+   // Only migrate recognized old reference costs, never an agreed/custom price or explicit zero.
+   if(isBlank(value)||(Number(value)>0&&Math.abs(Number(value)-e.cost)<.005))state.rates[key]=e.price.toFixed(2);
+  }
+  state.pricingVersion='selling-25-v1';
+  prepare(state);
+ }
  function prepare(state){
   state.products=state.products||{};state.rates=state.rates||{};
   if(state.material!=='metal'&&isBlank(state.products.nailsPerSquare))state.products.nailsPerSquare='320';
@@ -33,7 +52,7 @@
    state.rates[key]=e.price.toFixed(2);
   }
  }
- const api={date:'2026-12-15',entries,sources,prepare};
+ const api={date:'2026-12-15',markup,entries,sources,prepare,upgrade};
  root.KN3XRoofReferences=api;
  if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);
