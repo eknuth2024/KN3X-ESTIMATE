@@ -66,6 +66,15 @@ html #roofingEstimator .roof-check input{width:18px!important;height:18px!import
 html #roofingEstimator .roof-face-index{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:30px;height:30px;flex:0 0 30px;background:var(--roof-face-color);color:#fff;-webkit-text-fill-color:#fff;font-size:11px;font-weight:800}
 html #roofingEstimator .roof-facet{border-left:3px solid var(--roof-face-color)}
 html #roofingEstimator .roof-face-area{font-weight:650}
+html #roofingEstimator .roof-product-settings{padding:12px;margin:12px 0;border:1px solid #aebed0;border-radius:18px;min-width:0}
+html #roofingEstimator .roof-product-settings>.roof-grid{margin:12px 0}
+html #roofingEstimator .roof-purchase-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+html #roofingEstimator .roof-purchase-cards article{display:flex;flex-direction:column;gap:5px;padding:12px;min-width:0;border:1px solid #aec3d3;background:#dcebf4;border-radius:15px;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+html #roofingEstimator .roof-purchase-cards b{color:#0d6548}
+html #roofingEstimator .roof-purchase-cards small{font-size:11px}
+html[data-workspace-theme=night] #roofingEstimator .roof-purchase-cards article{background:#1a344a;border-color:#456780;color:#edf4fc}
+html[data-workspace-theme=night] #roofingEstimator .roof-purchase-cards b{color:#85e6bc}
+@media(max-width:600px){html #roofingEstimator .roof-purchase-cards{grid-template-columns:1fr}}
 html[data-workspace-theme=night] #roofingEstimator :is(.roof-guide-steps article,.roof-guide-example){background:#1b3b55;color:#edf4fc}
 html[data-workspace-theme=night] #roofingEstimator .roof-overhangs{background:#34404f;color:#edf4fc}
 html[data-workspace-theme=night] #roofingEstimator .roof-model-drawings figure{background:#17212d;color:#edf4fc}

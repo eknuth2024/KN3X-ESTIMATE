@@ -63,7 +63,8 @@
       eaves=kind==='flat'?2*(length+width):length;rakes=kind==='flat'?0:2*width*factor;
     }
     const measured=measureFacets({facets}),area=measured.reduce((n,f)=>n+f.area,0);
-    return {kind,length,width,pitch,facets,area,ground:length*width,ridge,hips,eaves,rakes,edges:{ridge:ridge+hips,starter:kind==='flat'?0:eaves+rakes,drip:kind==='shed'?2*length+rakes:eaves+rakes},rise:(kind==='shed'?width:half)*pitch/12};
+    const dripRuns=kind==='hip'||kind==='flat'?[length,length,width,width]:[length,length,width*factor,width*factor];
+    return {kind,length,width,pitch,facets,area,ground:length*width,ridge,hips,eaves,rakes,edges:{ridge:ridge+hips,starter:kind==='flat'?0:eaves+rakes,drip:kind==='shed'?2*length+rakes:eaves+rakes,dripRuns},rise:(kind==='shed'?width:half)*pitch/12};
   }
   function calculate(s){
     const waste=number(s.waste,'waste');if(waste>100)throw new Error('waste');
@@ -71,12 +72,38 @@
     const area=facets.reduce((v,f)=>v+f.area,0),orderArea=area*(1+waste/100);
     const coverage=number(s.coverage,'coverage',true),underlay=number(s.underlay,'underlay',true);
     const round=v=>Math.round(v*10000)/10000;
-    const lines=[{key:s.material==='metal'?'metal':'shingle',qty:s.material==='metal'?round(orderArea):Math.ceil(orderArea/coverage),unit:s.material==='metal'?'sqft':'bundle'},
-      {key:'underlay',qty:Math.ceil(orderArea/underlay),unit:'roll'},
+    const p=s.products||{},optional=k=>p[k]!==''&&p[k]!=null,trimWaste=optional('trimWaste')?number(p.trimWaste,'products'):0;
+    const underlayWaste=optional('underlayWaste')?number(p.underlayWaste,'products'):waste;
+    if(trimWaste>100||underlayWaste>100)throw new Error('products');
+    const underlayArea=area*(1+underlayWaste/100);
+    const lines=[{key:s.material==='metal'?'metal':'shingle',qty:s.material==='metal'?round(orderArea):Math.ceil(orderArea/coverage),unit:s.material==='metal'?'sqft':'bundle',required:orderArea,measureUnit:'sqft',coverage:s.material==='metal'?1:coverage},
+      {key:'underlay',qty:Math.ceil(underlayArea/underlay),unit:'roll',required:underlayArea,measureUnit:'sqft',coverage:underlay},
       {key:'labor',qty:round(area/100),unit:'square'}];
     if(s.layers!==''&&Number(s.layers)>0)lines.push({key:'tearoff',qty:round(area/100*number(s.layers,'layers')),unit:'square'});
-    for(const key of ['starter','drip','ridge','valley','flashing','barrier']){const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(qty)lines.push({key,qty,unit:'linft'});}
-    for(const key of ['boots','vents','decking','disposal']){const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(qty)lines.push({key,qty,unit:key==='decking'?'sqft':'each'});}
+    const packs={starter:['starterCoverage','starter_bundle','bundle'],ridge:['ridgeCoverage','ridge_bundle','bundle'],barrier:['barrierCoverage','barrier_roll','roll'],valley:['valleyCoverage','valley_roll','roll']};
+    for(const key of ['starter','drip','ridge','valley','flashing','barrier']){
+      const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(!qty)continue;
+      const required=qty*(1+trimWaste/100),pack=packs[key];
+      if(pack&&optional(pack[0])){const cover=number(p[pack[0]],'products',true);lines.push({key:pack[1],qty:Math.ceil(required/cover),unit:pack[2],required,measureUnit:'linft',coverage:cover});}
+      else if(key==='drip'&&optional('dripLength')){
+        const length=number(p.dripLength,'products',true),overlap=optional('dripOverlap')?number(p.dripOverlap,'products')/12:0;
+        if(overlap>=length)throw new Error('products');
+        const runs=optional('dripRuns')?String(p.dripRuns).split(/[,;\n]+/).map(v=>number(v.trim(),'dripRuns',true)):[qty];
+        if(Math.abs(runs.reduce((a,b)=>a+b,0)-qty)>.05)throw new Error('dripRuns');
+        const count=runs.reduce((sum,run)=>sum+Math.max(1,Math.ceil((run-overlap)/(length-overlap)-1e-10)),0);
+        const reserve=Math.ceil(qty*trimWaste/100/length-1e-10);
+        lines.push({key:'drip_piece',qty:count+reserve,unit:'each',required,measureUnit:'linft',coverage:length,overlapIn:overlap*12,runCount:runs.length});
+      }else lines.push({key,qty:round(required),unit:'linft',required,measureUnit:'linft',coverage:1});
+    }
+    for(const key of ['boots','vents','decking','disposal']){const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(!qty)continue;
+      if(key==='decking'&&optional('sheetCoverage')){const cover=number(p.sheetCoverage,'products',true),required=qty*(1+trimWaste/100);lines.push({key:'decking_sheet',qty:Math.ceil(required/cover),unit:'sheet',required,measureUnit:'sqft',coverage:cover});}
+      else lines.push({key,qty,unit:key==='decking'?'sqft':'each'});
+    }
+    for(const [rateKey,boxKey,key,base] of s.material==='metal'?[['screwsPerSqft','screwsPerBox','screws_box',area]]:[['nailsPerSquare','nailsPerBox','nails_box',area/100]]){
+      if(!optional(rateKey)&&!optional(boxKey))continue;
+      const rate=number(p[rateKey],'products',true),box=number(p[boxKey],'products',true),required=Math.ceil(base*rate*(1+trimWaste/100));
+      lines.push({key,qty:Math.ceil(required/box),unit:'box',required,measureUnit:'each',coverage:box});
+    }
     const panelWidth=s.material==='metal'?coverage/12:null;
     const panels=s.material==='metal'?facets.filter(f=>!f.points?.length&&(!f.shape||f.shape==='rectangle')).map(f=>({name:f.name,count:Math.ceil(Number(f.width)/panelWidth),length:Number(f.length)*(f.basis==='surface'?1:Math.hypot(1,Number(f.pitch)/12))})):[];
     return {area,orderArea,squares:area/100,facets,lines,panels};
