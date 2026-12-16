@@ -200,35 +200,86 @@ function renderCards(){
  layoutProgressDates();
 }
 
+
+function renderProjectCardImage(card,record){
+ // Draw an export surface directly: no HTML screenshot engine, inherited panel
+ // backgrounds, fixed CSS row heights or browser text-baseline reconstruction.
+ const night=document.documentElement.dataset.workspaceTheme==='night';
+ const width=Math.max(320,Math.ceil(card.getBoundingClientRect().width)),pad=20,inner=width-pad*2;
+ const color=(selector,fallback)=>{const el=card.querySelector(selector);return el?getComputedStyle(el).color:fallback;};
+ const textColor=color('.project-name h3',night?'#e9eff7':'#253244');
+ const muted=color('.project-address-top',night?'#c4d2e3':'#65768b');
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)throw Error('Canvas unavailable');
+ const font=(size,weight=400)=>{ctx.font=weight+' '+size+'px Arial, sans-serif';};
+ function wrap(value,max,size,weight=400){
+  font(size,weight);const lines=[];let line='';
+  for(const word of String(value||'').split(/\s+/)){
+   const next=line?line+' '+word:word;
+   if(ctx.measureText(next).width<=max){line=next;continue;}
+   if(line){lines.push(line);line='';}
+   let part='';for(const c of word){if(part&&ctx.measureText(part+c).width>max){lines.push(part);part='';}part+=c;}line=part;
+  }if(line)lines.push(line);return lines;
+ }
+ const name=wrap(record.clientName,width-pad*2-48,13,700);
+ const reference=wrap(record.estimateNumber||t('Direct project','Proyecto directo'),inner-48,11,700);
+ const address=wrap(record.address||t('Address not recorded','Dirección sin registrar'),inner-48,11);
+ const headHeight=Math.max(76,name.length*18+reference.length*16+address.length*16+10);
+ const statusY=pad+headHeight+8,progressY=statusY+49,barY=progressY+27;
+ const progress=Math.min(100,Math.max(0,Number(record.progress)||0));
+ const markers=projectProgressMarkers(record);
+ const ends=[];const dates=markers.map(entry=>{
+  const label=compactProgressDate(entry.date);font(10,500);const half=ctx.measureText(label).width/2;
+  const x=pad+Math.max(half,Math.min(inner-half,Number(entry.progress)/100*inner));
+  let lane=ends.findIndex(end=>x-half>=end+6);if(lane<0)lane=ends.length;
+  ends[lane]=x+half;return {label,x,lane};
+ });
+ const stage=wrap(record.progressStage||'',inner,11);
+ const datesY=barY+24+ends.length*15+Math.max(8,stage.length*16);
+ const height=Math.ceil(datesY+55+pad);
+ canvas.width=width*2;canvas.height=height*2;ctx.scale(2,2);
+ function rounded(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
+ function text(value,x,y,size=11,weight=400,fill=muted,align='left'){font(size,weight);ctx.fillStyle=fill;ctx.textAlign=align;ctx.textBaseline='top';ctx.fillText(String(value),x,y);}
+ // One opaque card background prevents page/panel backgrounds leaking into PNG.
+ if(night)rounded(.5,.5,width-1,height-1,24,'#242e3b','#435164');
+ else{const g=ctx.createLinearGradient(0,0,width,height);g.addColorStop(0,'#f2f4f5');g.addColorStop(1,'#e5eaee');rounded(.5,.5,width-1,height-1,24,g,getComputedStyle(card).borderTopColor||'#cbd5e1');}
+ rounded(pad,pad,38,38,19,night?'#cfdae9':'#cfdae9');
+ text((record.clientName||'?').trim().slice(0,2).toUpperCase(),pad+19,pad+12,12,700,'#36517e','center');
+ let y=pad;for(const line of name){text(line,pad+48,y,13,700,textColor);y+=18;}
+ y+=3;for(const line of reference){text(line,pad+48,y,11,700,night?'#dce7f5':'#426288');y+=16;}
+ y+=6;for(const line of address){text(line,pad+48,y,11,400,muted);y+=16;}
+ const status=card.querySelector('.project-status'),sc=status?getComputedStyle(status):null,label=statusText(record.status);
+ font(10,700);const pillWidth=ctx.measureText(label).width+18;
+ rounded(pad,statusY,pillWidth,23,12,sc?.backgroundColor||'#dce7ff');
+ text(label,pad+9,statusY+6,10,700,sc?.color||'#325cbb');
+ if(overdue(record))text(t('Overdue','Atrasado'),pad+pillWidth+9,statusY+6,10,700,'#dc6b61');
+ text(t('Progress','Avance'),pad,progressY,11,400,muted);text(progress+'%',width-pad,progressY-1,13,700,textColor,'right');
+ rounded(pad,barY,inner,7,4,night?'#47566a':'#d3dae0');
+ ctx.save();ctx.beginPath();ctx.roundRect(pad,barY,inner,7,4);ctx.clip();
+ let previous=0;for(const entry of markers){const end=Math.min(progress,Number(entry.progress));if(end>previous){ctx.fillStyle=progressStatusColor(entry.status);ctx.fillRect(pad+previous/100*inner,barY,(end-previous)/100*inner,7);previous=end;}if(previous>=progress)break;}
+ if(previous<progress){ctx.fillStyle=progressStatusColor(record.status);ctx.fillRect(pad+previous/100*inner,barY,(progress-previous)/100*inner,7);}ctx.restore();
+ for(const entry of markers){const x=pad+Number(entry.progress)/100*inner;ctx.beginPath();ctx.arc(x,barY+3.5,4.5,0,Math.PI*2);ctx.fillStyle=progressStatusColor(entry.status);ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();}
+ for(const entry of dates)text(entry.label,entry.x,barY+18+entry.lane*15,10,500,muted,'center');
+ let stageY=barY+24+ends.length*15;for(const line of stage){text(line,pad,stageY,11,400,muted);stageY+=16;}
+ text(t('Start date','Fecha de inicio'),pad,datesY,10,400,muted);
+ text(t('Delivery date','Fecha de entrega'),width-pad,datesY,10,400,muted,'right');
+ text(dateText(record.startDate),pad,datesY+20,11,600,textColor);
+ text(dateText(record.endDate),width-pad,datesY+20,11,600,textColor,'right');
+ text('→',width/2,datesY+19,13,400,muted,'center');
+ return canvas;
+}
+
 async function shareProject(button){
  if(document.getElementById('projectShareDialog'))return;
  const card=button.closest('.project-card');if(!card)return;
  button.disabled=true;
  let dialog,url;
  try{
-  if(!window.html2canvas)throw Error('Renderer unavailable');
   await document.fonts.ready;
-  // Capture the existing card at its actual size and theme. Do not rebuild its grid.
-  const bounds=card.getBoundingClientRect();
-  const canvas=await window.html2canvas(card,{
-   scale:2,useCORS:true,logging:false,backgroundColor:null,
-   width:bounds.width,height:bounds.height,
-   onclone(doc){
-    const copy=Array.from(doc.querySelectorAll('.project-card')).find(el=>el.dataset.projectId===card.dataset.projectId);
-    if(!copy)return;
-    // Keep the card's layout intact; controls are invisible only in the image.
-    copy.querySelectorAll('footer,.project-delete-card').forEach(el=>el.style.setProperty('visibility','hidden','important'));
-    copy.style.setProperty('animation','none','important');
-    copy.style.setProperty('transition','none','important');
-    // Tailwind's block image reset changes html2canvas's font-metric probe,
-    // shifting text baselines and clipping short labels. Reset it only in this clone.
-    const style=doc.createElement('style');
-    style.textContent='img{display:inline-block!important}';
-    doc.head.append(style);
-   }
-  });
-  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error('Image unavailable')),'image/png'));
   const record=rows.find(r=>r.id===card.dataset.projectId);
+  if(!record)throw Error('Project unavailable');
+  const canvas=renderProjectCardImage(card,record);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error('Image unavailable')),'image/png'));
   const name=('KN3X-'+(record?.estimateNumber||record?.clientName||'project')).replace(/[^a-z0-9_-]/gi,'-')+'.png';
   const file=new File([blob],name,{type:'image/png'});
   url=URL.createObjectURL(blob);
