@@ -72,7 +72,25 @@
     const dripRuns=kind==='hip'||kind==='flat'?[length,length,width,width]:kind==='three'?[length,length,width,half*factor,half*factor]:[length,length,width*factor,width*factor];
     return {kind,length,width,pitch,facets,area,ground:length*width,ridge,hips,eaves,rakes,edges:{ridge:ridge+hips,starter:kind==='flat'?0:eaves+rakes,drip:kind==='shed'?2*length+rakes:eaves+rakes,dripRuns},rise:(kind==='shed'?width:half)*pitch/12};
   }
+  function layoutPlan(blocks){
+    const parts=blocks.map(block=>{
+      const model=createTemplate(block),turn=block.turn||0,{length:l,width:w}=model;
+      const point=([x,y])=>[[x,y],[w-y,x],[l-x,w-y],[y,l-x]][turn].map((v,i)=>v+(i?block.y:block.x));
+      return {block,model,x:block.x,y:block.y,w:turn%2?w:l,h:turn%2?l:w,point};
+    });
+    const overlaps=new Set();
+    let touching=false;
+    for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
+      const a=parts[i],b=parts[j];
+      const dx=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x);
+      const dy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+      if(dx>1e-7&&dy>1e-7){overlaps.add(i);overlaps.add(j);}
+      if((Math.abs(dx)<=1e-7&&dy>1e-7)||(Math.abs(dy)<=1e-7&&dx>1e-7))touching=true;
+    }
+    return {parts,overlaps,touching,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
+  }
   function calculate(s){
+    if(s.visual?.layoutDirty&&s.facets?.some(f=>f.layout))throw new Error('layout-dirty');
     const waste=number(s.waste,'waste');if(waste>100)throw new Error('waste');
     const facets=measureFacets(s);
     const area=facets.reduce((v,f)=>v+f.area,0),orderArea=area*(1+waste/100);
@@ -114,6 +132,6 @@
     const panels=s.material==='metal'?facets.filter(f=>!f.points?.length&&(!f.shape||f.shape==='rectangle')).map(f=>({name:f.name,count:Math.ceil(Number(f.width)/panelWidth),length:Number(f.length)*(f.basis==='surface'?1:Math.hypot(1,Number(f.pitch)/12))})):[];
     return {area,orderArea,squares:area/100,facets,lines,panels};
   }
-  const api={calculate,measureFacets,createTemplate,polygonArea,simplePolygon};
+  const api={calculate,measureFacets,createTemplate,layoutPlan,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);

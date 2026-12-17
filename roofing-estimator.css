@@ -110,3 +110,17 @@ html[data-workspace-theme=night] #roofingEstimator .roof-part-plane{fill:#30475e
 html[data-workspace-theme=night] #roofingEstimator .roof-part-outline{stroke:#a9c0d6}
 html[data-workspace-theme=night] #roofingEstimator .roof-part-mark{stroke:#ffae68}
 @container(max-width:380px){html #roofingEstimator .roof-grid:has(>.roof-accessory-field){grid-template-columns:minmax(0,1fr)}}
+html #roofingEstimator .roof-layout-stage{display:block;width:100%!important;height:auto!important;aspect-ratio:4/3;max-height:380px;margin:8px 0 12px;border:1px solid #9db4c8;border-radius:14px;background-color:#f5f8fd;background-image:radial-gradient(#9bb0c6 1px,transparent 1px);background-size:16px 16px;touch-action:none;user-select:none;filter:none!important}
+html #roofingEstimator .roof-layout-stage [data-layout-block]{cursor:grab}
+html #roofingEstimator .roof-layout-stage [data-layout-block]:active{cursor:grabbing}
+html #roofingEstimator .roof-layout-stage polygon{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
+html #roofingEstimator .roof-layout-boundary{fill:none;stroke:#223c58;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
+html #roofingEstimator .roof-layout-stage .is-selected .roof-layout-boundary{stroke:#153f86;stroke-width:3}
+html #roofingEstimator .roof-layout-stage .has-overlap .roof-layout-boundary{stroke:#c31d38;stroke-width:4}
+html #roofingEstimator .roof-layout-stage text{fill:#fff;font-weight:800;paint-order:stroke;stroke:#1c344d;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+html #roofingEstimator .roof-layout-status.has-overlap{color:#a4192d;font-weight:750}
+html #roofingEstimator :is(.roof-layout-controls,.roof-layout-edge-setting,[data-layout-action=save])[hidden]{display:none!important}
+html[data-workspace-theme=night] #roofingEstimator .roof-layout-stage{background-color:#152334;background-image:radial-gradient(#56708a 1px,transparent 1px)}
+html[data-workspace-theme=night] #roofingEstimator .roof-layout-stage .is-selected .roof-layout-boundary{stroke:#b8e8ff}
+html[data-workspace-theme=night] #roofingEstimator .roof-layout-stage .has-overlap .roof-layout-boundary{stroke:#ff8193}
+html[data-workspace-theme=night] #roofingEstimator .roof-layout-status.has-overlap{color:#ffacb7}

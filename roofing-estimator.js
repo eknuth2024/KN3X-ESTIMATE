@@ -65,20 +65,23 @@
     $('roofMeasurementSource').value=state.measurementSource;
     panel.querySelector('[data-roof-key=material]').value=state.material;
     window.KN3XRoofProducts?.render($('roofProductSettings'),state);
-    window.KN3XRoofVisual?.render($('roofVisualGuide'),state,{draft(){},apply:applyModel});
+    window.KN3XRoofVisual?.render($('roofVisualGuide'),state,{draft(){},applyLayout,layoutChanged:changed});
     renderFacets();draw();if(active)panel.querySelector(`[data-roof-key="${active}"]`)?.focus();
   }
-  function applyModel(model,mode,includeEdges){
-    if(mode==='replace'&&state.facets.length&&!confirm(t('Replace measurement faces with this model? Estimate service items will stay until you update them.','¿Reemplazar las secciones de medidas con este modelo? Las partidas del presupuesto se conservarán hasta que las actualices.')))return false;
-    if(state.facets.length+model.facets.length>100&&mode!=='replace')throw new Error('facets');
-    const sequence=Math.min(1000,Number(state.visual.sequence)||0)+1;state.visual.sequence=sequence;
-    const facets=model.facets.map(({plan,...f})=>({...f,name:t('Block ','Bloque ')+sequence+' · '+f.name}));
-    state.facets=mode==='replace'?facets:[...state.facets,...facets];
-    if(includeEdges){for(const key of ['starter','drip','ridge']){state[key]=String(Math.round(model.edges[key]*100)/100);panel.querySelector(`[data-roof-key="${key}"]`).value=state[key];}
+  function applyLayout(layout,includeEdges){
+    if(layout.overlaps.size)return false;
+    const other=state.facets.filter(f=>!f.layout);
+    const facets=layout.parts.flatMap(({model},i)=>model.facets.map(({plan,...f})=>({...f,layout:true,name:t('Block ','Bloque ')+(i+1)+' · '+f.name})));
+    if(other.length+facets.length>100)throw new Error('facets');
+    if(other.length&&facets.length&&!confirm(t('This drawing will be added to existing manual, image or older template faces. Keep them only if they represent separate roof areas. Continue?','El plano se sumará a las caras manuales, de imagen o de plantillas anteriores. Consérvalas solo si representan áreas distintas. ¿Continuar?')))return false;
+    state.facets=[...other,...facets];
+    state.visual.layoutDirty=false;
+    const model=layout.parts.length===1?layout.parts[0].model:null;
+    if(includeEdges&&model){for(const key of ['starter','drip','ridge']){state[key]=String(Math.round(model.edges[key]*100)/100);panel.querySelector(`[data-roof-key="${key}"]`).value=state[key];}
       state.products.dripRuns=model.edges.dripRuns.map(n=>(Math.round(n*100)/100).toString()).join(', ');const field=panel.querySelector('[data-roof-product=dripRuns]');if(field)field.value=state.products.dripRuns;
     }
-    prepareFirstRoof();drawing=null;pending=[];changed();renderFacets();draw();
-    if(!result)$('roofOutput').textContent=t('Model added. Complete product coverage to calculate purchase quantities.','Modelo agregado. Completa las coberturas para calcular cantidades de compra.');return true;
+    if(facets.length)prepareFirstRoof();drawing=null;pending=[];changed();renderFacets();draw();
+    return true;
   }
   function syncMeasurementSource(){
     const source=state.measurementSource;
@@ -107,6 +110,7 @@
   }
   function changed(){
     result=null;$('roofOutput').textContent=t('Complete the measurements and product coverage. Purchase quantities update automatically.','Completa medidas y coberturas. Las cantidades de compra se actualizan automáticamente.');$('roofPrices').replaceChildren();$('roofPurchaseList')?.replaceChildren();$('roofClientPreview')?.replaceChildren();
+    if(state.visual.layoutDirty&&state.facets.some(f=>f.layout)){showError('layout-dirty');return;}
     if(!state.facets.length)return;
     try{KN3XRoofMath.calculate(state);}catch{return;}
     calculate();
@@ -122,6 +126,7 @@
     const errors={facets:['Add at least one roof face.','Agrega al menos una sección.'],pitch:['Enter the pitch for every face (0–36).','Introduce la pendiente de cada sección (0–36).'],dimensions:['Enter positive horizontal length and width.','Introduce largo y ancho horizontales mayores que cero.'],scale:['Mark two scale points and enter their real distance.','Marca dos puntos de escala e introduce su distancia real.'],polygon:['The face crosses itself or has no area. Draw it again.','La sección se cruza o no tiene área. Dibújala de nuevo.'],waste:['Waste must be between 0 and 100%.','El desperdicio debe estar entre 0 y 100%.'],coverage:['Enter positive product coverage / panel width.','Introduce una cobertura o ancho útil mayor que cero.'],underlay:['Enter usable underlayment coverage per roll.','Introduce la cobertura útil de membrana por rollo.']};
     errors.products=['Check product coverage, paired fastener fields and overlap (less than piece length). Percentages must be 0–100.','Revisa coberturas, los dos campos de fijaciones y solape (menor que el largo de pieza). Los porcentajes deben estar entre 0 y 100.'];
     errors.dripRuns=['Drip runs must be positive lengths separated by commas, and total the measured drip edge.','Los tramos de goteo deben ser positivos, separados por comas, y sumar el goteo medido.'];
+    errors['layout-dirty']=['Apply the updated roof drawing before calculating quantities.','Aplica el plano actualizado antes de calcular cantidades.'];
     $('roofOutput').textContent=(errors[code]||['Check quantities: use nonnegative numbers.','Revisa las cantidades: usa números no negativos.'])[es()?1:0];
   }
   function calculate(){
@@ -227,14 +232,16 @@
       for(const key of ['imageWidth','imageHeight'])base[key]=Number.isFinite(Number(value[key]))&&Number(value[key])>0&&Number(value[key])<=1600?Number(value[key]):0;
       const validPoints=p=>Array.isArray(p)&&p.length<=1000&&p.every(q=>Array.isArray(q)&&q.length===2&&q.every(v=>Number.isFinite(v)&&v>=0&&v<=1));
       base.scale={feet:String(value.scale?.feet??''),points:validPoints(value.scale?.points)?value.scale.points:[]};
-      base.facets=Array.isArray(value.facets)?value.facets.slice(0,100).map(f=>({name:String(f.name??'Roof').slice(0,80),length:String(f.length??''),width:String(f.width??''),topWidth:String(f.topWidth??''),shape:['triangle','trapezoid'].includes(f.shape)?f.shape:'rectangle',basis:f.basis==='surface'?'surface':'horizontal',pitch:String(f.pitch??''),...(validPoints(f.points)&&f.points.length>=3?{points:f.points}:{})})):[];
+      base.facets=Array.isArray(value.facets)?value.facets.slice(0,100).map(f=>({name:String(f.name??'Roof').slice(0,80),length:String(f.length??''),width:String(f.width??''),topWidth:String(f.topWidth??''),shape:['triangle','trapezoid'].includes(f.shape)?f.shape:'rectangle',basis:f.basis==='surface'?'surface':'horizontal',pitch:String(f.pitch??''),...(f.layout===true?{layout:true}:{}),...(validPoints(f.points)&&f.points.length>=3?{points:f.points}:{})})):[];
       if(value.visual&&typeof value.visual==='object'){
         base.visual=window.KN3XRoofVisual?.defaults()||{};
         for(const key of ['length','width','pitch','north','south','east','west'])base.visual[key]=String(value.visual[key]??base.visual[key]);
         base.visual.kind=['gable','shed','hip','three','flat'].includes(value.visual.kind)?value.visual.kind:'gable';base.visual.basis=value.visual.basis==='roof'?'roof':'house';base.visual.includeEdges=value.visual.includeEdges===true;base.visual.sequence=Math.min(1000,Math.max(0,Number(value.visual.sequence)||0));
       }
       base.visual.hipEnd=value.visual?.hipEnd==='left'?'left':'right';
-      base.measurementSource=['template','image','manual'].includes(value.measurementSource)?value.measurementSource:base.image?'image':base.facets.length&&!base.visual.sequence?'manual':'template';
+      base.visual.blocks=window.KN3XRoofVisual?.restoreBlocks(value.visual?.blocks)||[];
+      base.visual.layoutDirty=value.visual?.layoutDirty===true||(Array.isArray(value.visual?.blocks)&&value.visual.blocks.length!==base.visual.blocks.length);
+      base.measurementSource=['template','image','manual'].includes(value.measurementSource)?value.measurementSource:base.visual.blocks.length?'template':base.image?'image':base.facets.length&&!base.visual.sequence?'manual':'template';
       base.clientScope=window.KN3XRoofClient?.cleanDetails(value.clientScope)||[];
       base.rates=Object.fromEntries(Object.keys(names).map(k=>[k,String(value.rates?.[k]??'')]));
       base.products=window.KN3XRoofProducts?.defaults()||{};for(const key of Object.keys(base.products))base.products[key]=String(value.products?.[key]??'');
@@ -247,7 +254,7 @@
   for(const u of [{id:'square',en:'Square',es:'Square',descriptionEn:'100 square feet',descriptionEs:'100 pies cuadrados'},{id:'bundle',en:'Bundle',es:'Paq.',descriptionEn:'Manufacturer bundle',descriptionEs:'Paquete del fabricante'},{id:'roll',en:'Roll',es:'Rollo',descriptionEn:'Roll with configured usable coverage',descriptionEs:'Rollo con cobertura útil configurada'}])if(!estimateUnits.some(x=>x.id===u.id))estimateUnits.push(u);
   for(const u of [{id:'sheet',en:'Sheet',es:'Lámina',descriptionEn:'Sheet with configured usable coverage',descriptionEs:'Lámina con cobertura útil configurada'},{id:'box',en:'Box',es:'Caja',descriptionEn:'Box with configured fastener count',descriptionEs:'Caja con cantidad de fijaciones configurada'}])if(!estimateUnits.some(x=>x.id===u.id))estimateUnits.push(u);
   for(const u of [{id:'job',en:'Job',es:'Trabajo'},{id:'trip',en:'Trip',es:'Viaje'},{id:'ton',en:'Ton',es:'Tonelada'}])if(!estimateUnits.some(x=>x.id===u.id))estimateUnits.push(u);
-  window.KN3XRoofing={clientDetails(){return window.KN3XRoofClient?.cleanDetails(state.clientScope)||[];},completeQuote(){try{const r=KN3XRoofMath.calculate(state),q=window.KN3XRoofClient.project(r.lines.map(l=>({serviceId:'roof_'+l.key,qty:l.qty,unit:l.unit,price:state.rates[l.key]})),es()?'es':'en')[0];state.clientScope=window.KN3XRoofClient.cleanDetails(q?.roofScope);return q;}catch{return null;}},purchaseLines(){try{return KN3XRoofMath.calculate(state).lines.filter(l=>!['labor','tearoff','disposal'].includes(l.key)).map(l=>({...l,name:names[l.key][es()?1:0]}));}catch{return [];}},snapshot:()=>JSON.parse(JSON.stringify({...state,rates:Object.fromEntries(Object.keys(names).map(k=>[k,String(state.rates[k]??'')])),facets:state.facets.map(f=>({name:String(f.name??'Roof').slice(0,80),length:String(f.length??''),width:String(f.width??''),topWidth:String(f.topWidth??''),shape:['triangle','trapezoid'].includes(f.shape)?f.shape:'rectangle',basis:f.basis==='surface'?'surface':'horizontal',pitch:String(f.pitch??''),...(f.points?.length?{points:f.points}:{})}))})),restore,reset:()=>restore(null),sync(){panel.hidden=estimateServiceMode!=='roofing';},ready:()=>!imageBusy};
+  window.KN3XRoofing={clientDetails(){return window.KN3XRoofClient?.cleanDetails(state.clientScope)||[];},completeQuote(){try{const r=KN3XRoofMath.calculate(state),q=window.KN3XRoofClient.project(r.lines.map(l=>({serviceId:'roof_'+l.key,qty:l.qty,unit:l.unit,price:state.rates[l.key]})),es()?'es':'en')[0];state.clientScope=window.KN3XRoofClient.cleanDetails(q?.roofScope);return q;}catch{return null;}},purchaseLines(){try{return KN3XRoofMath.calculate(state).lines.filter(l=>!['labor','tearoff','disposal'].includes(l.key)).map(l=>({...l,name:names[l.key][es()?1:0]}));}catch{return [];}},snapshot:()=>JSON.parse(JSON.stringify({...state,rates:Object.fromEntries(Object.keys(names).map(k=>[k,String(state.rates[k]??'')])),facets:state.facets.map(f=>({name:String(f.name??'Roof').slice(0,80),length:String(f.length??''),width:String(f.width??''),topWidth:String(f.topWidth??''),shape:['triangle','trapezoid'].includes(f.shape)?f.shape:'rectangle',basis:f.basis==='surface'?'surface':'horizontal',pitch:String(f.pitch??''),...(f.layout===true?{layout:true}:{}),...(f.points?.length?{points:f.points}:{})}))})),restore,reset:()=>restore(null),sync(){panel.hidden=estimateServiceMode!=='roofing';},ready:()=>!imageBusy};
   render();window.KN3XRoofing.sync();
   new MutationObserver(()=>{render();window.KN3XRoofing.sync();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
