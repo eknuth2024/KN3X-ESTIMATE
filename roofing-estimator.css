@@ -124,3 +124,15 @@ html[data-workspace-theme=night] #roofingEstimator .roof-layout-stage{background
 html[data-workspace-theme=night] #roofingEstimator .roof-layout-stage .is-selected .roof-layout-boundary{stroke:#b8e8ff}
 html[data-workspace-theme=night] #roofingEstimator .roof-layout-stage .has-overlap .roof-layout-boundary{stroke:#ff8193}
 html[data-workspace-theme=night] #roofingEstimator .roof-layout-status.has-overlap{color:#ffacb7}
+html #roofingEstimator .roof-part-caption{fill:currentColor;font:700 12px system-ui,sans-serif}
+html #roofingEstimator .roof-ridge-hip{fill:none;stroke:#1268ad;stroke-width:3;stroke-linecap:round}
+html #roofingEstimator .roof-ridge-point{fill:#a74500;stroke:#fff;stroke-width:1}
+html #roofingEstimator .roof-layout-markers{margin:12px 0;padding:10px;border:1px solid #9db4c8;border-radius:14px}
+html #roofingEstimator [data-layout-action=resize][hidden]{display:none!important}
+html #roofingEstimator .roof-layout-stage [data-layout-marker]{cursor:grab}
+html #roofingEstimator .roof-layout-stage [data-layout-marker] .roof-marker-fill{fill:#fff1c7;stroke:#232a37;stroke-width:1.5;vector-effect:non-scaling-stroke}
+html #roofingEstimator .roof-layout-stage [data-layout-marker].chimney .roof-marker-fill{fill:#ffc5a5}
+html #roofingEstimator .roof-layout-stage [data-layout-marker] path{fill:none;stroke:#232a37;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+html #roofingEstimator .roof-layout-stage [data-layout-marker].is-selected .roof-marker-fill{stroke:#6400a6;stroke-width:3}
+html[data-workspace-theme=night] #roofingEstimator .roof-ridge-hip{stroke:#6dc6ff}
+html[data-workspace-theme=night] #roofingEstimator .roof-ridge-point{fill:#ffae68}

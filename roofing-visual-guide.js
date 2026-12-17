@@ -4,7 +4,7 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString(document.documentElement.lang==='es'?'es-US':'en-US',{maximumFractionDigits:2});
- const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',pitch:'6',north:'0',south:'0',east:'0',west:'0',includeEdges:false,sequence:0,blocks:[],layoutDirty:false});
+ const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',pitch:'6',north:'0',south:'0',east:'0',west:'0',includeEdges:false,sequence:0,blocks:[],markers:[],layoutDirty:false});
  const colors=['#2286c8','#d97627','#24957d','#9567cb'];
  const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],three:['One hipped end · 3 faces','Tres aguas · 3 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara']};
  function thumb(kind){
@@ -42,8 +42,11 @@
      note:['Metal trim that folds over the outer edge. Add the eaves and sloped outer edges that will get metal trim.','Perfil metálico que dobla sobre el borde exterior. Suma los aleros y los bordes laterales inclinados que llevarán ese perfil.']
    },
    ridge:{
-     view:'<path class="roof-part-plane" d="M30 75L92 13H168L230 75Z"/><path class="roof-part-outline" d="M30 75L92 13H168L230 75Z M103 39H157L168 13M103 39L92 13M103 39L30 75M157 39L230 75"/><path class="roof-part-mark" d="M103 39H157 M103 39L30 75 M157 39L230 75 M103 39L92 13 M157 39L168 13"/>',
-     note:['Ridge: the high horizontal seam. Hip: a raised diagonal down to an outside corner. Add both lengths.','Cumbrera: la unión horizontal más alta. Limatesa: la unión diagonal elevada que baja a una esquina exterior. Suma ambas.']
+     view:()=>`<path class="roof-part-item" d="M16 60H104V77H16Z M104 60L144 40V57L104 77Z"/><path class="roof-part-plane" d="M16 60L56 40L98 24L144 40L104 60Z"/><path class="roof-part-outline" d="M16 60L56 40L98 24L144 40L104 60Z M16 60L58 43L98 24M58 43L104 60"/><path class="roof-part-mark" d="M58 43L98 24"/><path class="roof-ridge-hip" d="M58 43L104 60"/>
+     <text class="roof-part-caption" x="77" y="14" text-anchor="middle">${t('Perspective','Perspectiva')}</text>
+     <path class="roof-part-item" d="M172 59H248V77H172Z"/><path class="roof-part-plane" d="M167 59L210 33L253 59Z"/><path class="roof-part-outline" d="M167 59L210 33L253 59Z"/><circle class="roof-ridge-point" cx="210" cy="33" r="4"/>
+     <text class="roof-part-caption" x="210" y="14" text-anchor="middle">${t('End view','Vista de frente')}</text>`,
+     note:['Orange: ridge, the long peak where two slopes meet. Viewed from the end, it is the orange dot. Blue: a hip, the raised seam that runs down to an outside corner. Add their lengths.','Naranja: la cumbrera, la línea más alta donde se juntan dos faldones. Vista de frente se ve como un punto. Azul: una limatesa, la unión elevada que baja hacia una esquina exterior. Suma sus largos.']
    },
    valley:{
      view:'<path class="roof-part-plane" d="M30 10H223V51H169V81H98V51H30Z"/><path class="roof-part-outline" d="M30 10H223V51H169V81H98V51H30Z M30 29H223M134 29V81"/><path class="roof-part-mark" d="M98 51L134 29L169 51"/>',
@@ -103,7 +106,7 @@
  };
  function accessoryGuide(key){
    const item=accessories[key];
-   if(item)return `<span class="roof-part-guide"><svg viewBox="0 0 260 90" aria-hidden="true">${item.view}</svg><span>${t(...item.note)}</span></span>`;
+   if(item)return `<span class="roof-part-guide"><svg viewBox="0 0 260 90" aria-hidden="true">${typeof item.view==='function'?item.view():item.view}</svg><span>${t(...item.note)}</span></span>`;
    const guide=otherGuides[key];
    return guide?`<span class="roof-part-guide roof-part-guide-small"><svg viewBox="12 7 110 64" aria-hidden="true">${symbols[guide[0]]}</svg><span>${t(guide[1],guide[2])}</span></span>`:'';
  }
@@ -118,6 +121,12 @@
      try{const m=KN3XRoofMath.createTemplate(model);if(m.length>2000||m.width>2000)return [];}catch{return [];}
      return [{...model,x:coord(block.x),y:coord(block.y),turn:[0,1,2,3].includes(block.turn)?block.turn:0}];
    });
+ }
+ const markerNames={duct:['Duct','Ducto'],chimney:['Chimney','Chimenea']};
+ const markerDimension=n=>Number.isFinite(n)&&n>0&&n<=100;
+ function restoreMarkers(items){
+   if(!Array.isArray(items))return [];
+   return items.slice(0,30).flatMap(m=>m&&Object.hasOwn(markerNames,m.kind)&&markerDimension(m.w)&&markerDimension(m.h)&&Number.isFinite(m.x)&&Number.isFinite(m.y)?[{kind:m.kind,w:m.w,h:m.h,x:coord(m.x),y:coord(m.y)}]:[]);
  }
  function render(host,state,callbacks){
    if(!host)return;
@@ -144,6 +153,11 @@
     <h4>${t('Build your roof · top view','Arma tu techo · vista superior')}</h4>
     <p>${t('Drag blocks by mouse or touch, or select one and use the arrows. Rotate 90° to make an L or T. Add each wing using its own dimensions and pitch.','Arrastra los bloques con el mouse o con el dedo. También puedes elegir un bloque y moverlo con las flechas. Gíralo 90° para formar una L o una T. Usa las medidas y la pendiente de cada ala.')}</p>
     <svg class="roof-layout-stage" role="img" aria-label="${t('Roof blocks drawn to scale','Plano de bloques del techo a escala')}"></svg>
+    <div class="roof-layout-markers">
+      <div class="roof-grid"><label>${t('Opening width (ft)','Ancho del ducto o chimenea (ft)')}<input type="number" min="0.01" max="100" step="any" inputmode="decimal" data-marker-width value="2"></label><label>${t('Opening length (ft)','Largo del ducto o chimenea (ft)')}<input type="number" min="0.01" max="100" step="any" inputmode="decimal" data-marker-height value="2"></label></div>
+      <div class="roof-actions"><button type="button" data-layout-action="duct">+ ${t('Add duct','Agregar ducto')}</button><button type="button" data-layout-action="chimney">+ ${t('Add chimney','Agregar chimenea')}</button><button type="button" data-layout-action="resize" hidden>${t('Save marker dimensions','Guardar medidas de la pieza')}</button></div>
+      <p>${t('Place these markers over the roof. They do not create a roof face, deduct area or add materials automatically.','Coloca estas piezas sobre el techo. Sirven como referencia: no descuentan área ni agregan materiales automáticamente.')}</p>
+    </div>
     <div class="roof-layout-controls" hidden>
       <label>${t('Selected block','Bloque seleccionado')}<select data-layout-select></select></label>
       <div class="roof-actions">${[['up','↑','Up','Arriba'],['down','↓','Down','Abajo'],['left','←','Left','Izquierda'],['right','→','Right','Derecha']].map(([id,arrow,en,es])=>`<button type="button" data-layout-action="${id}" aria-label="${t(en,es)} · 1 ft">${arrow}</button>`).join('')}<button type="button" data-layout-action="rotate">${t('Rotate 90°','Girar 90°')}</button><button type="button" data-layout-action="edit">${t('Edit dimensions','Editar medidas')}</button><button type="button" data-layout-action="remove">${t('Remove block','Quitar bloque')}</button></div>
@@ -171,20 +185,28 @@
     }catch(error){view.innerHTML=`<p>${error.message==='three-width'?t('For three faces, length must be greater than half the width.','Para tres aguas, el largo debe ser mayor que la mitad del ancho.'):t('Enter a positive length and width to draw your roof. Sloped templates also need a pitch above 0 and at most 36.','Introduce largo y ancho mayores que cero para dibujar tu techo. Los modelos inclinados requieren pendiente mayor que 0 y hasta 36.')}</p>`;}
    }
    const stage=host.querySelector('.roof-layout-stage'),blockSelect=host.querySelector('[data-layout-select]'),status=host.querySelector('.roof-layout-status'),message=host.querySelector('.roof-model-message');
-   let selected=b.blocks.length?0:-1,editing=-1,drag=null;
+   let selected=b.blocks.length?0:-1,selectedMarker=b.blocks.length||!b.markers.length?-1:0,editing=-1,drag=null;
+   function selectMarker(i){
+     selected=-1;selectedMarker=i;editing=-1;
+     host.querySelector('[data-marker-width]').value=b.markers[i].w;
+     host.querySelector('[data-marker-height]').value=b.markers[i].h;
+   }
    function refreshLayout(){
      const {parts,overlaps,touching,area}=KN3XRoofMath.layoutPlan(b.blocks);
      if(!drag){
-       const xs=parts.flatMap(p=>[p.x,p.x+p.w]),ys=parts.flatMap(p=>[p.y,p.y+p.h]);
+       const items=[...parts,...b.markers],xs=items.flatMap(p=>[p.x,p.x+p.w]),ys=items.flatMap(p=>[p.y,p.y+p.h]);
        const x=xs.length?Math.min(...xs):0,y=ys.length?Math.min(...ys):0;
        const w=Math.max(40,xs.length?Math.max(...xs)-x:0),h=Math.max(28,ys.length?Math.max(...ys)-y:0),pad=Math.max(w,h)*.12;
        stage.setAttribute('viewBox',`${x-pad} ${y-pad} ${w+pad*2} ${h+pad*2}`);
      }
      stage.innerHTML=parts.map((p,i)=>`<g data-layout-block="${i}" class="${overlaps.has(i)?'has-overlap ':''}${i===selected?'is-selected':''}">${p.model.facets.map((f,j)=>`<polygon points="${f.plan.map(q=>p.point(q).join(',')).join(' ')}" fill="${colors[(i+j)%colors.length]}"/>`).join('')}<rect class="roof-layout-boundary" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2}" font-size="${Math.min(p.w,p.h)*.23}" text-anchor="middle" dominant-baseline="central">${i+1}</text></g>`).join('');
+     stage.innerHTML+=b.markers.map((m,i)=>`<g data-layout-marker="${i}" class="${i===selectedMarker?'is-selected':''} ${m.kind}" transform="translate(${m.x} ${m.y}) scale(${m.w} ${m.h})"><rect width="1" height="1" class="roof-marker-fill"/><path d="${m.kind==='chimney'?'M0 .33H1M0 .67H1M.33 0V.33M.66 .33V.67M.33 .67V1':'M.23 .3H.77M.23 .5H.77M.23 .7H.77'}"/><title>${t(...markerNames[m.kind])} ${i+1}</title></g>`).join('');
      if(!drag){
        blockSelect.innerHTML=parts.map(({model},i)=>`<option value="${i}">${i+1} · ${t(...shapes[model.kind])} · ${fmt(model.length)} × ${fmt(model.width)} ft · ${model.pitch}/12</option>`).join('');
-       blockSelect.value=String(selected);
-       host.querySelector('.roof-layout-controls').hidden=!parts.length;
+       blockSelect.innerHTML+=b.markers.map((m,i)=>`<option value="marker:${i}">${t(...markerNames[m.kind])} ${i+1} · ${fmt(m.w)} × ${fmt(m.h)} ft</option>`).join('');
+       blockSelect.value=selectedMarker>=0?'marker:'+selectedMarker:String(selected);
+       host.querySelector('.roof-layout-controls').hidden=!parts.length&&!b.markers.length;
+       host.querySelector('[data-layout-action=resize]').hidden=selectedMarker<0;
        host.querySelector('.roof-layout-edge-setting').hidden=parts.length!==1;
        host.querySelector('[data-layout-action=save]').hidden=editing<0;
      }
@@ -202,10 +224,11 @@
    }
    const stagePoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(stage.getScreenCTM().inverse());
    function startDrag(e){
-     const group=e.target.closest('[data-layout-block]');if(!group||!e.isPrimary||e.button!==0)return;
-     selected=Number(group.dataset.layoutBlock);
-     const block=b.blocks[selected],p=stagePoint(e);
-     drag={pointer:e.pointerId,block,anchor:p,x:block.x,y:block.y,moved:false};
+     const group=e.target.closest('[data-layout-block],[data-layout-marker]');if(!group||!e.isPrimary||e.button!==0)return;
+     const marker=group.dataset.layoutMarker!==undefined;
+     if(marker)selectMarker(Number(group.dataset.layoutMarker));else{selected=Number(group.dataset.layoutBlock);selectedMarker=-1;}
+     const block=marker?b.markers[selectedMarker]:b.blocks[selected],p=stagePoint(e);
+     drag={pointer:e.pointerId,block,marker,anchor:p,x:block.x,y:block.y,moved:false};
      stage.setPointerCapture(e.pointerId);refreshLayout();
    }
    function moveDrag(e){
@@ -219,6 +242,7 @@
      if(!drag||drag.pointer!==e.pointerId)return;
      const last=drag;drag=null;
      if(e.type==='pointercancel'){last.block.x=last.x;last.block.y=last.y;refreshLayout();}
+     else if(last.moved&&last.marker){callbacks.draft();refreshLayout();}
      else if(last.moved){
        const parts=KN3XRoofMath.layoutPlan(b.blocks).parts;
        const part=parts[selected];
@@ -242,6 +266,27 @@
    }
    function layoutAction(action){
      message.textContent='';
+     const marker=b.markers[selectedMarker];
+     const nudge={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[action];
+     if(Object.hasOwn(markerNames,action)||action==='resize'){
+       const w=Number(host.querySelector('[data-marker-width]').value),h=Number(host.querySelector('[data-marker-height]').value);
+       if(!markerDimension(w)||!markerDimension(h)){message.textContent=t('Enter a width and length between 0 and 100 ft.','Pon un ancho y largo mayores que 0 y de hasta 100 pies.');return;}
+       if(action==='resize'&&marker){marker.w=w;marker.h=h;}
+       else if(action!=='resize'){
+         if(b.markers.length>=30){message.textContent=t('Up to 30 ducts and chimneys can be added.','Puedes agregar hasta 30 ductos y chimeneas.');return;}
+         const parts=KN3XRoofMath.layoutPlan(b.blocks).parts,p=parts[selected]||parts[0];
+         b.markers.push({kind:action,w,h,x:p?p.x+(p.w-w)/2:0,y:p?p.y+(p.h-h)/2:0});
+         selectMarker(b.markers.length-1);
+       }
+       callbacks.draft();refreshLayout();return;
+     }
+     if(marker&&['rotate','edit','remove','left','right','up','down'].includes(action)){
+       if(action==='edit'){host.querySelector('[data-marker-width]').focus();return;}
+       if(action==='rotate'){[marker.w,marker.h]=[marker.h,marker.w];selectMarker(selectedMarker);}
+       if(nudge){marker.x=coord(marker.x+nudge[0]);marker.y=coord(marker.y+nudge[1]);}
+       if(action==='remove'){b.markers.splice(selectedMarker,1);selectedMarker=-1;if(b.blocks.length)selected=0;else if(b.markers.length)selectMarker(0);}
+       callbacks.draft();refreshLayout();return;
+     }
      const block=b.blocks[selected];
      if(action==='add'||action==='save'){
        const model=KN3XRoofMath.createTemplate(b);
@@ -254,7 +299,7 @@
          const edge=parts.length?Math.max(...parts.map(p=>p.x+p.w)):0;
          b.blocks.push({...data,x:edge,y:parts[selected]?.y??0,turn:0});selected=b.blocks.length-1;editing=-1;
        }
-       layoutChanged();return;
+       selectedMarker=-1;layoutChanged();return;
      }
      if(action==='apply'){
        const plan=KN3XRoofMath.layoutPlan(b.blocks);
@@ -271,7 +316,6 @@
      }
      if(action==='remove'){b.blocks.splice(selected,1);selected=Math.min(selected,b.blocks.length-1);editing=-1;}
      if(action==='rotate')block.turn=(block.turn+1)%4;
-     const nudge={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[action];
      if(nudge){block.x=coord(block.x+nudge[0]);block.y=coord(block.y+nudge[1]);}
      layoutChanged();
    }
@@ -286,7 +330,7 @@
     if(e.target.dataset.modelField==='basis'){b.basis=e.target.value;callbacks.draft();host.querySelector('.roof-overhangs').hidden=b.basis==='roof';for(const key of ['length','width'])host.querySelector(`[data-measure-diagram="${key}"]`).outerHTML=measurement(key,b.basis);preview();}
     if(e.target.dataset.modelField==='hipEnd'){b.hipEnd=e.target.value;callbacks.draft();preview();}
     if(e.target.hasAttribute('data-model-edges'))b.includeEdges=e.target.checked;
-    if(e.target===blockSelect){selected=Number(blockSelect.value);refreshLayout();}
+    if(e.target===blockSelect){const value=blockSelect.value;if(value.startsWith('marker:'))selectMarker(Number(value.slice(7)));else{selected=Number(value);selectedMarker=-1;}refreshLayout();}
    }
    function onClick(e){
     const button=e.target.closest('button');if(!button)return;
@@ -300,5 +344,5 @@
    callbacks.cleanup?.();callbacks.setCleanup?.(()=>{host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);host.removeEventListener('click',onClick);});
    preview();refreshLayout();
  }
- window.KN3XRoofVisual={render,defaults,caption,accessoryGuide,restoreBlocks};
+ window.KN3XRoofVisual={render,defaults,caption,accessoryGuide,restoreBlocks,restoreMarkers};
 })();

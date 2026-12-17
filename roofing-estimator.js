@@ -240,8 +240,9 @@
       }
       base.visual.hipEnd=value.visual?.hipEnd==='left'?'left':'right';
       base.visual.blocks=window.KN3XRoofVisual?.restoreBlocks(value.visual?.blocks)||[];
+      base.visual.markers=window.KN3XRoofVisual?.restoreMarkers(value.visual?.markers)||[];
       base.visual.layoutDirty=value.visual?.layoutDirty===true||(Array.isArray(value.visual?.blocks)&&value.visual.blocks.length!==base.visual.blocks.length);
-      base.measurementSource=['template','image','manual'].includes(value.measurementSource)?value.measurementSource:base.visual.blocks.length?'template':base.image?'image':base.facets.length&&!base.visual.sequence?'manual':'template';
+      base.measurementSource=['template','image','manual'].includes(value.measurementSource)?value.measurementSource:(base.visual.blocks.length||base.visual.markers.length)?'template':base.image?'image':base.facets.length&&!base.visual.sequence?'manual':'template';
       base.clientScope=window.KN3XRoofClient?.cleanDetails(value.clientScope)||[];
       base.rates=Object.fromEntries(Object.keys(names).map(k=>[k,String(value.rates?.[k]??'')]));
       base.products=window.KN3XRoofProducts?.defaults()||{};for(const key of Object.keys(base.products))base.products[key]=String(value.products?.[key]??'');
