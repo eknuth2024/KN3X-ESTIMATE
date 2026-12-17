@@ -42,7 +42,7 @@ html #roofingEstimator .roof-guide-steps article{min-width:0;padding:8px;border-
 html #roofingEstimator .roof-guide-steps svg{width:100%!important;height:75px!important;filter:none!important}
 html #roofingEstimator .roof-guide-steps strong{font-size:12px;line-height:1.4;display:block}
 html #roofingEstimator .roof-guide-example{padding:10px;border-left:3px solid #2286c8;background:#d6e4f0;border-radius:8px}
-html #roofingEstimator .roof-template-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+html #roofingEstimator .roof-template-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr));gap:8px;margin:12px 0}
 html #mainContent #roofingEstimator .roof-template-types button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px!important;border-radius:14px!important;font-size:11px!important;gap:3px}
 html #mainContent #roofingEstimator .roof-template-types button[aria-pressed=true]{outline:2px solid #268ed5!important;outline-offset:1px;background:#b9def5!important;color:#143951!important;-webkit-text-fill-color:#143951!important}
 html #roofingEstimator .roof-template-types svg{width:100%!important;height:58px!important;max-width:100px!important;filter:none!important}
@@ -86,3 +86,6 @@ html[data-workspace-theme=night] #roofingEstimator .roof-model-drawings figure{b
 }
 @media print{#roofingEstimator{display:none!important}}
 }
+
+html #roofingEstimator #roofVisualGuide[hidden],html #roofingEstimator #roofImageMethod[hidden],html #roofingEstimator #roofFacesSection[hidden],html #mainContent #roofingEstimator #roofAddManualFace[hidden],html #roofingEstimator .roof-model-hip-end[hidden]{display:none!important}
+html #roofingEstimator #roofFacesSection h5{font-size:inherit;margin:14px 0 8px}

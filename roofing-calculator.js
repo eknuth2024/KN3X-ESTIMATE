@@ -38,19 +38,25 @@
     });
   }
   function createTemplate(b){
-    const kind=b.kind||'gable';if(!['gable','shed','hip','flat'].includes(kind))throw new Error('template');
+    const kind=b.kind||'gable';if(!['gable','shed','hip','three','flat'].includes(kind))throw new Error('template');
     const house=b.basis!=='roof';let length=number(b.length,'dimensions',true),width=number(b.width,'dimensions',true);
     const over=house?['north','south','east','west'].map(k=>number(b[k]??0,'overhang')):[0,0,0,0];
     length+=over[2]+over[3];width+=over[0]+over[1];
     const pitch=kind==='flat'?0:number(b.pitch,'pitch',true);if(pitch>36)throw new Error('pitch');
     if(kind==='hip'&&width>length)[length,width]=[width,length];
     const half=width/2,factor=Math.hypot(1,pitch/12),facets=[];
-    const face=(shape,run,base,topWidth,plan)=>facets.push({name:'F'+(facets.length+1),shape,length:String(run),width:String(base),topWidth:String(topWidth),pitch:String(pitch),basis:'horizontal',plan});
+    const face=(shape,run,base,topWidth,plan)=>facets.push({name:'F'+(facets.length+1),shape,length:String(run),width:String(base),topWidth:String(topWidth),pitch:String(pitch),basis:'horizontal',plan:kind==='three'&&b.hipEnd==='left'?plan.map(([x,y])=>[length-x,y]):plan});
     let ridge=0,hips=0,eaves=0,rakes=0;
     if(kind==='gable'){
       face('rectangle',half,length,0,[[0,0],[length,0],[length,half],[0,half]]);
       face('rectangle',half,length,0,[[0,half],[length,half],[length,width],[0,width]]);
       ridge=length;eaves=2*length;rakes=2*width*factor;
+    }else if(kind==='three'){
+      ridge=length-half;if(ridge<=0)throw new Error('three-width');
+      face('trapezoid',half,length,ridge,[[0,0],[length,0],[ridge,half],[0,half]]);
+      face('triangle',half,width,0,[[length,0],[length,width],[ridge,half]]);
+      face('trapezoid',half,length,ridge,[[length,width],[0,width],[0,half],[ridge,half]]);
+      hips=2*Math.hypot(half,half,half*pitch/12);eaves=2*length+width;rakes=width*factor;
     }else if(kind==='hip'){
       ridge=length-width;const left=half,right=length-half;
       face(ridge===0?'triangle':'trapezoid',half,length,ridge,[[0,0],[length,0],[right,half],[left,half]].filter((p,i,a)=>!i||p[0]!==a[i-1][0]||p[1]!==a[i-1][1]));
@@ -63,7 +69,7 @@
       eaves=kind==='flat'?2*(length+width):length;rakes=kind==='flat'?0:2*width*factor;
     }
     const measured=measureFacets({facets}),area=measured.reduce((n,f)=>n+f.area,0);
-    const dripRuns=kind==='hip'||kind==='flat'?[length,length,width,width]:[length,length,width*factor,width*factor];
+    const dripRuns=kind==='hip'||kind==='flat'?[length,length,width,width]:kind==='three'?[length,length,width,half*factor,half*factor]:[length,length,width*factor,width*factor];
     return {kind,length,width,pitch,facets,area,ground:length*width,ridge,hips,eaves,rakes,edges:{ridge:ridge+hips,starter:kind==='flat'?0:eaves+rakes,drip:kind==='shed'?2*length+rakes:eaves+rakes,dripRuns},rise:(kind==='shed'?width:half)*pitch/12};
   }
   function calculate(s){

@@ -4,12 +4,12 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString(document.documentElement.lang==='es'?'es-US':'en-US',{maximumFractionDigits:2});
- const defaults=()=>({kind:'gable',basis:'house',length:'',width:'',pitch:'6',north:'0',south:'0',east:'0',west:'0',includeEdges:false,sequence:0});
+ const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',pitch:'6',north:'0',south:'0',east:'0',west:'0',includeEdges:false,sequence:0});
  const colors=['#2286c8','#d97627','#24957d','#9567cb'];
- const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara']};
+ const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],three:['One hipped end · 3 faces','Tres aguas · 3 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara']};
  function thumb(kind){
    const common='<rect x="12" y="14" width="76" height="48" rx="3" fill="#b5def5" stroke="#25658b" stroke-width="2"/>';
-   const line=kind==='gable'?'<path d="M12 38H88"/>':kind==='hip'?'<path d="M12 14L36 38H64L88 14M12 62L36 38M64 38L88 62"/>':kind==='shed'?'<path d="M22 50L77 25M65 25H77V37"/>':'';
+   const line=kind==='gable'?'<path d="M12 38H88"/>':kind==='hip'?'<path d="M12 14L36 38H64L88 14M12 62L36 38M64 38L88 62"/>':kind==='three'?'<path d="M12 38H64L88 14M64 38L88 62"/>':kind==='shed'?'<path d="M22 50L77 25M65 25H77V37"/>':'';
    return `<svg viewBox="0 0 100 76" aria-hidden="true">${common}<g fill="none" stroke="#25658b" stroke-width="3" stroke-linejoin="round">${line}</g></svg>`;
  }
  function render(host,state,callbacks){
@@ -29,13 +29,16 @@
     <div class="roof-template-types">${Object.entries(shapes).map(([kind,name])=>`<button type="button" data-roof-model="${kind}" aria-pressed="${b.kind===kind}">${thumb(kind)}<span>${t(...name)}</span></button>`).join('')}</div>
     <div class="roof-grid"><label>${t('Where are these dimensions measured?','¿De dónde vienen estas medidas?')}<select data-model-field="basis"><option value="house">${t('House walls · add overhangs','Paredes de la casa · sumar aleros')}</option><option value="roof">${t('Outer roof edges · overhangs included','Bordes exteriores del techo · aleros incluidos')}</option></select></label><p>${t('All model dimensions are horizontal, in feet (ft).','Todas las dimensiones del modelo son horizontales, en pies (ft).')}</p>${field('length',t('House / roof length (ft)','Largo de casa / techo (ft)'))}${field('width',t('House / roof width (ft)','Ancho de casa / techo (ft)'))}</div>
     <div class="roof-overhangs" ${b.basis==='roof'?'hidden':''}><p>${t('Horizontal overhang on each side. Zero means no overhang. N/S extend width; E/W extend length.','Alero horizontal de cada lado. Cero significa sin alero. N/S amplían el ancho; E/O amplían el largo.')}</p><div class="roof-grid">${field('north',t('North / top overhang (ft)','Alero norte / arriba (ft)'))}${field('south',t('South / bottom overhang (ft)','Alero sur / abajo (ft)'))}${field('west',t('West / left overhang (ft)','Alero oeste / izquierda (ft)'))}${field('east',t('East / right overhang (ft)','Alero este / derecha (ft)'))}</div></div>
+    <div class="roof-model-hip-end" ${b.kind==='three'?'':'hidden'}><label>${t('Hipped end in the top view','Lado del tercer faldón en la vista superior')}<select data-model-field="hipEnd"><option value="right">${t('Right','Derecha')}</option><option value="left">${t('Left','Izquierda')}</option></select></label></div>
     <div class="roof-model-pitch" ${b.kind==='flat'?'hidden':''}><div class="roof-grid">${field('pitch',t('Pitch — rise per 12','Pendiente — subida por cada 12'))}<label>${t('Adjust pitch visually','Ajustar pendiente visualmente')}<input type="range" min="0.5" max="18" step="0.5" value="${esc(b.pitch)}" data-model-range aria-label="${t('Visual roof pitch','Pendiente visual del techo')}"></label></div><p>${t('Gable: equal slopes and centered ridge. Hip: rectangular footprint, equal slopes; ridge follows the longer side. Shed: slope runs across the width.','Dos aguas: pendientes iguales y cumbrera centrada. Cuatro aguas: huella rectangular y pendientes iguales; cumbrera en el lado largo. Una agua: inclinación a través del ancho.')}</p></div>
+    <h4>${t('Roof preview','Vista previa del techo')}</h4>
     <div class="roof-model-preview" aria-live="polite"></div>
     <label class="roof-check"><input type="checkbox" data-model-edges ${b.includeEdges?'checked':''}><span>${t('Also fill starter, drip edge and ridge/hip lengths for this block (replace those fields). Verify product requirements and shared edges.','Completar también arranque, goteo y cumbreras/limatesas de este bloque (reemplaza esos campos). Verifica el producto y los bordes compartidos.')}</span></label>
     <div class="roof-actions"><button type="button" data-model-apply="append">+ ${t('Add this roof block','Agregar este bloque de techo')}</button><button type="button" data-model-apply="replace">${t('Replace measurement faces with this model','Reemplazar secciones de medidas con este modelo')}</button></div>
     <p class="roof-model-message" role="status"></p><p>${t('Preview only until you apply. Prices and estimate items change only when you calculate and transfer them. A model is a measurement aid, not a construction plan.','La vista previa se usa al aplicar el modelo. Los precios y las partidas cambian al calcular y transferir. El modelo ayuda a medir; no es un plano constructivo.')}</p>
    </details>`;
    host.querySelector('[data-model-field=basis]').value=b.basis;
+   host.querySelector('[data-model-field=hipEnd]').value=b.hipEnd;
    function preview(){
     const view=host.querySelector('.roof-model-preview');
     try{
@@ -48,7 +51,7 @@
       const show=()=>{const i=Number(el.dataset.previewFace),f=m.facets[i],a=KN3XRoofMath.measureFacets({facets:[f]})[0];view.querySelector('.roof-model-face-info').textContent=`F${i+1} · ${t('Horizontal','Horizontal')}: ${fmt(a.ground)} SqFt → ${t('Actual','Real')}: ${fmt(a.area)} SqFt · ${f.pitch}/12`;};
       el.addEventListener('click',show);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});
      });
-    }catch{view.innerHTML=`<p>${t('Enter a positive length and width to draw your roof. Sloped templates also need a pitch above 0 and at most 36.','Introduce largo y ancho mayores que cero para dibujar tu techo. Los modelos inclinados requieren pendiente mayor que 0 y hasta 36.')}</p>`;}
+    }catch(error){view.innerHTML=`<p>${error.message==='three-width'?t('For three faces, length must be greater than half the width.','Para tres aguas, el largo debe ser mayor que la mitad del ancho.'):t('Enter a positive length and width to draw your roof. Sloped templates also need a pitch above 0 and at most 36.','Introduce largo y ancho mayores que cero para dibujar tu techo. Los modelos inclinados requieren pendiente mayor que 0 y hasta 36.')}</p>`;}
    }
    host.addEventListener('input',onInput);host.addEventListener('change',onChange);host.addEventListener('click',onClick);
    function onInput(e){
@@ -57,11 +60,12 @@
    }
    function onChange(e){
     if(e.target.dataset.modelField==='basis'){b.basis=e.target.value;callbacks.draft();host.querySelector('.roof-overhangs').hidden=b.basis==='roof';preview();}
+    if(e.target.dataset.modelField==='hipEnd'){b.hipEnd=e.target.value;callbacks.draft();preview();}
     if(e.target.hasAttribute('data-model-edges'))b.includeEdges=e.target.checked;
    }
    function onClick(e){
     const button=e.target.closest('button');if(!button)return;
-    if(button.dataset.roofModel){b.kind=button.dataset.roofModel;callbacks.draft();host.querySelectorAll('[data-roof-model]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));host.querySelector('.roof-model-pitch').hidden=b.kind==='flat';preview();}
+    if(button.dataset.roofModel){b.kind=button.dataset.roofModel;callbacks.draft();host.querySelectorAll('[data-roof-model]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));host.querySelector('.roof-model-pitch').hidden=b.kind==='flat';host.querySelector('.roof-model-hip-end').hidden=b.kind!=='three';preview();}
     if(button.dataset.modelApply){
       try{const model=KN3XRoofMath.createTemplate(b);if(callbacks.apply(model,button.dataset.modelApply,b.includeEdges)!==false)host.querySelector('.roof-model-message').textContent=t('Model applied to roof faces below. Review them, then calculate quantities.','Modelo aplicado a las secciones de abajo. Revísalas y calcula cantidades.');}
       catch{host.querySelector('.roof-model-message').textContent=t('Check dimensions, overhangs and pitch before applying.','Revisa medidas, aleros y pendiente antes de aplicar.');}
