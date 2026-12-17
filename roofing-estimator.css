@@ -89,3 +89,24 @@ html[data-workspace-theme=night] #roofingEstimator .roof-model-drawings figure{b
 
 html #roofingEstimator #roofVisualGuide[hidden],html #roofingEstimator #roofImageMethod[hidden],html #roofingEstimator #roofFacesSection[hidden],html #mainContent #roofingEstimator #roofAddManualFace[hidden],html #roofingEstimator .roof-model-hip-end[hidden]{display:none!important}
 html #roofingEstimator #roofFacesSection h5{font-size:inherit;margin:14px 0 8px}
+html #roofingEstimator .roof-measure-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0}
+html #roofingEstimator svg.roof-measure-diagram{display:block;width:clamp(36px,10vw,62px)!important;height:auto!important;min-width:0;filter:none!important;overflow:visible}
+html #roofingEstimator .roof-measure-outline{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.58}
+html #roofingEstimator path.roof-measure-line{fill:none;stroke:#a74500;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
+html #roofingEstimator .roof-measure-points{fill:#a74500}
+html #roofingEstimator .roof-measure-diagram text{fill:currentColor;font:700 10px system-ui,sans-serif}
+html[data-workspace-theme=night] #roofingEstimator path.roof-measure-line{stroke:#ffae68}
+html[data-workspace-theme=night] #roofingEstimator .roof-measure-points{fill:#ffae68}
+html #roofingEstimator .roof-accessory-field{display:grid;align-content:start;min-width:0;padding:10px;border:1px solid rgba(88,119,145,.3);border-radius:14px;background:rgba(110,152,182,.07)}
+html #roofingEstimator .roof-part-guide{display:grid;gap:3px;margin-top:5px;font-size:13px;line-height:1.4}
+html #roofingEstimator .roof-part-guide svg{display:block;width:100%!important;height:auto!important;max-width:260px;justify-self:center;filter:none!important}
+html #roofingEstimator .roof-part-guide-small{grid-template-columns:minmax(40px,76px) minmax(0,1fr);align-items:center;gap:8px}
+html #roofingEstimator .roof-part-plane{fill:#c5dbea}
+html #roofingEstimator .roof-part-outline{fill:none;stroke:#536e86;stroke-width:1.6;stroke-linejoin:round}
+html #roofingEstimator .roof-part-band{fill:#f8b66f;stroke:#994200;stroke-width:1.8;stroke-linejoin:round}
+html #roofingEstimator .roof-part-mark{fill:none;stroke:#a74500;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+html #roofingEstimator .roof-part-item{fill:#f5f8fc;stroke:#536e86;stroke-width:1.6;stroke-linejoin:round}
+html[data-workspace-theme=night] #roofingEstimator .roof-part-plane{fill:#30475e}
+html[data-workspace-theme=night] #roofingEstimator .roof-part-outline{stroke:#a9c0d6}
+html[data-workspace-theme=night] #roofingEstimator .roof-part-mark{stroke:#ffae68}
+@container(max-width:380px){html #roofingEstimator .roof-grid:has(>.roof-accessory-field){grid-template-columns:minmax(0,1fr)}}

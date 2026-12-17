@@ -12,10 +12,105 @@
    const line=kind==='gable'?'<path d="M12 38H88"/>':kind==='hip'?'<path d="M12 14L36 38H64L88 14M12 62L36 38M64 38L88 62"/>':kind==='three'?'<path d="M12 38H64L88 14M64 38L88 62"/>':kind==='shed'?'<path d="M22 50L77 25M65 25H77V37"/>':'';
    return `<svg viewBox="0 0 100 76" aria-hidden="true">${common}<g fill="none" stroke="#25658b" stroke-width="3" stroke-linejoin="round">${line}</g></svg>`;
  }
+ function measurement(key,basis='house',shape='rectangle'){
+   const lines={
+     length:'M13 30H71',width:'M42 11V49',north:'M42 4V14',south:'M42 46V56',
+     west:'M4 30H15',east:'M69 30H80',image:'M15 44L68 15',
+     faceRun:'M42 12V47',faceWidth:'M12 47H72',faceTop:'M30 12H54',
+     pitch:'M42 12V47H12',surface:'M12 47L42 12',run:'M12 47H42'
+   };
+   if(!lines[key])return '';
+   const section='<path d="M12 47L42 12L72 47M12 47H72"/>';
+   const base=['pitch','surface','run'].includes(key)?section:key==='image'?'<path d="M10 49V11H74V49Z M10 49L22 28L39 42L58 20L74 36"/>':key.startsWith('face')?(shape==='triangle'?'<path d="M42 12L12 47H72Z"/>':shape==='trapezoid'?'<path d="M30 12H54L72 47H12Z"/>':'<path d="M12 12H72V47H12Z"/>'):'<rect x="4" y="4" width="76" height="52" rx="2"/><path d="M15 14H69V46H15Z" stroke-dasharray="3 2"/>';
+   const line=key==='length'?(basis==='roof'?'M4 30H80':'M15 30H69'):key==='width'?(basis==='roof'?'M42 4V56':'M42 14V46'):lines[key];
+   const points=/^M(\d+) (\d+)(?:H(\d+)|V(\d+)|L(\d+) (\d+))$/.exec(line);
+   const dots=points?`<circle cx="${points[1]}" cy="${points[2]}" r="2.4"/><circle cx="${points[3]||points[5]||points[1]}" cy="${points[4]||points[6]||points[2]}" r="2.4"/>`:'';
+   return `<svg class="roof-measure-diagram" data-measure-diagram="${key}" viewBox="0 0 84 60" aria-hidden="true"><g class="roof-measure-outline">${base}</g><path class="roof-measure-line" d="${line}"/><g class="roof-measure-points">${dots}</g>${key==='pitch'?'<text x="26" y="57" text-anchor="middle">12</text>':''}</svg>`;
+ }
+ function caption(title,key,basis,shape){
+   const diagram=measurement(key,basis,shape);
+   return diagram?`<span class="roof-measure-caption"><span>${title}</span>${diagram}</span>`:title;
+ }
+ const edgeView='<path class="roof-part-plane" d="M96 9H240L186 69H42Z"/><path class="roof-part-outline" d="M96 9H240L186 69H42ZM68 40H212M101 40L111 29M154 40L164 29M199 40L209 29M42 69V82H186V69L240 9"/>';
+ const accessories={
+   starter:{
+     view:edgeView+'<path class="roof-part-band" d="M52 59H195L186 69H42Z M96 9H110L62 59H52Z"/>',
+     note:['First strip under the shingles. Add the low edges (eaves) and any sloped outer edges (rakes) where it will go.','Primera tira debajo de las tejas. Suma los bordes bajos (aleros) y los bordes laterales inclinados donde vaya la tira.']
+   },
+   drip:{
+     view:edgeView+'<path class="roof-part-band" d="M42 69H186V76H42Z M186 69L240 9V16L186 76Z"/>',
+     note:['Metal trim that folds over the outer edge. Add the eaves and sloped outer edges that will get metal trim.','Perfil metálico que dobla sobre el borde exterior. Suma los aleros y los bordes laterales inclinados que llevarán ese perfil.']
+   },
+   ridge:{
+     view:'<path class="roof-part-plane" d="M30 75L92 13H168L230 75Z"/><path class="roof-part-outline" d="M30 75L92 13H168L230 75Z M103 39H157L168 13M103 39L92 13M103 39L30 75M157 39L230 75"/><path class="roof-part-mark" d="M103 39H157 M103 39L30 75 M157 39L230 75 M103 39L92 13 M157 39L168 13"/>',
+     note:['Ridge: the high horizontal seam. Hip: a raised diagonal down to an outside corner. Add both lengths.','Cumbrera: la unión horizontal más alta. Limatesa: la unión diagonal elevada que baja a una esquina exterior. Suma ambas.']
+   },
+   valley:{
+     view:'<path class="roof-part-plane" d="M30 10H223V51H169V81H98V51H30Z"/><path class="roof-part-outline" d="M30 10H223V51H169V81H98V51H30Z M30 29H223M134 29V81"/><path class="roof-part-mark" d="M98 51L134 29L169 51"/>',
+     note:['The inside seam where two roof planes funnel water together. Add only those channels (valleys).','Unión hundida donde dos faldones juntan el agua. Suma solo esos canales interiores (limahoyas).']
+   },
+   flashing:{
+     view:'<path class="roof-part-plane" d="M37 77L86 31H222L173 77Z"/><path class="roof-part-outline" d="M37 77L86 31H222L173 77Z"/><path class="roof-part-band" d="M88 58L119 37H164L173 49L143 65H100Z"/><path class="roof-part-item" d="M101 54V20L126 7H160V40L136 54Z M101 20H136L160 7M136 20V54"/>',
+     note:['Pieces that seal the joint between the roof and an obstruction, such as a chimney or wall. Measure along the joint included in the quote.','Piezas que sellan la unión del techo con una chimenea o pared. Mide a lo largo de la unión que vayas a cotizar.']
+   },
+   barrier:{
+     view:edgeView+'<path class="roof-part-band" d="M60 49H204L186 69H42Z"/><path class="roof-part-outline" stroke-dasharray="3 4" d="M52 59H195"/>',
+     note:['Waterproof membrane under the shingles. Add the lengths of the runs to be covered, such as eaves or valleys.','Membrana impermeable bajo las tejas. Suma el largo de los tramos que vas a cubrir, como aleros o limahoyas.']
+   }
+ };
+ const symbols={
+   bundle:'<path class="roof-part-plane" d="M20 45L61 23H124L88 45Z M20 45H88V57H20Z M88 45L124 23V35L88 57Z"/><path class="roof-part-outline" d="M20 45L61 23H124V35L88 57H20ZM88 45V57M20 45H88L124 23 M40 37H101M56 28H116"/><path class="roof-part-mark" d="M57 24L91 43"/>',
+   roll:'<path class="roof-part-plane" d="M18 61L48 30H116L83 61Z"/><path class="roof-part-outline" d="M18 61L48 30H116L83 61Z M116 30V45Q116 52 105 52"/><ellipse class="roof-part-item" cx="106" cy="30" rx="10" ry="12"/><path class="roof-part-mark" d="M25 61H77"/>',
+   metal:'<path class="roof-part-plane" d="M18 62L55 23H117L82 62Z"/><path class="roof-part-outline" d="M18 62L55 23H117L82 62Z M32 62L69 23M58 62L95 23M76 62L111 23"/><path class="roof-part-mark" d="M25 67H76"/>',
+   scrap:'<path class="roof-part-plane" d="M21 24H112V61H21Z"/><path class="roof-part-outline" d="M21 24H112V61H21Z M48 24V61M85 24V61"/><path class="roof-part-band" d="M85 24H112V61H102V45H85Z"/>',
+   layers:'<path class="roof-part-plane" d="M17 49L60 29L118 47L77 67Z M17 36L60 16L118 34L77 54Z"/><path class="roof-part-outline" d="M17 49L60 29L118 47L77 67Z M17 36L60 16L118 34L77 54Z"/><path class="roof-part-mark" d="M84 56L112 43M84 43L112 30"/>',
+   boot:'<path class="roof-part-plane" d="M17 63L47 33H118L88 63Z"/><path class="roof-part-outline" d="M17 63L47 33H118L88 63Z"/><ellipse class="roof-part-band" cx="69" cy="49" rx="23" ry="8"/><path class="roof-part-item" d="M61 48V19H77V48Q69 55 61 48Z"/><ellipse class="roof-part-item" cx="69" cy="19" rx="8" ry="4"/>',
+   vent:'<path class="roof-part-plane" d="M17 63L47 33H118L88 63Z"/><path class="roof-part-outline" d="M17 63L47 33H118L88 63Z"/><path class="roof-part-band" d="M42 51L61 30H94L77 51Z"/><path class="roof-part-outline" d="M49 46H77M54 41H82M59 36H86"/>',
+   decking:'<path class="roof-part-plane" d="M17 63L47 26H118L88 63Z"/><path class="roof-part-outline" d="M17 63L47 26H118L88 63Z M31 46H103 M49 63L79 26"/><path class="roof-part-band" d="M17 63L31 46H63L49 63Z"/>',
+   truck:'<path class="roof-part-band" d="M18 28H78V56H18Z"/><path class="roof-part-item" d="M78 38H97L111 50V57H78Z"/><circle class="roof-part-item" cx="37" cy="58" r="8"/><circle class="roof-part-item" cx="93" cy="58" r="8"/><path class="roof-part-outline" d="M24 37H70M24 45H70"/>',
+   trim:'<path class="roof-part-plane" d="M17 52L54 27H118L82 52V59H17Z"/><path class="roof-part-outline" d="M17 52L54 27H118L82 52V59H17Z"/><path class="roof-part-mark" d="M22 63H78"/>',
+   overlap:'<path class="roof-part-plane" d="M14 42H77V58H14Z M56 31H118V47H56Z"/><path class="roof-part-outline" d="M14 42H77V58H14Z M56 31H118V47H56Z"/><path class="roof-part-band" d="M56 42H77V47H56Z"/><path class="roof-part-mark" d="M56 65H77"/>',
+   fasteners:'<path class="roof-part-plane" d="M20 31H114V61H20Z"/><path class="roof-part-outline" d="M20 31H114V61H20Z"/><path class="roof-part-mark" d="M39 37V53M34 37H44 M66 37V53M61 37H71 M93 37V53M88 37H98"/>',
+   box:'<path class="roof-part-plane" d="M25 27H103V62H25Z"/><path class="roof-part-outline" d="M25 27L39 17H117L103 27V62L117 52V17M25 27H103V62H25Z"/><path class="roof-part-mark" d="M44 44H86"/>',
+   runs:'<path class="roof-part-plane" d="M25 18H108V63H25Z"/><path class="roof-part-mark" stroke-dasharray="18 4" d="M25 18H108V63H25Z"/>'
+ };
+ const otherGuides={
+   shingleMaterial:['bundle','Choose shingles for a roof covered with overlapping shingles.','Elige shingles para un techo cubierto con tejas asfálticas superpuestas.'],
+   metalMaterial:['metal','Choose metal for a roof made with panels.','Elige metal para un techo de paneles.'],
+   waste:['scrap','Enter the extra percentage to allow for cuts and leftover pieces. Example: enter 10 for 10%.','Indica el porcentaje extra por cortes y sobrantes. Ejemplo: escribe 10 para un 10%.'],
+   coverage:['bundle','Enter how many square feet one bundle covers, as printed on the package.','Escribe los pies cuadrados que cubre un paquete, según la etiqueta.'],
+   metalCoverage:['metal','Enter the effective width of one panel in inches, after allowing for the side overlap.','Escribe el ancho útil de un panel en pulgadas, descontando el solape lateral.'],
+   underlay:['roll','Enter the usable square feet covered by one roll after overlaps.','Escribe los pies cuadrados útiles de un rollo, descontando los solapes.'],
+   layers:['layers','Count how many layers of existing roof covering will be removed.','Cuenta cuántas capas de la cubierta existente se van a retirar.'],
+   boots:['boot','Count one seal for each pipe that passes through the roof and needs a new seal.','Cuenta un sello por cada tubería que atraviese el techo y necesite un sello nuevo.'],
+   vents:['vent','Count individual roof vents. Measure a continuous ridge vent separately.','Cuenta cada ventilación individual. Mide por separado la ventilación continua de cumbrera.'],
+   decking:['decking','Enter the area of wood sheathing to replace in square feet. Example: 4 ft × 8 ft = 32 ft².','Escribe el área de la base de madera que cambiarás, en pies cuadrados. Ejemplo: 4 ft × 8 ft = 32 ft².'],
+   disposal:['truck','Enter the number of loads planned to haul away debris.','Escribe cuántas cargas de escombros planeas sacar.'],
+   underlayWaste:['scrap','Enter extra percentage for underlayment only; leave blank to use the general percentage.','Indica el extra solo de membrana base; si lo dejas vacío, se usa el porcentaje general.'],
+   trimWaste:['scrap','Enter extra percentage for accessories and fasteners.','Indica el porcentaje extra de accesorios y fijaciones.'],
+   starterCoverage:['bundle','Enter the linear feet covered by one starter bundle.','Indica los pies lineales que cubre un paquete de arranque.'],
+   ridgeCoverage:['bundle','Enter the linear feet covered by one hip and ridge bundle.','Indica los pies lineales que cubre un paquete de cumbrera y limatesa.'],
+   dripLength:['trim','Measure one full metal piece from end to end, in feet.','Mide una pieza metálica completa de extremo a extremo, en pies.'],
+   dripOverlap:['overlap','Enter how many inches one piece overlaps the next, as specified for the product.','Indica cuántas pulgadas se montan entre las dos piezas, según el producto.'],
+   barrierCoverage:['roll','Enter the usable linear feet per roll of water barrier.','Indica los pies lineales útiles por rollo de barrera de agua.'],
+   valleyCoverage:['roll','Enter the usable linear feet per roll of valley lining.','Indica los pies lineales útiles por rollo de revestimiento de valle.'],
+   sheetCoverage:['decking','Enter the usable square feet of one sheet.','Indica los pies cuadrados útiles de una lámina.'],
+   nailsPerSquare:['fasteners','Enter the number of nails specified per 100 square feet of roof.','Indica cuántos clavos especifica el producto por cada 100 pies cuadrados de techo.'],
+   nailsPerBox:['box','Read the nail count on the box.','Lee la cantidad de clavos que trae la caja.'],
+   screwsPerSqft:['fasteners','Enter the number of fasteners specified per square foot of roof.','Indica cuántas fijaciones especifica el producto por pie cuadrado de techo.'],
+   screwsPerBox:['box','Read the fastener count on the box.','Lee la cantidad de fijaciones que trae la caja.'],
+   dripRuns:['runs','Enter each separate edge length in feet. Separate the lengths with commas.','Escribe en pies la longitud de cada tramo por separado. Separa los largos con comas.']
+ };
+ function accessoryGuide(key){
+   const item=accessories[key];
+   if(item)return `<span class="roof-part-guide"><svg viewBox="0 0 260 90" aria-hidden="true">${item.view}</svg><span>${t(...item.note)}</span></span>`;
+   const guide=otherGuides[key];
+   return guide?`<span class="roof-part-guide roof-part-guide-small"><svg viewBox="12 7 110 64" aria-hidden="true">${symbols[guide[0]]}</svg><span>${t(guide[1],guide[2])}</span></span>`:'';
+ }
  function render(host,state,callbacks){
    if(!host)return;
    state.visual={...defaults(),...(state.visual||{})};const b=state.visual;
-   const field=(key,title)=>`<label>${title}<input type="number" inputmode="decimal" min="0" step="any" data-model-field="${key}" value="${esc(b[key])}"></label>`;
+   const field=(key,title)=>`<label>${caption(title,key,b.basis)}<input type="number" inputmode="decimal" min="0" step="any" data-model-field="${key}" value="${esc(b[key])}"></label>`;
    host.innerHTML=`<details class="roof-visual-guide"><summary>${t('Visual guide · how roof area works','Guía visual · cómo calcular el área del techo')}</summary>
     <div class="roof-guide-steps">
      <article>${thumb('flat')}<strong>1. ${t('Horizontal footprint','Huella horizontal')}</strong><p>${t('From wall dimensions, add each overhang. From an aerial image, trace the outer roof edge: overhangs are already included.','Con medidas de paredes, suma cada alero. En una imagen aérea, dibuja el borde exterior del techo: los aleros ya están incluidos.')}</p></article>
@@ -59,7 +154,7 @@
     if(el.hasAttribute('data-model-range')){b.pitch=el.value;host.querySelector('[data-model-field=pitch]').value=el.value;callbacks.draft();preview();}
    }
    function onChange(e){
-    if(e.target.dataset.modelField==='basis'){b.basis=e.target.value;callbacks.draft();host.querySelector('.roof-overhangs').hidden=b.basis==='roof';preview();}
+    if(e.target.dataset.modelField==='basis'){b.basis=e.target.value;callbacks.draft();host.querySelector('.roof-overhangs').hidden=b.basis==='roof';for(const key of ['length','width'])host.querySelector(`[data-measure-diagram="${key}"]`).outerHTML=measurement(key,b.basis);preview();}
     if(e.target.dataset.modelField==='hipEnd'){b.hipEnd=e.target.value;callbacks.draft();preview();}
     if(e.target.hasAttribute('data-model-edges'))b.includeEdges=e.target.checked;
    }
@@ -75,5 +170,5 @@
    callbacks.cleanup?.();callbacks.setCleanup?.(()=>{host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);host.removeEventListener('click',onClick);});
    preview();
  }
- window.KN3XRoofVisual={render,defaults};
+ window.KN3XRoofVisual={render,defaults,caption,accessoryGuide};
 })();
