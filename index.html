@@ -5253,6 +5253,11 @@ function validEstimateForFinalizing() {
                     canvas.width=canvas.height=0;
                     start=end;page++;
                 }
+                if (estimateServiceMode === 'roofing' && source.querySelector('[data-roof-line="complete"], #listaItems .catalogo-select option[data-id="roof_complete"]:checked')) {
+                    const plan = window.KN3XRoofing?.clientPlan?.();
+                    if (plan) window.KN3XRoofClient?.appendEstimatePlan(pdf, plan, currentLang, source, root);
+                }
+
                 const pages=pdf.getNumberOfPages();
                 for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(100,116,139);pdf.text((estimatePdfDraft ? (currentLang === 'es' ? 'BORRADOR - NO FINALIZADO | ' : 'DRAFT - NOT FINALIZED | ') : 'KN3X Project LLC | ')+document.getElementById('inputEstNum').value,10,274);
                     if (estimatePdfDraft) {pdf.setTextColor(185,28,28);pdf.setFontSize(10);pdf.text(currentLang === 'es' ? 'BORRADOR - NO FINALIZADO' : 'DRAFT - NOT FINALIZED',205,7,{align:'right'});}pdf.text(i+' / '+pages,205,274,{align:'right'});}
@@ -7255,6 +7260,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=20261215-search-open" defer></script><script src="projects-dashboard.js?v=20261216-share-canvas-3" defer></script><script src="finalized-selector.js?v=20261207-depth-align" defer></script><script src="mobile-estimate-menu.js?v=20261211-rounded-gap" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=20261212-menu-only" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=20261216-roof-layout"></script><script src="roofing-visual-guide.js?v=20261216-roof-markers"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=20261215-detailed-scope-8"></script><script src="roofing-client-quote.js?v=20261215-detailed-scope-8"></script><script src="roofing-estimator.js?v=20261216-roof-markers"></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=20261216-roof-layout"></script><script src="roofing-visual-guide.js?v=20261216-roof-markers"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=20261215-detailed-scope-8"></script><script src="roofing-client-quote.js?v=20261216-branded-roof-pdf"></script><script src="roofing-estimator.js?v=20261216-branded-roof-pdf"></script></body>
 </html>
 

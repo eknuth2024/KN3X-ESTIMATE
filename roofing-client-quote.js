@@ -3,7 +3,14 @@
  'use strict';
  const labels={shingle:['Supply of architectural shingles','Suministro de shingles arquitectónicos'],metal:['Supply of metal roof panels','Suministro de paneles metálicos'],underlay:['Synthetic underlayment','Membrana sintética base'],labor:['Installation of the specified roof system','Instalación del sistema de cubierta especificado'],tearoff:['Removal of existing roof covering','Retiro de cubierta existente'],starter:['Starter strips','Tiras de arranque'],ridge:['Hip and ridge caps','Terminación de cumbreras y limatesas'],drip:['Drip-edge flashing','Bordes de goteo'],valley:['Valley protection','Protección de limahoyas'],barrier:['Waterproof leak barrier','Barrera impermeable'],flashing:['Flashing at specified joints','Tapajuntas en encuentros especificados'],boots:['Pipe flashing and seals','Tapajuntas y sellos de tubería'],vents:['Roof ventilation','Ventilación del techo'],decking:['Specified decking supply','Suministro de base especificado'],disposal:['Debris hauling and disposal','Transporte y disposición de escombros'],decking_labor:['Installation of replacement decking','Colocación de base de reemplazo'],chimney:['Chimney flashing work','Trabajo de tapajuntas de chimenea'],ridge_vent:['Ridge ventilation, 4 ft sections','Ventilación de cumbrera, secciones de 4 ft'],nails_box:['Roofing fasteners','Fijaciones de la cubierta'],screws_box:['Metal roof fasteners','Fijaciones de cubierta metálica'],cap_nails:['Underlayment fasteners','Fijaciones de membrana'],sealant:['Compatible roof sealant','Sellador compatible para techo'],protection:['Property protection','Protección del inmueble'],cleanup:['Final cleanup','Limpieza final'],delivery:['Delivery of roofing materials','Entrega de materiales'],permit_allowance:['Specified permit allowance','Provisión de permisos especificada'],extra_ton:['Additional debris disposal','Disposición adicional de escombros']};
  const aliases={starter_bundle:'starter',ridge_bundle:'ridge',drip_piece:'drip',barrier_roll:'barrier',valley_roll:'valley',decking_sheet:'decking'};
- function cleanDetails(rows){return Array.isArray(rows)?rows.slice(0,150).filter(x=>x&&typeof x==='object').map(x=>({description_en:String(x.description_en||'Roofing work').slice(0,500),description_es:String(x.description_es||'Trabajo de roofing').slice(0,500),qty:Number.isFinite(Number(x.qty))&&Number(x.qty)>0?String(x.qty):'',unit:String(x.unit||'').slice(0,30)})):[];}
+ labels.tearoff=['Demolition and removal of the existing roof covering','Demolición y retiro de la cubierta existente'];
+ const displayMeasure=(qty,unit,installation)=>installation&&unit==='square'&&Number(qty)>0
+  ?{qty:String(Math.round(Number(qty)*10000)/100),unit:'sqft'}:{qty,unit};
+ function cleanDetails(rows){return Array.isArray(rows)?rows.slice(0,150).filter(x=>x&&typeof x==='object').map(x=>{
+  const description_en=String(x.description_en||'Roofing work').slice(0,500),description_es=String(x.description_es||'Trabajo de roofing').slice(0,500);
+  const qty=Number.isFinite(Number(x.qty))&&Number(x.qty)>0?String(x.qty):'',unit=String(x.unit||'').slice(0,30);
+  return {description_en,description_es,...displayMeasure(qty,unit,description_en===labels.labor[0]||description_es===labels.labor[1])};
+ }):[];}
  function details(items){return items.flatMap(x=>{
   const key=String(x.serviceId||'').replace(/^roof_/,'');if(!String(x.serviceId||'').startsWith('roof_')||!(Number(x.qty)>0))return [];
   if(key==='complete'){
@@ -11,8 +18,9 @@
    return String(x.nota||'').split(/\.\s+/).filter(Boolean).map(text=>({description_en:text,description_es:text,qty:'',unit:''}));
   }
   const name=labels[aliases[key]||key]||['Specified roofing work','Trabajo de roofing especificado'];
-  return [{description_en:name[0],description_es:name[1],qty:String(x.qty),unit:String(x.unit||'')}];
- });}
+  const unit=key==='tearoff'?'square-layer':String(x.unit||(key==='labor'?'square':''));
+  return [{description_en:name[0],description_es:name[1],...displayMeasure(String(x.qty),unit,key==='labor')}];
+ }).sort((a,b)=>Number(b.description_en===labels.tearoff[0])-Number(a.description_en===labels.tearoff[0]));}
  function project(items,lang='en'){
   const es=lang==='es',roof=items.filter(x=>String(x.serviceId||'').startsWith('roof_')&&Number(x.qty)>0);
   if(!roof.length)return items;
@@ -25,7 +33,7 @@
   }
   if(has('shingle'))add('Architectural shingle roofing system.','Sistema de cubierta de shingles arquitectónicos.');
   if(has('metal'))add('Metal roofing system; panel type and finish as agreed.','Sistema de cubierta metálica; tipo de panel y acabado según lo acordado.');
-  if(has('tearoff'))add('Removal of existing roof covering for the specified layers.','Retiro de la cubierta existente para las capas especificadas.');
+  if(has('tearoff'))add('Demolition and removal of the existing roof covering for the specified layers.','Demolición y retiro de la cubierta existente según las capas especificadas.');
   if(has('underlay'))add('Synthetic underlayment.','Membrana sintética base.');
   if(has('starter','starter_bundle'))add('Starter strips.','Tiras de arranque.');
   if(has('ridge','ridge_bundle'))add('Hip and ridge caps.','Terminación de cumbreras y limatesas.');
@@ -51,12 +59,133 @@
   const roofIndexes=items.map((x,i)=>String(x.serviceId||'').startsWith('roof_')?i:-1).filter(i=>i>=0);if(!roofIndexes.length)return;
   const combined=project(items,lang).find(x=>x.serviceId==='roof_complete');if(!combined)return;
   const doc=rootNode.ownerDocument,anchor=copy[roofIndexes[0]],es=lang==='es';
-  const unitLabel=u=>({bundle:es?'paquetes':'bundles',roll:es?'rollos':'rolls',linft:es?'pies lineales':'LinFt',sqft:es?'pies²':'SqFt',square:'squares',box:es?'cajas':'boxes',sheet:es?'láminas':'sheets',each:es?'unidades':'units',job:es?'trabajo':'job',trip:es?'viajes':'trips',ton:es?'toneladas':'tons'})[u]||u;
+  const unitLabel=u=>({bundle:es?'paquetes':'bundles',roll:es?'rollos':'rolls',linft:'LinFt',sqft:'SqFt',square:'squares','square-layer':es?'sq × capas':'sq × layers',box:es?'cajas':'boxes',sheet:es?'láminas':'sheets',each:es?'unidades':'units',job:es?'trabajo':'job',trip:es?'viajes':'trips',ton:es?'toneladas':'tons'})[u]||u;
   const row=(text,amount)=>{const tr=doc.createElement('tr'),td=doc.createElement('td');td.colSpan=amount?4:5;td.style.cssText='display:table-cell!important;padding:7px 5px;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.45';td.textContent=text;tr.append(td);if(amount){td.style.fontWeight='700';const value=doc.createElement('td');value.style.cssText='display:table-cell!important;text-align:right;white-space:nowrap;font-weight:700;padding:7px 5px';value.textContent='$'+Number(amount).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});tr.append(value);}anchor.before(tr);};
   row(es?'Reemplazo completo de techo - alcance detallado':'Complete roof replacement - detailed scope');
-  combined.roofScope.forEach((d,i)=>row((i+1)+'. '+(es?d.description_es:d.description_en)+(d.qty?' — '+Number(d.qty).toLocaleString(es?'es-US':'en-US',{maximumFractionDigits:2})+' '+unitLabel(d.unit):'')));
+  combined.roofScope.forEach((d,i)=>{
+   const tr=doc.createElement('tr');
+   const cells=[(i+1)+'. '+(es?d.description_es:d.description_en),d.qty?Number(d.qty).toLocaleString(es?'es-US':'en-US',{maximumFractionDigits:2}):'',d.qty?unitLabel(d.unit):'','',''];
+   cells.forEach((text,index)=>{
+    const td=doc.createElement('td');td.textContent=text;
+    td.style.cssText='display:table-cell!important;vertical-align:top;font-size:12px;line-height:1.45;'+(index===1||index===2?'text-align:center!important;':'');
+    if(index===1)td.style.fontVariantNumeric='tabular-nums';
+    tr.append(td);
+   });
+   anchor.before(tr);
+  });
   row(es?'Precio completo del trabajo de roofing':'Complete roofing job price',combined.price);
   roofIndexes.forEach(i=>copy[i]?.remove());
  }
- const api={project,renderPdf,details,cleanDetails};root.KN3XRoofClient=api;if(typeof module==='object')module.exports=api;
+ function capturePlan(state,math=root.KN3XRoofMath){
+  try{
+   const measured=math.measureFacets(state);
+   const area=measured.reduce((sum,f)=>sum+f.area,0);
+   const layout=math.layoutPlan(state.visual?.blocks||[]);
+   const expected=layout.parts.flatMap(({model})=>model.facets);
+   const applied=state.facets.filter(f=>f.layout);
+   const same=!state.visual?.layoutDirty&&!layout.overlaps.size&&expected.length&&expected.length===applied.length&&expected.every((f,i)=>['shape','length','width','topWidth','pitch','basis'].every(k=>String(f[k])===String(applied[i][k])));
+   if(same){
+    const sections=layout.parts.map(({model,point,w,h,x,y})=>({w,h,x,y,pitch:model.pitch,area:model.area,faces:model.facets.map(f=>f.plan.map(point))}));
+    return {mode:'layout',area,sections,marks:(state.visual.markers||[]).map(({kind,x,y,w,h})=>({kind,x,y,w,h}))};
+   }
+   const image=measured.filter(f=>f.points?.length);
+   if(image.length&&state.scale?.points?.length===2){
+    const [a,b]=state.scale.points;
+    const ft=Number(state.scale.feet)/Math.hypot((b[0]-a[0])*state.imageWidth,(b[1]-a[1])*state.imageHeight);
+    return {mode:'image',area,sections:image.map(f=>({pitch:Number(f.pitch),area:f.area,faces:[f.points.map(([x,y])=>[x*state.imageWidth*ft,y*state.imageHeight*ft])]})),marks:[]};
+   }
+   return {mode:'manual',area,sections:measured.map(f=>({w:Number(f.width),h:Number(f.length),top:Number(f.topWidth)||0,shape:f.shape||'rectangle',surface:f.basis==='surface',pitch:Number(f.pitch),area:f.area})),marks:[]};
+  }catch{return null;}
+ }
+ function cleanPlan(p){
+  const num=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=1e8;
+  if(!p||!['layout','image','manual'].includes(p.mode)||!num(p.area)||p.area<=0||!Array.isArray(p.sections))return null;
+  const sections=p.sections.slice(0,100).flatMap(s=>{
+   if(!s||!num(s.pitch)||!num(s.area))return [];
+   if(p.mode==='manual')return [s.w,s.h,s.top].every(num)?[{w:s.w,h:s.h,top:s.top,pitch:s.pitch,area:s.area,shape:['triangle','trapezoid'].includes(s.shape)?s.shape:'rectangle',surface:s.surface===true}]:[];
+   if(!Array.isArray(s.faces))return [];
+   const faces=s.faces.slice(0,4).filter(f=>Array.isArray(f)&&f.length>=3&&f.length<=80&&f.every(q=>Array.isArray(q)&&q.length===2&&q.every(num))).map(f=>f.map(q=>q.slice()));
+   return faces.length?[{faces,pitch:s.pitch,area:s.area,...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];
+  });
+  const marks=Array.isArray(p.marks)?p.marks.slice(0,30).flatMap(m=>m&&['duct','chimney'].includes(m.kind)&&[m.x,m.y,m.w,m.h].every(num)&&m.w>0&&m.h>0?[{kind:m.kind,x:m.x,y:m.y,w:m.w,h:m.h}]:[]):[];
+  return sections.length?{mode:p.mode,area:p.area,sections,marks}:null;
+ }
+ function appendPlan(pdf,saved,lang,site='',brand=null){
+  const p=cleanPlan(saved);if(!p)return false;
+  const es=lang==='es',t=(en,sp)=>es?sp:en,fmt=n=>n.toLocaleString(es?'es-US':'en-US',{maximumFractionDigits:2});
+  const shift=brand?24:0;
+  const heading=(title,note)=>{pdf.addPage();
+   if(brand){
+    pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(80,94,111);pdf.text('KN3X PROJECT LLC',14,12);
+    if(brand.folio)pdf.text(String(brand.folio).slice(0,35),201,12,{align:'right'});
+    pdf.setDrawColor(174,183,195);pdf.setLineWidth(.25);pdf.line(14,15,201,15);
+    if(brand.logo?.data&&brand.logo.ratio>0){const w=Math.min(43,14*brand.logo.ratio);pdf.addImage(brand.logo.data,'PNG',14,18,w,w/brand.logo.ratio);}
+    pdf.setFont('helvetica','normal');pdf.setFontSize(8);
+    const contacts=(brand.contacts||[]).slice(0,5).map(s=>String(s).trim()).filter(Boolean);
+    for(let i=0;i<contacts.length;i+=3)pdf.text(contacts.slice(i,i+3).join('  |  '),65,23+i*2);
+   }
+   pdf.setFont('helvetica','bold');pdf.setFontSize(17);pdf.setTextColor(27,56,82);pdf.text(title,14,21+shift);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text(note,14,28+shift);
+   const address=String(site).trim().replace(/\s+/g,' ').slice(0,180);
+   if(address)pdf.text(pdf.splitTextToSize(address,185).slice(0,2),14,33+shift);
+  };
+  const summary=t('Total measured roof surface: ','Superficie de techo medida: ')+fmt(p.area)+' ft²';
+  if(p.mode!=='manual'){
+   heading(t('Roof measurement plan','Plano de medición del techo'),t('Top view. Dimensions shown in feet (ft).','Vista superior. Cotas en pies (ft).'));
+   const pts=p.sections.flatMap(s=>s.faces.flat());
+   const left=Math.min(...pts.map(q=>q[0])),right=Math.max(...pts.map(q=>q[0])),top=Math.min(...pts.map(q=>q[1])),bottom=Math.max(...pts.map(q=>q[1]));
+   const k=Math.min(153/Math.max(right-left,.01),132/Math.max(bottom-top,.01));
+   const at=([x,y])=>[30+(x-left)*k,51+shift+(y-top)*k];
+   const dimension=(x1,y1,x2,y2,label)=>{
+    pdf.setDrawColor(90,105,117);pdf.setLineWidth(.18);pdf.line(x1,y1,x2,y2);
+    for(const [x,y] of [[x1,y1],[x2,y2]])pdf.line(x-1,y+1,x+1,y-1);
+    pdf.setTextColor(27,56,82);pdf.setFontSize(9);
+    if(x1===x2)pdf.text(label,x1-2,(y1+y2)/2,{align:'right'});else pdf.text(label,(x1+x2)/2,y1-2,{align:'center'});
+   };
+   const fills=[[219,237,247],[233,244,239],[246,234,218],[238,233,248]];
+   p.sections.forEach((s,i)=>s.faces.forEach((f,j)=>{
+    const q=f.map(at),rgb=fills[(i+j)%fills.length];pdf.setFillColor(...rgb);pdf.setDrawColor(53,90,120);pdf.setLineWidth(.28);
+    pdf.lines(q.slice(1).map((v,n)=>[v[0]-q[n][0],v[1]-q[n][1]]),q[0][0],q[0][1],[1,1],'FD',true);
+   }));
+   p.sections.forEach((s,i)=>{
+    const q=s.faces[0],c=at(s.w?[s.x+s.w/2,s.y+s.h/2]:q.reduce((a,v)=>[a[0]+v[0]/q.length,a[1]+v[1]/q.length],[0,0]));
+    pdf.setTextColor(22,49,71);pdf.setFontSize(9);pdf.text((p.mode==='layout'?'B':'F')+(i+1),...c,{align:'center'});
+   });
+   p.marks.forEach((m,i)=>{if(m.x<left||m.y<top||m.x+m.w>right||m.y+m.h>bottom)return;const [x,y]=at([m.x,m.y]);pdf.setDrawColor(155,61,31);pdf.setFillColor(255,231,197);pdf.rect(x,y,m.w*k,m.h*k,'FD');pdf.setTextColor(109,47,27);pdf.setFontSize(8);pdf.text('P'+(i+1),x+m.w*k+1,y-1);});
+   dimension(30,42+shift,30+(right-left)*k,42+shift,fmt(right-left)+' ft');
+   dimension(26,51+shift,26,51+shift+(bottom-top)*k,fmt(bottom-top)+' ft');
+   pdf.setTextColor(31,54,74);pdf.setFontSize(11);pdf.text(summary,14,200+shift);
+   pdf.setFontSize(9);pdf.text(t('Overall dimensions are projected horizontally. The detailed schedule follows.','Las cotas generales son horizontales. A continuación se detallan las medidas.'),14,208+shift);
+  }
+  const rows=[];
+  p.sections.forEach((s,i)=>{
+   const id=(p.mode==='layout'?'B':'F')+(i+1),measures=s.w!=null?` · ${fmt(s.w)} × ${fmt(s.h)} ft`:'';
+   rows.push(`${id}${measures} · ${t('Pitch','Pendiente')} ${fmt(s.pitch)}/12 · ${fmt(s.area)} ft²${s.surface?t(' · measured on slope',' · sobre pendiente'):''}`);
+   if(s.shape==='trapezoid')rows.push('    '+t('Second parallel edge: ','Segundo borde paralelo: ')+fmt(s.top)+' ft');
+   if(s.faces)s.faces.forEach((f,j)=>{
+    const lengths=f.map((q,n)=>{const a=f[(n+1)%f.length];return fmt(Math.hypot(q[0]-a[0],q[1]-a[1]));});
+    for(let n=0;n<lengths.length;n+=8)rows.push(`    ${p.mode==='layout'?'F'+(j+1)+' · ':''}${t('Plan edges','Bordes en planta')} ${n+1}–${Math.min(n+8,lengths.length)}: ${lengths.slice(n,n+8).join(' / ')} ft`);
+   });
+  });
+  p.marks.forEach((m,i)=>rows.push('P'+(i+1)+' · '+(m.kind==='duct'?t('Duct','Ducto'):t('Chimney','Chimenea'))+' · '+fmt(m.w)+' × '+fmt(m.h)+' ft'));
+  for(let i=0;i<rows.length;i+=28){
+   heading(t('Roof measurement details','Detalle de medidas del techo'),p.mode==='manual'?t('Individual faces. No site arrangement is assumed.','Caras individuales. No se representa su ubicación.'):summary);
+   pdf.setFontSize(9);pdf.setTextColor(27,56,82);
+   rows.slice(i,i+28).forEach((row,j)=>pdf.text(row,14,41+shift+j*7));
+  }
+  return true;
+ }
+ function appendEstimatePlan(pdf,plan,lang,source,printedRoot){
+  const img=printedRoot.querySelector('.estimate-company-banner img');
+  let logo=null;
+  if(img?.naturalWidth&&img.naturalHeight)try{
+   const canvas=printedRoot.ownerDocument.createElement('canvas');
+   canvas.width=Math.min(img.naturalWidth,480);canvas.height=Math.max(1,Math.round(canvas.width*img.naturalHeight/img.naturalWidth));
+   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+   logo={data:canvas.toDataURL('image/png'),ratio:img.naturalWidth/img.naturalHeight};
+  }catch{}
+  const folio=source.querySelector('#inputEstNum')?.value||'';
+  const contacts=[...source.querySelectorAll('.estimate-company-banner .pdf-contact-text')].map(el=>el.textContent.trim());
+  return appendPlan(pdf,plan,lang,source.querySelector('#inputAddress')?.value||'',{logo,folio,contacts});
+ }
+ const api={project,renderPdf,details,cleanDetails,capturePlan,cleanPlan,appendPlan,appendEstimatePlan};root.KN3XRoofClient=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);
