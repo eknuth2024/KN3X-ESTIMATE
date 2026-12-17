@@ -89,6 +89,47 @@
     }
     return {parts,overlaps,touching,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
   }
+  function layoutAccessories(layout,markers=[]){
+    if(!layout.parts.length||layout.overlaps.size)return null;
+    const near=(a,b)=>Math.abs(a-b)<1e-7;
+    const sum=key=>layout.parts.reduce((n,p)=>n+p.model[key],0);
+    const inside=(polygon,[x,y])=>{
+      let pos=false,neg=false;
+      for(let i=0;i<polygon.length;i++){
+        const a=polygon[i],b=polygon[(i+1)%polygon.length],v=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);
+        if(v>1e-7)pos=true;if(v< -1e-7)neg=true;
+      }
+      return !(pos&&neg);
+    };
+    let eaves=0;
+    const surfaces=[];
+    layout.parts.forEach(p=>{
+      const {model,block,point}=p,{length:l,width:w,kind}=model;
+      const sides=kind==='flat'?[]:[[[0,0],[l,0]],...(kind==='shed'?[]:[[[0,w],[l,w]]]),...(kind==='hip'||(kind==='three'&&block.hipEnd==='left')?[[[0,0],[0,w]]]:[]),...(kind==='hip'||(kind==='three'&&block.hipEnd!=='left')?[[[l,0],[l,w]]]:[])];
+      for(const side of sides){
+        const [a,b]=side.map(point),h=near(a[1],b[1]),fixed=h?a[1]:a[0],d=h?0:1;
+        const low=Math.min(a[d],b[d]),high=Math.max(a[d],b[d]);
+        const joins=layout.parts.filter(q=>q!==p&&(h?(near(q.y,fixed)||near(q.y+q.h,fixed)):(near(q.x,fixed)||near(q.x+q.w,fixed))))
+          .map(q=>[Math.max(low,h?q.x:q.y),Math.min(high,h?q.x+q.w:q.y+q.h)]).sort((a,b)=>a[0]-b[0]);
+        let next=low,shared=0;
+        for(const [start,end] of joins){if(end>Math.max(start,next)){shared+=end-Math.max(start,next);next=end;}}
+        eaves+=Math.max(0,high-low-shared);
+      }
+      model.facets.forEach((f,i)=>{
+        const xSlope=(kind==='hip'&&(i===1||i===3))||(kind==='three'&&i===1);
+        surfaces.push({points:f.plan.map(point),slopeX:xSlope!==Boolean(block.turn%2),pitch:model.pitch/12});
+      });
+    });
+    const details=markers.map((m,i)=>{
+      const corners=[[m.x,m.y],[m.x+m.w,m.y],[m.x+m.w,m.y+m.h],[m.x,m.y+m.h]];
+      if(markers.some((q,j)=>j!==i&&m.x<q.x+q.w&&q.x<m.x+m.w&&m.y<q.y+q.h&&q.y<m.y+m.h))return null;
+      const s=surfaces.find(s=>corners.every(p=>inside(s.points,p)));
+      if(!s)return null;
+      const factor=Math.hypot(1,s.pitch);
+      return 2*(m.w*(s.slopeX?factor:1)+m.h*(s.slopeX?1:factor));
+    });
+    return {ridge:sum('ridge'),hips:sum('hips'),eaves,flashing:details.reduce((n,v)=>n+(v||0),0),unplaced:details.map((v,i)=>v===null?i+1:0).filter(Boolean),details};
+  }
   function calculate(s){
     if(s.visual?.layoutDirty&&s.facets?.some(f=>f.layout))throw new Error('layout-dirty');
     const waste=number(s.waste,'waste');if(waste>100)throw new Error('waste');
@@ -132,6 +173,6 @@
     const panels=s.material==='metal'?facets.filter(f=>!f.points?.length&&(!f.shape||f.shape==='rectangle')).map(f=>({name:f.name,count:Math.ceil(Number(f.width)/panelWidth),length:Number(f.length)*(f.basis==='surface'?1:Math.hypot(1,Number(f.pitch)/12))})):[];
     return {area,orderArea,squares:area/100,facets,lines,panels};
   }
-  const api={calculate,measureFacets,createTemplate,layoutPlan,polygonArea,simplePolygon};
+  const api={calculate,measureFacets,createTemplate,layoutPlan,layoutAccessories,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);

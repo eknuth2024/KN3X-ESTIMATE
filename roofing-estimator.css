@@ -136,3 +136,5 @@ html #roofingEstimator .roof-layout-stage [data-layout-marker] path{fill:none;st
 html #roofingEstimator .roof-layout-stage [data-layout-marker].is-selected .roof-marker-fill{stroke:#6400a6;stroke-width:3}
 html[data-workspace-theme=night] #roofingEstimator .roof-ridge-hip{stroke:#6dc6ff}
 html[data-workspace-theme=night] #roofingEstimator .roof-ridge-point{fill:#ffae68}
+html #roofingEstimator .roof-layout-accessory-result{margin:10px 0}
+html #roofingEstimator .roof-layout-accessory-result>div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(110,139,166,.35);font-size:12px}

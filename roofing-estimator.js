@@ -65,7 +65,7 @@
     $('roofMeasurementSource').value=state.measurementSource;
     panel.querySelector('[data-roof-key=material]').value=state.material;
     window.KN3XRoofProducts?.render($('roofProductSettings'),state);
-    window.KN3XRoofVisual?.render($('roofVisualGuide'),state,{draft(){},applyLayout,layoutChanged:changed});
+    window.KN3XRoofVisual?.render($('roofVisualGuide'),state,{draft(){},applyLayout,applyAccessories,layoutChanged:changed});
     renderFacets();draw();if(active)panel.querySelector(`[data-roof-key="${active}"]`)?.focus();
   }
   function applyLayout(layout,includeEdges){
@@ -81,6 +81,17 @@
       state.products.dripRuns=model.edges.dripRuns.map(n=>(Math.round(n*100)/100).toString()).join(', ');const field=panel.querySelector('[data-roof-product=dripRuns]');if(field)field.value=state.products.dripRuns;
     }
     if(facets.length)prepareFirstRoof();drawing=null;pending=[];changed();renderFacets();draw();
+    return true;
+  }
+  function applyAccessories(values){
+    if(state.visual.layoutDirty||!state.facets.some(f=>f.layout)){
+      alert(t('Use the current drawing for quantities before filling the accessory fields.','Usa primero el plano actual para calcular cantidades; después llena los campos de accesorios.'));
+      return false;
+    }
+    const updates=Object.entries(values).map(([k,v])=>[k,String(Math.round(v*100)/100)]);
+    if(updates.some(([k,v])=>state[k]!==''&&Number(state[k])!==Number(v))&&!confirm(t('Replace the existing lengths in the selected accessory fields?','¿Reemplazar los largos existentes en los campos de accesorios seleccionados?')))return false;
+    for(const [key,value] of updates){state[key]=value;panel.querySelector(`[data-roof-key="${key}"]`).value=value;}
+    changed();
     return true;
   }
   function syncMeasurementSource(){
@@ -247,6 +258,8 @@
       base.visual.hipEnd=value.visual?.hipEnd==='left'?'left':'right';
       base.visual.blocks=window.KN3XRoofVisual?.restoreBlocks(value.visual?.blocks)||[];
       base.visual.markers=window.KN3XRoofVisual?.restoreMarkers(value.visual?.markers)||[];
+      for(const k of ['barrierCourses','barrierExtra','flashExtra'])base.visual[k]=String(value.visual?.[k]??base.visual[k]).slice(0,20);
+      base.visual.flashMarkers=value.visual?.flashMarkers===true;
       base.visual.layoutDirty=value.visual?.layoutDirty===true||(Array.isArray(value.visual?.blocks)&&value.visual.blocks.length!==base.visual.blocks.length);
       base.measurementSource=['template','image','manual'].includes(value.measurementSource)?value.measurementSource:(base.visual.blocks.length||base.visual.markers.length)?'template':base.image?'image':base.facets.length&&!base.visual.sequence?'manual':'template';
       base.clientScope=window.KN3XRoofClient?.cleanDetails(value.clientScope)||[];
