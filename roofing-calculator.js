@@ -69,13 +69,42 @@
     const surfaceParts=[{plan:north,slopeX:false},{plan:southLeft,slopeX:false},{plan:southRight,slopeX:false},{plan:wingLeft,slopeX:true},{plan:wingRight,slopeX:true},{plan:endHip,slopeX:false}];
     return {kind:'tee',length,width:outer,mainWidth:width,pitch,facets,surfaceParts,boundary,sides,footprints:[{x:0,y:0,w:length,h:width},{x:left,y:width,w:branchWidth,h:depth}],area,ground,ridge,hips,eaves,rakes,valley:2*diagonal,valleys,ridges,hipLines,edges:{ridge:ridge+hips,starter:eaves+rakes,drip:eaves+rakes,dripRuns},rise:half*pitch/12};
   }
+  function createCrossGable(b,length,width,pitch){
+    const branchWidth=number(b.branchWidth,'tee-width',true),depth=number(b.branchDepth,'tee-depth',true),q=branchWidth/2,half=width/2;
+    const branchPitch=number(b.branchPitch??b.pitch,'branch-pitch',true);
+    if(branchPitch>36)throw new Error('branch-pitch');
+    const offset=b.branchOffset===''||b.branchOffset==null?(length-branchWidth)/2:number(b.branchOffset,'tee-offset');
+    if(branchWidth>=length)throw new Error('tee-width');
+    if(offset<=0||offset+branchWidth>=length)throw new Error('tee-offset');
+    const wingRise=q*branchPitch/12,penetration=wingRise/(pitch/12);
+    if(penetration>half+1e-8)throw new Error('ridge-crossing');
+    const left=offset,right=offset+branchWidth,center=offset+q,outer=width+depth,join=width-Math.min(half,penetration);
+    const factor=Math.hypot(1,pitch/12),wingFactor=Math.hypot(1,branchPitch/12);
+    const clean=points=>points.filter((p,i)=>{const prev=points[(i+points.length-1)%points.length];return p[0]!==prev[0]||p[1]!==prev[1];});
+    const north=[[0,0],[length,0],[length,half],[0,half]],southLeft=clean([[0,half],[center,half],[center,join],[left,width],[0,width]]),southRight=clean([[center,half],[length,half],[length,width],[right,width],[center,join]]);
+    const south=clean([[0,half],[length,half],[length,width],[right,width],[center,join],[left,width],[0,width]]);
+    const wingLeft=[[left,width],[center,join],[center,outer],[left,outer]],wingRight=[[center,join],[right,width],[right,outer],[center,outer]];
+    const meetingRidge=Math.abs(join-half)<1e-8;
+    const planes=[{plan:north,slopeX:false,pitch},...(meetingRidge?[{plan:southLeft,slopeX:false,pitch},{plan:southRight,slopeX:false,pitch}]:[{plan:south,slopeX:false,pitch}]),{plan:wingLeft,slopeX:true,pitch:branchPitch},{plan:wingRight,slopeX:true,pitch:branchPitch}];
+    const facets=planes.map((f,i)=>({name:'F'+(i+1),shape:'polygon',length:'',width:'',topWidth:'',pitch:String(f.pitch),basis:'horizontal',modelPoints:f.plan,plan:f.plan,slopeX:f.slopeX}));
+    const edge=(a,b,type='eave',f=1)=>({points:[a,b],type,factor:f});
+    const sides=[edge([0,0],[length,0]),edge([0,width],[left,width]),edge([right,width],[length,width]),edge([left,width],[left,outer]),edge([right,width],[right,outer]),edge([left,outer],[center,outer],'rake',wingFactor),edge([center,outer],[right,outer],'rake',wingFactor)];
+    for(const x of [0,length])for(const [y1,y2] of [[0,half],[half,width]])sides.push(edge([x,y1],[x,y2],'rake',factor));
+    const boundary=[[0,0],[length,0],[length,width],[right,width],[right,outer],[left,outer],[left,width],[0,width]];
+    const valleys=[[[left,width],[center,join]],[[right,width],[center,join]]],ridges=[[[0,half],[length,half]],[[center,join],[center,outer]]];
+    const ground=length*width+branchWidth*depth,area=measureFacets({facets}).reduce((n,f)=>n+f.area,0),eaves=2*length-branchWidth+2*depth,rakes=2*width*factor+branchWidth*wingFactor,ridge=length+outer-join;
+    const valley=2*Math.hypot(q,width-join,wingRise),dripRuns=sides.map(s=>Math.hypot(s.points[1][0]-s.points[0][0],s.points[1][1]-s.points[0][1])*s.factor);
+    const surfaceParts=[{plan:north,slopeX:false,pitch},{plan:southLeft,slopeX:false,pitch},{plan:southRight,slopeX:false,pitch},{plan:wingLeft,slopeX:true,pitch:branchPitch},{plan:wingRight,slopeX:true,pitch:branchPitch}];
+    return {kind:'cross',length,width:outer,mainWidth:width,pitch,branchPitch,branchRise:wingRise,facets,surfaceParts,boundary,sides,footprints:[{x:0,y:0,w:length,h:width},{x:left,y:width,w:branchWidth,h:depth}],area,ground,ridge,hips:0,eaves,rakes,valley,valleys,ridges,edges:{ridge,starter:eaves+rakes,drip:eaves+rakes,dripRuns},rise:half*pitch/12};
+  }
   function createTemplate(b){
-    const kind=b.kind||'gable';if(!['gable','shed','hip','three','flat','tee'].includes(kind))throw new Error('template');
-    const house=b.basis!=='roof'&&kind!=='tee';let length=number(b.length,'dimensions',true),width=number(b.width,'dimensions',true);
+    const kind=b.kind||'gable';if(!['gable','shed','hip','three','flat','tee','cross'].includes(kind))throw new Error('template');
+    const house=b.basis!=='roof'&&!['tee','cross'].includes(kind);let length=number(b.length,'dimensions',true),width=number(b.width,'dimensions',true);
     const over=house?['north','south','east','west'].map(k=>number(b[k]??0,'overhang')):[0,0,0,0];
     length+=over[2]+over[3];width+=over[0]+over[1];
     const pitch=kind==='flat'?0:number(b.pitch,'pitch',true);if(pitch>36)throw new Error('pitch');
     if(kind==='tee')return createTee(b,length,width,pitch);
+    if(kind==='cross')return createCrossGable(b,length,width,pitch);
     if(kind==='hip'&&width>length)[length,width]=[width,length];
     const half=width/2,factor=Math.hypot(1,pitch/12),facets=[];
     const face=(shape,run,base,topWidth,plan)=>facets.push({name:'F'+(facets.length+1),shape,length:String(run),width:String(base),topWidth:String(topWidth),pitch:String(pitch),basis:'horizontal',plan:kind==='three'&&b.hipEnd==='left'?plan.map(([x,y])=>[length-x,y]):plan});
@@ -126,6 +155,24 @@
     }
     return {parts,overlaps,touching,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
   }
+  function gableJunctions(layout,selected=-1){
+    const joins=[],near=(a,b)=>Math.abs(a-b)<1e-6;
+    for(let i=0;i<layout.parts.length;i++)for(let j=0;j<layout.parts.length;j++){
+      if(i===j||(selected>=0&&i!==selected&&j!==selected))continue;
+      const main=layout.parts[i],wing=layout.parts[j],turn=main.block.turn||0;
+      if(main.model.kind!=='gable'||wing.model.kind!=='gable'||turn%2===(wing.block.turn||0)%2)continue;
+      const L=main.model.length,W=main.model.width;
+      function local(x,y){const a=x-main.x,b=y-main.y;return [[a,b],[b,W-a],[L-a,W-b],[L-b,a]][turn];}
+      const corners=[[wing.x,wing.y],[wing.x+wing.w,wing.y],[wing.x,wing.y+wing.h],[wing.x+wing.w,wing.y+wing.h]].map(p=>local(...p));
+      const left=Math.min(...corners.map(p=>p[0])),right=Math.max(...corners.map(p=>p[0])),bottom=Math.min(...corners.map(p=>p[1])),top=Math.max(...corners.map(p=>p[1]));
+      const north=near(top,0)&&bottom<0,south=near(bottom,W)&&top>W;
+      if(!north&&!south||left<=0||right>=L)continue;
+      const block={kind:'cross',basis:'roof',hipEnd:'right',length:String(L),width:String(W),branchWidth:String(right-left),branchDepth:String(top-bottom),branchOffset:String(north?L-right:left),pitch:String(main.model.pitch),branchPitch:String(wing.model.pitch),north:'0',south:'0',east:'0',west:'0',x:Math.min(main.x,wing.x),y:Math.min(main.y,wing.y),turn:(turn+(north?2:0))%4};
+      let error='';try{createTemplate(block);}catch(e){error=e.message;}
+      joins.push({main:i,wing:j,block,error});
+    }
+    return joins;
+  }
   function layoutAccessories(layout,markers=[]){
     if(!layout.parts.length||layout.overlaps.size)return null;
     const near=(a,b)=>Math.abs(a-b)<1e-7;
@@ -171,7 +218,7 @@
       }
       (model.surfaceParts||model.facets).forEach((f,i)=>{
         const xSlope=f.slopeX??((kind==='hip'&&(i===1||i===3))||(kind==='three'&&i===1));
-        surfaces.push({points:f.plan.map(point),slopeX:xSlope!==Boolean(block.turn%2),pitch:model.pitch/12});
+        surfaces.push({points:f.plan.map(point),slopeX:xSlope!==Boolean(block.turn%2),pitch:Number(f.pitch??model.pitch)/12});
       });
     });
     function clippedArea(points,m){
@@ -292,21 +339,24 @@
     if(model.kind==='shed')return y*pitch;
     if(model.kind==='hip')return Math.max(0,Math.min(x,model.length-x,y,model.width-y))*pitch;
     if(model.kind==='three')return Math.max(0,Math.min(y,model.width-y,block.hipEnd==='left'?x:model.length-x))*pitch;
-    if(model.kind==='tee'){
-      const main=Math.max(0,Math.min(y,model.mainWidth-y)),wing=model.footprints[1];
-      const branch=y>=model.mainWidth/2&&x>=wing.x&&x<=wing.x+wing.w?Math.max(0,Math.min(x-wing.x,wing.x+wing.w-x,wing.y+wing.h-y)):0;
-      return Math.max(main,branch)*pitch;
+    if(model.kind==='tee'||model.kind==='cross'){
+      const main=Math.max(0,Math.min(y,model.mainWidth-y))*pitch,wing=model.footprints[1];
+      const branchPitch=(model.branchPitch??model.pitch)/12;
+      const branch=y>=model.mainWidth/2&&x>=wing.x-1e-8&&x<=wing.x+wing.w+1e-8?Math.max(0,Math.min(x-wing.x,wing.x+wing.w-x,...(model.kind==='tee'?[wing.y+wing.h-y]:[])))*branchPitch:0;
+      return Math.max(main,branch);
     }
     return Math.max(0,Math.min(y,model.width-y))*pitch;
   }
-  function isometricRoof(layout,angle=45){
+  function isometricRoof(layout,angle=45,mode='isometric'){
     if(!layout.parts.length)return null;
     const radians=angle*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians),elev=Math.atan(1/Math.sqrt(2));
     const centerX=(Math.min(...layout.parts.map(p=>p.x))+Math.max(...layout.parts.map(p=>p.x+p.w)))/2;
     const centerY=(Math.min(...layout.parts.map(p=>p.y))+Math.max(...layout.parts.map(p=>p.y+p.h)))/2;
+    const extent=Math.max(...layout.parts.map(p=>Math.hypot(Math.abs(p.x-centerX)+p.w,Math.abs(p.y-centerY)+p.h,p.model.rise)),1),distance=extent*3.1;
     const project=([x,y,z])=>{
-      const u=cos*(x-centerX)-sin*(y-centerY),v=sin*(x-centerX)+cos*(y-centerY);
-      return [u,v*Math.sin(elev)-z*Math.cos(elev),v*Math.cos(elev)+z*Math.sin(elev)];
+      const u=cos*(x-centerX)-sin*(y-centerY),v=sin*(x-centerX)+cos*(y-centerY),depth=v*Math.cos(elev)+z*Math.sin(elev);
+      const perspective=mode==='perspective'?distance/Math.max(distance-depth,distance/4):1;
+      return [u*perspective,(v*Math.sin(elev)-z*Math.cos(elev))*perspective,depth];
     };
     const light=[-.38,-.46,.8],faces=[],valleys=[];
     let maxRise=0;
@@ -333,6 +383,6 @@
     const points=faces.flatMap(f=>f.points),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
     return {faces,valleys,maxRise,bounds:{minX,maxX,minY,maxY}};
   }
-  const api={calculate,measureFacets,createTemplate,layoutPlan,layoutAccessories,roofElevation,isometricRoof,polygonArea,simplePolygon};
+  const api={calculate,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);

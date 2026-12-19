@@ -170,3 +170,10 @@ html[data-workspace-theme=night] #roofingEstimator .roof-isometric-panel{backgro
 html[data-workspace-theme=night] #roofingEstimator .roof-isometric-stage{background:radial-gradient(ellipse at 50% 45%,#344b62,#192738)}
 
 html #roofingEstimator .roof-isometric-panel[hidden]{display:none!important}
+
+html #roofingEstimator .roof-branch-pitch{display:grid;gap:8px}
+html #roofingEstimator .roof-branch-pitch[hidden],html #roofingEstimator .roof-join-controls[hidden]{display:none!important}
+html #roofingEstimator .roof-join-controls{padding:12px;margin:10px 0;border:1px solid #89a9bf;border-radius:14px;background:#daeaf5;color:#24384e}
+html #roofingEstimator .roof-join-controls button{margin-top:8px;background:#c67521;color:white;font-weight:700}
+html[data-workspace-theme=night] #roofingEstimator .roof-join-controls{background:#243c52;color:#edf4fc;border-color:#4e7189}
+html #roofingEstimator .roof-isometric-controls [data-roof-view][aria-pressed=true]{background:#a9d8ee!important;color:#153b54!important;-webkit-text-fill-color:#153b54!important;border-color:#72a7c3!important}
