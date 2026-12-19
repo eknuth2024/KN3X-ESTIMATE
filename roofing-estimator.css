@@ -154,3 +154,19 @@ html #roofingEstimator .roof-template-types svg .roof-tee-valleys{stroke:#bd681f
 html #roofingEstimator .roof-model-tee{margin:10px 0;padding:10px;border-radius:14px;background:#dcebf4;color:#20334b}
 html[data-workspace-theme=night] #roofingEstimator .roof-model-tee{background:#1a344a;color:#edf4fc}
 html #roofingEstimator .roof-model-tee[hidden]{display:none!important}
+
+html #roofingEstimator .roof-pitch-label-bg{fill:#f3f6fa;fill-opacity:.9}
+html[data-workspace-theme=night] #roofingEstimator .roof-pitch-label-bg{fill:#17212d}
+html #roofingEstimator .roof-model-drawings .roof-pitch-detail text{font-size:13px!important}
+html #roofingEstimator .roof-pitch-explanation{font-size:12px;line-height:1.45;margin:8px 0 2px}
+html #roofingEstimator .roof-isometric-panel{background:#edf3f8;border:1px solid #adc0d2;border-radius:16px;margin:14px 0;padding:12px;min-width:0}
+html #roofingEstimator .roof-isometric-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+html #roofingEstimator .roof-isometric-heading h4{margin:0;flex:1;min-width:120px}
+html #roofingEstimator .roof-isometric-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html #roofingEstimator .roof-isometric-controls button{font-size:12px!important;min-height:34px;padding:6px 12px!important;white-space:nowrap}
+html #roofingEstimator .roof-isometric-stage{display:block;width:100%!important;height:auto!important;max-height:360px;aspect-ratio:7/4;filter:none!important;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#fff,#dce8f2)}
+html #roofingEstimator .roof-isometric-status{font-size:12px;margin:8px 0 0;line-height:1.4}
+html[data-workspace-theme=night] #roofingEstimator .roof-isometric-panel{background:#222f3d;border-color:#4b5e72}
+html[data-workspace-theme=night] #roofingEstimator .roof-isometric-stage{background:radial-gradient(ellipse at 50% 45%,#344b62,#192738)}
+
+html #roofingEstimator .roof-isometric-panel[hidden]{display:none!important}

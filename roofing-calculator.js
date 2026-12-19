@@ -286,6 +286,53 @@
     const panels=s.material==='metal'?facets.filter(f=>!f.points?.length&&(!f.shape||f.shape==='rectangle')).map(f=>({name:f.name,count:Math.ceil(Number(f.width)/panelWidth),length:Number(f.length)*(f.basis==='surface'?1:Math.hypot(1,Number(f.pitch)/12))})):[];
     return {area,orderArea,squares:area/100,facets,lines,panels};
   }
-  const api={calculate,measureFacets,createTemplate,layoutPlan,layoutAccessories,polygonArea,simplePolygon};
+  function roofElevation(model,block,[x,y]){
+    const pitch=model.pitch/12;
+    if(model.kind==='flat')return 0;
+    if(model.kind==='shed')return y*pitch;
+    if(model.kind==='hip')return Math.max(0,Math.min(x,model.length-x,y,model.width-y))*pitch;
+    if(model.kind==='three')return Math.max(0,Math.min(y,model.width-y,block.hipEnd==='left'?x:model.length-x))*pitch;
+    if(model.kind==='tee'){
+      const main=Math.max(0,Math.min(y,model.mainWidth-y)),wing=model.footprints[1];
+      const branch=y>=model.mainWidth/2&&x>=wing.x&&x<=wing.x+wing.w?Math.max(0,Math.min(x-wing.x,wing.x+wing.w-x,wing.y+wing.h-y)):0;
+      return Math.max(main,branch)*pitch;
+    }
+    return Math.max(0,Math.min(y,model.width-y))*pitch;
+  }
+  function isometricRoof(layout,angle=45){
+    if(!layout.parts.length)return null;
+    const radians=angle*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians),elev=Math.atan(1/Math.sqrt(2));
+    const centerX=(Math.min(...layout.parts.map(p=>p.x))+Math.max(...layout.parts.map(p=>p.x+p.w)))/2;
+    const centerY=(Math.min(...layout.parts.map(p=>p.y))+Math.max(...layout.parts.map(p=>p.y+p.h)))/2;
+    const project=([x,y,z])=>{
+      const u=cos*(x-centerX)-sin*(y-centerY),v=sin*(x-centerX)+cos*(y-centerY);
+      return [u,v*Math.sin(elev)-z*Math.cos(elev),v*Math.cos(elev)+z*Math.sin(elev)];
+    };
+    const light=[-.38,-.46,.8],faces=[],valleys=[];
+    let maxRise=0;
+    const normalize=v=>{const length=Math.hypot(...v)||1;return v.map(n=>n/length);};
+    function shade(points){
+      const a=points[0],b=points[1],u=b.map((v,i)=>v-a[i]);
+      let normal=[0,0,1];
+      for(const c of points.slice(2)){
+        const v=c.map((n,i)=>n-a[i]),cross=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+        if(Math.hypot(...cross)>1e-8){normal=normalize(cross);if(normal[2]<0)normal=normal.map(n=>-n);break;}
+      }
+      const intensity=Math.max(0,normal.reduce((n,v,i)=>n+v*light[i],0));
+      return Math.round(35+intensity*33);
+    }
+    layout.parts.forEach((p,index)=>{
+      const world=point=>{const [x,y]=p.point(point),z=roofElevation(p.model,p.block,point);maxRise=Math.max(maxRise,z);return [x,y,z];};
+      p.model.facets.forEach(f=>{
+        const vertices=f.plan.map(world),points=vertices.map(project);
+        faces.push({points,depth:points.reduce((n,v)=>n+v[2],0)/points.length,shade:shade(vertices),block:index,overlap:layout.overlaps.has(index)});
+      });
+      for(const line of p.model.valleys||[])valleys.push(line.map(v=>project(world(v))));
+    });
+    faces.sort((a,b)=>a.depth-b.depth);
+    const points=faces.flatMap(f=>f.points),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+    return {faces,valleys,maxRise,bounds:{minX,maxX,minY,maxY}};
+  }
+  const api={calculate,measureFacets,createTemplate,layoutPlan,layoutAccessories,roofElevation,isometricRoof,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);
