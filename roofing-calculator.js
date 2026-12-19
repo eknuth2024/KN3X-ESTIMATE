@@ -137,16 +137,75 @@
         surfaces.push({points:f.plan.map(point),slopeX:xSlope!==Boolean(block.turn%2),pitch:model.pitch/12});
       });
     });
+    function clippedArea(points,m){
+      let polygon=points;
+      for(const [axis,bound,sign] of [[0,m.x,1],[0,m.x+m.w,-1],[1,m.y,1],[1,m.y+m.h,-1]]){
+        const next=[];
+        for(let i=0;i<polygon.length;i++){
+          const p=polygon[i],q=polygon[(i+1)%polygon.length];
+          const inP=sign*(p[axis]-bound)>=-1e-8,inQ=sign*(q[axis]-bound)>=-1e-8;
+          if(inP)next.push(p);
+          if(inP!==inQ){const f=(bound-p[axis])/(q[axis]-p[axis]);next.push([p[0]+f*(q[0]-p[0]),p[1]+f*(q[1]-p[1])]);}
+        }
+        polygon=next;if(!polygon.length)return 0;
+      }
+      return polygonArea(polygon);
+    }
+    function measureRectangle(m){
+      const cover=surfaces.map(s=>({surface:s,area:clippedArea(s.points,m)})).filter(p=>p.area>1e-8);
+      const horizontal=cover.reduce((n,p)=>n+p.area,0);
+      if(Math.abs(horizontal-m.w*m.h)>Math.max(1e-5,m.w*m.h*1e-6))return null;
+      return {area:cover.reduce((n,p)=>n+p.area*Math.hypot(1,p.surface.pitch),0),crosses:cover.length>1};
+    }
+    function measureLine(a,b){
+      const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+      if(length<1e-8)return 0;
+      const cuts=[0,1],cross=(x,y,u,v)=>x*v-y*u;
+      for(const s of surfaces)for(let i=0;i<s.points.length;i++){
+        const p=s.points[i],q=s.points[(i+1)%s.points.length],ex=q[0]-p[0],ey=q[1]-p[1],px=p[0]-a[0],py=p[1]-a[1],den=cross(dx,dy,ex,ey);
+        if(Math.abs(den)>1e-9){
+          const t=cross(px,py,ex,ey)/den,u=cross(px,py,dx,dy)/den;
+          if(t>0&&t<1&&u>=-1e-7&&u<=1+1e-7)cuts.push(t);
+        }else if(Math.abs(cross(px,py,dx,dy))<1e-7){
+          for(const end of [p,q]){const t=((end[0]-a[0])*dx+(end[1]-a[1])*dy)/(length*length);if(t>0&&t<1)cuts.push(t);}
+        }
+      }
+      cuts.sort((a,b)=>a-b);let total=0;
+      for(let i=1;i<cuts.length;i++){
+        const dt=cuts[i]-cuts[i-1];if(dt<1e-8)continue;
+        const mid=(cuts[i]+cuts[i-1])/2,s=surfaces.find(s=>inside(s.points,[a[0]+mid*dx,a[1]+mid*dy]));
+        if(!s)return null;
+        total+=dt*Math.hypot(dx,dy,(s.slopeX?dx:dy)*s.pitch);
+      }
+      return total;
+    }
+    const crosses=[],overlapping=[],validDecks=[];
     const details=markers.map((m,i)=>{
+      const kind=m.kind||'chimney';
+      if(kind==='valley')return measureLine([m.x,m.y+(m.flip?m.h:0)],[m.x+m.w,m.y+(m.flip?0:m.h)]);
+      const roof=measureRectangle(m);if(!roof)return null;
+      if(roof.crosses)crosses.push(i+1);
+      if(kind==='decking'){validDecks.push(m);return roof.area;}
+      if(markers.some((q,j)=>j!==i&&!['decking','valley'].includes(q.kind)&&m.x<q.x+q.w&&q.x<m.x+m.w&&m.y<q.y+q.h&&q.y<m.y+m.h))overlapping.push(i+1);
+      if(kind==='pipe'||kind==='vent')return 1;
       const corners=[[m.x,m.y],[m.x+m.w,m.y],[m.x+m.w,m.y+m.h],[m.x,m.y+m.h]];
-      if(markers.some((q,j)=>j!==i&&m.x<q.x+q.w&&q.x<m.x+m.w&&m.y<q.y+q.h&&q.y<m.y+m.h))return null;
-      const s=surfaces.find(s=>corners.every(p=>inside(s.points,p)));
-      if(!s)return null;
-      const factor=Math.hypot(1,s.pitch);
-      return 2*(m.w*(s.slopeX?factor:1)+m.h*(s.slopeX?1:factor));
+      const edges=corners.map((p,j)=>measureLine(p,corners[(j+1)%4]));
+      return edges.some(v=>v===null)?null:edges.reduce((n,v)=>n+v,0);
     });
-    return {ridge:sum('ridge'),hips:sum('hips'),eaves,starter,drip:dripRuns.reduce((n,v)=>n+v,0),dripRuns,flashing:details.reduce((n,v)=>n+(v||0),0),unplaced:details.map((v,i)=>v===null?i+1:0).filter(Boolean),details};
+    const byKind=(kinds)=>details.reduce((total,v,i)=>total+(v!==null&&kinds.includes(markers[i].kind||'chimney')?v:0),0);
+    // Count overlapping decking patches once, clipped to all modeled faces.
+    let decking=0;
+    const xs=[...new Set(validDecks.flatMap(m=>[m.x,m.x+m.w]))].sort((a,b)=>a-b),ys=[...new Set(validDecks.flatMap(m=>[m.y,m.y+m.h]))].sort((a,b)=>a-b);
+    for(let i=1;i<xs.length;i++)for(let j=1;j<ys.length;j++){
+      const cell={x:xs[i-1],y:ys[j-1],w:xs[i]-xs[i-1],h:ys[j]-ys[j-1]};
+      if(validDecks.some(m=>cell.x>=m.x&&cell.x+cell.w<=m.x+m.w&&cell.y>=m.y&&cell.y+cell.h<=m.y+m.h))decking+=measureRectangle(cell)?.area||0;
+    }
+    const vents=details.filter((v,i)=>v!==null&&['duct','vent'].includes(markers[i].kind)).length;
+    return {ridge:sum('ridge'),hips:sum('hips'),eaves,starter,drip:dripRuns.reduce((n,v)=>n+v,0),dripRuns,
+      flashing:byKind(['duct','chimney']),valley:byKind(['valley']),boots:byKind(['pipe']),vents,decking,
+      unplaced:details.map((v,i)=>v===null?i+1:0).filter(Boolean),crosses,overlapping,details};
   }
+
   function calculate(s){
     if(s.visual?.layoutDirty&&s.facets?.some(f=>f.layout))throw new Error('layout-dirty');
     const waste=number(s.waste,'waste');if(waste>100)throw new Error('waste');

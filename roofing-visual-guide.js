@@ -4,7 +4,7 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString(document.documentElement.lang==='es'?'es-US':'en-US',{maximumFractionDigits:2});
- const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',pitch:'6',north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,barrierCourses:'0',barrierExtra:'',flashMarkers:true,flashExtra:''});
+ const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',pitch:'6',north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:''});
  const colors=['#2286c8','#d97627','#24957d','#9567cb'];
  const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],three:['One hipped end · 3 faces','Tres aguas · 3 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara']};
  function thumb(kind){
@@ -122,11 +122,12 @@
      return [{...model,x:coord(block.x),y:coord(block.y),turn:[0,1,2,3].includes(block.turn)?block.turn:0}];
    });
  }
- const markerNames={duct:['Duct','Ducto'],chimney:['Chimney','Chimenea']};
+ const markerNames={duct:['Duct / roof vent','Ducto / ventilación'],chimney:['Chimney','Chimenea'],pipe:['Pipe boot','Sello de tubería'],vent:['Roof vent','Ventilación'],decking:['Decking repair','Reemplazo de base'],valley:['Valley line','Limahoya']};
  const markerDimension=n=>Number.isFinite(n)&&n>0&&n<=100;
+ const validMarker=(kind,w,h)=>kind==='valley'?[w,h].every(n=>Number.isFinite(n)&&n>=0&&n<=2000)&&Math.hypot(w,h)>0:markerDimension(w)&&markerDimension(h);
  function restoreMarkers(items){
    if(!Array.isArray(items))return [];
-   return items.slice(0,30).flatMap(m=>m&&Object.hasOwn(markerNames,m.kind)&&markerDimension(m.w)&&markerDimension(m.h)&&Number.isFinite(m.x)&&Number.isFinite(m.y)?[{kind:m.kind,w:m.w,h:m.h,x:coord(m.x),y:coord(m.y)}]:[]);
+   return items.slice(0,30).flatMap(m=>m&&Object.hasOwn(markerNames,m.kind)&&validMarker(m.kind,m.w,m.h)&&Number.isFinite(m.x)&&Number.isFinite(m.y)?[{kind:m.kind,w:m.w,h:m.h,x:coord(m.x),y:coord(m.y),...(m.kind==='valley'?{flip:m.flip===true}:{})}]:[]);
  }
  function render(host,state,callbacks){
    if(!host)return;
@@ -154,9 +155,9 @@
     <p>${t('Drag blocks by mouse or touch, or select one and use the arrows. Rotate 90° to make an L or T. Add each wing using its own dimensions and pitch.','Arrastra los bloques con el mouse o con el dedo. También puedes elegir un bloque y moverlo con las flechas. Gíralo 90° para formar una L o una T. Usa las medidas y la pendiente de cada ala.')}</p>
     <svg class="roof-layout-stage" role="img" aria-label="${t('Roof blocks drawn to scale','Plano de bloques del techo a escala')}"></svg>
     <div class="roof-layout-markers">
-      <div class="roof-grid"><label>${t('Opening width (ft)','Ancho del ducto o chimenea (ft)')}<input type="number" min="0.01" max="100" step="any" inputmode="decimal" data-marker-width value="2"></label><label>${t('Opening length (ft)','Largo del ducto o chimenea (ft)')}<input type="number" min="0.01" max="100" step="any" inputmode="decimal" data-marker-height value="2"></label></div>
-      <div class="roof-actions"><button type="button" data-layout-action="duct">+ ${t('Add duct','Agregar ducto')}</button><button type="button" data-layout-action="chimney">+ ${t('Add chimney','Agregar chimenea')}</button><button type="button" data-layout-action="resize" hidden>${t('Save marker dimensions','Guardar medidas de la pieza')}</button></div>
-      <p>${t('Place the full outline inside one roof face to estimate its flashing perimeter. The marker does not deduct roof area.','Coloca todo el contorno dentro de un solo faldón para estimar su tapajuntas. La pieza no descuenta área del techo.')}</p>
+      <div class="roof-grid"><label>${t('Object width / horizontal span (ft)','Ancho de pieza / tramo horizontal (ft)')}<input type="number" min="0.01" max="100" step="any" inputmode="decimal" data-marker-width value="2"></label><label>${t('Object length / vertical span (ft)','Largo de pieza / tramo vertical (ft)')}<input type="number" min="0.01" max="100" step="any" inputmode="decimal" data-marker-height value="2"></label></div>
+      <div class="roof-actions">${['duct','chimney','pipe','vent','decking','valley'].map(kind=>`<button type="button" data-layout-action="${kind}">+ ${t(...markerNames[kind])}</button>`).join('')}<button type="button" data-layout-action="resize" hidden>${t('Save marker dimensions','Guardar medidas de la pieza')}</button></div>
+      <p>${t('Place each object on the roof. Ducts count as roof vents, pipe markers count as seals, and decking patches measure replacement area. To draw a valley, select its button and tap its two endpoints on the plan.','Coloca cada pieza sobre el techo. Los ductos cuentan como ventilaciones, las tuberías como sellos y las zonas de base calculan área de reemplazo. Para dibujar una limahoya, selecciona su botón y toca sus dos extremos en el plano.')}</p>
     </div>
     <div class="roof-layout-controls" hidden>
       <label>${t('Selected block','Bloque seleccionado')}<select data-layout-select></select></label>
@@ -168,19 +169,22 @@
     <p class="roof-model-message" role="status"></p>
     <details class="roof-product-settings" data-layout-accessories open>
       <summary>${t('Calculate linear feet from the drawing','Calcular pies lineales desde el plano')}</summary>
-      <p>${t('Starter, drip edge and ridge/hip lengths are filled when you apply the drawing. Shared edges are excluded from the outer perimeter; review actual joints. Choose how many membrane rows to cover along the exposed eaves (0 if not included).','El arranque, el goteo y las cumbreras/limatesas se completan al aplicar el plano. Se excluyen bordes compartidos del perímetro exterior; revisa las uniones reales. Elige cuántas hileras de membrana van en los aleros exteriores (0 si no se incluye).')}</p>
+      <p>${t('Starter, drip edge and ridge/hip lengths are filled when you apply the drawing. Shared edges are excluded from the outer perimeter; review actual joints. One membrane row is initially selected; change it to the required number, or 0 if excluded.','El arranque, el goteo y las cumbreras/limatesas se completan al aplicar el plano. Se excluyen bordes compartidos del perímetro exterior; revisa las uniones reales. Se propone una hilera de membrana en los aleros exteriores; ajústala a la cantidad requerida o usa 0 si no se incluye.')}</p>
       <div class="roof-grid">
         <label>${t('Ice & water rows along exposed eaves','Hileras de ice & water en aleros exteriores')}<input data-takeoff-field="barrierCourses" type="number" min="0" max="10" step="1" inputmode="numeric" value="${esc(b.barrierCourses)}"></label>
         <label>${t('Additional ice & water runs (LinFt)','Otros tramos de ice & water (LinFt)')}<input data-takeoff-field="barrierExtra" type="number" min="0" step="any" inputmode="decimal" value="${esc(b.barrierExtra)}"></label>
         <label>${t('Other flashing, e.g. walls (LinFt)','Otros tapajuntas, p. ej. muros (LinFt)')}<input data-takeoff-field="flashExtra" type="number" min="0" step="any" inputmode="decimal" value="${esc(b.flashExtra)}"></label>
+        <label>${t('Debris capacity per load (single-layer SqFt)','Capacidad por carga de escombros (SqFt de una capa)')}<input data-takeoff-field="disposalCapacity" type="number" min="1" step="any" inputmode="decimal" value="${esc(b.disposalCapacity)}"></label>
       </div>
       <label class="roof-check"><input data-takeoff-flash type="checkbox" ${b.flashMarkers?'checked':''}><span>${t('Include full flashing perimeter of ducts and chimneys','Incluir todo el perímetro de ductos y chimeneas en tapajuntas')}</span></label>
-      <p>${t('For valleys, add their measured membrane runs only if the same material is not already counted in the valley item. Omit ducts/chimneys here if already quoted separately.','Para limahoyas, suma sus tramos de membrana solo si ese mismo material no está contado en la partida de valles. Omite ductos o chimeneas si los cotizas por separado.')}</p>
+      <label class="roof-check"><input data-takeoff-check="valleyBarrier" type="checkbox" ${b.valleyBarrier?'checked':''}><span>${t('Include marked valleys in ice & water (if not counted separately)','Incluir limahoyas trazadas en ice & water (si no se cotizan por separado)')}</span></label>
+      <label class="roof-check"><input data-takeoff-check="fullDecking" type="checkbox" ${b.fullDecking?'checked':''}><span>${t('Replace all roof decking','Reemplazar toda la base del techo')}</span></label>
+      <p>${t('Loads use measured roof area × existing layers to remove ÷ the usable capacity you enter. Verify capacity for the actual debris and vehicle. Omit joint flashing if already quoted separately.','Las cargas usan el área medida × capas a retirar ÷ la capacidad útil que indiques. Confirma la capacidad para esos escombros y vehículo. Omite tapajuntas si ya se cotizan por separado.')}</p>
       <div class="roof-layout-accessory-result" role="status"></div>
       <button type="button" data-layout-action="accessories">${t('Fill accessory fields with these lengths','Llenar campos de accesorios con estas medidas')}</button>
       <p class="roof-layout-accessory-message" role="status"></p>
     </details>
-    <p>${t('Valleys and cutouts at joints still require measurement. For intersecting roofs, use a scaled image or measure the final, exposed faces.','Las limahoyas y recortes en las uniones aún requieren medición. Si dos techos se cruzan, usa una imagen a escala o mide las caras que quedan expuestas.')}</p>
+    <p>${t('Trace valley lines on this drawing where they exist. Review roof junctions and cutouts against the actual roof before quoting.','Traza las limahoyas sobre este plano donde existan. Antes de cotizar, verifica las uniones y recortes con el techo real.')}</p>
    </details>`;
    host.querySelector('[data-model-field=basis]').value=b.basis;
    host.querySelector('[data-model-field=hipEnd]').value=b.hipEnd;
@@ -199,35 +203,39 @@
     }catch(error){view.innerHTML=`<p>${error.message==='three-width'?t('For three faces, length must be greater than half the width.','Para tres aguas, el largo debe ser mayor que la mitad del ancho.'):t('Enter a positive length and width to draw your roof. Sloped templates also need a pitch above 0 and at most 36.','Introduce largo y ancho mayores que cero para dibujar tu techo. Los modelos inclinados requieren pendiente mayor que 0 y hasta 36.')}</p>`;}
    }
    const stage=host.querySelector('.roof-layout-stage'),blockSelect=host.querySelector('[data-layout-select]'),status=host.querySelector('.roof-layout-status'),message=host.querySelector('.roof-model-message');
-   let selected=b.blocks.length?0:-1,selectedMarker=b.blocks.length||!b.markers.length?-1:0,editing=-1,drag=null;
+   let selected=b.blocks.length?0:-1,selectedMarker=b.blocks.length||!b.markers.length?-1:0,editing=-1,drag=null,valleyMode=false,valleyStart=null;
    let takeoff=null;
-   function refreshAccessories(plan){
-     const result=host.querySelector('.roof-layout-accessory-result'),apply=host.querySelector('[data-layout-action=accessories]');
-     host.querySelector('.roof-layout-accessory-message').textContent='';
+   function refreshAccessories(plan,sync=false){
+     const result=host.querySelector('.roof-layout-accessory-result'),apply=host.querySelector('[data-layout-action=accessories]'),note=host.querySelector('.roof-layout-accessory-message');
+     note.textContent='';
      const a=KN3XRoofMath.layoutAccessories(plan,b.markers);
-     const rows=Number(b.barrierCourses),extra=Number(b.barrierExtra),flashExtra=Number(b.flashExtra);
+     const rows=Number(b.barrierCourses),extra=Number(b.barrierExtra),flashExtra=Number(b.flashExtra),capacity=Number(b.disposalCapacity),layers=Number(state.layers);
      const valid=Number.isInteger(rows)&&rows>=0&&rows<=10&&[extra,flashExtra].every(n=>Number.isFinite(n)&&n>=0&&n<=100000);
      takeoff=null;
-     if(!a){result.textContent=t('Add roof blocks without overlaps to calculate lengths.','Agrega bloques sin cruces para calcular los largos.');apply.disabled=true;return;}
-     const line=(name,value)=>`<div><strong>${name}</strong><b>${fmt(value)} LinFt</b></div>`;
-     const barrier=a.eaves*rows+extra,flashing=(b.flashMarkers?a.flashing:0)+flashExtra;
-     result.innerHTML=line(t('Starter strip','Tira de arranque'),state.material==='metal'?0:a.starter)+line(t('Drip edge','Borde de goteo'),a.drip)+line(t('Ridges','Cumbreras'),a.ridge)+line(t('Hips','Limatesas'),a.hips)+line(t('Exposed eaves','Aleros exteriores'),a.eaves)+
-       (valid?line('Ice & water barrier',barrier)+line(t('Flashing selected','Tapajuntas seleccionado'),flashing):`<p>${t('Enter valid lengths and 0 to 10 whole rows.','Introduce largos válidos y entre 0 y 10 hileras enteras.')}</p>`)+
-       (b.markers.length?`<p>${t('Perimeter of pieces on one roof face','Perímetro de piezas dentro de un faldón')}: ${fmt(a.flashing)} LinFt. ${a.details.map((v,i)=>v===null?'':`${t(...markerNames[b.markers[i].kind])} ${i+1}: ${fmt(v)} ft`).filter(Boolean).join(' · ')}</p>`:'')+
-       (a.unplaced.length?`<p>${t('These markers cross a seam, overlap, or are outside the roof','Estas piezas cruzan una unión, se superponen o quedan fuera del techo')}: ${a.unplaced.join(', ')}. ${t('Move them or enter their flashing manually.','Muévelas o introduce su tapajuntas manualmente.')}</p>`:'');
-     if(valid){
-       const useFlashing=b.flashMarkers?(!a.unplaced.length&&(b.markers.length||b.flashExtra!=='')):b.flashExtra!=='';
-       takeoff={...(state.material!=='metal'?{starter:a.starter}:{}),drip:a.drip,dripRuns:a.dripRuns,ridge:a.ridge+a.hips,...(rows||b.barrierExtra!==''?{barrier}:{}),...(useFlashing?{flashing}:{})};
-     }
-     if(plan.touching)result.innerHTML+=`<p>${t('Shared joints: check the ridge and hip lengths and measure valleys manually before quoting.','Uniones compartidas: revisa cumbreras y limatesas y mide las limahoyas manualmente antes de cotizar.')}</p>`;
+     if(!a){result.textContent=t('Add roof blocks without overlaps to calculate quantities.','Agrega bloques sin cruces para calcular cantidades.');apply.disabled=true;return;}
+     const line=(name,value,unit='LinFt')=>`<div><strong>${name}</strong><b>${fmt(value)} ${unit}</b></div>`;
+     const barrier=a.eaves*rows+extra+(b.valleyBarrier?a.valley:0),flashing=(b.flashMarkers?a.flashing:0)+flashExtra,decking=b.fullDecking?plan.area:a.decking;
+     const disposal=Number.isInteger(layers)&&layers>=0?(layers===0?0:capacity>0&&Number.isFinite(capacity)?Math.ceil(plan.area*layers/capacity):null):null;
+     result.innerHTML=line(t('Starter strip','Tira de arranque'),state.material==='metal'?0:a.starter)+line(t('Drip edge','Borde de goteo'),a.drip)+line(t('Ridges / hips','Cumbreras / limatesas'),a.ridge+a.hips)+line(t('Valleys traced','Limahoyas trazadas'),a.valley)+line(t('Exposed eaves','Aleros exteriores'),a.eaves)+
+       (valid?line('Ice & water barrier',barrier)+line(t('Flashing','Tapajuntas'),flashing):`<p>${t('Enter valid lengths and 0–10 whole membrane rows.','Introduce medidas válidas y 0–10 hileras enteras de membrana.')}</p>`)+
+       line(t('Pipe boots','Sellos de tubería'),a.boots,t('each','unid.'))+line(t('Roof vents','Ventilaciones'),a.vents,t('each','unid.'))+line(t('Decking replacement','Reemplazo de base'),decking,'SqFt')+
+       (disposal!==null?line(t('Debris disposal','Retiro de escombros'),disposal,t('loads','cargas')):`<p>${t('Disposal: specify the existing layers and usable capacity per load.','Escombros: indica las capas existentes y la capacidad útil por carga.')}</p>`)+
+       (a.unplaced.length?`<p>${t('Markers outside the modeled roof (excluded)','Piezas fuera del techo modelado (excluidas)')}: ${a.unplaced.join(', ')}.</p>`:'')+
+       (a.crosses.length?`<p>${t('Markers crossing roof faces — verify flashing or decking at the joint','Piezas que cruzan faldones — revisa tapajuntas o base en la unión')}: ${a.crosses.join(', ')}.</p>`:'')+
+       (a.overlapping.length?`<p>${t('Overlapping objects are counted individually; verify they are distinct openings','Las piezas superpuestas se cuentan individualmente; confirma que sean aberturas distintas')}: ${a.overlapping.join(', ')}.</p>`:'');
+     takeoff={starter:state.material==='metal'?0:a.starter,drip:a.drip,dripRuns:a.dripRuns,ridge:a.ridge+a.hips,valley:a.valley,...(valid?{barrier,flashing}:{}),boots:a.boots,vents:a.vents,decking,...(disposal!==null?{disposal}:{})};
+     if(plan.touching&&!b.markers.some(m=>m.kind==='valley'))result.innerHTML+=`<p>${t('Shared joints: trace any actual valleys and verify ridges and hips.','Uniones compartidas: traza las limahoyas reales y revisa cumbreras y limatesas.')}</p>`;
      apply.disabled=!takeoff;
+     if(sync&&takeoff&&!b.layoutDirty&&state.facets.length&&state.facets.every(f=>f.layout)){
+       callbacks.syncAccessories?.(takeoff);
+       note.textContent=t('Calculated fields updated from the drawing. Manual overrides are kept.','Campos calculados actualizados desde el plano. Se conservan las medidas manuales.');
+     }
    }
    function selectMarker(i){
      selected=-1;selectedMarker=i;editing=-1;
-     host.querySelector('[data-marker-width]').value=b.markers[i].w;
-     host.querySelector('[data-marker-height]').value=b.markers[i].h;
+     const marker=b.markers[i];for(const [field,value] of [['width',marker.w],['height',marker.h]]){const input=host.querySelector('[data-marker-'+field+']');input.min=marker.kind==='valley'?'0':'0.01';input.max=marker.kind==='valley'?'2000':'100';input.value=value;}
    }
-   function refreshLayout(){
+   function refreshLayout(sync=false){
      const {parts,overlaps,touching,area}=KN3XRoofMath.layoutPlan(b.blocks);
      if(!drag){
        const items=[...parts,...b.markers],xs=items.flatMap(p=>[p.x,p.x+p.w]),ys=items.flatMap(p=>[p.y,p.y+p.h]);
@@ -236,7 +244,13 @@
        stage.setAttribute('viewBox',`${x-pad} ${y-pad} ${w+pad*2} ${h+pad*2}`);
      }
      stage.innerHTML=parts.map((p,i)=>`<g data-layout-block="${i}" class="${overlaps.has(i)?'has-overlap ':''}${i===selected?'is-selected':''}">${p.model.facets.map((f,j)=>`<polygon points="${f.plan.map(q=>p.point(q).join(',')).join(' ')}" fill="${colors[(i+j)%colors.length]}"/>`).join('')}<rect class="roof-layout-boundary" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"/><text x="${p.x+p.w/2}" y="${p.y+p.h/2}" font-size="${Math.min(p.w,p.h)*.23}" text-anchor="middle" dominant-baseline="central">${i+1}</text></g>`).join('');
-     stage.innerHTML+=b.markers.map((m,i)=>`<g data-layout-marker="${i}" class="${i===selectedMarker?'is-selected':''} ${m.kind}" transform="translate(${m.x} ${m.y}) scale(${m.w} ${m.h})"><rect width="1" height="1" class="roof-marker-fill"/><path d="${m.kind==='chimney'?'M0 .33H1M0 .67H1M.33 0V.33M.66 .33V.67M.33 .67V1':'M.23 .3H.77M.23 .5H.77M.23 .7H.77'}"/><title>${t(...markerNames[m.kind])} ${i+1}</title></g>`).join('');
+     stage.innerHTML+=b.markers.map((m,i)=>{
+       const title=t(...markerNames[m.kind])+' '+(i+1),selectedClass=i===selectedMarker?'is-selected':'';
+       if(m.kind==='valley')return `<g data-layout-marker="${i}" class="${selectedClass} valley"><line x1="${m.x}" y1="${m.y+(m.flip?m.h:0)}" x2="${m.x+m.w}" y2="${m.y+(m.flip?0:m.h)}" stroke="#d63f2f" stroke-width="3" vector-effect="non-scaling-stroke"/><title>${title}</title></g>`;
+       const detail=m.kind==='chimney'?'M0 .33H1M0 .67H1M.33 0V.33M.66 .33V.67M.33 .67V1':m.kind==='pipe'?'M.5 .1A.4 .4 0 1 1 .49 .1':m.kind==='decking'?'M0 .5H1M.5 0V1':'M.23 .3H.77M.23 .5H.77M.23 .7H.77';
+       return `<g data-layout-marker="${i}" class="${selectedClass} ${m.kind}" transform="translate(${m.x} ${m.y}) scale(${m.w} ${m.h})"><rect width="1" height="1" class="roof-marker-fill"/><path d="${detail}"/><title>${title}</title></g>`;
+     }).join('');
+     if(valleyStart)stage.innerHTML+=`<circle cx="${valleyStart.x}" cy="${valleyStart.y}" r=".6" fill="#d63f2f" stroke="white" vector-effect="non-scaling-stroke"/>`;
      if(!drag){
        blockSelect.innerHTML=parts.map(({model},i)=>`<option value="${i}">${i+1} · ${t(...shapes[model.kind])} · ${fmt(model.length)} × ${fmt(model.width)} ft · ${model.pitch}/12</option>`).join('');
        blockSelect.innerHTML+=b.markers.map((m,i)=>`<option value="marker:${i}">${t(...markerNames[m.kind])} ${i+1} · ${fmt(m.w)} × ${fmt(m.h)} ft</option>`).join('');
@@ -252,7 +266,7 @@
      status.classList.toggle('has-overlap',!!overlaps.size);
      status.textContent=overlaps.size?t('Blocks outlined in red overlap. Move them apart or measure the exposed faces manually.','Los bloques con borde rojo se superponen. Sepáralos o mide manualmente las caras expuestas.'):parts.length?t(`Preliminary surface: ${fmt(area)} sq ft.${touching?' Blocks share an edge; verify the joint and trim lengths.':''}`,`Superficie preliminar: ${fmt(area)} pies².${touching?' Hay un borde compartido; revisa la unión y los largos de accesorios.':''}`):t('No blocks yet. Choose a shape and enter its dimensions above.','Todavía no hay bloques. Elige una forma y pon sus medidas arriba.');
      if(b.layoutDirty&&state.facets.some(f=>f.layout))status.textContent+=' '+t('Apply the drawing again to update the estimate quantities.','Vuelve a aplicar el dibujo para actualizar las cantidades.');
-     if(!drag)refreshAccessories({parts,overlaps,touching,area});
+     if(!drag)refreshAccessories({parts,overlaps,touching,area},sync);
    }
    function layoutChanged(){
      if(state.facets.some(f=>f.layout)){b.layoutDirty=true;callbacks.layoutChanged?.();}
@@ -260,6 +274,7 @@
    }
    const stagePoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(stage.getScreenCTM().inverse());
    function startDrag(e){
+     if(valleyMode&&e.isPrimary&&e.button===0){e.preventDefault();const p=stagePoint(e);if(!valleyStart){valleyStart=p;message.textContent=t('Tap the other end of the valley.','Toca el otro extremo de la limahoya.');refreshLayout();return;}const w=Math.abs(p.x-valleyStart.x),h=Math.abs(p.y-valleyStart.y);if(!validMarker('valley',w,h))return;b.markers.push({kind:'valley',x:Math.min(p.x,valleyStart.x),y:Math.min(p.y,valleyStart.y),w,h,flip:(p.x-valleyStart.x)*(p.y-valleyStart.y)<0});valleyMode=false;valleyStart=null;selectMarker(b.markers.length-1);callbacks.draft();refreshLayout(true);message.textContent=t('Valley measured from the drawing.','Limahoya medida desde el plano.');return;}
      const group=e.target.closest('[data-layout-block],[data-layout-marker]');if(!group||!e.isPrimary||e.button!==0)return;
      const marker=group.dataset.layoutMarker!==undefined;
      if(marker)selectMarker(Number(group.dataset.layoutMarker));else{selected=Number(group.dataset.layoutBlock);selectedMarker=-1;}
@@ -278,7 +293,7 @@
      if(!drag||drag.pointer!==e.pointerId)return;
      const last=drag;drag=null;
      if(e.type==='pointercancel'){last.block.x=last.x;last.block.y=last.y;refreshLayout();}
-     else if(last.moved&&last.marker){callbacks.draft();refreshLayout();}
+     else if(last.moved&&last.marker){callbacks.draft();refreshLayout(true);}
      else if(last.moved){
        const parts=KN3XRoofMath.layoutPlan(b.blocks).parts;
        const part=parts[selected];
@@ -309,24 +324,29 @@
      }
      const marker=b.markers[selectedMarker];
      const nudge={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[action];
+     if(action==='valley'){if(!b.blocks.length||b.markers.length>=30){message.textContent=t('Add a roof block and keep no more than 30 markers.','Agrega un bloque de techo y utiliza un máximo de 30 piezas.');return;}valleyMode=!valleyMode;valleyStart=null;message.textContent=valleyMode?t('Tap the first end of the valley on the plan.','Toca el primer extremo de la limahoya en el plano.'):t('Valley drawing cancelled.','Trazado de limahoya cancelado.');refreshLayout();return;}
      if(Object.hasOwn(markerNames,action)||action==='resize'){
        const w=Number(host.querySelector('[data-marker-width]').value),h=Number(host.querySelector('[data-marker-height]').value);
-       if(!markerDimension(w)||!markerDimension(h)){message.textContent=t('Enter a width and length between 0 and 100 ft.','Pon un ancho y largo mayores que 0 y de hasta 100 pies.');return;}
+       if(!validMarker(action==='resize'?marker?.kind:action,w,h)){message.textContent=t('Enter a width and length between 0 and 100 ft.','Pon un ancho y largo mayores que 0 y de hasta 100 pies.');return;}
        if(action==='resize'&&marker){marker.w=w;marker.h=h;}
        else if(action!=='resize'){
-         if(b.markers.length>=30){message.textContent=t('Up to 30 ducts and chimneys can be added.','Puedes agregar hasta 30 ductos y chimeneas.');return;}
-         const parts=KN3XRoofMath.layoutPlan(b.blocks).parts,p=parts[selected]||parts[0];
-         b.markers.push({kind:action,w,h,x:p?p.x+(p.w-w)/2:0,y:p?p.y+(p.h-h)/2:0});
+         if(b.markers.length>=30){message.textContent=t('Up to 30 roof markers can be added.','Puedes agregar hasta 30 piezas al techo.');return;}
+         const plan=KN3XRoofMath.layoutPlan(b.blocks),parts=plan.parts,p=parts[selected]||parts[0];
+         if(!p){message.textContent=t('Add a roof block first.','Agrega primero un bloque de techo.');return;}
+         const candidate=(x,y)=>({kind:action,w,h,x:x-w/2,y:y-h/2});
+         const candidates=[...p.model.facets.map(f=>{const center=f.plan.reduce((sum,point)=>[sum[0]+point[0]/f.plan.length,sum[1]+point[1]/f.plan.length],[0,0]);return candidate(...p.point(center));}),...Array.from({length:25},(_,i)=>candidate(p.x+(i%5+1)*p.w/6,p.y+(Math.floor(i/5)+1)*p.h/6))];
+         const placed=candidates.find(m=>{const r=KN3XRoofMath.layoutAccessories(plan,[...b.markers,m]),n=b.markers.length+1;return r&&!r.unplaced.includes(n)&&!r.overlapping.includes(n)&&!r.crosses.includes(n);})||candidates.find(m=>{const r=KN3XRoofMath.layoutAccessories(plan,[...b.markers,m]),n=b.markers.length+1;return r&&!r.unplaced.includes(n)&&!r.overlapping.includes(n);});
+         b.markers.push(placed||candidate(p.x+p.w/2,p.y+p.h/2));
          selectMarker(b.markers.length-1);
        }
-       callbacks.draft();refreshLayout();return;
+       callbacks.draft();refreshLayout(true);return;
      }
      if(marker&&['rotate','edit','remove','left','right','up','down'].includes(action)){
        if(action==='edit'){host.querySelector('[data-marker-width]').focus();return;}
-       if(action==='rotate'){[marker.w,marker.h]=[marker.h,marker.w];selectMarker(selectedMarker);}
+       if(action==='rotate'){[marker.w,marker.h]=[marker.h,marker.w];if(marker.kind==='valley')marker.flip=!marker.flip;selectMarker(selectedMarker);}
        if(nudge){marker.x=coord(marker.x+nudge[0]);marker.y=coord(marker.y+nudge[1]);}
        if(action==='remove'){b.markers.splice(selectedMarker,1);selectedMarker=-1;if(b.blocks.length)selected=0;else if(b.markers.length)selectMarker(0);}
-       callbacks.draft();refreshLayout();return;
+       callbacks.draft();refreshLayout(true);return;
      }
      const block=b.blocks[selected];
      if(action==='add'||action==='save'){
@@ -367,13 +387,14 @@
    host.addEventListener('input',onInput);host.addEventListener('change',onChange);host.addEventListener('click',onClick);
    function onInput(e){
     const el=e.target;if(el.dataset.modelField&&el.type!=='select-one'){b[el.dataset.modelField]=el.value;callbacks.draft();const slider=host.querySelector('[data-model-range]');if(el.dataset.modelField==='pitch'&&slider)slider.value=el.value;preview();}
-    if(el.dataset.takeoffField){b[el.dataset.takeoffField]=el.value;host.querySelector('.roof-layout-accessory-message').textContent='';callbacks.draft();refreshAccessories(KN3XRoofMath.layoutPlan(b.blocks));}
+    if(el.dataset.takeoffField){b[el.dataset.takeoffField]=el.value;host.querySelector('.roof-layout-accessory-message').textContent='';callbacks.draft();refreshAccessories(KN3XRoofMath.layoutPlan(b.blocks),true);}
     if(el.hasAttribute('data-model-range')){b.pitch=el.value;host.querySelector('[data-model-field=pitch]').value=el.value;callbacks.draft();preview();}
    }
    function onChange(e){
     if(e.target.dataset.modelField==='basis'){b.basis=e.target.value;callbacks.draft();host.querySelector('.roof-overhangs').hidden=b.basis==='roof';for(const key of ['length','width'])host.querySelector(`[data-measure-diagram="${key}"]`).outerHTML=measurement(key,b.basis);preview();}
     if(e.target.dataset.modelField==='hipEnd'){b.hipEnd=e.target.value;callbacks.draft();preview();}
-    if(e.target.hasAttribute('data-takeoff-flash')){b.flashMarkers=e.target.checked;host.querySelector('.roof-layout-accessory-message').textContent='';callbacks.draft();refreshAccessories(KN3XRoofMath.layoutPlan(b.blocks));}
+    if(e.target.hasAttribute('data-takeoff-flash')){b.flashMarkers=e.target.checked;host.querySelector('.roof-layout-accessory-message').textContent='';callbacks.draft();refreshAccessories(KN3XRoofMath.layoutPlan(b.blocks),true);}
+    if(e.target.dataset.takeoffCheck){b[e.target.dataset.takeoffCheck]=e.target.checked;callbacks.draft();refreshAccessories(KN3XRoofMath.layoutPlan(b.blocks),true);}
     if(e.target===blockSelect){const value=blockSelect.value;if(value.startsWith('marker:'))selectMarker(Number(value.slice(7)));else{selected=Number(value);selectedMarker=-1;}refreshLayout();}
    }
    function onClick(e){
@@ -386,7 +407,8 @@
    }
    // The host is replaced on language/import changes; remove previous handlers before rebinding.
    callbacks.cleanup?.();callbacks.setCleanup?.(()=>{host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);host.removeEventListener('click',onClick);});
-   preview();refreshLayout();
+   host.refreshRoofAccessories=()=>refreshAccessories(KN3XRoofMath.layoutPlan(b.blocks),true);
+   preview();refreshLayout(true);
  }
  window.KN3XRoofVisual={render,defaults,caption,accessoryGuide,restoreBlocks,restoreMarkers};
 })();

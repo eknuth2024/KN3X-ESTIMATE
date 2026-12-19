@@ -138,3 +138,9 @@ html[data-workspace-theme=night] #roofingEstimator .roof-ridge-hip{stroke:#6dc6f
 html[data-workspace-theme=night] #roofingEstimator .roof-ridge-point{fill:#ffae68}
 html #roofingEstimator .roof-layout-accessory-result{margin:10px 0}
 html #roofingEstimator .roof-layout-accessory-result>div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid rgba(110,139,166,.35);font-size:12px}
+
+/* Measured roof markers use distinguishable fill colors. */
+html #roofingEstimator .roof-layout-stage [data-layout-marker].pipe .roof-marker-fill{fill:#d3eaf9}
+html #roofingEstimator .roof-layout-stage [data-layout-marker].vent .roof-marker-fill{fill:#cae8c8}
+html #roofingEstimator .roof-layout-stage [data-layout-marker].decking .roof-marker-fill{fill:#f6cf87;fill-opacity:.72}
+html #roofingEstimator .roof-layout-stage [data-layout-marker].valley.is-selected line{stroke:#6400a6;stroke-width:4}

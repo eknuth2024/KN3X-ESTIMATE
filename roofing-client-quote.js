@@ -86,7 +86,7 @@
    const same=!state.visual?.layoutDirty&&!layout.overlaps.size&&expected.length&&expected.length===applied.length&&expected.every((f,i)=>['shape','length','width','topWidth','pitch','basis'].every(k=>String(f[k])===String(applied[i][k])));
    if(same){
     const sections=layout.parts.map(({model,point,w,h,x,y})=>({w,h,x,y,pitch:model.pitch,area:model.area,faces:model.facets.map(f=>f.plan.map(point))}));
-    return {mode:'layout',area,sections,marks:(state.visual.markers||[]).map(({kind,x,y,w,h})=>({kind,x,y,w,h}))};
+    return {mode:'layout',area,sections,marks:(state.visual.markers||[]).map(({kind,x,y,w,h,flip})=>({kind,x,y,w,h,...(kind==='valley'?{flip:flip===true}:{})}))};
    }
    const image=measured.filter(f=>f.points?.length);
    if(image.length&&state.scale?.points?.length===2){
@@ -107,7 +107,7 @@
    const faces=s.faces.slice(0,4).filter(f=>Array.isArray(f)&&f.length>=3&&f.length<=80&&f.every(q=>Array.isArray(q)&&q.length===2&&q.every(num))).map(f=>f.map(q=>q.slice()));
    return faces.length?[{faces,pitch:s.pitch,area:s.area,...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];
   });
-  const marks=Array.isArray(p.marks)?p.marks.slice(0,30).flatMap(m=>m&&['duct','chimney'].includes(m.kind)&&[m.x,m.y,m.w,m.h].every(num)&&m.w>0&&m.h>0?[{kind:m.kind,x:m.x,y:m.y,w:m.w,h:m.h}]:[]):[];
+  const marks=Array.isArray(p.marks)?p.marks.slice(0,30).flatMap(m=>m&&['duct','chimney','pipe','vent','decking','valley'].includes(m.kind)&&[m.x,m.y,m.w,m.h].every(num)&&(m.kind==='valley'?m.w>=0&&m.h>=0&&Math.hypot(m.w,m.h)>0:m.w>0&&m.h>0)?[{kind:m.kind,x:m.x,y:m.y,w:m.w,h:m.h,...(m.kind==='valley'?{flip:m.flip===true}:{})}]:[]):[];
   return sections.length?{mode:p.mode,area:p.area,sections,marks}:null;
  }
  function appendPlan(pdf,saved,lang,site='',brand=null){
@@ -150,7 +150,7 @@
     const q=s.faces[0],c=at(s.w?[s.x+s.w/2,s.y+s.h/2]:q.reduce((a,v)=>[a[0]+v[0]/q.length,a[1]+v[1]/q.length],[0,0]));
     pdf.setTextColor(22,49,71);pdf.setFontSize(9);pdf.text((p.mode==='layout'?'B':'F')+(i+1),...c,{align:'center'});
    });
-   p.marks.forEach((m,i)=>{if(m.x<left||m.y<top||m.x+m.w>right||m.y+m.h>bottom)return;const [x,y]=at([m.x,m.y]);pdf.setDrawColor(155,61,31);pdf.setFillColor(255,231,197);pdf.rect(x,y,m.w*k,m.h*k,'FD');pdf.setTextColor(109,47,27);pdf.setFontSize(8);pdf.text('P'+(i+1),x+m.w*k+1,y-1);});
+   p.marks.forEach((m,i)=>{if(m.x<left||m.y<top||m.x+m.w>right||m.y+m.h>bottom)return;const [x,y]=at([m.x,m.y]);pdf.setDrawColor(155,61,31);pdf.setFillColor(255,231,197);if(m.kind==='valley'){pdf.setLineWidth(.8);pdf.line(x,y+(m.flip?m.h*k:0),x+m.w*k,y+(m.flip?0:m.h*k));}else{if(m.kind==='decking')pdf.setFillColor(246,207,135);pdf.rect(x,y,m.w*k,m.h*k,'FD');}pdf.setTextColor(109,47,27);pdf.setFontSize(8);pdf.text('P'+(i+1),x+m.w*k+1,y-1);});
    dimension(30,42+shift,30+(right-left)*k,42+shift,fmt(right-left)+' ft');
    dimension(26,51+shift,26,51+shift+(bottom-top)*k,fmt(bottom-top)+' ft');
    pdf.setTextColor(31,54,74);pdf.setFontSize(11);pdf.text(summary,14,200+shift);
@@ -166,7 +166,7 @@
     for(let n=0;n<lengths.length;n+=8)rows.push(`    ${p.mode==='layout'?'F'+(j+1)+' · ':''}${t('Plan edges','Bordes en planta')} ${n+1}–${Math.min(n+8,lengths.length)}: ${lengths.slice(n,n+8).join(' / ')} ft`);
    });
   });
-  p.marks.forEach((m,i)=>rows.push('P'+(i+1)+' · '+(m.kind==='duct'?t('Duct','Ducto'):t('Chimney','Chimenea'))+' · '+fmt(m.w)+' × '+fmt(m.h)+' ft'));
+  p.marks.forEach((m,i)=>rows.push('P'+(i+1)+' · '+({duct:t('Duct / roof vent','Ducto / ventilación'),chimney:t('Chimney','Chimenea'),pipe:t('Pipe boot','Sello de tubería'),vent:t('Roof vent','Ventilación'),decking:t('Decking repair','Reemplazo de base'),valley:t('Valley','Limahoya')}[m.kind])+' · '+fmt(m.w)+' × '+fmt(m.h)+' ft'));
   for(let i=0;i<rows.length;i+=28){
    heading(t('Roof measurement details','Detalle de medidas del techo'),p.mode==='manual'?t('Individual faces. No site arrangement is assumed.','Caras individuales. No se representa su ubicación.'):summary);
    pdf.setFontSize(9);pdf.setTextColor(27,56,82);
