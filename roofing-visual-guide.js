@@ -4,7 +4,7 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString(document.documentElement.lang==='es'?'es-US':'en-US',{maximumFractionDigits:2});
- const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',pitch:'6',north:'0',south:'0',east:'0',west:'0',includeEdges:false,sequence:0,blocks:[],markers:[],layoutDirty:false,barrierCourses:'0',barrierExtra:'',flashMarkers:false,flashExtra:''});
+ const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',pitch:'6',north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,barrierCourses:'0',barrierExtra:'',flashMarkers:true,flashExtra:''});
  const colors=['#2286c8','#d97627','#24957d','#9567cb'];
  const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],three:['One hipped end · 3 faces','Tres aguas · 3 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara']};
  function thumb(kind){
@@ -163,12 +163,12 @@
       <div class="roof-actions">${[['up','↑','Up','Arriba'],['down','↓','Down','Abajo'],['left','←','Left','Izquierda'],['right','→','Right','Derecha']].map(([id,arrow,en,es])=>`<button type="button" data-layout-action="${id}" aria-label="${t(en,es)} · 1 ft">${arrow}</button>`).join('')}<button type="button" data-layout-action="rotate">${t('Rotate 90°','Girar 90°')}</button><button type="button" data-layout-action="edit">${t('Edit dimensions','Editar medidas')}</button><button type="button" data-layout-action="remove">${t('Remove block','Quitar bloque')}</button></div>
     </div>
     <p class="roof-layout-status" role="status"></p>
-    <label class="roof-check roof-layout-edge-setting" hidden><input type="checkbox" data-model-edges ${b.includeEdges?'checked':''}><span>${t('Fill starter, drip edge and ridge/hip lengths from this single block. Replaces those fields.','Completar arranque, goteo y cumbrera/limatesas con este único bloque. Reemplaza esos campos.')}</span></label>
+
     <button type="button" class="roof-primary" data-layout-action="apply" disabled>${t('Use drawing for quantities','Usar plano para calcular cantidades')}</button>
     <p class="roof-model-message" role="status"></p>
-    <details class="roof-product-settings" data-layout-accessories>
+    <details class="roof-product-settings" data-layout-accessories open>
       <summary>${t('Calculate linear feet from the drawing','Calcular pies lineales desde el plano')}</summary>
-      <p>${t('Ridges and hips come from each block; verify joints before quoting. Exposed eaves exclude edges shared by two blocks. Choose how many membrane rows to cover along those eaves.','Las cumbreras y limatesas salen de cada bloque; revisa las uniones antes de cotizar. Los aleros exteriores excluyen los bordes compartidos. Elige cuántas hileras de membrana van en esos aleros.')}</p>
+      <p>${t('Starter, drip edge and ridge/hip lengths are filled when you apply the drawing. Shared edges are excluded from the outer perimeter; review actual joints. Choose how many membrane rows to cover along the exposed eaves (0 if not included).','El arranque, el goteo y las cumbreras/limatesas se completan al aplicar el plano. Se excluyen bordes compartidos del perímetro exterior; revisa las uniones reales. Elige cuántas hileras de membrana van en los aleros exteriores (0 si no se incluye).')}</p>
       <div class="roof-grid">
         <label>${t('Ice & water rows along exposed eaves','Hileras de ice & water en aleros exteriores')}<input data-takeoff-field="barrierCourses" type="number" min="0" max="10" step="1" inputmode="numeric" value="${esc(b.barrierCourses)}"></label>
         <label>${t('Additional ice & water runs (LinFt)','Otros tramos de ice & water (LinFt)')}<input data-takeoff-field="barrierExtra" type="number" min="0" step="any" inputmode="decimal" value="${esc(b.barrierExtra)}"></label>
@@ -180,7 +180,7 @@
       <button type="button" data-layout-action="accessories">${t('Fill accessory fields with these lengths','Llenar campos de accesorios con estas medidas')}</button>
       <p class="roof-layout-accessory-message" role="status"></p>
     </details>
-    <p>${t('The drawing does not calculate valleys or cutouts at joints. For intersecting roofs, use a scaled image or measure the final, exposed faces.','El plano no calcula limahoyas ni recortes en las uniones. Si dos techos se cruzan, usa una imagen a escala o mide las caras que quedan expuestas.')}</p>
+    <p>${t('Valleys and cutouts at joints still require measurement. For intersecting roofs, use a scaled image or measure the final, exposed faces.','Las limahoyas y recortes en las uniones aún requieren medición. Si dos techos se cruzan, usa una imagen a escala o mide las caras que quedan expuestas.')}</p>
    </details>`;
    host.querySelector('[data-model-field=basis]').value=b.basis;
    host.querySelector('[data-model-field=hipEnd]').value=b.hipEnd;
@@ -211,14 +211,15 @@
      if(!a){result.textContent=t('Add roof blocks without overlaps to calculate lengths.','Agrega bloques sin cruces para calcular los largos.');apply.disabled=true;return;}
      const line=(name,value)=>`<div><strong>${name}</strong><b>${fmt(value)} LinFt</b></div>`;
      const barrier=a.eaves*rows+extra,flashing=(b.flashMarkers?a.flashing:0)+flashExtra;
-     result.innerHTML=line(t('Ridges','Cumbreras'),a.ridge)+line(t('Hips','Limatesas'),a.hips)+line(t('Exposed eaves','Aleros exteriores'),a.eaves)+
+     result.innerHTML=line(t('Starter strip','Tira de arranque'),state.material==='metal'?0:a.starter)+line(t('Drip edge','Borde de goteo'),a.drip)+line(t('Ridges','Cumbreras'),a.ridge)+line(t('Hips','Limatesas'),a.hips)+line(t('Exposed eaves','Aleros exteriores'),a.eaves)+
        (valid?line('Ice & water barrier',barrier)+line(t('Flashing selected','Tapajuntas seleccionado'),flashing):`<p>${t('Enter valid lengths and 0 to 10 whole rows.','Introduce largos válidos y entre 0 y 10 hileras enteras.')}</p>`)+
        (b.markers.length?`<p>${t('Perimeter of pieces on one roof face','Perímetro de piezas dentro de un faldón')}: ${fmt(a.flashing)} LinFt. ${a.details.map((v,i)=>v===null?'':`${t(...markerNames[b.markers[i].kind])} ${i+1}: ${fmt(v)} ft`).filter(Boolean).join(' · ')}</p>`:'')+
        (a.unplaced.length?`<p>${t('These markers cross a seam, overlap, or are outside the roof','Estas piezas cruzan una unión, se superponen o quedan fuera del techo')}: ${a.unplaced.join(', ')}. ${t('Move them or enter their flashing manually.','Muévelas o introduce su tapajuntas manualmente.')}</p>`:'');
      if(valid){
        const useFlashing=b.flashMarkers?(!a.unplaced.length&&(b.markers.length||b.flashExtra!=='')):b.flashExtra!=='';
-       takeoff={ridge:a.ridge+a.hips,...(rows||b.barrierExtra!==''?{barrier}:{}),...(useFlashing?{flashing}:{})};
+       takeoff={...(state.material!=='metal'?{starter:a.starter}:{}),drip:a.drip,dripRuns:a.dripRuns,ridge:a.ridge+a.hips,...(rows||b.barrierExtra!==''?{barrier}:{}),...(useFlashing?{flashing}:{})};
      }
+     if(plan.touching)result.innerHTML+=`<p>${t('Shared joints: check the ridge and hip lengths and measure valleys manually before quoting.','Uniones compartidas: revisa cumbreras y limatesas y mide las limahoyas manualmente antes de cotizar.')}</p>`;
      apply.disabled=!takeoff;
    }
    function selectMarker(i){
@@ -242,7 +243,6 @@
        blockSelect.value=selectedMarker>=0?'marker:'+selectedMarker:String(selected);
        host.querySelector('.roof-layout-controls').hidden=!parts.length&&!b.markers.length;
        host.querySelector('[data-layout-action=resize]').hidden=selectedMarker<0;
-       host.querySelector('.roof-layout-edge-setting').hidden=parts.length!==1;
        host.querySelector('[data-layout-action=save]').hidden=editing<0;
      }
      const apply=host.querySelector('[data-layout-action=apply]');
@@ -346,8 +346,10 @@
        const plan=KN3XRoofMath.layoutPlan(b.blocks);
        if(plan.overlaps.size||(!plan.parts.length&&!state.facets.some(f=>f.layout)))return;
        if(plan.touching&&!confirm(t('Use these areas only if each block represents an exposed roof surface. Shared trim and valley lengths must be reviewed separately. Use this drawing?','Usa estas áreas solo si cada bloque representa una superficie expuesta. Revisa por separado los accesorios compartidos y las limahoyas. ¿Usar este plano?')))return;
-       if(callbacks.applyLayout(plan,b.includeEdges)!==false){
-         refreshLayout();message.textContent=plan.parts.length?t('Drawing applied to the measurement worksheet.','Plano aplicado a la hoja de medidas.'):t('Drawing removed from the measurement worksheet.','Plano retirado de la hoja de medidas.');
+       const applied=callbacks.applyLayout(plan,takeoff);
+       if(applied!==false){
+         refreshLayout();
+         message.textContent=plan.parts.length?(applied.accessoriesApplied?t('Drawing applied. Calculated accessory fields updated. Review the remaining manual lengths.','Plano aplicado. Se actualizaron los accesorios calculados. Revisa las medidas manuales restantes.'):t('Drawing applied. Review and fill accessory fields separately.','Plano aplicado. Revisa y completa los accesorios por separado.')):t('Drawing removed from the measurement worksheet.','Plano retirado de la hoja de medidas.');
        }
        return;
      }
@@ -371,7 +373,6 @@
    function onChange(e){
     if(e.target.dataset.modelField==='basis'){b.basis=e.target.value;callbacks.draft();host.querySelector('.roof-overhangs').hidden=b.basis==='roof';for(const key of ['length','width'])host.querySelector(`[data-measure-diagram="${key}"]`).outerHTML=measurement(key,b.basis);preview();}
     if(e.target.dataset.modelField==='hipEnd'){b.hipEnd=e.target.value;callbacks.draft();preview();}
-    if(e.target.hasAttribute('data-model-edges'))b.includeEdges=e.target.checked;
     if(e.target.hasAttribute('data-takeoff-flash')){b.flashMarkers=e.target.checked;host.querySelector('.roof-layout-accessory-message').textContent='';callbacks.draft();refreshAccessories(KN3XRoofMath.layoutPlan(b.blocks));}
     if(e.target===blockSelect){const value=blockSelect.value;if(value.startsWith('marker:'))selectMarker(Number(value.slice(7)));else{selected=Number(value);selectedMarker=-1;}refreshLayout();}
    }

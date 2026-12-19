@@ -101,19 +101,36 @@
       }
       return !(pos&&neg);
     };
-    let eaves=0;
-    const surfaces=[];
+    let eaves=0,starter=0;
+    const dripRuns=[],surfaces=[];
     layout.parts.forEach(p=>{
       const {model,block,point}=p,{length:l,width:w,kind}=model;
-      const sides=kind==='flat'?[]:[[[0,0],[l,0]],...(kind==='shed'?[]:[[[0,w],[l,w]]]),...(kind==='hip'||(kind==='three'&&block.hipEnd==='left')?[[[0,0],[0,w]]]:[]),...(kind==='hip'||(kind==='three'&&block.hipEnd!=='left')?[[[l,0],[l,w]]]:[])];
+      const half=w/2,factor=Math.hypot(1,model.pitch/12);
+      const sides=[
+        {points:[[0,0],[l,0]],type:kind==='flat'?'flat':'eave',factor:1},
+        {points:[[0,w],[l,w]],type:kind==='flat'?'flat':kind==='shed'?'upper':'eave',factor:1}
+      ];
+      for(const end of [0,l]){
+        const hipped=kind==='hip'||(kind==='three'&&(block.hipEnd==='left'?end===0:end===l));
+        if(kind==='flat'||hipped)sides.push({points:[[end,0],[end,w]],type:kind==='flat'?'flat':'eave',factor:1});
+        else if(kind==='shed')sides.push({points:[[end,0],[end,w]],type:'rake',factor});
+        else for(const [low,high] of [[0,half],[half,w]])sides.push({points:[[end,low],[end,high]],type:'rake',factor});
+      }
       for(const side of sides){
-        const [a,b]=side.map(point),h=near(a[1],b[1]),fixed=h?a[1]:a[0],d=h?0:1;
+        const [a,b]=side.points.map(point),h=near(a[1],b[1]),fixed=h?a[1]:a[0],d=h?0:1;
         const low=Math.min(a[d],b[d]),high=Math.max(a[d],b[d]);
         const joins=layout.parts.filter(q=>q!==p&&(h?(near(q.y,fixed)||near(q.y+q.h,fixed)):(near(q.x,fixed)||near(q.x+q.w,fixed))))
-          .map(q=>[Math.max(low,h?q.x:q.y),Math.min(high,h?q.x+q.w:q.y+q.h)]).sort((a,b)=>a[0]-b[0]);
-        let next=low,shared=0;
-        for(const [start,end] of joins){if(end>Math.max(start,next)){shared+=end-Math.max(start,next);next=end;}}
-        eaves+=Math.max(0,high-low-shared);
+          .map(q=>[Math.max(low,h?q.x:q.y),Math.min(high,h?q.x+q.w:q.y+q.h)])
+          .filter(([start,end])=>end>start).sort((a,b)=>a[0]-b[0]);
+        const runs=[];let cursor=low;
+        for(const [start,end] of joins){if(start>cursor)runs.push(start-cursor);cursor=Math.max(cursor,end);}
+        if(high>cursor)runs.push(high-cursor);
+        for(const run of runs){
+          const length=run*side.factor;if(length<1e-7)continue;
+          dripRuns.push(length);
+          if(side.type==='eave')eaves+=length;
+          if(side.type==='eave'||side.type==='rake')starter+=length;
+        }
       }
       model.facets.forEach((f,i)=>{
         const xSlope=(kind==='hip'&&(i===1||i===3))||(kind==='three'&&i===1);
@@ -128,7 +145,7 @@
       const factor=Math.hypot(1,s.pitch);
       return 2*(m.w*(s.slopeX?factor:1)+m.h*(s.slopeX?1:factor));
     });
-    return {ridge:sum('ridge'),hips:sum('hips'),eaves,flashing:details.reduce((n,v)=>n+(v||0),0),unplaced:details.map((v,i)=>v===null?i+1:0).filter(Boolean),details};
+    return {ridge:sum('ridge'),hips:sum('hips'),eaves,starter,drip:dripRuns.reduce((n,v)=>n+v,0),dripRuns,flashing:details.reduce((n,v)=>n+(v||0),0),unplaced:details.map((v,i)=>v===null?i+1:0).filter(Boolean),details};
   }
   function calculate(s){
     if(s.visual?.layoutDirty&&s.facets?.some(f=>f.layout))throw new Error('layout-dirty');

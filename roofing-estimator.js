@@ -47,12 +47,12 @@
       <div class="roof-grid"><div class="roof-accessory-field">${label(t('Roofing material','Material del techo'),`<select data-roof-key="material" aria-describedby="roof-guide-material"><option value="shingle">Shingles</option><option value="metal">${t('Metal','Metal')}</option></select>`)}<div id="roof-guide-material">${window.KN3XRoofVisual?.accessoryGuide?.(state.material==='metal'?'metalMaterial':'shingleMaterial')||''}</div></div>${input('waste',t('Material waste (%) — adjustable','Desperdicio de material (%) — ajustable'))}</div>
       <div class="roof-grid">${input('coverage',state.material==='metal'?t('Metal panel effective width (in)','Ancho útil del panel metálico (in)'):t('Shingle bundle coverage (SqFt)','Cobertura por paquete de shingles (SqFt)'))}${input('underlay',t('Underlayment usable coverage / roll (SqFt)','Cobertura útil de membrana / rollo (SqFt)'))}${input('layers',t('Demolition: layers of existing roof to remove (blank = no removal)','Demolición: capas del techo existente a retirar (vacío = no se incluye)'))}</div>
       <h4>${t('Where to measure each roof accessory','Dónde medir cada accesorio del techo')}</h4>
-      <p>${t('Orange marks the part described in each drawing. Enter the total length in feet for that accessory. Leave the field blank if it does not apply.','El naranja marca la pieza o el tramo que describe cada dibujo. Escribe el largo total en pies para ese accesorio. Si no aplica, deja el campo en blanco.')}</p>
+      <p>${t('Orange marks the part described in each drawing. The applied drawing fills measurable lengths; review them and enter any remaining lengths in feet. Leave a field blank if it does not apply.','El naranja marca la pieza o el tramo de cada dibujo. Al aplicar el plano se completan los largos calculables; revísalos e introduce los largos restantes en pies. Si no aplica, deja el campo en blanco.')}</p>
       <div class="roof-grid">${['starter','drip','ridge','valley','flashing','barrier'].map(k=>input(k,names[k][es()?1:0])).join('')}</div>
       <h4>${t('Other items','Otros materiales y cantidades')}</h4>
       <div class="roof-grid">${['boots','vents','decking','disposal'].map(k=>input(k,names[k][es()?1:0])).join('')}</div>
       <div id="roofProductSettings"></div>
-      <p>${t('Accessory lengths are entered separately. Use product coverage after overlaps. Metal is priced by material area; rectangular-face panel counts are layout references, not a fabrication cut list. Hidden decking damage is not inferred.','Las longitudes de accesorios se introducen por separado. Usa cobertura útil después de solapes. El metal se cotiza por área de material; los paneles de secciones rectangulares son orientativos, no una lista de corte. No se deducen daños ocultos de la base.')}</p>
+      <p>${t('Review calculated and manually entered accessory lengths. Use product coverage after overlaps. Metal is priced by material area; rectangular-face panel counts are layout references, not a fabrication cut list. Hidden decking damage is not inferred.','Revisa las longitudes calculadas y manuales de accesorios. Usa cobertura útil después de solapes. El metal se cotiza por área de material; los paneles de secciones rectangulares son orientativos, no una lista de corte. No se deducen daños ocultos de la base.')}</p>
       <h4>4. ${t('Review quantities & prices','Revisar cantidades y precios')}</h4>
       <div class="roof-actions"><button type="button" data-action="calculate">${t('Calculate quantities','Calcular cantidades')}</button><button type="button" data-action="reset">${t('Reset roofing measurements','Reiniciar medidas de roofing')}</button></div>
       <details class="roof-product-settings"><summary>${t('Selling rates & reference costs','Precios de venta y costos de referencia')}</summary>
@@ -68,7 +68,7 @@
     window.KN3XRoofVisual?.render($('roofVisualGuide'),state,{draft(){},applyLayout,applyAccessories,layoutChanged:changed});
     renderFacets();draw();if(active)panel.querySelector(`[data-roof-key="${active}"]`)?.focus();
   }
-  function applyLayout(layout,includeEdges){
+  function applyLayout(layout,takeoff){
     if(layout.overlaps.size)return false;
     const other=state.facets.filter(f=>!f.layout);
     const facets=layout.parts.flatMap(({model},i)=>model.facets.map(({plan,...f})=>({...f,layout:true,name:t('Block ','Bloque ')+(i+1)+' · '+f.name})));
@@ -76,22 +76,32 @@
     if(other.length&&facets.length&&!confirm(t('This drawing will be added to existing manual, image or older template faces. Keep them only if they represent separate roof areas. Continue?','El plano se sumará a las caras manuales, de imagen o de plantillas anteriores. Consérvalas solo si representan áreas distintas. ¿Continuar?')))return false;
     state.facets=[...other,...facets];
     state.visual.layoutDirty=false;
-    const model=layout.parts.length===1?layout.parts[0].model:null;
-    if(includeEdges&&model){for(const key of ['starter','drip','ridge']){state[key]=String(Math.round(model.edges[key]*100)/100);panel.querySelector(`[data-roof-key="${key}"]`).value=state[key];}
-      state.products.dripRuns=model.edges.dripRuns.map(n=>(Math.round(n*100)/100).toString()).join(', ');const field=panel.querySelector('[data-roof-product=dripRuns]');if(field)field.value=state.products.dripRuns;
-    }
-    if(facets.length)prepareFirstRoof();drawing=null;pending=[];changed();renderFacets();draw();
-    return true;
+    if(facets.length)prepareFirstRoof();
+    drawing=null;pending=[];
+    const accessoriesApplied=facets.length&&!other.length&&takeoff?applyAccessories(takeoff,true):!facets.length?applyAccessories({},true):false;
+    changed();renderFacets();draw();
+    return {accessoriesApplied};
   }
-  function applyAccessories(values){
-    if(state.visual.layoutDirty||!state.facets.some(f=>f.layout)){
+  function applyAccessories(values,automatic=false){
+    if(!automatic&&(state.visual.layoutDirty||!state.facets.some(f=>f.layout))){
       alert(t('Use the current drawing for quantities before filling the accessory fields.','Usa primero el plano actual para calcular cantidades; después llena los campos de accesorios.'));
       return false;
     }
-    const updates=Object.entries(values).map(([k,v])=>[k,String(Math.round(v*100)/100)]);
-    if(updates.some(([k,v])=>state[k]!==''&&Number(state[k])!==Number(v))&&!confirm(t('Replace the existing lengths in the selected accessory fields?','¿Reemplazar los largos existentes en los campos de accesorios seleccionados?')))return false;
-    for(const [key,value] of updates){state[key]=value;panel.querySelector(`[data-roof-key="${key}"]`).value=value;}
-    changed();
+    const {dripRuns,...lengths}=values;
+    const updates=Object.fromEntries(Object.entries(lengths).map(([k,v])=>[k,String(Math.round(v*100)/100)]));
+    if(Array.isArray(dripRuns))updates.dripRuns=dripRuns.map(n=>Number(n.toFixed(4))).filter(n=>n>0).join(', ');
+    const previous=state.visual.generatedAccessories||{};
+    const current=key=>key==='dripRuns'?String(state.products.dripRuns||''):String(state[key]??'');
+    // Clear an old calculated value only if the user has kept it unchanged.
+    for(const [key,value] of Object.entries(previous))if(!(key in updates)&&current(key)===value)updates[key]='';
+    const conflicts=Object.entries(updates).some(([key,value])=>current(key)!==''&&current(key)!==value&&current(key)!==previous[key]);
+    if(conflicts&&!confirm(t('Replace the existing manually entered accessory lengths with the calculated values?','¿Reemplazar las medidas de accesorios ingresadas manualmente por las calculadas?')))return false;
+    for(const [key,value] of Object.entries(updates)){
+      if(key==='dripRuns'){state.products.dripRuns=value;const field=panel.querySelector('[data-roof-product=dripRuns]');if(field)field.value=value;}
+      else{state[key]=value;panel.querySelector(`[data-roof-key="${key}"]`).value=value;}
+    }
+    state.visual.generatedAccessories=Object.fromEntries(Object.entries(updates).filter(([,value])=>value!==''));
+    if(!automatic)changed();
     return true;
   }
   function syncMeasurementSource(){
@@ -253,13 +263,13 @@
       if(value.visual&&typeof value.visual==='object'){
         base.visual=window.KN3XRoofVisual?.defaults()||{};
         for(const key of ['length','width','pitch','north','south','east','west'])base.visual[key]=String(value.visual[key]??base.visual[key]);
-        base.visual.kind=['gable','shed','hip','three','flat'].includes(value.visual.kind)?value.visual.kind:'gable';base.visual.basis=value.visual.basis==='roof'?'roof':'house';base.visual.includeEdges=value.visual.includeEdges===true;base.visual.sequence=Math.min(1000,Math.max(0,Number(value.visual.sequence)||0));
+        base.visual.kind=['gable','shed','hip','three','flat'].includes(value.visual.kind)?value.visual.kind:'gable';base.visual.basis=value.visual.basis==='roof'?'roof':'house';base.visual.generatedAccessories=Object.fromEntries(Object.entries(value.visual.generatedAccessories||{}).filter(([key,length])=>['starter','drip','ridge','barrier','flashing','dripRuns'].includes(key)&&typeof length==='string'&&length.length<=12000));base.visual.sequence=Math.min(1000,Math.max(0,Number(value.visual.sequence)||0));
       }
       base.visual.hipEnd=value.visual?.hipEnd==='left'?'left':'right';
       base.visual.blocks=window.KN3XRoofVisual?.restoreBlocks(value.visual?.blocks)||[];
       base.visual.markers=window.KN3XRoofVisual?.restoreMarkers(value.visual?.markers)||[];
       for(const k of ['barrierCourses','barrierExtra','flashExtra'])base.visual[k]=String(value.visual?.[k]??base.visual[k]).slice(0,20);
-      base.visual.flashMarkers=value.visual?.flashMarkers===true;
+      base.visual.flashMarkers=value.visual?.flashMarkers!==false;
       base.visual.layoutDirty=value.visual?.layoutDirty===true||(Array.isArray(value.visual?.blocks)&&value.visual.blocks.length!==base.visual.blocks.length);
       base.measurementSource=['template','image','manual'].includes(value.measurementSource)?value.measurementSource:(base.visual.blocks.length||base.visual.markers.length)?'template':base.image?'image':base.facets.length&&!base.visual.sequence?'manual':'template';
       base.clientScope=window.KN3XRoofClient?.cleanDetails(value.clientScope)||[];
