@@ -75,7 +75,7 @@ html #projectEditor footer button:not(.projects-add){padding:9px 12px!important;
 html #projectEditor footer .project-delete{margin-right:auto!important;color:#a54444!important}
 html #projectEditor button:disabled{opacity:.5!important;cursor:wait!important}
 html #projectEditor .project-form-error{font-size:12px!important;color:#b4232b!important;margin:12px 0 0!important}
-@media(max-width:1023px){
+@media((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))){
 html.kn3x-workspace-shell .estimate-mobile-dock{grid-template-columns:repeat(6,minmax(0,1fr))!important}
 html.kn3x-workspace-shell .estimate-mobile-dock .dock-label{font-size:9px!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
 
@@ -208,12 +208,12 @@ html #projectDeleteDialog button:disabled{opacity:.5!important;cursor:wait!impor
 }
 
 @layer projectsWorkspace {
-@media screen and (min-width:1024px) {
+@media screen and ((min-width:1024px) and ((orientation:landscape) or (min-width:1367px))) {
  html #projectsContainer .projects-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important}
  html #projectsContainer .project-dates{gap:16px!important}
  html #projectsContainer .project-dates strong{white-space:nowrap!important}
 }
-@media screen and (min-width:1024px) and (max-width:1199px) {
+@media screen and ((min-width:1024px) and ((orientation:landscape) or (min-width:1367px))) and (max-width:1199px) {
  html #projectsContainer .projects-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 }

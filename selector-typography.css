@@ -17,7 +17,7 @@
    font-size:var(--kn-selector-font-size)!important;
   }
  }
- @media screen and (max-width:1023px) {
+ @media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))) {
   html {--kn-selector-font-size:16px;}
  }
 }

@@ -34,9 +34,9 @@ const menu=document.createElement('aside');menu.id='adminBlueMenu';menu.hidden=t
 main.append(menu);
 const backdrop=document.createElement('div');backdrop.id='adminMenuBackdrop';backdrop.hidden=true;document.body.append(backdrop);
 const dialog=document.createElement('dialog');dialog.id='adminMovementDialog';document.body.append(dialog);
-function closeMenu(){if(innerWidth<1024){menu.hidden=true;backdrop.hidden=true;}document.getElementById('estimate-team-toggle').setAttribute('aria-expanded',String(!menu.hidden));}
+function closeMenu(){if(matchMedia('((max-width:1023px) or ((orientation:portrait) and (max-width:1366px)))').matches){menu.hidden=true;backdrop.hidden=true;}document.getElementById('estimate-team-toggle').setAttribute('aria-expanded',String(!menu.hidden));}
 function showMenu(){
- if(innerWidth<1024){menu.hidden=true;backdrop.hidden=true;document.getElementById('estimate-team-toggle').setAttribute('aria-expanded','false');return;}
+ if(matchMedia('((max-width:1023px) or ((orientation:portrait) and (max-width:1366px)))').matches){menu.hidden=true;backdrop.hidden=true;document.getElementById('estimate-team-toggle').setAttribute('aria-expanded','false');return;}
  main.append(menu);menu.hidden=false;backdrop.hidden=true;document.getElementById('desktop-team-toggle').setAttribute('aria-expanded','true');
 }
 function renderMenu(){
@@ -471,12 +471,12 @@ function syncView(view){
  document.getElementById('desktop-team-toggle').setAttribute('aria-current','page');
  document.getElementById('estimate-team-toggle').setAttribute('aria-current','page');
  if(view==='admin')loadDashboard();
- if(innerWidth>=1024)showMenu();
+ if(matchMedia('((min-width:1024px) and ((orientation:landscape) or (min-width:1367px)))').matches)showMenu();
 }
 window.addEventListener('kn3x:viewchange',event=>syncView(event.detail));
 window.addEventListener('kn3x:accountingchanged',()=>{if(!root.classList.contains('hidden'))loadDashboard();});
 matchMedia('(min-width:700px)').addEventListener('change',()=>{if(active)renderDashboard();});
-matchMedia('(min-width:1024px)').addEventListener('change',()=>{if(!active)return;if(innerWidth>=1024)showMenu();else{document.body.append(menu);closeMenu();}});
+matchMedia('((min-width:1024px) and ((orientation:landscape) or (min-width:1367px)))').addEventListener('change',()=>{if(!active)return;if(matchMedia('((min-width:1024px) and ((orientation:landscape) or (min-width:1367px)))').matches)showMenu();else{document.body.append(menu);closeMenu();}});
 new MutationObserver(()=>{renderMenu();if(!root.classList.contains('hidden')){document.getElementById('topBarTitle').textContent=t('ADMINISTRATION','ADMINISTRACIÓN');loadDashboard();}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
 document.querySelectorAll('[data-management-entry]').forEach(button=>button.addEventListener('click',()=>{selected='dashboard';renderMenu();},true));

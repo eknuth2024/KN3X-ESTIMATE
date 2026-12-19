@@ -25,7 +25,7 @@
   html #topHeader #workspaceGreetingContext {color:#d1d5db!important;}
   html #mobileBrandBanner,html .mobile-estimate-number {display:none!important;}
  }
- @media screen and (max-width:1023px) {
+ @media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))) {
   html #mainWrapper #topHeader {
    display:flex!important;align-items:center!important;gap:6px!important;
    height:56px!important;min-height:56px!important;padding:8px 4px!important;

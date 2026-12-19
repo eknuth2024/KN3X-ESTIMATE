@@ -1,5 +1,5 @@
 @layer mobileDockSelection {
- @media screen and (max-width:1023px) {
+ @media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))) {
   html.kn3x-workspace-shell .estimate-mobile-dock {
    width:calc(100% - 36px)!important;max-width:604px!important;padding:5px 6px!important;height:56px!important;min-height:56px!important;box-sizing:border-box!important;align-items:center!important;
   }

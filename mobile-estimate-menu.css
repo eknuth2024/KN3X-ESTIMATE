@@ -1,5 +1,5 @@
 @layer mobileEstimateMenu {
- @media screen and (max-width:1023px) {
+ @media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))) {
   html #estimateContainer:not(.pdf-export) > .estimate-fixed-heading {
    z-index:40!important;overflow:visible!important;
   }

@@ -1,7 +1,7 @@
 (()=>{
  const panel=document.getElementById('estimate-team-panel'),toggle=document.getElementById('estimate-team-toggle'),dock=document.querySelector('.estimate-mobile-dock');
  if(!panel||!toggle||!dock)return;
- const media=matchMedia('(max-width:1023px)'),shade=document.createElement('div');shade.id='adminBubbleBackdrop';shade.className='no-print';shade.hidden=true;shade.setAttribute('aria-hidden','true');document.body.append(shade);
+ const media=matchMedia('((max-width:1023px) or ((orientation:portrait) and (max-width:1366px)))'),shade=document.createElement('div');shade.id='adminBubbleBackdrop';shade.className='no-print';shade.hidden=true;shade.setAttribute('aria-hidden','true');document.body.append(shade);
  // Opening Admin only controls this menu; navigation belongs to its option buttons.
  toggle.addEventListener('click',event=>{
   if(!media.matches)return;

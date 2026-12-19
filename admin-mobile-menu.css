@@ -1,6 +1,6 @@
 @layer adminMobileCommandBar {
  @media screen {html #adminDashboardContainer .admin-mobile-commands{display:none!important;}}
- @media screen and (max-width:1023px) {
+ @media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))) {
   html #adminDashboardContainer .admin-mobile-commands {
    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
    position:sticky!important;top:0!important;z-index:60!important;

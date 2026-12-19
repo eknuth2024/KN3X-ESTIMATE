@@ -1,5 +1,5 @@
 @layer mobileServiceFieldLayout {
- @media screen and (max-width:1023px) {
+ @media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))) {
   html #estimateContainer:not(.pdf-export) .mobile-add-room {display:none!important;}
   html #estimateContainer:not(.pdf-export) #listaItems .service-compact-tools {
    display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
