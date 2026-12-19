@@ -1907,10 +1907,31 @@ background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-col
 <style>
 #invoiceContainer #invoiceRecent{margin-top:24px;padding:16px;background:#2c2c2e;border:1px solid #777;border-radius:24px;color:#fff}
 #invoiceContainer #invoiceRecent h3{text-align:center;font-size:15px;font-weight:800;margin-bottom:12px}@media print{#invoiceContainer #invoiceRecent h3{font-size:16px;}}
-#invoiceContainer #invoiceRecent .invoice-recent-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;box-sizing:border-box;margin:8px 0;text-align:left;background:#3a3a3c}
-#invoiceContainer #invoiceRecent .invoice-recent-item strong{overflow-wrap:anywhere}
-#invoiceContainer #invoiceRecent .invoice-recent-item span{flex-shrink:0;font-size:12px;color:#ddd}@media print{#invoiceContainer #invoiceRecent .invoice-recent-item span{font-size:13px;}}
-@media(max-width:600px){#invoiceContainer #invoiceRecent .invoice-recent-item{align-items:flex-start;flex-direction:column}}
+#mainContent #invoiceContainer #invoiceRecent{
+ --recent-invoice-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr) minmax(0,1fr);
+ --recent-invoice-gap:12px;--recent-invoice-padding:16px;
+}
+#mainContent #invoiceContainer #invoiceRecent :is(.invoice-recent-columns,.invoice-recent-item){
+ display:grid!important;grid-template-columns:var(--recent-invoice-columns);align-items:center;gap:var(--recent-invoice-gap);width:100%;box-sizing:border-box;
+ padding-inline:var(--recent-invoice-padding)!important;text-align:left;
+}
+#mainContent #invoiceContainer #invoiceRecent .invoice-recent-columns{
+ padding-block:7px;border:1px solid transparent;font-size:12px;font-weight:700;color:inherit;
+}
+#mainContent #invoiceContainer #invoiceRecent .invoice-recent-item{
+ margin:8px 0;padding-block:12px;min-height:44px;background:#3a3a3c;
+}
+#mainContent #invoiceContainer #invoiceRecent :is(.invoice-recent-columns,.invoice-recent-item)>*{
+ min-width:0;overflow-wrap:anywhere;line-height:1.35;
+}
+#mainContent #invoiceContainer #invoiceRecent .invoice-recent-item :is(strong,span){font-size:13px!important}
+#mainContent #invoiceContainer #invoiceRecent :is(.invoice-recent-columns,.invoice-recent-item)>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#mainContent #invoiceContainer #invoiceRecent .invoice-recent-item:focus-visible{outline:2px solid #69bcff;outline-offset:2px}
+@media(max-width:600px){
+ #mainContent #invoiceContainer #invoiceRecent{--recent-invoice-columns:minmax(0,1.05fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);--recent-invoice-gap:5px;--recent-invoice-padding:8px;padding:10px}
+ #mainContent #invoiceContainer #invoiceRecent .invoice-recent-columns{font-size:11px}
+ #mainContent #invoiceContainer #invoiceRecent .invoice-recent-item :is(strong,span){font-size:11px!important}
+}
 </style>
 <style>
 @media screen{
@@ -6800,13 +6821,18 @@ function renderIssued(){
  const section=view.querySelector('#invoiceRecent');if(!section)return;
  section.replaceChildren();
  const title=document.createElement('h3');title.textContent=t('RECENT INVOICES','FACTURAS RECIENTES');section.append(title);
+ const columns=[t('Invoice number','N.º de factura'),t('Client name','Nombre del cliente'),t('Date','Fecha'),t('Amount','Importe')];
+ const header=document.createElement('div');header.className='invoice-recent-columns';
+ columns.forEach(column=>{const span=document.createElement('span');span.textContent=column;header.append(span);});
+ section.append(header);
  const list=[...invoices].sort((a,b)=>String(b.approvedAt||'').localeCompare(String(a.approvedAt||'')));
  if(!list.length){const empty=document.createElement('p');empty.textContent=t('Your issued invoices will appear here.','Aquí aparecerán tus facturas emitidas.');section.append(empty);return;}
  list.forEach(invoice=>{
   const button=document.createElement('button');button.type='button';button.className='invoice-recent-item';
-  const label=document.createElement('strong');label.textContent=invoice.number+' — '+invoice.clientName+(invoice.status==='void'?t(' — VOID',' — ANULADA'):'');
-  const detail=document.createElement('span');detail.textContent=(invoice.approvedAt||'').slice(0,10)+' · '+money(invoice.total);
-  button.append(label,detail);button.onclick=()=>{if(busy)return;show(invoice);view.querySelector('#invoicePreview').scrollIntoView({block:'start',behavior:'smooth'});};
+  const values=[invoice.number+(invoice.status==='void'?t(' — VOID',' — ANULADA'):''),invoice.clientName,invoice.issueDate||(invoice.approvedAt||'').slice(0,10),money(invoice.total)];
+  values.forEach((value,index)=>{const cell=document.createElement(index===0||index===3?'strong':'span');cell.textContent=value;button.append(cell);});
+  button.setAttribute('aria-label',columns.map((column,index)=>column+': '+values[index]).join(', '));
+  button.onclick=()=>{if(busy)return;show(invoice);view.querySelector('#invoicePreview').scrollIntoView({block:'start',behavior:'smooth'});};
   section.append(button);
  });
 }
