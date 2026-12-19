@@ -22,17 +22,18 @@ function database(){return new Promise((resolve,reject)=>{const r=indexedDB.open
 async function read(){const db=await database();try{return await new Promise((resolve,reject)=>{const r=db.transaction('projects').objectStore('projects').getAll();r.onsuccess=()=>resolve(r.result.filter(p=>!p._deleted));r.onerror=()=>reject(r.error);});}finally{db.close();}}
 async function write(record,remove=false){const db=await database();try{await new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite');const s=tx.objectStore('projects');if(remove){s.get(record.id).onsuccess=event=>{const current=event.target.result;if(!current)return;if(current.invoiceId||current.estimateId)s.put({id:current.id,invoiceId:current.invoiceId||'',estimateId:current.estimateId||'',_deleted:true});else s.delete(current.id);};}else s.put(record);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>{};});}finally{db.close();}window.dispatchEvent(new Event('kn3x:projectschanged'));}
 function projectFromInvoice(invoice,existing){
- if(!invoice||!invoice.id||invoice.status==='void')return null;
- if(existing?._deleted)return null;
+ if(!invoice||!invoice.id||existing?._deleted)return null;
+ const depositGate=KN3XInvoiceDeposit.deposit(invoice);
+ if(invoice.status==='void'&&(!existing||!depositGate.gated))return null;
  if(existing){
-  if(existing.invoiceId===invoice.id&&existing.invoiceNumber===invoice.number)return null;
-  return {...existing,invoiceId:invoice.id,invoiceNumber:invoice.number};
+  if(existing.invoiceId===invoice.id&&existing.invoiceNumber===invoice.number&&JSON.stringify(existing.depositGate||null)===JSON.stringify(depositGate.gated?depositGate:null))return null;
+  return {...existing,invoiceId:invoice.id,invoiceNumber:invoice.number,depositGate:depositGate.gated?depositGate:null};
  }
- return {id:'invoice-project:'+invoice.id,estimateId:invoice.id,estimateNumber:invoice.estimateNumber||'',invoiceId:invoice.id,invoiceNumber:invoice.number||'',clientName:invoice.clientName||'',name:invoice.estimateNumber||invoice.number||'',address:invoice.address||'',startDate:'',endDate:'',status:'pending',progress:0,notes:'',createdAt:invoice.approvedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+ return {id:'invoice-project:'+invoice.id,estimateId:invoice.id,estimateNumber:invoice.estimateNumber||'',invoiceId:invoice.id,invoiceNumber:invoice.number||'',depositGate:depositGate.gated?depositGate:null,clientName:invoice.clientName||'',name:invoice.estimateNumber||invoice.number||'',address:invoice.address||'',startDate:'',endDate:'',status:'pending',progress:0,notes:'',createdAt:invoice.approvedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
 }
 
 async function linkInvoice(invoice){
- if(!invoice||!invoice.id||invoice.status==='void')return;
+ if(!invoice||!invoice.id)return;
  const db=await database();
  try{await new Promise((resolve,reject)=>{
   const tx=db.transaction('projects','readwrite'),store=tx.objectStore('projects');
@@ -140,12 +141,28 @@ function applyProgressEntryEdit(existing,entryId,patch){
  return result;
 }
 
+function depositError(){return Error(t('The initial deposit must be paid in full before the project can start.','El anticipo debe estar pagado completamente para iniciar el proyecto.'));}
+async function currentInvoiceGates(){
+ return window.kn3xAdminAccounting?.records?await window.kn3xAdminAccounting.records():[];
+}
+function gateFor(record,invoices){
+ const invoice=invoices.find(i=>i.id===(record.invoiceId||record.estimateId));
+ if(invoice)return KN3XInvoiceDeposit.deposit(invoice);
+ return record.depositGate?.gated?{...record.depositGate,locked:true,reason:'unavailable'}:null;
+}
 async function updateProject(projectId,patch){
+ const invoices=await currentInvoiceGates();
  const db=await database();
  try{await new Promise((resolve,reject)=>{
   let failure;const tx=db.transaction('projects','readwrite'),store=tx.objectStore('projects');
   store.get(projectId).onsuccess=event=>{
-   try{const existing=event.target.result,change=typeof patch==='function'?patch(existing):patch;store.put(change.editProgressEntry?applyProgressEntryEdit(existing,change.editProgressEntry.id,change.editProgressEntry):applyProjectUpdate(existing,change));}catch(error){failure=error;tx.abort();}
+   try{
+    const existing=event.target.result,change=typeof patch==='function'?patch(existing):patch;
+    const next=change.editProgressEntry?applyProgressEntryEdit(existing,change.editProgressEntry.id,change.editProgressEntry):applyProjectUpdate(existing,change);
+    const gate=gateFor(existing,invoices);
+    if(!KN3XInvoiceDeposit.projectChangeAllowed(gate,existing,next))throw depositError();
+    store.put({...next,depositGate:gate?.gated?gate:null});
+   }catch(error){failure=error;tx.abort();}
   };
   tx.oncomplete=resolve;tx.onabort=()=>reject(failure||tx.error||Error('Project not saved'));tx.onerror=()=>{};
  });}finally{db.close();}
@@ -153,7 +170,13 @@ async function updateProject(projectId,patch){
 }
 
 function overdue(r){return r.endDate&&r.endDate<today()&&!['completed','cancelled'].includes(r.status);}
-function statusOptions(selected){return statuses.map(s=>'<option value="'+s+'" '+(s===selected?'selected':'')+'>'+statusText(s)+'</option>').join('');}
+function statusOptions(selected,gate){return statuses.map(s=>'<option value="'+s+'" '+(s===selected?'selected':'')+' '+(gate?.locked&&s!==selected&&!['pending','planned','paused','cancelled'].includes(s)?'disabled':'')+'>'+statusText(s)+'</option>').join('');}
+function depositNotice(record,withLink=false){
+ const gate=record.depositGate;if(!gate?.gated)return '';
+ const label=gate.reason==='void'?t('Invoice voided','Factura anulada'):gate.locked?t('Waiting for initial deposit','En espera del anticipo'):(['pending','planned'].includes(record.status)?t('Deposit paid · Ready to start','Anticipo pagado · Listo para iniciar'):t('Initial deposit paid','Anticipo pagado'));
+ const amount=new Intl.NumberFormat(es()?'es-US':'en-US',{style:'currency',currency:'USD'}).format(gate.remaining/100);
+ return '<div class="project-deposit-notice" data-deposit-status="'+(gate.locked?'waiting':'ready')+'"><strong>'+label+'</strong>'+(gate.locked&&gate.reason==='pending'?'<p>'+t('Remaining deposit','Anticipo pendiente')+': '+escape(amount)+'</p>':'')+(withLink&&record.invoiceId?'<button type="button" data-deposit-invoice="'+escape(record.invoiceId)+'">'+t('Open invoice','Abrir factura')+'</button>':'')+'</div>';
+}
 function render(){
  const active=rows.filter(r=>['starting','active'].includes(r.status)).length,done=rows.filter(r=>r.status==='completed').length;
  const ongoing=rows.filter(r=>!['completed','cancelled'].includes(r.status)),avg=ongoing.length?Math.round(ongoing.reduce((a,r)=>a+Number(r.progress||0),0)/ongoing.length):0;
@@ -192,8 +215,9 @@ function renderCards(){
  if(!visible.length){grid.innerHTML='<div class="projects-empty">'+icon+'<h3>'+(!rows.length?t('Your projects, in one place','Tus proyectos, en un solo lugar'):t('No matching projects','No hay proyectos con este filtro'))+'</h3><p>'+(!rows.length?t('Create a project to start tracking dates and progress.','Crea un proyecto para comenzar a registrar fechas y avances.'):t('Try another status or search.','Prueba con otro estado o búsqueda.'))+'</p>'+(!rows.length?'<button class="projects-add" type="button" data-empty-new>+ '+t('Create project','Crear proyecto')+'</button>':'')+'</div>';grid.querySelector('[data-empty-new]')?.addEventListener('click',()=>openEditor());return;}
  grid.innerHTML=visible.map(r=>{
  const p=Math.min(100,Math.max(0,Number(r.progress)||0));
- return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div>'+projectProgressTrack(r,p)+'<p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-share="'+escape(r.id)+'" aria-label="'+t('Share project','Compartir proyecto')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg> '+t('Share','Compartir')+'</button><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
+ return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div>'+depositNotice(r,true)+'<div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div>'+projectProgressTrack(r,p)+'<p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-share="'+escape(r.id)+'" aria-label="'+t('Share project','Compartir proyecto')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg> '+t('Share','Compartir')+'</button><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
  }).join('');
+ grid.querySelectorAll('[data-deposit-invoice]').forEach(b=>b.onclick=()=>window.kn3xAdminAccounting.openInvoice(b.dataset.depositInvoice));
  grid.querySelectorAll('[data-project-edit]').forEach(b=>b.onclick=()=>openUpdate(b.dataset.projectEdit));
  grid.querySelectorAll('[data-project-delete]').forEach(b=>b.onclick=()=>openProjectDelete(b.dataset.projectDelete));
  grid.querySelectorAll('[data-project-share]').forEach(b=>b.onclick=()=>shareProject(b));
@@ -318,17 +342,20 @@ async function openProjectDelete(projectId){
  dialog.querySelector('[data-delete-confirm]').onclick=async event=>{const button=event.currentTarget;button.disabled=true;try{await write(record,true);dialog.close();}catch{dialog.querySelector('[role=alert]').textContent=t('Project could not be deleted. Please try again.','No se pudo eliminar el proyecto. Intenta nuevamente.');button.disabled=false;}};
 }
 
-function openUpdate(projectId){
+async function openUpdate(projectId){
  if(document.getElementById('projectEditor'))return;
- const record=rows.find(r=>r.id===projectId);
+ let record=rows.find(r=>r.id===projectId);
  if(!record)return;
+ try{const gate=gateFor(record,await currentInvoiceGates());record={...record,depositGate:gate?.gated?gate:null};}catch{if(record.depositGate?.gated)record={...record,depositGate:{...record.depositGate,locked:true,reason:'unavailable'}};}
+ if(document.getElementById('projectEditor'))return;
  const selectedId=record.id;
  const dialog=document.createElement('dialog');dialog.id='projectEditor';dialog.setAttribute('aria-labelledby','projectEditorTitle');
  dialog.innerHTML='<form><header><div><h2 id="projectEditorTitle">'+t('Update project','Actualizar proyecto')+'</h2><p class="project-update-client">'+escape(record.clientName)+'<br><span>'+escape(record.name)+'</span></p></div><button type="button" data-close aria-label="'+t('Close','Cerrar')+'">×</button></header>'+
- '<div class="project-form-grid"><label>'+t('Status','Estado')+'<select name="status">'+statusOptions(record.status)+'</select></label><label>'+t('Delivery date','Fecha de entrega')+'<input name="endDate" type="date" value="'+escape(record.endDate)+'" min="'+escape(record.startDate)+'"></label>'+
+ depositNotice(record)+'<div class="project-form-grid"><label>'+t('Status','Estado')+'<select name="status">'+statusOptions(record.status,record.depositGate)+'</select></label><label>'+t('Delivery date','Fecha de entrega')+'<input name="endDate" type="date" value="'+escape(record.endDate)+'" min="'+escape(record.startDate)+'"></label>'+
  '<div class="project-wide project-progress-editor"><label>'+t('Progress (%)','Avance (%)')+'<input name="progress" type="number" min="0" max="100" step="1" required value="'+Number(record.progress||0)+'"></label><input name="progressRange" type="range" min="0" max="100" step="1" value="'+Number(record.progress||0)+'" aria-label="'+t('Adjust project progress','Ajustar avance del proyecto')+'"><output aria-live="polite">'+Number(record.progress||0)+'%</output></div></div><p class="project-form-error" role="alert"></p><footer><button type="button" data-close>'+t('Cancel','Cancelar')+'</button><button type="submit" class="projects-add">'+t('Save changes','Guardar cambios')+'</button></footer></form>';
  document.body.append(dialog);dialog.showModal();
  const form=dialog.querySelector('form'),field=name=>form.elements.namedItem(name),number=field('progress'),range=field('progressRange'),output=dialog.querySelector('output');
+ if(record.depositGate?.locked){number.max=String(record.progress||0);range.max=String(record.progress||0);if(!Number(record.progress)){number.readOnly=true;range.disabled=true;}}
  const close=()=>{dialog.close();dialog.remove();};dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);dialog.addEventListener('close',()=>dialog.remove());
  function syncProgress(value,fromRange=false){const n=Math.min(100,Math.max(0,Number(value)||0));if(fromRange)number.value=n;range.value=n;output.textContent=n+'%';range.style.setProperty('--progress-value',n+'%');}
  number.addEventListener('input',()=>syncProgress(number.value));range.addEventListener('input',()=>syncProgress(range.value,true));syncProgress(number.value);
@@ -336,7 +363,7 @@ function openUpdate(projectId){
  form.onsubmit=async event=>{
   event.preventDefault();const error=dialog.querySelector('.project-form-error');error.textContent='';const button=form.querySelector('[type=submit]');button.disabled=true;
   try{await updateProject(selectedId,{status:field('status').value,endDate:field('endDate').value,progress:number.value});close();}
-  catch{error.textContent=t('Check the delivery date and progress (0–100), then try again.','Revisa la fecha de entrega y el avance (0–100) e intenta nuevamente.');button.disabled=false;}
+  catch(err){error.textContent=err.message===depositError().message?err.message:t('Check the delivery date and progress (0–100), then try again.','Revisa la fecha de entrega y el avance (0–100) e intenta nuevamente.');button.disabled=false;}
  };
 }
 
@@ -359,7 +386,22 @@ async function openEditor(record){
  form.onsubmit=async event=>{event.preventDefault();const error=dialog.querySelector('.project-form-error');error.textContent='';const clientName=field('clientName').value.trim(),name=field('name').value.trim(),progress=Number(field('progress').value),status=field('status').value;
  if(!clientName||!name||!Number.isInteger(progress)||progress<0||progress>100||!statuses.includes(status)||(field('endDate').value&&field('startDate').value&&field('endDate').value<field('startDate').value)){error.textContent=t('Check the name, dates and progress (0–100).','Revisa el nombre, las fechas y el avance (0–100).');return;}
  const button=form.querySelector('[type=submit]');button.disabled=true;
- try{await write({...r,id:r.id||crypto.randomUUID(),clientName,name,address:field('address').value.trim(),startDate:field('startDate').value,endDate:field('endDate').value,status,progress:status==='completed'?100:progress,notes:field('notes').value.trim(),estimateId:sourceId,estimateNumber:sourceNumber,createdAt:r.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()});close();}catch{error.textContent=t('Project could not be saved. Please try again.','No se pudo guardar el proyecto. Intenta nuevamente.');button.disabled=false;}};
+ try{
+  const next={...r,id:r.id||crypto.randomUUID(),clientName,name,address:field('address').value.trim(),startDate:field('startDate').value,endDate:field('endDate').value,status,progress:status==='completed'?100:progress,notes:field('notes').value.trim(),estimateId:sourceId,estimateNumber:sourceNumber,createdAt:r.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  if(sourceId){
+   const invoices=await currentInvoiceGates(),invoice=invoices.find(i=>i.id===sourceId);
+   if(invoice){
+    await linkInvoice(invoice);
+    const existing=(await read()).find(pr=>pr.invoiceId===sourceId||pr.estimateId===sourceId);
+    if(existing){close();rows=await read();render();openUpdate(existing.id);return;}
+    const gate=KN3XInvoiceDeposit.deposit(invoice);
+    if(!KN3XInvoiceDeposit.projectChangeAllowed(gate,null,next))throw depositError();
+    next.invoiceId=invoice.id;next.invoiceNumber=invoice.number;next.depositGate=gate.gated?gate:null;
+   }
+  }
+  await write(next);close();
+ }catch(err){error.textContent=err.message===depositError().message?err.message:t('Project could not be saved. Please try again.','No se pudo guardar el proyecto. Intenta nuevamente.');button.disabled=false;}};
+
  dialog.querySelector('.project-delete')?.addEventListener('click',async event=>{const button=event.currentTarget;if(button.dataset.confirm!=='yes'){button.dataset.confirm='yes';button.textContent=t('Confirm delete','Confirmar eliminación');dialog.querySelector('.project-form-error').textContent=t('Click Confirm delete to permanently remove this project. Its estimate and customer will remain.','Pulsa Confirmar eliminación para borrar este proyecto definitivamente. Su presupuesto y cliente se conservarán.');return;}button.disabled=true;try{await write(r,true);close();}catch{dialog.querySelector('.project-form-error').textContent=t('Project could not be deleted.','No se pudo eliminar el proyecto.');}});
  try{sources=await window.kn3xAdminAccounting.projects();if(!dialog.isConnected)return;field('source').innerHTML='<option value="">'+t('Enter details manually','Ingresar datos manualmente')+'</option>'+sources.map(s=>'<option value="'+escape(s.id)+'">'+escape(s.number+' — '+(s.clientName||s.name))+'</option>').join('');field('source').value=sourceId;}catch{}
 }
@@ -367,6 +409,7 @@ let progressLayoutWidth=0;
 new ResizeObserver(entries=>{const width=entries[0]?.contentRect.width||0;if(width&&width!==progressLayoutWidth){progressLayoutWidth=width;layoutProgressDates();}}).observe(root);
 window.addEventListener('kn3x:viewchange',e=>{if(e.detail==='projects')refresh();});
 window.addEventListener('kn3x:projectschanged',refresh);
+window.addEventListener('kn3x:accountingchanged',()=>{if(!root.classList.contains('hidden'))refresh();});
 window.addEventListener('focus',()=>{if(!root.classList.contains('hidden'))refresh();});
 new MutationObserver(()=>{if(!root.classList.contains('hidden')){render();document.getElementById('topBarTitle').textContent=t('PROJECTS','PROYECTOS');}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 refresh();

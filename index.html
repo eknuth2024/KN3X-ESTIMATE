@@ -3664,7 +3664,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
     <!-- ========================================== -->
     <!-- SCRIPTS -->
     <!-- ========================================== -->
-    <script src="estimate-pricing.js?v=20261207-adjustments"></script><script src="estimate-storage.js?v=1"></script>
+    <link rel="stylesheet" href="invoice-deposit.css?v=1"><script src="invoice-deposit.js?v=1"></script><script src="estimate-pricing.js?v=20261207-adjustments"></script><script src="estimate-storage.js?v=1"></script>
 <script>
         document.getElementById('fechaActual').value = localDate();
         document.getElementById('subDate').value = localDate();
@@ -6406,7 +6406,7 @@ const hub=document.getElementById('customerHubContainer'),view=document.getEleme
 let invoices=[],busy=false,pendingAdminInvoice=null;
 function db(){return new Promise((resolve,reject)=>{const req=indexedDB.open('kn3x-invoices',1);req.onupgradeneeded=()=>req.result.createObjectStore('invoices',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(Error('Storage blocked'));});}
 async function records(){const database=await db();try{return await new Promise((resolve,reject)=>{const tx=database.transaction('invoices');const req=tx.objectStore('invoices').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}finally{database.close();}}
-async function reserve(record){
+async function reserve(record,initialPayment){
  const database=await db();
  return new Promise((resolve,reject)=>{
   const tx=database.transaction('invoices','readwrite'),store=tx.objectStore('invoices');let result,failure;
@@ -6421,11 +6421,31 @@ async function reserve(record){
     },100000)+1;
     if(!Number.isSafeInteger(sequence))throw Error('Invoice sequence exhausted');
     result={...record,number:'I-'+sequence,issueDate:localDate(),status:'issued'};
+    if(initialPayment)result=KN3XInvoiceDeposit.addReceipt(result,initialPayment,result.paymentPlan);
     store.add(result);
    }catch(error){failure=error;tx.abort();}
   };
-  tx.oncomplete=()=>{database.close();resolve(result);};
+  tx.oncomplete=()=>{database.close();window.dispatchEvent(new Event('kn3x:accountingchanged'));resolve(result);};
   tx.onabort=()=>{database.close();reject(failure||tx.error||Error('Invoice not saved'));};tx.onerror=()=>{};
+ });
+}
+function askDepositApproval(record){
+ const first=KN3XInvoiceDeposit.schedule(record.total,record.paymentPlan)[0],gated=record.requireDepositForStart;
+ return new Promise(resolve=>{
+  const dialog=document.createElement('dialog');dialog.id='invoiceApprovalDepositDialog';dialog.className='no-print';dialog.setAttribute('aria-labelledby','invoiceApprovalTitle');
+  dialog.innerHTML='<form><h2 id="invoiceApprovalTitle">'+t('Approve estimate','Aprobar presupuesto')+'</h2><p>'+escape(record.estimateNumber+' — '+record.clientName)+'</p><div class="deposit-amount"><span>'+t(gated?'Initial deposit':'First payment',gated?'Anticipo inicial':'Primer pago')+' · '+first.percent+'%</span><strong>'+money(first.amount)+'</strong></div><p>'+t('Invoice total','Total de factura')+': '+money(record.total)+'</p>'+
+  (first.amount>0?'<div class="deposit-options"><label class="deposit-choice"><input type="radio" name="paymentStatus" value="pending" checked>'+t('Pending payment','Pendiente de pago')+'</label><label class="deposit-choice"><input type="radio" name="paymentStatus" value="paid">'+t('Paid','Pagado')+'</label></div><div class="deposit-fields" hidden><label>'+t('Date received','Fecha de recepción')+'<input name="date" type="date" value="'+localDate()+'" max="'+localDate()+'"></label><label>'+t('Payment method','Método de pago')+'<select name="method"><option value="">'+t('Select…','Seleccionar…')+'</option><option>Cash</option><option>Check</option><option>Zelle</option><option>ACH</option><option>Card</option><option>Other</option></select></label><label>'+t('Reference (optional)','Referencia (opcional)')+'<input name="reference" maxlength="200"></label></div>':'')+
+  '<p id="depositApprovalHelp" role="status"></p><footer><button type="button" data-cancel>'+t('Cancel','Cancelar')+'</button><button type="submit">'+t('Approve and issue invoice','Aprobar y emitir factura')+'</button></footer></form>';
+  const form=dialog.querySelector('form'),fields=dialog.querySelector('.deposit-fields'),help=dialog.querySelector('#depositApprovalHelp');let result=null;
+  const paid=()=>first.amount>0&&form.elements.paymentStatus.value==='paid';
+  const sync=()=>{const confirmed=paid();if(fields){fields.hidden=!confirmed;fields.querySelectorAll('input,select').forEach(el=>el.disabled=!confirmed);form.elements.date.required=confirmed;form.elements.method.required=confirmed;}
+   help.textContent=confirmed?t('Confirm only if the money has been received. A receipt will be created.', 'Confirma únicamente si recibiste el dinero. Se generará el recibo.'):gated&&first.amount>0?t('The project will wait for the full deposit before it can start.','El proyecto esperará el anticipo completo antes de poder iniciarse.'):t('The invoice can be issued and the payment recorded later.','Puedes emitir la factura y registrar el pago después.');
+  };
+  form.addEventListener('change',sync);sync();
+  dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{dialog.remove();resolve(result);},{once:true});
+  form.onsubmit=event=>{event.preventDefault();result={payment:paid()?{id:crypto.randomUUID(),stage:0,amount:first.amount,date:form.elements.date.value,method:form.elements.method.value,reference:form.elements.reference.value.trim(),description:t(gated?'Initial deposit':'First payment',gated?'Anticipo inicial':'Primer pago'),recordedAt:new Date().toISOString()}:null};dialog.close();};
+  document.body.append(dialog);dialog.showModal();
  });
 }
 function hubRender(){hub.innerHTML='<h2>'+t('CUSTOMER','CLIENTES')+'</h2><div class="customer-actions"><button data-go="customerLedger">☷ '+t('Directory','Directorio')+'</button></div>';hub.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>cambiarSeccion(b.dataset.go));}
@@ -6442,18 +6462,20 @@ if(busy)return;
 const estimate=estimates.find(x=>x.id===select.value);if(!estimate)return;
 busy=true;button.disabled=true;
 try{
-let invoice=invoices.find(x=>x.id===estimate.id);
+let invoice=invoices.find(x=>x.id===estimate.id),initialReceiptId=null;
 if(!invoice){
-const approved=confirm(t('Confirm that the client approved this estimate and issue the invoice?','¿Confirmas que el cliente aprobó este presupuesto y deseas emitir la factura?'));
-if(!approved)return;
 const d=estimate.document;
 const clientItems=d.items.some(x=>String(x.serviceId||'').startsWith('roof_'))&&window.KN3XRoofClient?window.KN3XRoofClient.project(d.items,currentLang):d.items;const items=clientItems.map(item=>{const catalog=catalogoPrecios.find(x=>x.id===item.serviceId);return {group:item.group||'',description_en:catalog?.nom_en||item.nota||'Service',description_es:catalog?.nom_es||item.nota||'Servicio',note:item.nota,quantity:Number(item.qty),unit:item.unit||inferEstimateUnit(item.serviceId),price:Number(item.price)};});
 if(!items.length||items.some(x=>!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isFinite(x.price)||x.price<0))throw Error('Invalid line items');
 const pricing=kn3xEstimatePricing.calculate(items,d.discountPercent),{subtotal,tax}=pricing;
-invoice=await reserve({id:estimate.id,estimateNumber:estimateRecordNumber(estimate),approvedAt:new Date().toISOString(),clientName:d.clientName,email:d.email,phone:d.phone,address:d.address,items,paymentPlan:resolveEstimateServiceMode(d)==='handyman'?'same-day':d.pagoPlan,payments:[],subtotal,discountPercent:pricing.discountPercent,discountAmount:pricing.discountAmount,netSubtotal:pricing.netSubtotal,tax,total:pricing.total,currency:'USD'});
+const record={id:estimate.id,estimateNumber:estimateRecordNumber(estimate),approvedAt:new Date().toISOString(),clientName:d.clientName,email:d.email,phone:d.phone,address:d.address,items,paymentPlan:resolveEstimateServiceMode(d)==='handyman'?'same-day':(d.pagoPlan||'thirds'),payments:[],subtotal,discountPercent:pricing.discountPercent,discountAmount:pricing.discountAmount,netSubtotal:pricing.netSubtotal,tax,total:pricing.total,currency:'USD'}; 
+record.requireDepositForStart=record.paymentPlan!=='same-day';
+const decision=await askDepositApproval(record);if(!decision)return;
+invoice=await reserve(record,decision.payment);initialReceiptId=decision.payment?.id||null;
 invoices=await records();renderIssued();
 }
 show(invoice);button.textContent=t('Open invoice','Abrir factura');
+if(initialReceiptId)openSavedReceipt(initialReceiptId);
 view.querySelector('#invoiceStatus').textContent='';
 try{
  if(!window.kn3xProjects)throw Error('Project module unavailable');
@@ -6496,7 +6518,7 @@ async function mountInvoiceCancellation(r){
     tx.onabort=()=>{database.close();reject(Error(t('Invoices with payments require a refund or adjustment first.','Las facturas con pagos requieren primero un reembolso o ajuste.')));};
     tx.onerror=()=>{};
    });
-   invoices=await records();renderIssued();show(result);
+   invoices=await records();renderIssued();show(result);window.dispatchEvent(new Event('kn3x:accountingchanged'));
   }catch(error){alert(error.message);button.disabled=false;}
  };
 }
@@ -6651,7 +6673,7 @@ window.kn3xAdminAccounting={
  correctPayment:correctAdminPayment,correctMovement:correctAdminMovement,
  records,expenses,categoryLabel,parseCents,localDate,
  paymentOptions:r=>{const plan=planFor(r)||'same-day';return stages(r.total,plan).map((s,stage)=>({...s,stage,remaining:Math.max(0,s.amount-paidFor(r,stage))})).filter(s=>s.remaining>0);},
- recordPayment:async(id,payment)=>{const invoice=(await records()).find(r=>r.id===id);if(!invoice)throw Error('Invoice unavailable');const saved=await savePayment(id,payment,planFor(invoice)||'same-day');window.dispatchEvent(new Event('kn3x:accountingchanged'));return saved;},
+ recordPayment:async(id,payment)=>{const invoice=(await records()).find(r=>r.id===id);if(!invoice)throw Error('Invoice unavailable');return savePayment(id,payment,planFor(invoice)||'same-day');},
  projects:async()=>{await estimateDocumentStorage.initialize();return readEstimateStore().estimates.filter(r=>!r.hiddenFromPicker).map(r=>({id:r.id,number:estimateRecordNumber(r),clientName:r.document.clientName||'',name:r.document.clientName||'',address:r.document.address||''}));},
 
  attachImages:async(id,images)=>{
@@ -6712,33 +6734,18 @@ const preview=view.querySelector('#invoicePreview');preview.innerHTML='<div clas
 preview.querySelector('#invoicePrint').onclick=()=>printDocument(r.number,markup(r));
 }
 
-const paymentPlans={'same-day':[100],'50-50':[50,50],thirds:[33,33,34],milestones:[20,30,30,20]};
+const paymentPlans=KN3XInvoiceDeposit.plans;
 function planFor(r){if(r.paymentPlan)return r.paymentPlan;const d=readEstimateStore().estimates.find(x=>x.id===r.id)?.document;return d&&resolveEstimateServiceMode(d)==='handyman'?'same-day':d?.pagoPlan;}
-function stages(total,plan){let allocated=0;return paymentPlans[plan].map((percent,i,a)=>{const amount=i===a.length-1?total-allocated:Math.round(total*percent/100);allocated+=amount;return {percent,amount};});}
-function paidFor(r,stage){return (r.payments||[]).filter(p=>stage===undefined||p.stage===stage).reduce((sum,p)=>sum+p.amount,0);}
+const stages=KN3XInvoiceDeposit.schedule,paidFor=KN3XInvoiceDeposit.received;
 function parseCents(value){if(!/^\d+(?:\.\d{1,2})?$/.test(value))return NaN;const parts=value.split('.');return Number(parts[0])*100+Number((parts[1]||'').padEnd(2,'0'));}
 async function savePayment(id,payment,plan){
  const database=await db();
  return new Promise((resolve,reject)=>{
- const tx=database.transaction('invoices','readwrite'),store=tx.objectStore('invoices');let result;
- const request=store.get(id);
- request.onsuccess=()=>{
- try{
- result=request.result;if(!result||result.status==='void')throw Error('Invoice unavailable');
- if(!result.paymentPlan)result.paymentPlan=plan;
- if(!paymentPlans[result.paymentPlan]||result.paymentPlan!==plan)throw Error('Payment plan changed');
- result.payments=result.payments||[];
- if(result.payments.some(x=>x.id===payment.id))return;
- const stage=stages(result.total,plan)[payment.stage];
- if(!stage||!Number.isSafeInteger(payment.amount)||payment.amount<=0||payment.amount>stage.amount-paidFor(result,payment.stage)||payment.amount>result.total-paidFor(result))throw Error('Amount exceeds remaining installment');
- const after=paidFor(result)+payment.amount;
- result.payments.push({...payment,number:result.number.replace(/^(?:INV|I)-/,'REC-')+'-'+String(Math.max(0,...[...result.payments,...(result.voidedPayments||[])].map(p=>Number(String(p.number||'').match(/-(\d+)$/)?.[1])||0))+1).padStart(3,'0'),paidToDate:after,balance:result.total-after});
- store.put(result);
- }catch(error){tx.abort();}
- };
- tx.oncomplete=()=>{database.close();resolve(result);};
- tx.onabort=()=>{database.close();reject(tx.error||Error('Payment not saved'));};
- tx.onerror=()=>{};
+  const tx=database.transaction('invoices','readwrite'),store=tx.objectStore('invoices');let result,failure;
+  const request=store.get(id);
+  request.onsuccess=()=>{try{result=KN3XInvoiceDeposit.addReceipt(request.result,payment,plan);if(result!==request.result)store.put(result);}catch(error){failure=error;tx.abort();}};
+  tx.oncomplete=()=>{database.close();window.dispatchEvent(new Event('kn3x:accountingchanged'));resolve(result);};
+  tx.onabort=()=>{database.close();reject(failure||tx.error||Error('Payment not saved'));};tx.onerror=()=>{};
  });
 }
 function printDocument(title,body){
@@ -6822,6 +6829,10 @@ function renderCloseout(r){
 
 const originalShow=show;
 show=function(r){originalShow(r);mountInvoiceCancellation(r);if(r.status==='void')return;window.KN3XAgreements?.mount(view.querySelector('#invoicePreview'),r);renderPayments(r);renderCloseout(r);};
+function openSavedReceipt(id){
+ const button=Array.from(view.querySelectorAll('[data-receipt-id]')).find(b=>b.dataset.receiptId===id);
+ if(button){button.click();view.querySelector('.receipt-preview')?.scrollIntoView({block:'start',behavior:'smooth'});}
+}
 function renderPayments(r){
  const preview=view.querySelector('#invoicePreview'),section=document.createElement('section');
  section.className='invoice-payments';preview.append(section);
@@ -6829,8 +6840,15 @@ function renderPayments(r){
  if(!paymentPlans[plan]){section.innerHTML='<p>'+t('Payment plan unavailable. Reopen the source finalized estimate before recording a payment.','Plan de pagos no disponible. Abre el presupuesto finalizado de origen antes de registrar pagos.')+'</p>';return;}
  const schedule=stages(r.total,plan);
  section.innerHTML='<h3>'+t('PAYMENT SCHEDULE & RECEIPTS','CALENDARIO DE PAGOS Y RECIBOS')+'</h3><p>'+t('Paid','Pagado')+': '+money(paidFor(r))+' · '+t('Balance','Saldo')+': '+money(r.total-paidFor(r))+'</p>'+schedule.map((stage,i)=>'<div class="installment-row"><strong>'+t('Installment','Cuota')+' '+(i+1)+' · '+stage.percent+'% · '+money(stage.amount)+'</strong><p>'+t('Paid','Pagado')+': '+money(paidFor(r,i))+' · '+t('Remaining','Pendiente')+': '+money(stage.amount-paidFor(r,i))+'</p><button data-pay-stage="'+i+'" '+(stage.amount<=paidFor(r,i)?'disabled':'')+'>'+(stage.amount<=paidFor(r,i)?t('Payment complete — installment ','Pago completo — cuota '):t('Record payment — installment ','Registrar pago — cuota '))+(i+1)+'</button><div class="payment-entry" hidden></div></div>').join('')+'<h3>'+t('RECEIPTS','RECIBOS')+'</h3><div id="paymentReceipts"></div>';
+ const deposit=KN3XInvoiceDeposit.deposit(r);
+ if(deposit.gated){
+  const notice=document.createElement('div');notice.className='invoice-deposit-state';notice.dataset.depositStatus=deposit.locked?'waiting':'ready';
+  notice.innerHTML='<h3>'+t(deposit.locked?'Initial deposit pending':'Initial deposit complete',deposit.locked?'Anticipo pendiente':'Anticipo completado')+'</h3><p>'+t('Deposit','Anticipo')+': '+money(deposit.due)+' · '+t('Remaining','Pendiente')+': '+money(deposit.remaining)+'</p><p>'+t(deposit.locked?'Project start is waiting for payment.':'Project is ready to start.',deposit.locked?'El inicio del proyecto espera el pago.':'El proyecto está habilitado para iniciar.')+'</p>';
+  if(deposit.locked){const action=document.createElement('button');action.type='button';action.textContent=t('Record deposit','Registrar anticipo');action.onclick=()=>section.querySelector('[data-pay-stage="0"]')?.click();notice.append(action);}
+  section.prepend(notice);
+ }
  const receipts=section.querySelector('#paymentReceipts');
- (r.payments||[]).forEach(p=>{const button=document.createElement('button');button.textContent=p.number+' · '+p.date+' · '+money(p.amount);button.onclick=()=>{let box=section.querySelector('.receipt-preview');if(!box){box=document.createElement('div');box.className='receipt-preview';section.append(box);}box.innerHTML='<div class="invoice-paper">'+receiptMarkup({...r,paymentPlan:plan},p)+'</div><button type="button" class="receipt-print">'+t('Print receipt / Save PDF','Imprimir recibo / Guardar PDF')+'</button>';box.querySelector('.receipt-print').onclick=()=>printDocument(p.number,receiptMarkup({...r,paymentPlan:plan},p));};receipts.append(button);});
+ (r.payments||[]).forEach(p=>{const button=document.createElement('button');button.textContent=p.number+' · '+p.date+' · '+money(p.amount);button.dataset.receiptId=p.id;button.onclick=()=>{let box=section.querySelector('.receipt-preview');if(!box){box=document.createElement('div');box.className='receipt-preview';section.append(box);}box.innerHTML='<div class="invoice-paper">'+receiptMarkup({...r,paymentPlan:plan},p)+'</div><button type="button" class="receipt-print">'+t('Print receipt / Save PDF','Imprimir recibo / Guardar PDF')+'</button>';box.querySelector('.receipt-print').onclick=()=>printDocument(p.number,receiptMarkup({...r,paymentPlan:plan},p));};receipts.append(button);});
  section.querySelectorAll('[data-pay-stage]').forEach(button=>button.onclick=()=>{
  const stage=Number(button.dataset.payStage),remaining=schedule[stage].amount-paidFor(r,stage),entry=button.closest('.installment-row').querySelector('.payment-entry');
  section.querySelectorAll('.payment-entry').forEach(other=>{other.hidden=true;other.replaceChildren();});
@@ -6846,7 +6864,7 @@ function renderPayments(r){
  if(!Number.isSafeInteger(amount)||amount<=0||amount>remaining||!date||!method){error.textContent=t('Enter a valid amount, date and method. The amount cannot exceed the remaining installment.','Introduce importe, fecha y método válidos. El importe no puede superar el saldo de la cuota.');return;}
  if(!confirm(t('Confirm you received ','¿Confirmas que recibiste ')+money(amount)+'?'))return;
  saving=true;entry.querySelector('#paymentSave').disabled=true;
- try{const updated=await savePayment(r.id,{id:requestId,stage,amount,date,method,reference,recordedAt:new Date().toISOString()},plan);invoices=await records();renderIssued();show(updated);const next=view.querySelector('.invoice-payments [data-pay-stage]:not(:disabled)');if(next)next.scrollIntoView({block:'center',behavior:'smooth'});}
+ try{const updated=await savePayment(r.id,{id:requestId,stage,amount,date,method,reference,recordedAt:new Date().toISOString()},plan);invoices=await records();renderIssued();show(updated);openSavedReceipt(requestId);}
  catch(e){error.textContent=t('Payment was not saved. Reopen the invoice to refresh its balance before trying again.','El pago no se guardó. Abre nuevamente la factura para actualizar el saldo antes de reintentar.');saving=false;entry.querySelector('#paymentSave').disabled=false;}
  };
  });
@@ -7260,7 +7278,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=20261216-share-canvas-3" defer></script><script src="finalized-selector.js?v=tablet-portrait-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
+</script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=deposit-1" defer></script><script src="finalized-selector.js?v=tablet-portrait-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
 <script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=20261216-roof-linear-takeoff"></script><script src="roofing-visual-guide.js?v=20261216-roof-linear-takeoff"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=20261215-detailed-scope-8"></script><script src="roofing-client-quote.js?v=20261216-branded-roof-pdf"></script><script src="roofing-estimator.js?v=20261216-roof-linear-takeoff"></script><script src="estimate-type-glass.js?v=1"></script></body>
 </html>
 
