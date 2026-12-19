@@ -164,8 +164,48 @@
     result.panels.forEach(p=>{const el=document.createElement('p');el.textContent=t(`${p.name}: approximately ${p.count} panels × ${fmt(p.length)} ft long (before cuts / waste; verify layout).`,`${p.name}: aproximadamente ${p.count} paneles × ${fmt(p.length)} ft de largo (antes de cortes / desperdicio; verifica distribución).`);out.append(el);});
     if(state.material==='shingle'&&result.facets.some(f=>Number(f.pitch)<2)){const p=document.createElement('p');p.textContent=t('Shingles selected on a pitch below 2/12: choose an appropriate roof system before transferring.','Shingles con pendiente menor que 2/12: selecciona un sistema adecuado antes de transferir.');out.append(p);}
     const shopping=result.lines.filter(l=>l.required!=null);
-    $('roofPurchaseList').innerHTML=`<h4>${t('Purchase quantities · review before ordering','Cantidades de compra · revisar antes de ordenar')}</h4><div class="roof-purchase-cards">${shopping.map(l=>`<article><strong>${names[l.key][es()?1:0]}</strong><span>${t('Required','Necesario')}: ${fmt(l.required)} ${unitText(l.measureUnit)}</span><b>${t('Buy / quote','Comprar / cotizar')}: ${fmt(l.qty)} ${unitText(l.unit)}</b><small>${l.key==='drip_piece'?t(`${l.runCount} runs · ${fmt(l.coverage)} ft/piece · ${fmt(l.overlapIn)} in overlap. Check cuts.`,`${l.runCount} tramos · ${fmt(l.coverage)} ft/pieza · ${fmt(l.overlapIn)} in de solape. Revisa cortes.`):l.coverage===1&&l.unit===l.measureUnit?t('Measured quantity; enter package coverage to convert accessories.','Cantidad medida; introduce cobertura para convertir los accesorios a presentaciones.'):t(`Coverage / unit: ${fmt(l.coverage)} ${unitText(l.measureUnit)}`,`Cobertura / unidad: ${fmt(l.coverage)} ${unitText(l.measureUnit)}`)}</small></article>`).join('')}</div><h4>${t('Internal calculation rates','Tarifas internas de cálculo')}</h4>`;
+    $('roofPurchaseList').innerHTML=`<div class="roof-purchase-heading"><h4>${t('Purchase quantities · review before ordering','Cantidades de compra · revisar antes de ordenar')}</h4><button type="button" data-action="print-purchases">${t('Print / PDF','Imprimir / PDF')}</button></div><div class="roof-purchase-cards">${shopping.map(l=>`<article><strong>${names[l.key][es()?1:0]}</strong><span>${t('Required','Necesario')}: ${fmt(l.required)} ${unitText(l.measureUnit)}</span><b>${t('Buy / quote','Comprar / cotizar')}: ${fmt(l.qty)} ${unitText(l.unit)}</b><small>${l.key==='drip_piece'?t(`${l.runCount} runs · ${fmt(l.coverage)} ft/piece · ${fmt(l.overlapIn)} in overlap. Check cuts.`,`${l.runCount} tramos · ${fmt(l.coverage)} ft/pieza · ${fmt(l.overlapIn)} in de solape. Revisa cortes.`):l.coverage===1&&l.unit===l.measureUnit?t('Measured quantity; enter package coverage to convert accessories.','Cantidad medida; introduce cobertura para convertir los accesorios a presentaciones.'):t(`Coverage / unit: ${fmt(l.coverage)} ${unitText(l.measureUnit)}`,`Cobertura / unidad: ${fmt(l.coverage)} ${unitText(l.measureUnit)}`)}</small></article>`).join('')}</div><h4>${t('Internal calculation rates','Tarifas internas de cálculo')}</h4>`;
     $('roofPrices').innerHTML=result.lines.map(l=>`<div class="roof-price-line"><span>${names[l.key][es()?1:0]}</span><strong>${fmt(l.qty)}</strong>${label('$ / '+unitText(l.unit),`<input data-roof-rate="${l.key}" type="number" min="0" step="0.01" inputmode="decimal" value="${escape(state.rates[l.key]??'')}">`)}</div>`).join('');priceSummary();return true;
+  }
+  function printPurchaseSummary(){
+    if(!calculate())return;
+    const values=id=>$(id)?.value?.trim()||'';
+    const title=t('Roofing · measurements & purchase quantities','Roofing · medidas y cantidades de compra');
+    const project=[
+      [t('Estimate','Presupuesto'),values('inputEstNum')],
+      [t('Client / project','Cliente / proyecto'),values('inputClientName')],
+      [t('Job site','Dirección de la obra'),values('inputAddress')],
+      [t('Date','Fecha'),values('fechaActual')]
+    ].filter(([,value])=>value);
+    const summary=$('roofOutput').innerHTML;
+    const cards=$('roofPurchaseList').querySelector('.roof-purchase-cards')?.outerHTML||'';
+    const logo=escape(new URL('logo.PNG',document.baseURI).href);
+    const report=window.open('','_blank');
+    if(!report){alert(t('Allow pop-ups to open the printable summary.','Permite las ventanas emergentes para abrir el resumen imprimible.'));return;}
+    report.document.write(`<!doctype html><html lang="${es()?'es':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} · ${escape(values('inputEstNum'))}</title><style>
+      @page{size:letter;margin:12mm}
+      *{box-sizing:border-box}
+      body{font:12px/1.45 Arial,sans-serif;color:#24384e;margin:0;background:#fff}
+      main{max-width:850px;margin:auto;padding:18px}
+      header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid #db791f;padding-bottom:10px;margin-bottom:12px}
+      header img{width:138px;max-height:55px;object-fit:contain;object-position:left center}
+      header h1{margin:0;font-size:17px;line-height:1.2;text-align:right;color:#20334b}
+      .project-info{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin:0 0 14px}
+      .project-info div{overflow-wrap:anywhere}.project-info b{font-weight:700}
+      .roof-summary{background:#d5e6f1;border:1px solid #b6cbd9;border-radius:11px;padding:10px 12px;font-weight:700;margin-bottom:6px}
+      #measurements p{margin:2px 0;font-size:11px;break-inside:avoid}
+      h2{font-size:14px;margin:14px 0 8px;break-after:avoid}
+      .roof-purchase-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .roof-purchase-cards article{display:flex;flex-direction:column;gap:3px;border:1px solid #b6cbd9;background:#e4f0f7;border-radius:12px;padding:10px;break-inside:avoid;page-break-inside:avoid;overflow-wrap:anywhere;min-width:0}
+      .roof-purchase-cards strong{font-size:12px}.roof-purchase-cards b{color:#0d6548}.roof-purchase-cards small{font-size:10px}
+      .print-controls{display:flex;justify-content:flex-end;margin-bottom:12px}
+      .print-controls button{background:#194c70;color:white;border:0;border-radius:20px;padding:10px 18px;font-weight:bold;cursor:pointer}
+      @media screen and (max-width:500px){main{padding:12px}header img{width:105px}header h1{font-size:14px}.roof-purchase-cards{grid-template-columns:1fr}}
+      @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}main{max-width:none;padding:0}.print-controls{display:none}}
+    </style></head><body><main><div class="print-controls"><button type="button" onclick="window.print()">${t('Print / Save PDF','Imprimir / Guardar PDF')}</button></div><header><img src="${logo}" alt="KN3X Project LLC"><h1>${escape(title)}</h1></header><div class="project-info">${project.map(([label,value])=>`<div><b>${escape(label)}</b> · ${escape(value)}</div>`).join('')}</div><section id="measurements">${summary}</section><h2>${t('Purchase quantities · review before ordering','Cantidades de compra · revisar antes de ordenar')}</h2>${cards}</main></body></html>`);
+    report.document.close();
+    const images=[...report.document.images];
+    Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});}))).then(()=>report.document.fonts?.ready).then(()=>{if(!report.closed){report.focus();report.print();}});
   }
   function priceSummary(){
     if(!result)return;const missing=result.lines.filter(l=>state.rates[l.key]===''||state.rates[l.key]==null);
@@ -237,6 +277,7 @@
       case 'finish':if(drawing==='polygon'&&KN3XRoofMath.simplePolygon(pending)){state.facets.push({name:t('Roof face ','Sección ')+(state.facets.length+1),pitch:'',points:pending.slice()});drawing=null;pending=[];prepareFirstRoof();changed();renderFacets();draw();}else showError('polygon');break;
       case 'reference':window.KN3XRoofReferences?.upgrade(state);render();changed();if(!result)$('roofOutput').textContent=t('Selling rates applied. Custom prices preserved. Review coverage and scope; the commercial markup is already included.','Precios de venta aplicados. Se conservaron precios personalizados. Revisa coberturas y alcance; el recargo comercial ya está incluido.');break;
       case 'calculate':calculate();break;
+      case 'print-purchases':printPurchaseSummary();break;
       case 'transfer':transfer();break;
       case 'reset':if(confirm(t('Clear the roofing worksheet? Estimate items are kept until you remove or update them.','¿Borrar la hoja de medidas? Las partidas se conservarán hasta que las elimines o actualices.'))){restore(null);}break;
     }

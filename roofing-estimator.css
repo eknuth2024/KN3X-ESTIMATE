@@ -144,3 +144,7 @@ html #roofingEstimator .roof-layout-stage [data-layout-marker].pipe .roof-marker
 html #roofingEstimator .roof-layout-stage [data-layout-marker].vent .roof-marker-fill{fill:#cae8c8}
 html #roofingEstimator .roof-layout-stage [data-layout-marker].decking .roof-marker-fill{fill:#f6cf87;fill-opacity:.72}
 html #roofingEstimator .roof-layout-stage [data-layout-marker].valley.is-selected line{stroke:#6400a6;stroke-width:4}
+
+html #roofingEstimator .roof-purchase-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+html #roofingEstimator .roof-purchase-heading h4{margin:0;flex:1;min-width:120px}
+html #roofingEstimator .roof-purchase-heading button{flex:none;min-height:36px;padding:7px 16px;border-radius:999px;background:#194c70;color:#fff;-webkit-text-fill-color:#fff;font-weight:700}
