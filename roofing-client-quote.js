@@ -83,9 +83,9 @@
    const layout=math.layoutPlan(state.visual?.blocks||[]);
    const expected=layout.parts.flatMap(({model})=>model.facets);
    const applied=state.facets.filter(f=>f.layout);
-   const same=!state.visual?.layoutDirty&&!layout.overlaps.size&&expected.length&&expected.length===applied.length&&expected.every((f,i)=>['shape','length','width','topWidth','pitch','basis'].every(k=>String(f[k])===String(applied[i][k])));
+   const same=!state.visual?.layoutDirty&&!layout.overlaps.size&&expected.length&&expected.length===applied.length&&expected.every((f,i)=>['shape','length','width','topWidth','pitch','basis'].every(k=>String(f[k])===String(applied[i][k]))&&JSON.stringify(f.modelPoints||[])===JSON.stringify(applied[i].modelPoints||[]));
    if(same){
-    const sections=layout.parts.map(({model,point,w,h,x,y})=>({w,h,x,y,pitch:model.pitch,area:model.area,faces:model.facets.map(f=>f.plan.map(point))}));
+    const sections=layout.parts.map(({model,point,w,h,x,y})=>({w,h,x,y,pitch:model.pitch,area:model.area,faces:model.facets.map(f=>f.plan.map(point)),...(model.valleys?{valleys:model.valleys.map(line=>line.map(point))}:{})}));
     return {mode:'layout',area,sections,marks:(state.visual.markers||[]).map(({kind,x,y,w,h,flip})=>({kind,x,y,w,h,...(kind==='valley'?{flip:flip===true}:{})}))};
    }
    const image=measured.filter(f=>f.points?.length);
@@ -104,8 +104,9 @@
    if(!s||!num(s.pitch)||!num(s.area))return [];
    if(p.mode==='manual')return [s.w,s.h,s.top].every(num)?[{w:s.w,h:s.h,top:s.top,pitch:s.pitch,area:s.area,shape:['triangle','trapezoid'].includes(s.shape)?s.shape:'rectangle',surface:s.surface===true}]:[];
    if(!Array.isArray(s.faces))return [];
-   const faces=s.faces.slice(0,4).filter(f=>Array.isArray(f)&&f.length>=3&&f.length<=80&&f.every(q=>Array.isArray(q)&&q.length===2&&q.every(num))).map(f=>f.map(q=>q.slice()));
-   return faces.length?[{faces,pitch:s.pitch,area:s.area,...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];
+   const faces=s.faces.slice(0,10).filter(f=>Array.isArray(f)&&f.length>=3&&f.length<=80&&f.every(q=>Array.isArray(q)&&q.length===2&&q.every(num))).map(f=>f.map(q=>q.slice()));
+   const valleys=Array.isArray(s.valleys)?s.valleys.slice(0,4).filter(line=>Array.isArray(line)&&line.length===2&&line.every(p=>Array.isArray(p)&&p.length===2&&p.every(num))):[];
+   return faces.length?[{faces,pitch:s.pitch,area:s.area,...(valleys.length?{valleys}:{}),...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];
   });
   const marks=Array.isArray(p.marks)?p.marks.slice(0,30).flatMap(m=>m&&['duct','chimney','pipe','vent','decking','valley'].includes(m.kind)&&[m.x,m.y,m.w,m.h].every(num)&&(m.kind==='valley'?m.w>=0&&m.h>=0&&Math.hypot(m.w,m.h)>0:m.w>0&&m.h>0)?[{kind:m.kind,x:m.x,y:m.y,w:m.w,h:m.h,...(m.kind==='valley'?{flip:m.flip===true}:{})}]:[]):[];
   return sections.length?{mode:p.mode,area:p.area,sections,marks}:null;
@@ -146,6 +147,7 @@
     const q=f.map(at),rgb=fills[(i+j)%fills.length];pdf.setFillColor(...rgb);pdf.setDrawColor(53,90,120);pdf.setLineWidth(.28);
     pdf.lines(q.slice(1).map((v,n)=>[v[0]-q[n][0],v[1]-q[n][1]]),q[0][0],q[0][1],[1,1],'FD',true);
    }));
+   p.sections.forEach(s=>{for(const valley of s.valleys||[]){const a=at(valley[0]),b=at(valley[1]);pdf.setDrawColor(205,102,28);pdf.setLineWidth(.65);pdf.line(...a,...b);}});
    p.sections.forEach((s,i)=>{
     const q=s.faces[0],c=at(s.w?[s.x+s.w/2,s.y+s.h/2]:q.reduce((a,v)=>[a[0]+v[0]/q.length,a[1]+v[1]/q.length],[0,0]));
     pdf.setTextColor(22,49,71);pdf.setFontSize(9);pdf.text((p.mode==='layout'?'B':'F')+(i+1),...c,{align:'center'});

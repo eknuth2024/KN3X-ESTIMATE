@@ -148,3 +148,9 @@ html #roofingEstimator .roof-layout-stage [data-layout-marker].valley.is-selecte
 html #roofingEstimator .roof-purchase-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
 html #roofingEstimator .roof-purchase-heading h4{margin:0;flex:1;min-width:120px}
 html #roofingEstimator .roof-purchase-heading button{flex:none;min-height:36px;padding:7px 16px;border-radius:999px;background:#194c70;color:#fff;-webkit-text-fill-color:#fff;font-weight:700}
+
+html #roofingEstimator .roof-template-types svg .roof-tee-thumb{fill:#b5def5!important;stroke:#25658b!important}
+html #roofingEstimator .roof-template-types svg .roof-tee-valleys{stroke:#bd681f!important}
+html #roofingEstimator .roof-model-tee{margin:10px 0;padding:10px;border-radius:14px;background:#dcebf4;color:#20334b}
+html[data-workspace-theme=night] #roofingEstimator .roof-model-tee{background:#1a344a;color:#edf4fc}
+html #roofingEstimator .roof-model-tee[hidden]{display:none!important}
