@@ -443,6 +443,92 @@
     }
     return Math.max(0,Math.min(y,model.width-y))*pitch;
   }
+  // Architectural plan notes are derived from the same measured surfaces used for takeoff.
+  function planAnnotations(layout){
+    const faces=[],edges=new Map(),vertices=[];
+    const eps=1e-6,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const cross=(a,b)=>a[0]*b[1]-a[1]*b[0],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+    layout.parts.forEach((part,block)=>part.model.facets.forEach((f,index)=>{
+      const points=f.plan.map(p=>[...part.point(p),roofElevation(part.model,part.block,p)]);
+      const a=points[0];let gradient=[0,0];
+      for(let i=1;i<points.length-1;i++){
+        const b=points[i].map((n,j)=>n-a[j]),c=points[i+1].map((n,j)=>n-a[j]),det=cross(b,c);
+        if(Math.abs(det)>eps){gradient=[(b[2]*c[1]-c[2]*b[1])/det,(b[0]*c[2]-c[0]*b[2])/det];break;}
+      }
+      const orientation=Math.sign(points.reduce((sum,p,i)=>{const q=points[(i+1)%points.length];return sum+cross([p[0]-a[0],p[1]-a[1]],[q[0]-a[0],q[1]-a[1]]);},0));
+      faces.push({id:faces.length,points,gradient,orientation,block,index,pitch:Number(f.pitch??part.model.pitch)});
+      vertices.push(...points);
+    }));
+    const key=p=>p.slice(0,2).map(x=>Math.round(x/eps)).join(',');
+    for(const face of faces)for(let i=0;i<face.points.length;i++){
+      const a=face.points[i],b=face.points[(i+1)%face.points.length],d=b.map((v,k)=>v-a[k]),len=dist(a,b);
+      if(len<eps)continue;
+      const cuts=[0,1];
+      for(const p of vertices){
+        const offset=[p[0]-a[0],p[1]-a[1]],t=dot(offset,d)/(len*len);
+        if(t>eps&&t<1-eps&&Math.abs(cross(offset,d))/len<eps)cuts.push(t);
+      }
+      cuts.sort((a,b)=>a-b);
+      for(let j=1;j<cuts.length;j++){
+        if(cuts[j]-cuts[j-1]<eps)continue;
+        const p=a.map((v,k)=>v+d[k]*cuts[j-1]),q=a.map((v,k)=>v+d[k]*cuts[j]);
+        const id=[key(p),key(q)].sort().join('|');
+        if(!edges.has(id))edges.set(id,[]);
+        edges.get(id).push({a:p,b:q,face,inward:[-d[1]/len*face.orientation,d[0]/len*face.orientation]});
+      }
+    }
+    const groups=faces.map(f=>f.id);
+    const find=i=>{while(groups[i]!==i)i=groups[i];return i;};
+    const lines=[];
+    for(const owners of edges.values()){
+      const first=owners[0],{a,b,face}=first;
+      const others=owners.slice(1).filter(o=>{
+        const aligned=dist(a,o.a)<eps;
+        return Math.abs(a[2]-(aligned?o.a[2]:o.b[2]))<eps&&Math.abs(b[2]-(aligned?o.b[2]:o.a[2]))<eps;
+      });
+      if(others.length&&others.every(o=>dist(face.gradient,o.face.gradient)<eps)){
+        for(const o of others)groups[find(o.face.id)]=find(face.id);
+        continue;
+      }
+      const kind=!others.length?'edge':dot(face.gradient,first.inward)>eps&&others.every(o=>dot(o.face.gradient,o.inward)>eps)?'valley':Math.abs(a[2]-b[2])<eps?'ridge':'hip';
+      lines.push({a:a.slice(0,2),b:b.slice(0,2),length:Math.hypot(...a.map((v,i)=>v-b[i])),kind,blocks:[...new Set(owners.map(o=>o.face.block))]});
+    }
+    const slopes=[],combined=new Map();
+    for(const f of faces){
+      const id=find(f.id);
+      if(!combined.has(id))combined.set(id,[]);
+      combined.get(id).push(f);
+    }
+    for(const group of combined.values()){
+      const f=group[0],magnitude=Math.hypot(...f.gradient);
+      if(magnitude<eps)continue;
+      const d=f.gradient.map(x=>-x/magnitude),normal=[-d[1],d[0]],all=group.flatMap(f=>f.points);
+      const origin=all.reduce((a,p)=>[a[0]+p[0]/all.length,a[1]+p[1]/all.length],[0,0]);
+      const intervals=[];
+      for(const member of group){
+        const local=member.points.map(p=>{const q=[p[0]-origin[0],p[1]-origin[1]];return [dot(q,d),dot(q,normal)];});
+        const hits=[];
+        for(let i=0;i<local.length;i++){
+          const [x,y]=local[i],[u,v]=local[(i+1)%local.length];
+          if((y<=0&&v>0)||(v<=0&&y>0))hits.push(x+(u-x)*(-y)/(v-y));
+        }
+        hits.sort((a,b)=>a-b);
+        for(let i=0;i+1<hits.length;i+=2)intervals.push([hits[i],hits[i+1]]);
+      }
+      intervals.sort((a,b)=>a[0]-b[0]);
+      const merged=[];
+      for(const [a,b] of intervals){
+        const last=merged[merged.length-1];
+        if(last&&a<=last[1]+eps)last[1]=Math.max(last[1],b);
+        else merged.push([a,b]);
+      }
+      const [lo,hi]=merged.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]))[0]||[0,0];
+      if(hi-lo<eps)continue;
+      const point=t=>[origin[0]+t*d[0],origin[1]+t*d[1]];
+      slopes.push({a:point(lo),b:point(hi),length:(hi-lo)*Math.hypot(1,magnitude),pitch:f.pitch,block:f.block,face:f.index});
+    }
+    return {lines,slopes};
+  }
   function isometricRoof(layout,angle=45,mode='isometric',elevation=35.264389682754654){
     if(!layout.parts.length)return null;
     const radians=angle*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians),elev=Math.max(4,Math.min(89,Number.isFinite(elevation)?elevation:35.264389682754654))*Math.PI/180;
@@ -479,6 +565,6 @@
     const points=faces.flatMap(f=>f.points),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
     return {faces,valleys,maxRise,bounds:{minX,maxX,minY,maxY}};
   }
-  const api={calculate,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,polygonArea,simplePolygon};
+  const api={calculate,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -98,7 +98,7 @@
     const sections=layout.parts.map(({model,point,w,h,x,y})=>({w,h,x,y,pitch:model.pitch,area:model.area,profiles:profilesFor(model),facePitches:model.facets.map(f=>Number(f.pitch)),...(model.branchPitch?{branchPitch:model.branchPitch}:{}),faces:model.facets.map(f=>f.plan.map(point)),...(model.valleys?{valleys:model.valleys.map(line=>line.map(point))}:{})}));
     const mode=state.visual?.viewMode==='perspective'?'perspective':'isometric',angle=Number.isFinite(Number(state.visual?.viewAngle))?Number(state.visual.viewAngle):45;
     const view=math.isometricRoof(layout,angle,mode,state.visual?.viewElevation),roofView=view?{mode,maxRise:view.maxRise,faces:view.faces.map(f=>({shade:f.shade,points:f.points.map(p=>p.slice(0,2))})),valleys:view.valleys.map(l=>l.map(p=>p.slice(0,2)))}:null;
-    return {mode:'layout',area,sections,roofView,marks:(state.visual.markers||[]).map(({kind,x,y,w,h,flip})=>({kind,x,y,w,h,...(kind==='valley'?{flip:flip===true}:{})}))};
+    return {mode:'layout',area,sections,roofView,notes:math.planAnnotations?.(layout),marks:(state.visual.markers||[]).map(({kind,x,y,w,h,flip})=>({kind,x,y,w,h,...(kind==='valley'?{flip:flip===true}:{})}))};
    }
    const image=measured.filter(f=>f.points?.length);
    if(image.length&&state.scale?.points?.length===2){
@@ -126,7 +126,10 @@
   const rv=p.roofView,point=v=>Array.isArray(v)&&v.length===2&&v.every(num);
   const viewFaces=Array.isArray(rv?.faces)?rv.faces.slice(0,150).filter(f=>f&&num(f.shade)&&Array.isArray(f.points)&&f.points.length>=3&&f.points.length<=80&&f.points.every(point)).map(f=>({shade:Math.max(30,Math.min(75,f.shade)),points:f.points})):[];
   const roofView=viewFaces.length&&num(rv.maxRise)?{mode:rv.mode==='perspective'?'perspective':'isometric',maxRise:rv.maxRise,faces:viewFaces,valleys:Array.isArray(rv.valleys)?rv.valleys.slice(0,80).filter(l=>Array.isArray(l)&&l.length===2&&l.every(point)):[]}:null;
-  return sections.length?{mode:p.mode,area:p.area,sections,marks,...(roofView?{roofView}:{})}:null;
+  const lines=Array.isArray(p.notes?.lines)?p.notes.lines.slice(0,1200).filter(l=>l&&point(l.a)&&point(l.b)&&num(l.length)&&l.length>0&&['edge','ridge','hip','valley'].includes(l.kind)&&Array.isArray(l.blocks)).map(l=>({a:l.a,b:l.b,length:l.length,kind:l.kind,blocks:l.blocks.filter(i=>Number.isInteger(i)&&i>=0&&i<sections.length)})):[];
+  const slopes=Array.isArray(p.notes?.slopes)?p.notes.slopes.slice(0,150).filter(l=>l&&point(l.a)&&point(l.b)&&num(l.length)&&l.length>0&&num(l.pitch)&&Number.isInteger(l.block)&&l.block>=0&&l.block<sections.length&&Number.isInteger(l.face)&&l.face>=0).map(l=>({a:l.a,b:l.b,length:l.length,pitch:l.pitch,block:l.block,face:l.face})):[];
+  const notes=lines.length?{lines,slopes}:null;
+  return sections.length?{mode:p.mode,area:p.area,sections,marks,...(roofView?{roofView}:{}),...(notes?{notes}:{})}:null;
  }
  function sameLayoutGeometry(a,b){
   if(a?.mode!=='layout'||b?.mode!=='layout'||Math.abs(a.area-b.area)>1e-6||a.sections.length!==b.sections.length||JSON.stringify(a.marks)!==JSON.stringify(b.marks))return false;
@@ -222,6 +225,33 @@
     pdf.setDrawColor(205,102,28);pdf.setLineWidth(.45);for(const line of rv.valleys)pdf.line(...projected(line[0]),...projected(line[1]));
    }
   }
+  if(p.mode==='layout'&&p.notes){
+   heading(t('Dimensioned roof plan','Planta acotada del techo'),t('Actual edge lengths in ft. Dashed arrows indicate roof fall.','Longitudes reales en ft. Flechas discontinuas indican caída.'));
+   const pts=p.sections.flatMap(s=>s.faces.flat()),x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
+   const scale=Math.min(164/Math.max(x1-x0,.01),145/Math.max(y1-y0,.01));
+   const at=([x,y])=>[105+(x-(x0+x1)/2)*scale,123+shift+(y-(y0+y1)/2)*scale];
+   const fills=[[219,237,247],[233,244,239],[246,234,218],[238,233,248]];
+   p.sections.forEach((s,i)=>s.faces.forEach((f,j)=>{
+    const poly=f.map(at);pdf.setFillColor(...fills[(i+j)%fills.length]);pdf.setDrawColor(53,90,120);pdf.setLineWidth(.22);
+    pdf.lines(poly.slice(1).map((v,n)=>[v[0]-poly[n][0],v[1]-poly[n][1]]),poly[0][0],poly[0][1],[1,1],'FD',true);
+   }));
+   const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),label=(text,x,y)=>{pdf.setTextColor(27,56,82);pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.text(text,x,y,{align:'center'});};
+   for(const l of p.notes.lines){
+    const a=at(l.a),b=at(l.b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<.01)continue;
+    pdf.setDrawColor(...(l.kind==='valley'?[198,103,28]:[53,90,120]));pdf.setLineWidth(l.kind==='valley'?.45:.24);pdf.line(...a,...b);
+    const mid=mix(a,b,.5),normal=[-(b[1]-a[1])/length,(b[0]-a[0])/length];
+    if(length>=5)label(fmt(l.length)+' ft',mid[0]+normal[0]*2.3,mid[1]+normal[1]*2.3);
+   }
+   for(const s of p.notes.slopes){
+    const a=at(s.a),b=at(s.b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<5)continue;
+    const d=[(b[0]-a[0])/length,(b[1]-a[1])/length],n=[-d[1],d[0]],start=mix(a,b,.18),end=mix(a,b,.82),head=Math.min(2.6,length*.17);
+    pdf.setDrawColor(25,56,82);pdf.setLineWidth(.35);pdf.setLineDashPattern?.([1.1,.8],0);pdf.line(...start,...end);pdf.setLineDashPattern?.([],0);
+    pdf.line(end[0]-d[0]*head+n[0]*head*.45,end[1]-d[1]*head+n[1]*head*.45,...end);pdf.line(end[0]-d[0]*head-n[0]*head*.45,end[1]-d[1]*head-n[1]*head*.45,...end);
+    const mid=mix(a,b,.5),sign=n[0]<0?-1:1,side=[mid[0]+n[0]*5*sign,mid[1]+n[1]*5*sign];
+    label('B'+(s.block+1)+' F'+(s.face+1)+' · '+fmt(s.pitch)+'/12',side[0],side[1]);label(fmt(s.length)+' ft',side[0],side[1]+3.4);
+   }
+   pdf.setFontSize(9);pdf.setTextColor(27,56,82);pdf.text(summary,14,215+shift);pdf.text(t('Orange: valleys. Fall labels give pitch and the sloped length along the arrow.','Naranja: limahoyas. Etiquetas de caída: pendiente y largo inclinado de la flecha.'),14,222+shift);
+  }
   const remaining=profiles.slice(p.roofView?2:0);
   for(let i=0;i<remaining.length;i+=6){
    heading(t('Roof side views & pitch','Cortes laterales y pendientes'),t('Horizontal run, roof span and rise above the eaves.','Recorrido horizontal, ancho y altura sobre los aleros.'));
@@ -237,6 +267,11 @@
     for(let n=0;n<lengths.length;n+=8)rows.push(`    ${p.mode==='layout'?'F'+(j+1)+(s.facePitches?' · '+fmt(s.facePitches[j])+'/12':'')+' · ':''}${t('Plan edges','Bordes en planta')} ${n+1}–${Math.min(n+8,lengths.length)}: ${lengths.slice(n,n+8).join(' / ')} ft`);
    });
   });
+  if(p.notes){
+   const kindNames={edge:t('Edge','Borde'),ridge:t('Ridge','Cumbrera'),hip:t('Hip','Limatesa'),valley:t('Valley','Limahoya')};
+   for(const l of p.notes.lines)rows.push(l.blocks.map(i=>'B'+(i+1)).join(' / ')+' · '+kindNames[l.kind]+' · '+fmt(l.length)+' ft');
+   for(const s of p.notes.slopes)rows.push('B'+(s.block+1)+' F'+(s.face+1)+' · '+t('Fall line','Línea de caída')+' · '+fmt(s.pitch)+'/12 · '+fmt(s.length)+' ft');
+  }
   p.marks.forEach((m,i)=>rows.push('P'+(i+1)+' · '+({duct:t('Duct / roof vent','Ducto / ventilación'),chimney:t('Chimney','Chimenea'),pipe:t('Pipe boot','Sello de tubería'),vent:t('Roof vent','Ventilación'),decking:t('Decking repair','Reemplazo de base'),valley:t('Valley','Limahoya')}[m.kind])+' · '+fmt(m.w)+' × '+fmt(m.h)+' ft'));
   for(let i=0;i<rows.length;i+=28){
    heading(t('Roof measurement details','Detalle de medidas del techo'),p.mode==='manual'?t('Individual faces. No site arrangement is assumed.','Caras individuales. No se representa su ubicación.'):summary);
