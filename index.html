@@ -5285,7 +5285,10 @@ function validEstimateForFinalizing() {
                     #estimateContainer.pdf-roof-compact #tablaPresupuesto thead th .estimate-column-title{min-height:24px!important;height:24px!important}
                     #estimateContainer.pdf-roof-compact #listaItems td{padding:3px 6px!important;font-size:11px!important;line-height:1.3!important}
                     #estimateContainer.pdf-roof-compact #listaItems :is(.qty,.unit-display,.price,.row-total){font-size:11px!important;line-height:14px!important}
-                    #estimateContainer.pdf-roof-compact #estimateServicePanel{margin-bottom:8px!important;min-height:0!important}
+                    #estimateContainer.pdf-roof-compact #estimateServicePanel{margin-bottom:8px!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;padding-bottom:10px!important}
+                    #estimateContainer.pdf-roof-compact :is(#tablaPresupuesto,#listaItems){height:auto!important;max-height:none!important;overflow:visible!important}
+                    #estimateContainer.pdf-roof-compact #listaItems tr.roof-pdf-job-total{height:30px!important;overflow:visible!important}
+                    #estimateContainer.pdf-roof-compact #listaItems tr.roof-pdf-job-total td{height:30px!important;padding:6px!important;vertical-align:middle!important;line-height:16px!important;overflow:visible!important}
                     #estimateContainer.pdf-roof-compact .estimate-summary-grid{gap:10px!important;padding-top:6px!important}
                     #estimateContainer.pdf-roof-compact :is(#estimatePaymentSchedule,#estimateTotalsPanel,.estimate-project-panel){padding:8px!important}
                     #estimateContainer.pdf-roof-compact .estimate-project-panel{margin-top:8px!important}
@@ -5314,6 +5317,13 @@ function validEstimateForFinalizing() {
                     title.style.height = rect.height + 'px';
                     title.style.minHeight = rect.height + 'px';
                     title.replaceChildren();
+                });
+                // Print the final roofing price as vector text, independently of table clipping in html2canvas.
+                const roofTotalCells=Array.from(root.querySelectorAll('.roof-pdf-job-total td')).map((cell,index)=>{
+                    const rect=cell.getBoundingClientRect(),rr=root.getBoundingClientRect();
+                    const record={text:cell.textContent.trim(),top:rect.top-rr.top,height:rect.height,x:(index===0?rect.left+6:rect.right-6)-rr.left,align:index===0?'left':'right'};
+                    cell.replaceChildren();
+                    return record;
                 });
                 const forced=Array.from(root.querySelectorAll('.page-break-before')).filter(el=>el.getBoundingClientRect().height>0).map(el=>Math.round(el.getBoundingClientRect().top-rootTop)).filter(y=>y>0);
                 const safe=Array.from(root.querySelectorAll('#listaItems tr:not(.estimate-group-first), #trFotos #photoGrid > div, #estimateTermsClauses, .estimate-acceptance-panel, [data-i18n$="_title"]')).map(el=>Math.floor(el.getBoundingClientRect().top-rootTop)).filter(y=>y>0);
@@ -5364,6 +5374,12 @@ function validEstimateForFinalizing() {
                             const align=heading.index===0?'left':heading.index<=2?'center':'right';
                             const x=heading.index===0?heading.left+6:heading.index<=2?heading.left+heading.width/2:heading.left+heading.width-6;
                             pdf.text(heading.text,pageX+x*pageFactor,10+(bodyOffset+heading.top-start+heading.height/2)*pageFactor,{align,baseline:'middle'});
+                        }
+                    }
+                    pdf.setFont('helvetica','bold');pdf.setFontSize(8.5*pageScale);pdf.setTextColor(20,25,32);
+                    for(const total of roofTotalCells){
+                        if(total.top>=start&&total.top+total.height<=end+1){
+                            pdf.text(total.text,pageX+total.x*pageFactor,10+(bodyOffset+total.top-start+total.height/2)*pageFactor,{align:total.align,baseline:'middle'});
                         }
                     }
                     pdf.setFont('helvetica','normal');pdf.setFontSize(9*pageScale);pdf.setTextColor(75,85,99);
@@ -7422,6 +7438,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=deposit-2" defer></script><script src="finalized-selector.js?v=tablet-portrait-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=roof-auto-demolition-1"></script><script src="roofing-visual-guide.js?v=roof-auto-demolition-1"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=roof-quantity-price-audit-1"></script><script src="roofing-client-quote.js?v=roof-architectural-cotas-1"></script><script src="roofing-estimator.js?v=roof-auto-demolition-1"></script><script src="estimate-type-glass.js?v=1"></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=roof-auto-demolition-1"></script><script src="roofing-visual-guide.js?v=roof-auto-demolition-1"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=roof-quantity-price-audit-1"></script><script src="roofing-client-quote.js?v=roof-pdf-total-row-1"></script><script src="roofing-estimator.js?v=roof-auto-demolition-1"></script><script src="estimate-type-glass.js?v=1"></script></body>
 </html>
 
