@@ -4,7 +4,7 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString(document.documentElement.lang==='es'?'es-US':'en-US',{maximumFractionDigits:2});
- const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',branchWidth:'',branchDepth:'',branchOffset:'',branchPitch:'6',teeEqualRidge:'1',autoJoin:'1',pitch:'6',viewMode:'isometric',viewAngle:45,viewElevation:35.264389682754654,north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:''});
+ const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',branchWidth:'',branchDepth:'',branchOffset:'',branchPitch:'6',teeEqualRidge:'1',autoJoin:'1',pitch:'6',viewMode:'isometric',viewAngle:45,viewElevation:35.264389682754654,north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:'2000'});
  const colors=['#2286c8','#d97627','#24957d','#9567cb'];
  const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],three:['One hipped end · 3 faces','Tres aguas · 3 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara'],tee:['T-shaped · connected wing','En T · ala conectada'],cross:['Cross-gable · connected roofs','Dos aguas cruzadas · unión']};
  function thumb(kind){
@@ -184,12 +184,11 @@
         <label>${t('Ice & water rows along exposed eaves','Hileras de ice & water en aleros exteriores')}<input data-takeoff-field="barrierCourses" type="number" min="0" max="10" step="1" inputmode="numeric" value="${esc(b.barrierCourses)}"></label>
         <label>${t('Additional ice & water runs (LinFt)','Otros tramos de ice & water (LinFt)')}<input data-takeoff-field="barrierExtra" type="number" min="0" step="any" inputmode="decimal" value="${esc(b.barrierExtra)}"></label>
         <label>${t('Other flashing, e.g. walls (LinFt)','Otros tapajuntas, p. ej. muros (LinFt)')}<input data-takeoff-field="flashExtra" type="number" min="0" step="any" inputmode="decimal" value="${esc(b.flashExtra)}"></label>
-        <label>${t('Debris capacity per load (single-layer SqFt)','Capacidad por carga de escombros (SqFt de una capa)')}<input data-takeoff-field="disposalCapacity" type="number" min="1" step="any" inputmode="decimal" value="${esc(b.disposalCapacity)}"></label>
       </div>
       <label class="roof-check"><input data-takeoff-flash type="checkbox" ${b.flashMarkers?'checked':''}><span>${t('Include full flashing perimeter of ducts and chimneys','Incluir todo el perímetro de ductos y chimeneas en tapajuntas')}</span></label>
       <label class="roof-check"><input data-takeoff-check="valleyBarrier" type="checkbox" ${b.valleyBarrier?'checked':''}><span>${t('Include marked valleys in ice & water (if not counted separately)','Incluir limahoyas trazadas en ice & water (si no se cotizan por separado)')}</span></label>
       <label class="roof-check"><input data-takeoff-check="fullDecking" type="checkbox" ${b.fullDecking?'checked':''}><span>${t('Replace all roof decking','Reemplazar toda la base del techo')}</span></label>
-      <p>${t('Loads use measured roof area × existing layers to remove ÷ the usable capacity you enter. Verify capacity for the actual debris and vehicle. Omit joint flashing if already quoted separately.','Las cargas usan el área medida × capas a retirar ÷ la capacidad útil que indiques. Confirma la capacidad para esos escombros y vehículo. Omite tapajuntas si ya se cotizan por separado.')}</p>
+      <p>${t('Debris loads follow the demolition and capacity settings below. Verify capacity for the actual debris and vehicle. Omit joint flashing if already quoted separately.','Las cargas siguen los ajustes de demolición y capacidad de abajo. Confirma la capacidad para esos escombros y vehículo. Omite tapajuntas si ya se cotizan por separado.')}</p>
       <div class="roof-layout-accessory-result" role="status"></div>
       <button type="button" data-layout-action="accessories">${t('Fill accessory fields with these lengths','Llenar campos de accesorios con estas medidas')}</button>
       <p class="roof-layout-accessory-message" role="status"></p>
@@ -354,13 +353,13 @@
      const result=host.querySelector('.roof-layout-accessory-result'),apply=host.querySelector('[data-layout-action=accessories]'),note=host.querySelector('.roof-layout-accessory-message');
      note.textContent='';
      const a=KN3XRoofMath.layoutAccessories(plan,b.markers);
-     const rows=Number(b.barrierCourses),extra=Number(b.barrierExtra),flashExtra=Number(b.flashExtra),capacity=Number(b.disposalCapacity),layers=Number(state.layers);
+     const rows=Number(b.barrierCourses),extra=Number(b.barrierExtra),flashExtra=Number(b.flashExtra);
      const valid=Number.isInteger(rows)&&rows>=0&&rows<=10&&[extra,flashExtra].every(n=>Number.isFinite(n)&&n>=0&&n<=100000);
      takeoff=null;
      if(!a){result.textContent=t('Add roof blocks without overlaps to calculate quantities.','Agrega bloques sin cruces para calcular cantidades.');apply.disabled=true;return;}
      const line=(name,value,unit='LinFt')=>`<div><strong>${name}</strong><b>${fmt(value)} ${unit}</b></div>`;
      const barrier=a.eaves*rows+extra+(b.valleyBarrier?a.valley:0),flashing=(b.flashMarkers?a.flashing:0)+flashExtra,decking=b.fullDecking?plan.area:a.decking;
-     const disposal=Number.isInteger(layers)&&layers>=0?(layers===0?0:capacity>0&&Number.isFinite(capacity)?Math.ceil(plan.area*layers/capacity):null):null;
+     let disposal=null;try{disposal=KN3XRoofMath.disposalLoads(state,plan.area);}catch{}
      result.innerHTML=line(t('Starter strip','Tira de arranque'),state.material==='metal'?0:a.starter)+line(t('Drip edge','Borde de goteo'),a.drip)+line(t('Ridges / hips','Cumbreras / limatesas'),a.ridge+a.hips)+line(t('Valleys · model + traced','Limahoyas · modelo + trazado'),a.valley)+line(t('Exposed eaves','Aleros exteriores'),a.eaves)+
        (valid?line('Ice & water barrier',barrier)+line(t('Flashing','Tapajuntas'),flashing):`<p>${t('Enter valid lengths and 0–10 whole membrane rows.','Introduce medidas válidas y 0–10 hileras enteras de membrana.')}</p>`)+
        line(t('Pipe boots','Sellos de tubería'),a.boots,t('each','unid.'))+line(t('Roof vents','Ventilaciones'),a.vents,t('each','unid.'))+line(t('Decking replacement','Reemplazo de base'),decking,'SqFt')+
@@ -368,7 +367,7 @@
        (a.unplaced.length?`<p>${t('Markers outside the modeled roof (excluded)','Piezas fuera del techo modelado (excluidas)')}: ${a.unplaced.join(', ')}.</p>`:'')+
        (a.crosses.length?`<p>${t('Markers crossing roof faces — verify flashing or decking at the joint','Piezas que cruzan faldones — revisa tapajuntas o base en la unión')}: ${a.crosses.join(', ')}.</p>`:'')+
        (a.overlapping.length?`<p>${t('Overlapping objects are counted individually; verify they are distinct openings','Las piezas superpuestas se cuentan individualmente; confirma que sean aberturas distintas')}: ${a.overlapping.join(', ')}.</p>`:'');
-     takeoff={starter:state.material==='metal'?0:a.starter,drip:a.drip,dripRuns:a.dripRuns,ridge:a.ridge+a.hips,valley:a.valley,...(valid?{barrier,flashing}:{}),boots:a.boots,vents:a.vents,decking,...(disposal!==null?{disposal}:{})};
+     takeoff={starter:state.material==='metal'?0:a.starter,drip:a.drip,dripRuns:a.dripRuns,ridge:a.ridge+a.hips,valley:a.valley,...(valid?{barrier,flashing}:{}),boots:a.boots,vents:a.vents,decking};
      if(plan.touching&&!b.markers.some(m=>m.kind==='valley'))result.innerHTML+=`<p>${t('Shared joints: trace any actual valleys and verify ridges and hips.','Uniones compartidas: traza las limahoyas reales y revisa cumbreras y limatesas.')}</p>`;
      apply.disabled=!takeoff;
      if(sync&&takeoff&&!b.layoutDirty&&state.facets.length&&state.facets.every(f=>f.layout)){

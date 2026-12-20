@@ -384,6 +384,14 @@
       unplaced:details.map((v,i)=>v===null?i+1:0).filter(Boolean),crosses,overlapping,details};
   }
 
+  function disposalLoads(s,area){
+    if(s.disposalMode!=='auto')return s.disposal===''||s.disposal==null?0:number(s.disposal,'disposal');
+    const layers=s.layers===''||s.layers==null?0:number(s.layers,'layers');
+    if(!Number.isInteger(layers))throw new Error('layers');
+    if(!layers)return 0;
+    const capacity=number(s.visual?.disposalCapacity??'2000','disposalCapacity',true);
+    return Math.max(1,Math.ceil(area*layers/capacity-1e-10));
+  }
   function calculate(s){
     if(s.visual?.layoutDirty&&s.facets?.some(f=>f.layout))throw new Error('layout-dirty');
     const waste=number(s.waste,'waste');if(waste>100)throw new Error('waste');
@@ -416,7 +424,7 @@
         lines.push({key:'drip_piece',qty:count+reserve,unit:'each',required,measureUnit:'linft',coverage:length,overlapIn:overlap*12,runCount:runs.length});
       }else lines.push({key,qty:round(required),unit:'linft',required,measureUnit:'linft',coverage:1});
     }
-    for(const key of ['boots','vents','decking','disposal']){const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(!qty)continue;
+    for(const key of ['boots','vents','decking','disposal']){const qty=key==='disposal'?disposalLoads(s,area):s[key]===''||s[key]==null?0:number(s[key],key);if(!qty)continue;
       if(key==='decking'&&optional('sheetCoverage')){const cover=number(p.sheetCoverage,'products',true),required=qty*(1+trimWaste/100);lines.push({key:'decking_sheet',qty:Math.ceil(required/cover),unit:'sheet',required,measureUnit:'sqft',coverage:cover});}
       else lines.push({key,qty,unit:key==='decking'?'sqft':'each'});
     }
@@ -565,6 +573,6 @@
     const points=faces.flatMap(f=>f.points),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
     return {faces,valleys,maxRise,bounds:{minX,maxX,minY,maxY}};
   }
-  const api={calculate,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
+  const api={calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);

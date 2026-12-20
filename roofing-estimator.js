@@ -12,7 +12,7 @@
   for(const key of supplyKeys)names[key]=[names[key][0]+' · supply only',names[key][1]+' · solo suministro'];
   names.complete=['Complete roof replacement — supply & installation','Reemplazo completo de techo — suministro e instalación'];
   const unitText=unit=>({sqft:'SqFt',linft:'LinFt',square:'square',bundle:t('bundles','paquetes'),roll:t('rolls','rollos'),sheet:t('sheets','láminas'),box:t('boxes','cajas'),each:t('units','unidades'),job:t('jobs','trabajos'),trip:t('trips','viajes'),ton:t('tons','toneladas')})[unit]||unit;
-  const defaults=()=>({version:1,measurementSource:'template',clientScope:[],clientPlan:null,pricingVersion:'selling-25-v1',material:'shingle',waste:'10',coverage:'',underlay:'',layers:'',facets:[],scale:{points:[],feet:''},image:'',imageWidth:0,imageHeight:0,rates:{},referenceAutoRates:{},manualRates:{},products:window.KN3XRoofProducts?.defaults()||{},visual:window.KN3XRoofVisual?.defaults()||{},...Object.fromEntries(['starter','drip','ridge','valley','flashing','barrier','boots','vents','decking','disposal'].map(k=>[k,'']))});
+  const defaults=()=>({version:1,measurementSource:'template',clientScope:[],clientPlan:null,pricingVersion:'selling-25-v1',material:'shingle',waste:'10',coverage:'',underlay:'',layers:'1',disposalMode:'auto',facets:[],scale:{points:[],feet:''},image:'',imageWidth:0,imageHeight:0,rates:{},referenceAutoRates:{},manualRates:{},products:window.KN3XRoofProducts?.defaults()||{},visual:window.KN3XRoofVisual?.defaults()||{},...Object.fromEntries(['starter','drip','ridge','valley','flashing','barrier','boots','vents','decking','disposal'].map(k=>[k,'']))});
   let state=defaults(),drawing=null,pending=[],result=null,imageBusy=false,imageGeneration=0;
   const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const panel=document.createElement('section');panel.id='roofingEstimator';panel.className='no-print';panel.hidden=true;
@@ -21,7 +21,7 @@
   const measure=(title,key,basis,shape)=>window.KN3XRoofVisual?.caption(title,key,basis,shape)||title;
   function input(key,title,opts={}){
     const guide=window.KN3XRoofVisual?.accessoryGuide?.(key==='coverage'&&state.material==='metal'?'metalCoverage':key);
-    const control=`<input data-roof-key="${key}" type="number" min="${opts.positive?'0.0001':'0'}" step="any" inputmode="decimal" value="${escape(state[key])}" ${guide?`aria-describedby="roof-guide-${key}"`:''}>`;
+    const control=`<input data-roof-key="${key}" type="number" min="${opts.positive?'0.0001':'0'}" step="any" inputmode="decimal" value="${escape(state[key])}" ${guide?`aria-describedby="roof-guide-${key}"`:''} ${key==='disposal'&&state.disposalMode==='auto'?'readonly':''}>`;
     return guide?`<div class="roof-accessory-field"><label>${title}${control}</label><div id="roof-guide-${key}">${guide}</div></div>`:label(measure(title,key),control);
   }
   function render(){
@@ -46,12 +46,19 @@
       </div>
       <h4>3. ${t('Product coverage & accessories','Cobertura del producto y accesorios')}</h4>
       <div class="roof-grid"><div class="roof-accessory-field">${label(t('Roofing material','Material del techo'),`<select data-roof-key="material" aria-describedby="roof-guide-material"><option value="shingle">Shingles</option><option value="metal">${t('Metal','Metal')}</option></select>`)}<div id="roof-guide-material">${window.KN3XRoofVisual?.accessoryGuide?.(state.material==='metal'?'metalMaterial':'shingleMaterial')||''}</div></div>${input('waste',t('Material waste (%) — adjustable','Desperdicio de material (%) — ajustable'))}</div>
-      <div class="roof-grid">${input('coverage',state.material==='metal'?t('Metal panel effective width (in)','Ancho útil del panel metálico (in)'):t('Shingle bundle coverage (SqFt)','Cobertura por paquete de shingles (SqFt)'))}${input('underlay',t('Underlayment usable coverage / roll (SqFt)','Cobertura útil de membrana / rollo (SqFt)'))}${input('layers',t('Demolition: layers of existing roof to remove (blank = no removal)','Demolición: capas del techo existente a retirar (vacío = no se incluye)'))}</div>
+      <div class="roof-grid">${input('coverage',state.material==='metal'?t('Metal panel effective width (in)','Ancho útil del panel metálico (in)'):t('Shingle bundle coverage (SqFt)','Cobertura por paquete de shingles (SqFt)'))}${input('underlay',t('Underlayment usable coverage / roll (SqFt)','Cobertura útil de membrana / rollo (SqFt)'))}${input('layers',t('Demolition: existing layers to remove (0 = new construction)','Demolición: capas existentes a retirar (0 = techo nuevo sin retiro)'))}</div>
       <h4>${t('Where to measure each roof accessory','Dónde medir cada accesorio del techo')}</h4>
       <p>${t('Orange marks the part described in each drawing. The applied drawing updates measured accessories. Place objects or trace valleys in the plan; review quantities and correct any manually if needed. Leave a field blank if it does not apply.','El naranja marca la pieza o el tramo de cada dibujo. El plano aplicado actualiza los accesorios. Coloca piezas o traza limahoyas en el plano; revisa las cantidades y corrige manualmente cuando haga falta. Si no aplica, deja el campo en blanco.')}</p>
       <div class="roof-grid">${['starter','drip','ridge','valley','flashing','barrier'].map(k=>input(k,names[k][es()?1:0])).join('')}</div>
       <h4>${t('Other items','Otros materiales y cantidades')}</h4>
-      <div class="roof-grid">${['boots','vents','decking','disposal'].map(k=>input(k,names[k][es()?1:0])).join('')}</div>
+      <div class="roof-grid">${['boots','vents','decking'].map(k=>input(k,names[k][es()?1:0])).join('')}</div>
+      <h4>${t('Debris removal','Retiro de escombros')}</h4>
+      <div class="roof-grid">
+        ${label(t('Load calculation','Cálculo de cargas'),`<select data-roof-key="disposalMode"><option value="auto" ${state.disposalMode==='auto'?'selected':''}>${t('Automatic from roof measurements','Automático según medidas del techo')}</option><option value="manual" ${state.disposalMode==='manual'?'selected':''}>${t('Manual loads','Cargas manuales')}</option></select>`)}
+        ${label(t('Capacity per load (SqFt of one layer)','Capacidad por carga (SqFt de una capa)'),`<input data-roof-disposal-capacity type="number" min="1" step="any" inputmode="decimal" value="${escape(state.visual.disposalCapacity)}" ${state.disposalMode==='manual'?'disabled':''}>`)}
+        ${input('disposal',names.disposal[es()?1:0])}
+      </div>
+      <p>${t('Automatic loads = actual roof area × layers ÷ capacity, rounded up. Default: 2,000 SqFt per layer (~6,000 lb at 300 lb/square). Heavy roofing may require a smaller capacity. Confirm with the hauler before ordering.','Cargas automáticas = área real × capas ÷ capacidad, redondeado hacia arriba. Predeterminado: 2,000 SqFt por capa (~6,000 lb a 300 lb/square). Los techos pesados pueden requerir menor capacidad. Confirma con el transportista antes de contratar.')}</p>
       <div id="roofProductSettings"></div>
       <p>${t('Review calculated and manually entered accessory lengths. Use product coverage after overlaps. Metal is priced by material area; rectangular-face panel counts are layout references, not a fabrication cut list. Hidden decking damage is not inferred.','Revisa las longitudes calculadas y manuales de accesorios. Usa cobertura útil después de solapes. El metal se cotiza por área de material; los paneles de secciones rectangulares son orientativos, no una lista de corte. No se deducen daños ocultos de la base.')}</p>
       <h4>4. ${t('Review quantities & prices','Revisar cantidades y precios')}</h4>
@@ -67,7 +74,7 @@
     panel.querySelector('[data-roof-key=material]').value=state.material;
     window.KN3XRoofProducts?.render($('roofProductSettings'),state);
     window.KN3XRoofVisual?.render($('roofVisualGuide'),state,{draft(){},applyLayout,applyAccessories,syncAccessories(values){return applyAccessories(values,false,true);},layoutChanged:changed});
-    renderFacets();draw();if(active)panel.querySelector(`[data-roof-key="${active}"]`)?.focus();
+    renderFacets();draw();changed();if(active)panel.querySelector(`[data-roof-key="${active}"]`)?.focus();
   }
   function applyLayout(layout,takeoff){
     if(layout.overlaps.size)return false;
@@ -94,7 +101,7 @@
     const previous=state.visual.generatedAccessories||{};
     const current=key=>key==='dripRuns'?String(state.products.dripRuns||''):String(state[key]??'');
     // Clear an old calculated value only if the user has kept it unchanged.
-    for(const [key,value] of Object.entries(previous))if(!(key in updates)&&current(key)===value)updates[key]='';
+    for(const [key,value] of Object.entries(previous))if(key!=='disposal'&&!(key in updates)&&current(key)===value)updates[key]='';
     const conflicts=Object.entries(updates).filter(([key,value])=>current(key)!==''&&current(key)!==value&&current(key)!==previous[key]).map(([key])=>key);
     if(conflicts.length&&preserveManual){
       if(conflicts.includes('drip')||conflicts.includes('dripRuns'))conflicts.push('drip','dripRuns');
@@ -105,8 +112,6 @@
       else{state[key]=value;panel.querySelector(`[data-roof-key="${key}"]`).value=value;}
     }
     state.visual.generatedAccessories=Object.fromEntries(Object.entries(updates).filter(([,value])=>value!==''));
-    const disposalField=panel.querySelector('[data-roof-key=disposal]');
-    if(disposalField)disposalField.placeholder=Number(state.layers)>0&&!(Number(state.visual.disposalCapacity)>0)?t('Enter load capacity in plan','Indica capacidad de carga en el plano'):'';
     if(!automatic)changed();
     return true;
   }
@@ -135,11 +140,17 @@
     for(const key of ['coverage','underlay']){const el=panel.querySelector(`[data-roof-key="${key}"]`);if(el)el.value=state[key];}
     window.KN3XRoofProducts?.render($('roofProductSettings'),state);
   }
+  function syncDisposalControl(){
+    const automatic=state.disposalMode==='auto',field=panel.querySelector('[data-roof-key=disposal]'),capacity=panel.querySelector('[data-roof-disposal-capacity]');
+    if(automatic)state.disposal=result?String(result.lines.find(line=>line.key==='disposal')?.qty||0):'';
+    if(field){field.readOnly=automatic;if(automatic)field.value=state.disposal;}
+    if(capacity)capacity.disabled=!automatic;
+  }
   function changed(){
-    result=null;$('roofOutput').textContent=t('Complete the measurements and product coverage. Purchase quantities update automatically.','Completa medidas y coberturas. Las cantidades de compra se actualizan automáticamente.');$('roofPrices').replaceChildren();$('roofPurchaseList')?.replaceChildren();$('roofClientPreview')?.replaceChildren();
+    result=null;syncDisposalControl();$('roofOutput').textContent=t('Complete the measurements and product coverage. Purchase quantities update automatically.','Completa medidas y coberturas. Las cantidades de compra se actualizan automáticamente.');$('roofPrices').replaceChildren();$('roofPurchaseList')?.replaceChildren();$('roofClientPreview')?.replaceChildren();
     if(state.visual.layoutDirty&&state.facets.some(f=>f.layout)){showError('layout-dirty');return;}
     if(!state.facets.length)return;
-    try{KN3XRoofMath.calculate(state);}catch{return;}
+    try{KN3XRoofMath.calculate(state);}catch(err){if(['layers','disposalCapacity'].includes(err.message))showError(err.message);return;}
     calculate();
   }
   function draw(){
@@ -151,6 +162,7 @@
   }
   function showError(code){
     const errors={facets:['Add at least one roof face.','Agrega al menos una sección.'],pitch:['Enter the pitch for every face (0–36).','Introduce la pendiente de cada sección (0–36).'],dimensions:['Enter positive horizontal length and width.','Introduce largo y ancho horizontales mayores que cero.'],scale:['Mark two scale points and enter their real distance.','Marca dos puntos de escala e introduce su distancia real.'],polygon:['The face crosses itself or has no area. Draw it again.','La sección se cruza o no tiene área. Dibújala de nuevo.'],waste:['Waste must be between 0 and 100%.','El desperdicio debe estar entre 0 y 100%.'],coverage:['Enter positive product coverage / panel width.','Introduce una cobertura o ancho útil mayor que cero.'],underlay:['Enter usable underlayment coverage per roll.','Introduce la cobertura útil de membrana por rollo.']};
+    errors.disposalCapacity=['Enter a positive capacity per debris load.','Introduce una capacidad positiva por carga de escombros.'];
     errors.layers=['Enter the whole number of existing roof layers (0, 1, 2…).','Introduce el número entero de capas existentes (0, 1, 2…).'];
     errors.products=['Check product coverage, paired fastener fields and overlap (less than piece length). Percentages must be 0–100.','Revisa coberturas, los dos campos de fijaciones y solape (menor que el largo de pieza). Los porcentajes deben estar entre 0 y 100.'];
     errors.dripRuns=['Drip runs must be positive lengths separated by commas, and total the measured drip edge.','Los tramos de goteo deben ser positivos, separados por comas, y sumar el goteo medido.'];
@@ -159,7 +171,8 @@
   }
   function calculate(){
     $('roofPurchaseList').replaceChildren();$('roofPrices').replaceChildren();
-    try{result=KN3XRoofMath.calculate(state);window.KN3XRoofReferences?.quantityRates(state,result.lines);}catch(err){result=null;showError(err.message);return false;}
+    try{result=KN3XRoofMath.calculate(state);window.KN3XRoofReferences?.quantityRates(state,result.lines);}catch(err){result=null;syncDisposalControl();showError(err.message);return false;}
+    syncDisposalControl();
     const fmt=n=>Number(n).toLocaleString(es()?'es-US':'en-US',{maximumFractionDigits:2});
     const out=$('roofOutput');out.replaceChildren();const summary=document.createElement('div');summary.className='roof-summary';summary.textContent=t(`Horizontal footprint: ${fmt(result.facets.reduce((n,f)=>n+f.ground,0))} SqFt · Actual roof: ${fmt(result.area)} SqFt · ${fmt(result.squares)} squares · Material + waste: ${fmt(result.orderArea)} SqFt`,`Huella horizontal: ${fmt(result.facets.reduce((n,f)=>n+f.ground,0))} SqFt · Techo real: ${fmt(result.area)} SqFt · ${fmt(result.squares)} squares · Material + desperdicio: ${fmt(result.orderArea)} SqFt`);out.append(summary);
     result.facets.forEach(f=>{const p=document.createElement('p');p.textContent=`${f.name}: ${fmt(f.ground)} SqFt ${t('horizontal','horizontal')} → ${fmt(f.area)} SqFt ${t('actual','real')} · ${f.pitch}/12`;out.append(p);});
@@ -275,9 +288,10 @@
   }
   panel.addEventListener('input',event=>{
     const el=event.target;
+    if(el.hasAttribute('data-roof-disposal-capacity')){state.visual.disposalCapacity=el.value;$('roofVisualGuide')?.refreshRoofAccessories?.();changed();return;}
     if(el.dataset.roofProduct){state.products[el.dataset.roofProduct]=el.value;changed();return;}
     if(el.dataset.roofRate){state.rates[el.dataset.roofRate]=el.value;state.manualRates[el.dataset.roofRate]=true;delete state.referenceAutoRates[el.dataset.roofRate];priceSummary();return;}
-    if(el.dataset.roofKey&&el.dataset.roofKey!=='material'){state[el.dataset.roofKey]=el.value;if(el.dataset.roofKey==='drip'){state.products.dripRuns='';const runs=panel.querySelector('[data-roof-product=dripRuns]');if(runs)runs.value='';}if(el.dataset.roofKey==='layers')$('roofVisualGuide')?.refreshRoofAccessories?.();changed();}
+    if(el.dataset.roofKey&&el.dataset.roofKey!=='material'){state[el.dataset.roofKey]=el.value;if(el.dataset.roofKey==='drip'){state.products.dripRuns='';const runs=panel.querySelector('[data-roof-product=dripRuns]');if(runs)runs.value='';}if(el.dataset.roofKey==='disposalMode'&&state.disposalMode==='auto'){if(state.layers===''){state.layers='1';panel.querySelector('[data-roof-key=layers]').value='1';}if(!(Number(state.visual.disposalCapacity)>0)){state.visual.disposalCapacity='2000';panel.querySelector('[data-roof-disposal-capacity]').value='2000';}}if(['layers','disposalMode','disposal'].includes(el.dataset.roofKey))$('roofVisualGuide')?.refreshRoofAccessories?.();changed();}
     if(el.dataset.facetKey){state.facets[Number(el.closest('[data-facet]').dataset.facet)][el.dataset.facetKey]=el.value;changed();updateFaceAreas();}
     if(el.id==='roofScaleFeet'){state.scale.feet=el.value;changed();draw();updateFaceAreas();}
   });
@@ -324,6 +338,8 @@
     const base=defaults();if(value&&value.version===1)base.pricingVersion=value.pricingVersion==='selling-25-v1'?'selling-25-v1':'legacy';
     if(value&&value.version===1){
       for(const k of Object.keys(base))if(['string','number'].includes(typeof value[k]))base[k]=value[k];
+      base.layers=String(value.layers??'');
+      base.disposalMode=['auto','manual'].includes(value.disposalMode)?value.disposalMode:(Number(value.visual?.disposalCapacity)>0&&value.visual?.generatedAccessories?.disposal!==undefined&&String(value.visual.generatedAccessories.disposal)===String(value.disposal??'')?'auto':'manual');
       base.material=value.material==='metal'?'metal':'shingle';
       base.image=typeof value.image==='string'&&value.image.length<2500000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value.image)?value.image:'';
       for(const key of ['imageWidth','imageHeight'])base[key]=Number.isFinite(Number(value[key]))&&Number(value[key])>0&&Number(value[key])<=1600?Number(value[key]):0;
