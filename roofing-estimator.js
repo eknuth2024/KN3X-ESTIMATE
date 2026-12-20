@@ -313,6 +313,7 @@
       }
       base.visual.hipEnd=value.visual?.hipEnd==='left'?'left':'right';
       base.visual.viewMode=value.visual?.viewMode==='perspective'?'perspective':'isometric';base.visual.viewAngle=Number.isFinite(Number(value.visual?.viewAngle))?(Number(value.visual.viewAngle)%360+360)%360:45;
+      base.visual.viewElevation=value.visual?.viewElevation!=null&&Number.isFinite(Number(value.visual.viewElevation))?Math.max(4,Math.min(89,Number(value.visual.viewElevation))):35.264389682754654;
       base.visual.blocks=window.KN3XRoofVisual?.restoreBlocks(value.visual?.blocks)||[];
       base.visual.markers=window.KN3XRoofVisual?.restoreMarkers(value.visual?.markers)||[];
       for(const k of ['barrierCourses','barrierExtra','flashExtra','disposalCapacity'])base.visual[k]=String(value.visual?.[k]??base.visual[k]).slice(0,20);

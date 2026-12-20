@@ -4,7 +4,7 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString(document.documentElement.lang==='es'?'es-US':'en-US',{maximumFractionDigits:2});
- const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',branchWidth:'',branchDepth:'',branchOffset:'',branchPitch:'6',teeEqualRidge:'1',autoJoin:'1',pitch:'6',viewMode:'isometric',viewAngle:45,north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:''});
+ const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',branchWidth:'',branchDepth:'',branchOffset:'',branchPitch:'6',teeEqualRidge:'1',autoJoin:'1',pitch:'6',viewMode:'isometric',viewAngle:45,viewElevation:35.264389682754654,north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:''});
  const colors=['#2286c8','#d97627','#24957d','#9567cb'];
  const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],three:['One hipped end · 3 faces','Tres aguas · 3 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara'],tee:['T-shaped · connected wing','En T · ala conectada'],cross:['Cross-gable · connected roofs','Dos aguas cruzadas · unión']};
  function thumb(kind){
@@ -174,7 +174,7 @@
 
     <button type="button" class="roof-primary" data-layout-action="apply" disabled>${t('Use drawing for quantities','Usar plano para calcular cantidades')}</button>
     <p class="roof-model-message" role="status"></p>
-    <section class="roof-isometric-panel" hidden><div class="roof-isometric-heading"><h4>${t('3D roof view','Vista 3D del techo')}</h4><div class="roof-isometric-controls"><button type="button" data-roof-view="isometric" aria-pressed="${b.viewMode!=='perspective'}">${t('Isometric','Isométrica')}</button><button type="button" data-roof-view="perspective" aria-pressed="${b.viewMode==='perspective'}">${t('Perspective','Perspectiva')}</button><button type="button" data-roof3d-turn="-45" aria-label="${t('Rotate 3D view left','Girar vista 3D a la izquierda')}">↶ 45°</button><button type="button" data-roof3d-turn="45" aria-label="${t('Rotate 3D view right','Girar vista 3D a la derecha')}">↷ 45°</button><button type="button" data-roof3d-turn="reset">${t('Reset view','Restablecer vista')}</button></div></div><svg class="roof-isometric-stage" viewBox="0 0 560 320" role="img" aria-label="${t('3D view of modeled roof','Vista 3D del techo modelado')}"></svg><p class="roof-isometric-status" role="status"></p></section>
+    <section class="roof-isometric-panel" hidden><div class="roof-isometric-heading"><h4>${t('3D roof view','Vista 3D del techo')}</h4><div class="roof-isometric-controls"><button type="button" data-roof-view="isometric" aria-pressed="${b.viewMode!=='perspective'}">${t('Isometric','Isométrica')}</button><button type="button" data-roof-view="perspective" aria-pressed="${b.viewMode==='perspective'}">${t('Perspective','Perspectiva')}</button><button type="button" data-roof3d-turn="-45" aria-label="${t('Rotate 3D view left','Girar vista 3D a la izquierda')}">↶ 45°</button><button type="button" data-roof3d-turn="45" aria-label="${t('Rotate 3D view right','Girar vista 3D a la derecha')}">↷ 45°</button><button type="button" data-roof3d-turn="reset">${t('Reset view','Restablecer vista')}</button></div></div><svg class="roof-isometric-stage" viewBox="0 0 560 320" tabindex="0" style="touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none" role="img" aria-label="${t('Interactive 3D roof. Drag or use arrow keys to orbit.','Techo 3D interactivo. Arrastra o usa las flechas para girar.')}"></svg><p class="roof-isometric-status" role="status"></p></section>
     <details class="roof-product-settings" data-layout-accessories open>
       <summary>${t('Calculate linear feet from the drawing','Calcular pies lineales desde el plano')}</summary>
       <p>${t('Starter, drip edge and ridge/hip lengths are filled when you apply the drawing. Shared edges are excluded from the outer perimeter; review actual joints. One membrane row is initially selected; change it to the required number, or 0 if excluded.','El arranque, el goteo y las cumbreras/limatesas se completan al aplicar el plano. Se excluyen bordes compartidos del perímetro exterior; revisa las uniones reales. Se propone una hilera de membrana en los aleros exteriores; ajústala a la cantidad requerida o usa 0 si no se incluye.')}</p>
@@ -221,17 +221,66 @@
    }
    const stage=host.querySelector('.roof-layout-stage'),blockSelect=host.querySelector('[data-layout-select]'),status=host.querySelector('.roof-layout-status'),message=host.querySelector('.roof-model-message');
    let selected=b.blocks.length?0:-1,selectedMarker=b.blocks.length||!b.markers.length?-1:0,editing=-1,drag=null,valleyMode=false,valleyStart=null;
-   let takeoff=null,isometricAngle=Number.isFinite(Number(b.viewAngle))?Number(b.viewAngle)%360:45,isoMode=b.viewMode==='perspective'?'perspective':'isometric',joinCandidates=[];
+   let takeoff=null,isometricAngle=Number.isFinite(Number(b.viewAngle))?Number(b.viewAngle)%360:45,isoElevation=Number.isFinite(Number(b.viewElevation))?Math.max(4,Math.min(89,Number(b.viewElevation))):35.264389682754654,isoMode=b.viewMode==='perspective'?'perspective':'isometric',joinCandidates=[];
    function refreshIsometric(plan){
-     const svg=host.querySelector('.roof-isometric-stage'),note=host.querySelector('.roof-isometric-status'),view=KN3XRoofMath.isometricRoof(plan,isometricAngle,isoMode);
+     const svg=host.querySelector('.roof-isometric-stage'),note=host.querySelector('.roof-isometric-status'),view=KN3XRoofMath.isometricRoof(plan,isometricAngle,isoMode,isoElevation);
      host.querySelector('.roof-isometric-panel').hidden=!view;
      if(!view){svg.innerHTML='';note.textContent=t('Add a measured roof block to see its 3D form.','Agrega un bloque de techo con medidas para ver su forma en 3D.');return;}
      const {minX,maxX,minY,maxY}=view.bounds,scale=Math.min(510/Math.max(maxX-minX,.001),278/Math.max(maxY-minY,.001));
      const at=p=>[280+(p[0]-(minX+maxX)/2)*scale,160+(p[1]-(minY+maxY)/2)*scale];
      svg.innerHTML=view.faces.map(f=>`<polygon points="${f.points.map(p=>at(p).map(n=>n.toFixed(2)).join(',')).join(' ')}" fill="hsl(211 24% ${f.shade}%)" stroke="${f.overlap?'#e04444':'#293e54'}" stroke-width="${f.overlap?2:1.25}" stroke-linejoin="round"/>`).join('')+view.valleys.map(line=>{const a=at(line[0]),b=at(line[1]);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#eaa653" stroke-width="1.8" stroke-linecap="round"/>`;}).join('');
      host.querySelectorAll('[data-roof-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.roofView===isoMode)));
-     note.textContent=t('Maximum rise above eaves','Altura máxima sobre los aleros')+': '+fmt(view.maxRise)+' ft · '+t('Rotate to inspect the roof.','Gira la vista para revisar el techo.')+(plan.overlaps.size?' '+t('Overlapping blocks need review.','Revisa los bloques superpuestos.'):'');
+     note.textContent=t('Maximum rise above eaves','Altura máxima sobre los aleros')+': '+fmt(view.maxRise)+' ft · '+t('Drag with a finger or mouse to rotate in any direction.','Arrastra con el dedo o el mouse para girar en cualquier dirección.')+(plan.overlaps.size?' '+t('Overlapping blocks need review.','Revisa los bloques superpuestos.'):'');
    }
+   const orbitStage=host.querySelector('.roof-isometric-stage');
+   let orbitDrag=null,orbitFrame=0,orbitPlan=null;
+   function setOrbit(angle,elevation){
+     isometricAngle=(angle%360+360)%360;
+     isoElevation=Math.max(4,Math.min(89,elevation));
+     b.viewAngle=isometricAngle;
+     b.viewElevation=isoElevation;
+   }
+   function paintOrbit(){
+     if(orbitFrame)return;
+     orbitFrame=requestAnimationFrame(()=>{
+       orbitFrame=0;
+       if(orbitPlan)refreshIsometric(orbitPlan);
+     });
+   }
+   orbitStage.addEventListener('pointerdown',event=>{
+     if(!event.isPrimary||event.button!==0||orbitDrag)return;
+     event.preventDefault();
+     orbitPlan=KN3XRoofMath.layoutPlan(b.blocks);
+     orbitDrag={id:event.pointerId,x:event.clientX,y:event.clientY,angle:isometricAngle,elevation:isoElevation};
+     orbitStage.setPointerCapture(event.pointerId);
+     orbitStage.style.cursor='grabbing';
+   });
+   orbitStage.addEventListener('pointermove',event=>{
+     if(!orbitDrag||event.pointerId!==orbitDrag.id)return;
+     const sensitivity=180/Math.max(orbitStage.getBoundingClientRect().width,240);
+     setOrbit(orbitDrag.angle+(event.clientX-orbitDrag.x)*sensitivity,orbitDrag.elevation+(event.clientY-orbitDrag.y)*sensitivity);
+     paintOrbit();
+   });
+   function finishOrbit(event){
+     if(!orbitDrag||event.pointerId!==orbitDrag.id)return;
+     orbitDrag=null;
+     orbitStage.style.cursor='grab';
+     if(orbitFrame){cancelAnimationFrame(orbitFrame);orbitFrame=0;}
+     if(orbitPlan)refreshIsometric(orbitPlan);
+     orbitPlan=null;
+     callbacks.draft();
+   }
+   orbitStage.addEventListener('pointerup',finishOrbit);
+   orbitStage.addEventListener('pointercancel',finishOrbit);
+   orbitStage.addEventListener('lostpointercapture',finishOrbit);
+   orbitStage.addEventListener('keydown',event=>{
+     const step={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[event.key];
+     if(!step)return;
+     event.preventDefault();
+     setOrbit(isometricAngle+step[0],isoElevation+step[1]);
+     refreshIsometric(KN3XRoofMath.layoutPlan(b.blocks));
+     callbacks.draft();
+   });
    function refreshAccessories(plan,sync=false){
      const result=host.querySelector('.roof-layout-accessory-result'),apply=host.querySelector('[data-layout-action=accessories]'),note=host.querySelector('.roof-layout-accessory-message');
      note.textContent='';
@@ -453,7 +502,7 @@
    function onClick(e){
     const button=e.target.closest('button');if(!button)return;
     if(button.dataset.roofView){isoMode=button.dataset.roofView;b.viewMode=isoMode;callbacks.draft();refreshIsometric(KN3XRoofMath.layoutPlan(b.blocks));return;}
-    if(button.dataset.roof3dTurn){isometricAngle=button.dataset.roof3dTurn==='reset'?45:(isometricAngle+Number(button.dataset.roof3dTurn)+360)%360;b.viewAngle=isometricAngle;callbacks.draft();refreshIsometric(KN3XRoofMath.layoutPlan(b.blocks));return;}
+    if(button.dataset.roof3dTurn){if(button.dataset.roof3dTurn==='reset')setOrbit(45,35.264389682754654);else setOrbit(isometricAngle+Number(button.dataset.roof3dTurn),isoElevation);callbacks.draft();refreshIsometric(KN3XRoofMath.layoutPlan(b.blocks));return;}
     if(button.dataset.roofModel){b.kind=button.dataset.roofModel;if(b.kind==='tee')b.teeEqualRidge='1';if(['tee','cross'].includes(b.kind))b.basis='roof';if(b.kind==='cross'&&!(Number(b.branchPitch)>0))b.branchPitch=b.pitch;callbacks.draft();syncEditor();}
     if(button.dataset.layoutAction){
       try{layoutAction(button.dataset.layoutAction);}

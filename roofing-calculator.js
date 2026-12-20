@@ -441,9 +441,9 @@
     }
     return Math.max(0,Math.min(y,model.width-y))*pitch;
   }
-  function isometricRoof(layout,angle=45,mode='isometric'){
+  function isometricRoof(layout,angle=45,mode='isometric',elevation=35.264389682754654){
     if(!layout.parts.length)return null;
-    const radians=angle*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians),elev=Math.atan(1/Math.sqrt(2));
+    const radians=angle*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians),elev=Math.max(4,Math.min(89,Number.isFinite(elevation)?elevation:35.264389682754654))*Math.PI/180;
     const centerX=(Math.min(...layout.parts.map(p=>p.x))+Math.max(...layout.parts.map(p=>p.x+p.w)))/2;
     const centerY=(Math.min(...layout.parts.map(p=>p.y))+Math.max(...layout.parts.map(p=>p.y+p.h)))/2;
     const extent=Math.max(...layout.parts.map(p=>Math.hypot(Math.abs(p.x-centerX)+p.w,Math.abs(p.y-centerY)+p.h,p.model.rise)),1),distance=extent*3.1;
