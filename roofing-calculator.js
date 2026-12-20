@@ -43,11 +43,14 @@
   function createTee(b,length,width,pitch){
     const branchWidth=number(b.branchWidth,'tee-width',true),depth=number(b.branchDepth,'tee-depth',true),q=branchWidth/2,half=width/2;
     const offset=b.branchOffset===''||b.branchOffset==null?(length-branchWidth)/2:number(b.branchOffset,'tee-offset');
-    if(branchWidth>width||branchWidth>=length)throw new Error('tee-width');
+    const equalRidge=b.teeEqualRidge!=='0',rise=half*pitch/12;
+    const branchPitch=equalRidge?rise*12/q:pitch,branchRise=q*branchPitch/12;
+    if(branchPitch>36)throw new Error('branch-pitch');
+    if((!equalRidge&&branchWidth>width)||branchWidth>=length)throw new Error('tee-width');
     if(depth<q)throw new Error('tee-depth');
     if(offset<=0||offset+branchWidth>=length)throw new Error('tee-offset');
-    const left=offset,right=offset+branchWidth,center=offset+q,outer=width+depth,join=width-q,hipPeak=outer-q;
-    const factor=Math.hypot(1,pitch/12),diagonal=Math.hypot(q,q,q*pitch/12);
+    const left=offset,right=offset+branchWidth,center=offset+q,outer=width+depth,join=equalRidge?half:width-q,hipPeak=outer-q;
+    const factor=Math.hypot(1,pitch/12),diagonal=Math.hypot(q,q,branchRise);
     const clean=points=>points.filter((p,i)=>{const prev=points[(i+points.length-1)%points.length];return p[0]!==prev[0]||p[1]!==prev[1];});
     const north=[[0,0],[length,0],[length,half],[0,half]];
     const southLeft=clean([[0,half],[center,half],[center,join],[left,width],[0,width]]);
@@ -56,18 +59,18 @@
     const wingLeft=[[left,width],[center,join],[center,hipPeak],[left,outer]];
     const wingRight=[[center,join],[right,width],[right,outer],[center,hipPeak]];
     const endHip=[[left,outer],[center,hipPeak],[right,outer]];
-    const planes=[{plan:north,slopeX:false},...(q===half?[{plan:southLeft,slopeX:false},{plan:southRight,slopeX:false}]:[{plan:south,slopeX:false}]),{plan:wingLeft,slopeX:true},{plan:wingRight,slopeX:true},{plan:endHip,slopeX:false}];
-    const facets=planes.map((f,i)=>({name:'F'+(i+1),shape:'polygon',length:'',width:'',topWidth:'',pitch:String(pitch),basis:'horizontal',modelPoints:f.plan,plan:f.plan,slopeX:f.slopeX}));
+    const planes=[{plan:north,slopeX:false,pitch},...((equalRidge||q===half)?[{plan:southLeft,slopeX:false,pitch},{plan:southRight,slopeX:false,pitch}]:[{plan:south,slopeX:false,pitch}]),{plan:wingLeft,slopeX:true,pitch:branchPitch},{plan:wingRight,slopeX:true,pitch:branchPitch},{plan:endHip,slopeX:false,pitch:branchPitch}];
+    const facets=planes.map((f,i)=>({name:'F'+(i+1),shape:'polygon',length:'',width:'',topWidth:'',pitch:String(f.pitch),basis:'horizontal',modelPoints:f.plan,plan:f.plan,slopeX:f.slopeX}));
     const edge=(a,b,type='eave',slope=1)=>({points:[a,b],type,factor:slope});
     const sides=[edge([0,0],[length,0]),edge([0,width],[left,width]),edge([right,width],[length,width]),edge([left,width],[left,outer]),edge([left,outer],[right,outer]),edge([right,outer],[right,width])];
     for(const x of [0,length])for(const [y1,y2] of [[0,half],[half,width]])sides.push(edge([x,y1],[x,y2],'rake',factor));
     const boundary=[[0,0],[length,0],[length,width],[right,width],[right,outer],[left,outer],[left,width],[0,width]];
     const valleys=[[[left,width],[center,join]],[[right,width],[center,join]]];
     const ridges=[[[0,half],[length,half]],[[center,join],[center,hipPeak]]],hipLines=[[[left,outer],[center,hipPeak]],[[right,outer],[center,hipPeak]]];
-    const ground=length*width+branchWidth*depth,area=ground*factor,eaves=2*length+2*depth,rakes=2*width*factor,ridge=length+depth,hips=2*diagonal;
+    const ground=length*width+branchWidth*depth,area=equalRidge?measureFacets({facets}).reduce((sum,f)=>sum+f.area,0):ground*factor,eaves=2*length+2*depth,rakes=2*width*factor,ridge=length+hipPeak-join,hips=2*diagonal;
     const dripRuns=sides.map(s=>Math.hypot(s.points[1][0]-s.points[0][0],s.points[1][1]-s.points[0][1])*s.factor);
-    const surfaceParts=[{plan:north,slopeX:false},{plan:southLeft,slopeX:false},{plan:southRight,slopeX:false},{plan:wingLeft,slopeX:true},{plan:wingRight,slopeX:true},{plan:endHip,slopeX:false}];
-    return {kind:'tee',length,width:outer,mainWidth:width,pitch,facets,surfaceParts,boundary,sides,footprints:[{x:0,y:0,w:length,h:width},{x:left,y:width,w:branchWidth,h:depth}],area,ground,ridge,hips,eaves,rakes,valley:2*diagonal,valleys,ridges,hipLines,edges:{ridge:ridge+hips,starter:eaves+rakes,drip:eaves+rakes,dripRuns},rise:half*pitch/12};
+    const surfaceParts=[{plan:north,slopeX:false,pitch},{plan:southLeft,slopeX:false,pitch},{plan:southRight,slopeX:false,pitch},{plan:wingLeft,slopeX:true,pitch:branchPitch},{plan:wingRight,slopeX:true,pitch:branchPitch},{plan:endHip,slopeX:false,pitch:branchPitch}];
+    return {kind:'tee',length,width:outer,mainWidth:width,pitch,...(equalRidge?{branchPitch,branchRise}:{}),facets,surfaceParts,boundary,sides,footprints:[{x:0,y:0,w:length,h:width},{x:left,y:width,w:branchWidth,h:depth}],area,ground,ridge,hips,eaves,rakes,valley:2*Math.hypot(q,width-join,branchRise),valleys,ridges,hipLines,edges:{ridge:ridge+hips,starter:eaves+rakes,drip:eaves+rakes,dripRuns},rise};
   }
   function createCrossGable(b,length,width,pitch){
     const branchWidth=number(b.branchWidth,'tee-width',true),depth=number(b.branchDepth,'tee-depth',true),q=branchWidth/2,half=width/2;
