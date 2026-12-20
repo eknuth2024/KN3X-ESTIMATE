@@ -258,7 +258,7 @@
    orbitStage.addEventListener('pointermove',event=>{
      if(!orbitDrag||event.pointerId!==orbitDrag.id)return;
      const sensitivity=180/Math.max(orbitStage.getBoundingClientRect().width,240);
-     setOrbit(orbitDrag.angle+(event.clientX-orbitDrag.x)*sensitivity,orbitDrag.elevation+(event.clientY-orbitDrag.y)*sensitivity);
+     setOrbit(orbitDrag.angle-(event.clientX-orbitDrag.x)*sensitivity,orbitDrag.elevation+(event.clientY-orbitDrag.y)*sensitivity);
      paintOrbit();
    });
    function finishOrbit(event){
@@ -274,7 +274,7 @@
    orbitStage.addEventListener('pointercancel',finishOrbit);
    orbitStage.addEventListener('lostpointercapture',finishOrbit);
    orbitStage.addEventListener('keydown',event=>{
-     const step={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[event.key];
+     const step={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[event.key];
      if(!step)return;
      event.preventDefault();
      setOrbit(isometricAngle+step[0],isoElevation+step[1]);
