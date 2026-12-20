@@ -177,3 +177,9 @@ html #roofingEstimator .roof-join-controls{padding:12px;margin:10px 0;border:1px
 html #roofingEstimator .roof-join-controls button{margin-top:8px;background:#c67521;color:white;font-weight:700}
 html[data-workspace-theme=night] #roofingEstimator .roof-join-controls{background:#243c52;color:#edf4fc;border-color:#4e7189}
 html #roofingEstimator .roof-isometric-controls [data-roof-view][aria-pressed=true]{background:#a9d8ee!important;color:#153b54!important;-webkit-text-fill-color:#153b54!important;border-color:#72a7c3!important}
+
+html #roofingEstimator .roof-price-group{margin:12px 0;padding:12px;}
+html #roofingEstimator .roof-price-group h4{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 8px;}
+html #roofingEstimator .roof-price-group .roof-group-price{white-space:nowrap;}
+html #roofingEstimator .roof-price-group [data-roof-line-total]{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;}
+html #roofingEstimator .roof-price-group .roof-price-line small{opacity:.85;font-size:11px;}

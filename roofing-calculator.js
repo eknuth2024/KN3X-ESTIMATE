@@ -390,15 +390,17 @@
     const facets=measureFacets(s);
     const area=facets.reduce((v,f)=>v+f.area,0),orderArea=area*(1+waste/100);
     const coverage=number(s.coverage,'coverage',true),underlay=number(s.underlay,'underlay',true);
+    // HDZ nominal 33.33 SqFt is exactly three bundles per 100 SqFt.
+    const shingleCoverage=Math.abs(coverage-33.33)<1e-7?100/3:coverage;
     const round=v=>Math.round(v*10000)/10000;
     const p=s.products||{},optional=k=>p[k]!==''&&p[k]!=null,trimWaste=optional('trimWaste')?number(p.trimWaste,'products'):0;
     const underlayWaste=optional('underlayWaste')?number(p.underlayWaste,'products'):waste;
     if(trimWaste>100||underlayWaste>100)throw new Error('products');
     const underlayArea=area*(1+underlayWaste/100);
-    const lines=[{key:s.material==='metal'?'metal':'shingle',qty:s.material==='metal'?round(orderArea):Math.ceil(orderArea/coverage),unit:s.material==='metal'?'sqft':'bundle',required:orderArea,measureUnit:'sqft',coverage:s.material==='metal'?1:coverage},
+    const lines=[{key:s.material==='metal'?'metal':'shingle',qty:s.material==='metal'?round(orderArea):Math.ceil(orderArea/shingleCoverage-1e-10),unit:s.material==='metal'?'sqft':'bundle',required:orderArea,measureUnit:'sqft',coverage:s.material==='metal'?1:shingleCoverage},
       {key:'underlay',qty:Math.ceil(underlayArea/underlay),unit:'roll',required:underlayArea,measureUnit:'sqft',coverage:underlay},
       {key:'labor',qty:round(area/100),unit:'square'}];
-    if(s.layers!==''&&Number(s.layers)>0)lines.push({key:'tearoff',qty:round(area/100*number(s.layers,'layers')),unit:'square'});
+    if(s.layers!==''&&s.layers!=null){const layers=number(s.layers,'layers');if(!Number.isInteger(layers))throw new Error('layers');if(layers>0)lines.push({key:'tearoff',qty:round(area/100*layers),unit:'square'});}
     const packs={starter:['starterCoverage','starter_bundle','bundle'],ridge:['ridgeCoverage','ridge_bundle','bundle'],barrier:['barrierCoverage','barrier_roll','roll'],valley:['valleyCoverage','valley_roll','roll']};
     for(const key of ['starter','drip','ridge','valley','flashing','barrier']){
       const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(!qty)continue;

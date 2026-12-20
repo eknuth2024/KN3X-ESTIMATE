@@ -332,7 +332,7 @@
      }).join('');
      if(valleyStart)stage.innerHTML+=`<circle cx="${valleyStart.x}" cy="${valleyStart.y}" r=".6" fill="#d63f2f" stroke="white" vector-effect="non-scaling-stroke"/>`;
      if(!drag){
-       blockSelect.innerHTML=parts.map(({model},i)=>`<option value="${i}">${i+1} · ${t(...shapes[model.kind])} · ${fmt(model.length)} × ${fmt(model.width)} ft · ${model.pitch}/12</option>`).join('');
+       blockSelect.innerHTML=parts.map(({model},i)=>`<option value="${i}">${i+1} · ${t(...shapes[model.kind])} · ${fmt(model.length)} × ${fmt(model.width)} ft · ${model.pitch}/12 · ${fmt(model.area)} SqFt</option>`).join('');
        blockSelect.innerHTML+=b.markers.map((m,i)=>`<option value="marker:${i}">${t(...markerNames[m.kind])} ${i+1} · ${fmt(m.w)} × ${fmt(m.h)} ft</option>`).join('');
        blockSelect.value=selectedMarker>=0?'marker:'+selectedMarker:String(selected);
        host.querySelector('.roof-layout-controls').hidden=!parts.length&&!b.markers.length;
@@ -345,7 +345,7 @@
      apply.disabled=(!parts.length&&!hasApplied)||!!overlaps.size;
      apply.textContent=parts.length?t('Use drawing for quantities','Usar plano para calcular cantidades'):hasApplied?t('Remove drawing from quantities','Quitar plano de las cantidades'):t('Use drawing for quantities','Usar plano para calcular cantidades');
      status.classList.toggle('has-overlap',!!overlaps.size);
-     status.textContent=overlaps.size?t('Blocks outlined in red overlap. Move them apart or measure the exposed faces manually.','Los bloques con borde rojo se superponen. Sepáralos o mide manualmente las caras expuestas.'):parts.length?t(`Preliminary surface: ${fmt(area)} sq ft.${touching?' Blocks share an edge; verify the joint and trim lengths.':''}`,`Superficie preliminar: ${fmt(area)} pies².${touching?' Hay un borde compartido; revisa la unión y los largos de accesorios.':''}`):t('No blocks yet. Choose a shape and enter its dimensions above.','Todavía no hay bloques. Elige una forma y pon sus medidas arriba.');
+     status.textContent=overlaps.size?t('Blocks outlined in red overlap. Move them apart or measure the exposed faces manually.','Los bloques con borde rojo se superponen. Sepáralos o mide manualmente las caras expuestas.'):parts.length?t(`Actual roof surface: ${fmt(area)} SqFt · ${fmt(area/100)} squares · Horizontal footprint: ${fmt(parts.reduce((sum,p)=>sum+p.model.ground,0))} SqFt.${touching?' Blocks share an edge; verify the joint and trim lengths.':''}`,`Superficie real de techo: ${fmt(area)} SqFt · ${fmt(area/100)} squares · Huella horizontal: ${fmt(parts.reduce((sum,p)=>sum+p.model.ground,0))} SqFt.${touching?' Hay un borde compartido; revisa la unión y los largos de accesorios.':''}`):t('No blocks yet. Choose a shape and enter its dimensions above.','Todavía no hay bloques. Elige una forma y pon sus medidas arriba.');
      if(connections.length)status.textContent+=' '+t('Automatic roof connections: ','Uniones automáticas: ')+connections.length+'.';
      if(b.layoutDirty&&state.facets.some(f=>f.layout))status.textContent+=' '+t('Apply the drawing again to update the estimate quantities.','Vuelve a aplicar el dibujo para actualizar las cantidades.');
      if(!drag){const plan={parts,overlaps,touching,area,connections};refreshAccessories(plan,sync);refreshIsometric(plan);}
