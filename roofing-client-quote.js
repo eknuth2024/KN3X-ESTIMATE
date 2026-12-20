@@ -116,8 +116,8 @@
    if(!s||!num(s.pitch)||!num(s.area))return [];
    if(p.mode==='manual')return [s.w,s.h,s.top].every(num)?[{w:s.w,h:s.h,top:s.top,pitch:s.pitch,area:s.area,shape:['triangle','trapezoid'].includes(s.shape)?s.shape:'rectangle',surface:s.surface===true}]:[];
    if(!Array.isArray(s.faces))return [];
-   const faces=s.faces.slice(0,10).filter(f=>Array.isArray(f)&&f.length>=3&&f.length<=80&&f.every(q=>Array.isArray(q)&&q.length===2&&q.every(num))).map(f=>f.map(q=>q.slice()));
-   const valleys=Array.isArray(s.valleys)?s.valleys.slice(0,4).filter(line=>Array.isArray(line)&&line.length===2&&line.every(p=>Array.isArray(p)&&p.length===2&&p.every(num))):[];
+   const faces=s.faces.slice(0,100).filter(f=>Array.isArray(f)&&f.length>=3&&f.length<=80&&f.every(q=>Array.isArray(q)&&q.length===2&&q.every(num))).map(f=>f.map(q=>q.slice()));
+   const valleys=Array.isArray(s.valleys)?s.valleys.slice(0,80).filter(line=>Array.isArray(line)&&line.length===2&&line.every(p=>Array.isArray(p)&&p.length===2&&p.every(num))):[];
    const profiles=Array.isArray(s.profiles)?s.profiles.slice(0,2).flatMap(v=>v&&['roof','main','wing'].includes(v.role)&&['gable','shed','flat'].includes(v.kind)&&num(v.span)&&v.span>0&&num(v.pitch)&&v.pitch>=0&&v.pitch<=36?[profile(v)]:[]):[];
    function profile(v){const run=v.kind==='gable'?v.span/2:v.span;return {role:v.role,kind:v.kind,span:v.span,run,pitch:v.pitch,rise:run*v.pitch/12};}
    return faces.length?[{faces,pitch:s.pitch,area:s.area,...(profiles.length?{profiles}:{}),...(Array.isArray(s.facePitches)&&s.facePitches.length===faces.length&&s.facePitches.every(num)?{facePitches:s.facePitches}:{}),...(num(s.branchPitch)?{branchPitch:s.branchPitch}:{}),...(valleys.length?{valleys}:{}),...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];

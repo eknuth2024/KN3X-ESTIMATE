@@ -148,20 +148,111 @@
       return {block,model,x:block.x,y:block.y,w:turn%2?w:l,h:turn%2?l:w,point,footprints};
     });
     const overlaps=new Set();
+    const contacts=new Set();
     let touching=false;
     for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
       for(const a of parts[i].footprints)for(const b of parts[j].footprints){
         const dx=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),dy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
         if(dx>1e-7&&dy>1e-7){overlaps.add(i);overlaps.add(j);}
-        if((Math.abs(dx)<=1e-7&&dy>1e-7)||(Math.abs(dy)<=1e-7&&dx>1e-7))touching=true;
+        if((Math.abs(dx)<=1e-7&&dy>1e-7)||(Math.abs(dy)<=1e-7&&dx>1e-7)){touching=true;contacts.add(`${i}:${j}`);}
       }
     }
-    return {parts,overlaps,touching,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
+    const connections=overlaps.size?[]:coupleRoofs(parts,contacts);
+    return {parts,overlaps,touching:touching&&contacts.size>connections.length,connections,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
+  }
+  // Subtract a convex roof intersection, retaining the exposed planar pieces.
+  function splitRoofPolygon(points,triangle){
+    const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+    const orientation=Math.sign(cross(...triangle)),pieces=[];
+    const clean=poly=>poly.filter((p,i)=>Math.hypot(p[0]-poly[(i+poly.length-1)%poly.length][0],p[1]-poly[(i+poly.length-1)%poly.length][1])>1e-8);
+    const clip=(poly,a,b,sign)=>{
+      const next=[];
+      for(let i=0;i<poly.length;i++){
+        const p=poly[i],q=poly[(i+1)%poly.length],d=sign*cross(a,b,p),e=sign*cross(a,b,q);
+        if(d>=-1e-9)next.push(p);
+        if((d>1e-9&&e< -1e-9)||(d< -1e-9&&e>1e-9)){const f=d/(d-e);next.push([p[0]+f*(q[0]-p[0]),p[1]+f*(q[1]-p[1])]);}
+      }
+      return clean(next);
+    };
+    let remaining=points;
+    for(let i=0;i<3&&remaining.length;i++){
+      const a=triangle[i],b=triangle[(i+1)%3],outside=clip(remaining,a,b,-orientation);
+      if(outside.length>=3&&polygonArea(outside)>1e-7)pieces.push(outside);
+      remaining=clip(remaining,a,b,orientation);
+    }
+    return {pieces,removed:remaining.length>=3?polygonArea(remaining):0};
+  }
+  function coupleRoofs(parts,contacts){
+    const connected=[],usedWings=new Set(),near=(a,b)=>Math.abs(a-b)<1e-6;
+    const local=(p,[x,y])=>{
+      const a=x-p.x,b=y-p.y,L=p.model.length,W=p.model.width;
+      return [[a,b],[b,W-a],[L-a,W-b],[L-b,a]][p.block.turn||0];
+    };
+    const polygonFacet=(f,plan,i)=>({...f,name:'F'+(i+1),shape:'polygon',length:'',width:'',topWidth:'',modelPoints:plan,plan});
+    const update=(model,facets)=>{
+      model.facets=facets.map((f,i)=>({...f,name:'F'+(i+1)}));
+      model.surfaceParts=model.facets;
+      const measured=measureFacets({facets:model.facets});
+      model.area=measured.reduce((n,f)=>n+f.area,0);
+      model.ground=measured.reduce((n,f)=>n+f.ground,0);
+    };
+    for(let i=0;i<parts.length;i++)for(let j=0;j<parts.length;j++){
+      if(i===j||!contacts.has([Math.min(i,j),Math.max(i,j)].join(':'))||usedWings.has(j))continue;
+      const main=parts[i],wing=parts[j],m=main.model,w=wing.model;
+      if(main.block.autoJoin!=='1'&&wing.block.autoJoin!=='1')continue;
+      if(!['gable','three','hip','tee','cross'].includes(m.kind)||!['gable','three'].includes(w.kind)||(main.block.turn||0)%2===(wing.block.turn||0)%2)continue;
+      const W=m.mainWidth||m.width,L=m.length;
+      const ends=w.kind==='gable'?[0,w.length]:[wing.block.hipEnd==='left'?w.length:0];
+      for(const end of ends){
+        const [a,b]=[[end,0],[end,w.width]].map(p=>local(main,wing.point(p)));
+        const north=near(a[1],0)&&near(b[1],0),south=near(a[1],W)&&near(b[1],W);
+        if(!north&&!south)continue;
+        const left=Math.min(a[0],b[0]),right=Math.max(a[0],b[0]),edge=north?0:W,penetration=w.rise/(m.pitch/12);
+        if(left<=1e-6||right>=L-1e-6||penetration>W/2+1e-7)continue;
+        const middle=[(left+right)/2,edge+(north?1:-1)*penetration];
+        const tip=local(wing,main.point(middle));
+        if(end===0?tip[0]>=0:tip[0]<=w.length)continue;
+        const triangle=[[left,edge],[right,edge],middle],target=polygonArea(triangle);
+        let removed=0;
+        const mainFaces=[];
+        for(const [index,f] of m.facets.entries()){
+          const slopeX=f.slopeX??((m.kind==='hip'&&(index===1||index===3))||(m.kind==='three'&&index===1));
+          const split=splitRoofPolygon(f.plan,triangle);
+          removed+=split.removed;
+          if(split.removed<1e-7){mainFaces.push({...f,slopeX});continue;}
+          if(slopeX||Number(f.pitch)!==m.pitch){removed=NaN;break;}
+          for(const plan of split.pieces)mainFaces.push(polygonFacet({...f,slopeX},plan,mainFaces.length));
+        }
+        if(Math.abs(removed-target)>Math.max(1e-6,target*1e-7)||!Number.isFinite(removed))continue;
+        // The wing's open gable end extends inward to meet the main slope.
+        let extensions=0;
+        const wingFaces=w.facets.map(f=>{
+          const plan=f.plan.map(p=>{
+            if(near(p[0],end)&&near(p[1],w.width/2)){extensions++;return tip;}
+            return p;
+          });
+          return plan.some((p,k)=>p!==f.plan[k])?polygonFacet(f,plan,0):f;
+        });
+        if(extensions!==2)continue;
+        // Verify the valley endpoints and apex actually lie on the receiving plane.
+        if(!near(roofElevation(m,main.block,middle),w.rise)||triangle.slice(0,2).some(p=>!near(roofElevation(m,main.block,p),0)))continue;
+        try{measureFacets({facets:mainFaces});measureFacets({facets:wingFaces});}catch{continue;}
+        update(m,mainFaces);update(w,wingFaces);
+        const valleys=[[a,middle],[b,middle]].map(line=>line.map(p=>local(wing,main.point(p))));
+        w.valleys=[...(w.valleys||[]),...valleys];
+        w.valley=(w.valley||0)+2*Math.hypot((right-left)/2,penetration,w.rise);
+        w.ridge+=penetration;
+        w.edges={...w.edges,ridge:w.ridge+w.hips};
+        usedWings.add(j);connected.push({main:i,wing:j});
+        break;
+      }
+    }
+    return connected;
   }
   function gableJunctions(layout,selected=-1){
     const joins=[],near=(a,b)=>Math.abs(a-b)<1e-6;
     for(let i=0;i<layout.parts.length;i++)for(let j=0;j<layout.parts.length;j++){
-      if(i===j||(selected>=0&&i!==selected&&j!==selected))continue;
+      if(i===j||(selected>=0&&i!==selected&&j!==selected)||layout.connections?.some(c=>c.main===i&&c.wing===j))continue;
       const main=layout.parts[i],wing=layout.parts[j],turn=main.block.turn||0;
       if(main.model.kind!=='gable'||wing.model.kind!=='gable'||turn%2===(wing.block.turn||0)%2)continue;
       const L=main.model.length,W=main.model.width;

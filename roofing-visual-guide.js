@@ -4,7 +4,7 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString(document.documentElement.lang==='es'?'es-US':'en-US',{maximumFractionDigits:2});
- const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',branchWidth:'',branchDepth:'',branchOffset:'',branchPitch:'6',teeEqualRidge:'1',pitch:'6',viewMode:'isometric',viewAngle:45,north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:''});
+ const defaults=()=>({kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',branchWidth:'',branchDepth:'',branchOffset:'',branchPitch:'6',teeEqualRidge:'1',autoJoin:'1',pitch:'6',viewMode:'isometric',viewAngle:45,north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:''});
  const colors=['#2286c8','#d97627','#24957d','#9567cb'];
  const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],three:['One hipped end · 3 faces','Tres aguas · 3 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara'],tee:['T-shaped · connected wing','En T · ala conectada'],cross:['Cross-gable · connected roofs','Dos aguas cruzadas · unión']};
  function thumb(kind){
@@ -114,7 +114,7 @@
    const guide=otherGuides[key];
    return guide?`<span class="roof-part-guide roof-part-guide-small"><svg viewBox="12 7 110 64" aria-hidden="true">${symbols[guide[0]]}</svg><span>${t(guide[1],guide[2])}</span></span>`:'';
  }
- const modelKeys=['kind','basis','hipEnd','length','width','branchWidth','branchDepth','branchOffset','branchPitch','teeEqualRidge','pitch','north','south','east','west'];
+ const modelKeys=['kind','basis','hipEnd','length','width','branchWidth','branchDepth','branchOffset','branchPitch','teeEqualRidge','autoJoin','pitch','north','south','east','west'];
  const draftModel=b=>Object.fromEntries(modelKeys.map(key=>[key,b[key]]));
  const coord=n=>Math.max(-50000,Math.min(50000,n));
  function restoreBlocks(blocks){
@@ -158,7 +158,7 @@
     <div class="roof-model-preview" aria-live="polite"></div>
     <div class="roof-actions"><button type="button" data-layout-action="add">+ ${t('Add block to drawing','Agregar bloque al plano')}</button><button type="button" data-layout-action="save" hidden>${t('Save changes to this block','Guardar cambios de este bloque')}</button></div>
     <h4>${t('Build your roof · top view','Arma tu techo · vista superior')}</h4>
-    <p>${t('Drag blocks by mouse or touch, or select one and use the arrows. For perpendicular gables, rotate the wing 90° and snap its gable end against a main eave. Select Create joined roof when it appears.','Arrastra los bloques con el mouse o con el dedo. También puedes elegir un bloque y moverlo con las flechas. Para unir dos techos de dos aguas, gira el ala 90° y acerca su extremo al alero principal. Selecciona Crear unión de techos cuando aparezca.')}</p>
+    <p>${t('Drag blocks by mouse or touch, or select one and use the arrows. Rotate a wing 90° and bring its open gable end against a compatible eave. The drawing automatically connects the slopes and calculates valleys. Move a block away to detach it.','Arrastra los bloques con el mouse o con el dedo. También puedes elegir un bloque y moverlo con las flechas. Gira el ala 90° y acerca su extremo abierto a un alero compatible. El dibujo conecta las pendientes automáticamente y calcula las limahoyas. Separa un bloque para desacoplarlo.')}</p>
     <svg class="roof-layout-stage" role="img" aria-label="${t('Roof blocks drawn to scale','Plano de bloques del techo a escala')}"></svg>
     <div class="roof-layout-markers">
       <div class="roof-grid"><label>${t('Object width / horizontal span (ft)','Ancho de pieza / tramo horizontal (ft)')}<input type="number" min="0.01" max="100" step="any" inputmode="decimal" data-marker-width value="2"></label><label>${t('Object length / vertical span (ft)','Largo de pieza / tramo vertical (ft)')}<input type="number" min="0.01" max="100" step="any" inputmode="decimal" data-marker-height value="2"></label></div>
@@ -263,7 +263,7 @@
      const marker=b.markers[i];for(const [field,value] of [['width',marker.w],['height',marker.h]]){const input=host.querySelector('[data-marker-'+field+']');input.min=marker.kind==='valley'?'0':'0.01';input.max=marker.kind==='valley'?'2000':'100';input.value=value;}
    }
    function refreshLayout(sync=false){
-     const {parts,overlaps,touching,area}=KN3XRoofMath.layoutPlan(b.blocks);
+     const {parts,overlaps,touching,area,connections}=KN3XRoofMath.layoutPlan(b.blocks);
      if(!drag){
        const items=[...parts,...b.markers],xs=items.flatMap(p=>[p.x,p.x+p.w]),ys=items.flatMap(p=>[p.y,p.y+p.h]);
        const x=xs.length?Math.min(...xs):0,y=ys.length?Math.min(...ys):0;
@@ -290,15 +290,16 @@
        host.querySelector('[data-layout-action=resize]').hidden=selectedMarker<0;
        host.querySelector('[data-layout-action=save]').hidden=editing<0;
      }
-     updateJoinControls({parts,overlaps,touching,area});
+     updateJoinControls({parts,overlaps,touching,area,connections});
      const apply=host.querySelector('[data-layout-action=apply]');
      const hasApplied=state.facets.some(f=>f.layout);
      apply.disabled=(!parts.length&&!hasApplied)||!!overlaps.size;
      apply.textContent=parts.length?t('Use drawing for quantities','Usar plano para calcular cantidades'):hasApplied?t('Remove drawing from quantities','Quitar plano de las cantidades'):t('Use drawing for quantities','Usar plano para calcular cantidades');
      status.classList.toggle('has-overlap',!!overlaps.size);
      status.textContent=overlaps.size?t('Blocks outlined in red overlap. Move them apart or measure the exposed faces manually.','Los bloques con borde rojo se superponen. Sepáralos o mide manualmente las caras expuestas.'):parts.length?t(`Preliminary surface: ${fmt(area)} sq ft.${touching?' Blocks share an edge; verify the joint and trim lengths.':''}`,`Superficie preliminar: ${fmt(area)} pies².${touching?' Hay un borde compartido; revisa la unión y los largos de accesorios.':''}`):t('No blocks yet. Choose a shape and enter its dimensions above.','Todavía no hay bloques. Elige una forma y pon sus medidas arriba.');
+     if(connections.length)status.textContent+=' '+t('Automatic roof connections: ','Uniones automáticas: ')+connections.length+'.';
      if(b.layoutDirty&&state.facets.some(f=>f.layout))status.textContent+=' '+t('Apply the drawing again to update the estimate quantities.','Vuelve a aplicar el dibujo para actualizar las cantidades.');
-     if(!drag){const plan={parts,overlaps,touching,area};refreshAccessories(plan,sync);refreshIsometric(plan);}
+     if(!drag){const plan={parts,overlaps,touching,area,connections};refreshAccessories(plan,sync);refreshIsometric(plan);}
    }
    function updateJoinControls(plan){
      const controls=host.querySelector('.roof-join-controls'),select=host.querySelector('[data-roof-join-select]'),last=select.value;
@@ -347,8 +348,9 @@
          return options.length&&Math.abs(value-options[0])<=.75?options[0]:value;
        };
        const others=parts.filter(p=>p!==part);
-       last.block.x=snap(part.x,part.w,others.flatMap(p=>[p.x,p.x+p.w]));
-       last.block.y=snap(part.y,part.h,others.flatMap(p=>[p.y,p.y+p.h]));
+       last.block.x=snap(part.x,part.w,others.flatMap(p=>p.footprints.flatMap(f=>[f.x,f.x+f.w])));
+       last.block.y=snap(part.y,part.h,others.flatMap(p=>p.footprints.flatMap(f=>[f.y,f.y+f.h])));
+       last.block.autoJoin='1';
        layoutChanged();
      }else refreshLayout();
    }
@@ -401,7 +403,7 @@
      if(action==='add'||action==='save'){
        const model=KN3XRoofMath.createTemplate(b);
        if(model.length>2000||model.width>2000)throw new Error('size');
-       const data=draftModel(b);
+       const data={...draftModel(b),autoJoin:'1'};
        if(action==='save'&&b.blocks[editing]){Object.assign(b.blocks[editing],data);selected=editing;editing=-1;}
        else {
          if(b.blocks.length>=20){message.textContent=t('The drawing supports up to 20 blocks.','El dibujo admite hasta 20 bloques.');return;}
@@ -427,8 +429,8 @@
        editing=selected;Object.assign(b,draftModel(block));if(b.kind==='tee')b.teeEqualRidge='1';syncEditor();refreshLayout();host.querySelector('[data-model-field=length]').focus();return;
      }
      if(action==='remove'){b.blocks.splice(selected,1);selected=Math.min(selected,b.blocks.length-1);editing=-1;}
-     if(action==='rotate')block.turn=(block.turn+1)%4;
-     if(nudge){block.x=coord(block.x+nudge[0]);block.y=coord(block.y+nudge[1]);}
+     if(action==='rotate'){block.turn=(block.turn+1)%4;block.autoJoin='1';}
+     if(nudge){block.x=coord(block.x+nudge[0]);block.y=coord(block.y+nudge[1]);block.autoJoin='1';}
      layoutChanged();
    }
    stage.addEventListener('pointerdown',startDrag);stage.addEventListener('pointermove',moveDrag);
