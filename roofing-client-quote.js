@@ -190,9 +190,10 @@
    const k=Math.min(planWidth/Math.max(right-left,.01),maxHeight/Math.max(bottom-top,.01));
    const at=([x,y])=>[planLeft+(x-left)*k,planTop+(y-top)*k];
    const dimension=(x1,y1,x2,y2,label)=>{
-    pdf.setDrawColor(90,105,117);pdf.setLineWidth(.18);pdf.line(x1,y1,x2,y2);
+    pdf.setDrawColor(6,75,42);pdf.setLineWidth(.22);pdf.line(x1,y1,x2,y2);
+    if(x1===x2){pdf.line(x1-1,y1,x1+4,y1);pdf.line(x2-1,y2,x2+4,y2);}else{pdf.line(x1,y1-1.5,x1,y1+9);pdf.line(x2,y2-1.5,x2,y2+9);}
     for(const [x,y] of [[x1,y1],[x2,y2]])pdf.line(x-1,y+1,x+1,y-1);
-    pdf.setTextColor(27,56,82);pdf.setFontSize(9);
+    pdf.setTextColor(6,75,42);pdf.setFontSize(9);
     if(x1===x2)pdf.text(label,x1-2,(y1+y2)/2,{align:'right'});else pdf.text(label,(x1+x2)/2,y1-2,{align:'center'});
    };
    const fills=[[219,237,247],[233,244,239],[246,234,218],[238,233,248]];
@@ -226,7 +227,7 @@
    }
   }
   if(p.mode==='layout'&&p.notes){
-   heading(t('Dimensioned roof plan','Planta acotada del techo'),t('Actual edge lengths in ft. Dashed arrows indicate roof fall.','Longitudes reales en ft. Flechas discontinuas indican caída.'));
+   heading(t('Dimensioned roof plan','Planta acotada del techo'),t('Green dimensions show actual measured lengths in ft. Dashed magenta arrows indicate roof fall.','Cotas verdes: longitudes reales en ft. Flechas magenta discontinuas: caída.'));
    const pts=p.sections.flatMap(s=>s.faces.flat()),x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1])),y1=Math.max(...pts.map(p=>p[1]));
    const scale=Math.min(164/Math.max(x1-x0,.01),145/Math.max(y1-y0,.01));
    const at=([x,y])=>[105+(x-(x0+x1)/2)*scale,123+shift+(y-(y0+y1)/2)*scale];
@@ -235,22 +236,28 @@
     const poly=f.map(at);pdf.setFillColor(...fills[(i+j)%fills.length]);pdf.setDrawColor(53,90,120);pdf.setLineWidth(.22);
     pdf.lines(poly.slice(1).map((v,n)=>[v[0]-poly[n][0],v[1]-poly[n][1]]),poly[0][0],poly[0][1],[1,1],'FD',true);
    }));
-   const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),label=(text,x,y)=>{pdf.setTextColor(27,56,82);pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.text(text,x,y,{align:'center'});};
+   const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),label=(text,x,y,angle=0)=>{pdf.setTextColor(6,75,42);pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.text(text,x,y,{align:'center',angle});};
    for(const l of p.notes.lines){
     const a=at(l.a),b=at(l.b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<.01)continue;
     pdf.setDrawColor(...(l.kind==='valley'?[198,103,28]:[53,90,120]));pdf.setLineWidth(l.kind==='valley'?.45:.24);pdf.line(...a,...b);
-    const mid=mix(a,b,.5),normal=[-(b[1]-a[1])/length,(b[0]-a[0])/length];
-    if(length>=5)label(fmt(l.length)+' ft',mid[0]+normal[0]*2.3,mid[1]+normal[1]*2.3);
+    if(length>=5){
+     let angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(angle>90)angle-=180;if(angle< -90)angle+=180;
+     const rad=angle*Math.PI/180,d=[Math.cos(rad),Math.sin(rad)],n=[Math.sin(rad),-Math.cos(rad)],offset=2.8;
+     const shift=(p,s)=>[p[0]+n[0]*s,p[1]+n[1]*s],first=shift(a,offset),last=shift(b,offset);
+     pdf.setDrawColor(6,75,42);pdf.setLineWidth(.2);pdf.line(...shift(a,.5),...shift(a,offset+1));pdf.line(...shift(b,.5),...shift(b,offset+1));pdf.line(...first,...last);
+     for(const p of [first,last])pdf.line(p[0]-d[0]*.8-n[0]*.8,p[1]-d[1]*.8-n[1]*.8,p[0]+d[0]*.8+n[0]*.8,p[1]+d[1]*.8+n[1]*.8);
+     const pos=shift(mix(a,b,.5),offset+1);label(fmt(l.length)+' ft',pos[0],pos[1],-angle);
+    }
    }
    for(const s of p.notes.slopes){
     const a=at(s.a),b=at(s.b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<5)continue;
     const d=[(b[0]-a[0])/length,(b[1]-a[1])/length],n=[-d[1],d[0]],start=mix(a,b,.18),end=mix(a,b,.82),head=Math.min(2.6,length*.17);
-    pdf.setDrawColor(25,56,82);pdf.setLineWidth(.35);pdf.setLineDashPattern?.([1.1,.8],0);pdf.line(...start,...end);pdf.setLineDashPattern?.([],0);
+    pdf.setDrawColor(197,0,137);pdf.setLineWidth(.45);pdf.setLineDashPattern?.([1.1,.8],0);pdf.line(...start,...end);pdf.setLineDashPattern?.([],0);
     pdf.line(end[0]-d[0]*head+n[0]*head*.45,end[1]-d[1]*head+n[1]*head*.45,...end);pdf.line(end[0]-d[0]*head-n[0]*head*.45,end[1]-d[1]*head-n[1]*head*.45,...end);
     const mid=mix(a,b,.5),sign=n[0]<0?-1:1,side=[mid[0]+n[0]*5*sign,mid[1]+n[1]*5*sign];
     label('B'+(s.block+1)+' F'+(s.face+1)+' · '+fmt(s.pitch)+'/12',side[0],side[1]);label(fmt(s.length)+' ft',side[0],side[1]+3.4);
    }
-   pdf.setFontSize(9);pdf.setTextColor(27,56,82);pdf.text(summary,14,215+shift);pdf.text(t('Orange: valleys. Fall labels give pitch and the sloped length along the arrow.','Naranja: limahoyas. Etiquetas de caída: pendiente y largo inclinado de la flecha.'),14,222+shift);
+   pdf.setFontSize(9);pdf.setTextColor(27,56,82);pdf.text(summary,14,215+shift);pdf.text(t('Green: dimension lines. Magenta: fall direction. Orange: valleys.','Verde: cotas. Magenta: dirección de caída. Naranja: limahoyas.'),14,222+shift);
   }
   const remaining=profiles.slice(p.roofView?2:0);
   for(let i=0;i<remaining.length;i+=6){

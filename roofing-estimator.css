@@ -186,9 +186,13 @@ html #roofingEstimator .roof-price-group .roof-price-line small{opacity:.85;font
 
 html #roofingEstimator .roof-notes-toggle{display:flex;flex-direction:row!important;align-items:center;gap:7px;margin:8px 0;font-size:12px;}
 html #roofingEstimator .roof-notes-toggle input{width:16px!important;height:16px!important;}
-html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-note-text{fill:#fff!important;stroke:#152e43!important;stroke-width:2.4!important;paint-order:stroke;vector-effect:non-scaling-stroke;font-weight:650!important;pointer-events:none;}
-html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-fall-line{stroke:#fff;stroke-width:1.6;vector-effect:non-scaling-stroke;fill:none;}
-html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-fall-head{stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;fill:none;}
+html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-note-text{fill:#064b2a!important;stroke:#f9fff9!important;stroke-width:2.6!important;paint-order:stroke;vector-effect:non-scaling-stroke;font-weight:700!important;pointer-events:none;}
+html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-fall-line{stroke:#c50089;stroke-width:1.8;vector-effect:non-scaling-stroke;fill:none;}
+html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-fall-head{stroke:#c50089;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;fill:none;}
 html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-measured-line{stroke:#edf5fc;stroke-width:1.1;vector-effect:non-scaling-stroke;fill:none;}
 html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-measured-line.valley{stroke:#ffd39b;stroke-width:2;}
 html #roofingEstimator .roof-plan-measure-row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #9db4c866;padding:5px 0;font-size:12px;}
+
+html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-dimension-halo{fill:none;stroke:#f9fff9;stroke-width:2.4;stroke-opacity:.93;vector-effect:non-scaling-stroke;pointer-events:none;}
+html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-dimension-line{fill:none;stroke:#064b2a;stroke-width:1.05;vector-effect:non-scaling-stroke;pointer-events:none;}
+html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-fall-halo{fill:none;stroke:#fff4fc;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none;}
