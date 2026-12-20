@@ -184,7 +184,7 @@ html #roofingEstimator .roof-price-group .roof-group-price{white-space:nowrap;}
 html #roofingEstimator .roof-price-group [data-roof-line-total]{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12px;}
 html #roofingEstimator .roof-price-group .roof-price-line small{opacity:.85;font-size:11px;}
 
-html #roofingEstimator .roof-notes-toggle{display:flex;align-items:center;gap:7px;margin:8px 0;font-size:12px;}
+html #roofingEstimator .roof-notes-toggle{display:flex;flex-direction:row!important;align-items:center;gap:7px;margin:8px 0;font-size:12px;}
 html #roofingEstimator .roof-notes-toggle input{width:16px!important;height:16px!important;}
 html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-note-text{fill:#fff!important;stroke:#152e43!important;stroke-width:2.4!important;paint-order:stroke;vector-effect:non-scaling-stroke;font-weight:650!important;pointer-events:none;}
 html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-fall-line{stroke:#fff;stroke-width:1.6;vector-effect:non-scaling-stroke;fill:none;}

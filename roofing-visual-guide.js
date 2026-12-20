@@ -198,26 +198,56 @@
    </details>`;
    host.querySelector('[data-model-field=basis]').value=b.basis;
    host.querySelector('[data-model-field=hipEnd]').value=b.hipEnd;
-   function planNotesSvg(notes,at,font,includeBlocks=false,selected=-1){
-     const label=(point,value,angle=0,style='',anchor='middle')=>`<text class="roof-note-text ${style}" x="${point[0]}" y="${point[1]}" transform="rotate(${angle} ${point[0]} ${point[1]})" text-anchor="${anchor}" dominant-baseline="central" style="font-size:${font}px!important">${esc(value)}</text>`;
-     const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+   function planNotesSvg(notes,at,font,includeBlocks=false,selected=-1,limits=null,reserved=[]){
+     const occupied=[...reserved],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+     function box(point,values,angle,anchor='middle'){
+       const width=Math.max(...values.map(s=>s.length))*.57*font+font*.35,height=values.length*font*1.14+font*.2;
+       const radians=angle*Math.PI/180,w=Math.abs(Math.cos(radians))*width+Math.abs(Math.sin(radians))*height,h=Math.abs(Math.sin(radians))*width+Math.abs(Math.cos(radians))*height;
+       const x=point[0]+(anchor==='start'?width/2:anchor==='end'?-width/2:0),y=point[1];
+       return [x-w/2,y-h/2,x+w/2,y+h/2];
+     }
+     function place(candidates,values,angle=0,style=''){
+       for(const {point,anchor='middle'} of candidates){
+         const bounds=box(point,values,angle,anchor);
+         if(limits&&(bounds[0]<limits[0]||bounds[1]<limits[1]||bounds[2]>limits[2]||bounds[3]>limits[3]))continue;
+         if(occupied.some(b=>bounds[0]<b[2]&&bounds[2]>b[0]&&bounds[1]<b[3]&&bounds[3]>b[1]))continue;
+         occupied.push(bounds);
+         return values.map((value,i)=>{
+           const y=point[1]+(i-(values.length-1)/2)*font*1.1;
+           return `<text class="roof-note-text ${style}" x="${point[0]}" y="${y}" transform="rotate(${angle} ${point[0]} ${y})" text-anchor="${anchor}" dominant-baseline="central" style="font-size:${font}px!important">${esc(value)}</text>`;
+         }).join('');
+       }
+       return '';
+     }
      const slopeMarks=notes.slopes.map(s=>{
        const a=at(s.a),b=at(s.b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-       if(length<font*1.5)return '';
-       const d=[(b[0]-a[0])/length,(b[1]-a[1])/length],n=[-d[1],d[0]],start=mix(a,b,.18),end=mix(a,b,.82),head=Math.min(font*.66,length*.18);
+       if(length<font*1.15)return '';
+       const d=[(b[0]-a[0])/length,(b[1]-a[1])/length],n=[-d[1],d[0]],start=mix(a,b,.16),end=mix(a,b,.84),head=Math.min(font*.68,length*.2);
        const left=[end[0]-d[0]*head+n[0]*head*.42,end[1]-d[1]*head+n[1]*head*.42],right=[end[0]-d[0]*head-n[0]*head*.42,end[1]-d[1]*head-n[1]*head*.42];
-       const mid=mix(a,b,.5),side=[mid[0]+n[0]*font*.8,mid[1]+n[1]*font*1.3],second=[side[0],side[1]+font*1.05],anchor=n[0]>.45?'start':n[0]<-.45?'end':'middle';
-       const face=(includeBlocks?'B'+(s.block+1)+' · ':'')+'F'+(s.face+1)+' · '+fmt(s.pitch)+'/12';
-       return `<g class="roof-fall-note"><title>${esc(face+' · '+fmt(s.length)+' ft')}</title><line x1="${start[0]}" y1="${start[1]}" x2="${end[0]}" y2="${end[1]}" stroke-dasharray="${font*.42} ${font*.3}" class="roof-fall-line"/><path d="M${left.join(' ')}L${end.join(' ')}L${right.join(' ')}" class="roof-fall-head"/>${label(side,face,0,'slope-note',anchor)}${label(second,fmt(s.length)+' ft',0,'slope-note',anchor)}</g>`;
+       const face=(includeBlocks?'B'+(s.block+1)+'/':'')+'F'+(s.face+1)+' · '+fmt(s.pitch)+'/12',values=[face,fmt(s.length)+' ft'],candidates=[];
+       for(const offset of [1,-1,1.9,-1.9,3,-3])for(const along of [.5,.32,.68]){
+         const mid=mix(a,b,along),nx=n[0]*Math.sign(offset),anchor=nx>.45?'start':nx<-.45?'end':'middle';
+         candidates.push({point:[mid[0]+n[0]*font*offset,mid[1]+n[1]*font*offset],anchor});
+       }
+       const text=place(candidates,values,0,'slope-note')||place(candidates,[fmt(s.pitch)+'/12'],0,'slope-note');
+       return `<g class="roof-fall-note"><title>${esc(face+' · '+fmt(s.length)+' ft')}</title><line x1="${start[0]}" y1="${start[1]}" x2="${end[0]}" y2="${end[1]}" stroke-dasharray="${font*.42} ${font*.3}" class="roof-fall-line"/><path d="M${left.join(' ')}L${end.join(' ')}L${right.join(' ')}" class="roof-fall-head"/>${text}</g>`;
      }).join('');
-     const dimensions=notes.lines.filter(l=>selected<0||l.blocks.includes(selected)).map(l=>{
-       const a=at(l.a),b=at(l.b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<font*.7)return '';
+     const dimensions=notes.lines.filter(l=>selected<0||l.blocks.includes(selected)).sort((a,b)=>Number(a.kind==='edge')-Number(b.kind==='edge')||b.length-a.length).map(l=>{
+       const a=at(l.a),b=at(l.b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<font*.45)return '';
        let angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(angle>90)angle-=180;if(angle< -90)angle+=180;
-       const radians=angle*Math.PI/180,mid=mix(a,b,.5),pos=[mid[0]+Math.sin(radians)*font*.88,mid[1]-Math.cos(radians)*font*.88];
+       const radians=angle*Math.PI/180,candidates=[];
+       for(const offset of [.88,-.88,1.65,-1.65,2.8,-2.8])for(const along of [.5,.27,.73]){
+         const mid=mix(a,b,along);
+         candidates.push({point:[mid[0]+Math.sin(radians)*font*offset,mid[1]-Math.cos(radians)*font*offset]});
+       }
        const name={edge:t('Edge','Borde'),ridge:t('Ridge','Cumbrera'),hip:t('Hip','Limatesa'),valley:t('Valley','Limahoya')}[l.kind];
-       return `<g class="roof-dimension-note"><title>${esc(name+' · '+fmt(l.length)+' ft')}</title>${l.kind!=='edge'?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="roof-measured-line ${l.kind}"/>`:''}${label(pos,fmt(l.length)+' ft',angle,'edge-note')}</g>`;
+       return `<g class="roof-dimension-note"><title>${esc(name+' · '+fmt(l.length)+' ft')}</title>${l.kind!=='edge'?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="roof-measured-line ${l.kind}"/>`:''}${place(candidates,[fmt(l.length)+' ft'],angle,'edge-note')}</g>`;
      }).join('');
      return `<g class="roof-plan-notes" pointer-events="none">${dimensions}${slopeMarks}</g>`;
+   }
+   function noteRows(notes,includeBlocks=true){
+     const kindName={edge:t('Edge','Borde'),ridge:t('Ridge','Cumbrera'),hip:t('Hip','Limatesa'),valley:t('Valley','Limahoya')};
+     return notes.lines.map(l=>`<div class="roof-plan-measure-row"><span>${includeBlocks?l.blocks.map(n=>'B'+(n+1)).join(' / ')+' · ':''}${kindName[l.kind]}</span><b>${fmt(l.length)} ft</b></div>`).join('')+notes.slopes.map(s=>`<div class="roof-plan-measure-row"><span>${includeBlocks?'B'+(s.block+1)+' · ':''}F${s.face+1} · ${fmt(s.pitch)}/12 · ${t('Fall line','Línea de caída')}</span><b>${fmt(s.length)} ft</b></div>`).join('');
    }
    function preview(){
     const view=host.querySelector('.roof-model-preview');
@@ -235,9 +265,9 @@
        <path d="M${cx} ${cy+42}H${end}" stroke="#8298ac" stroke-width="1"/><text x="${(cx+end)/2}" y="${cy+58}" text-anchor="middle" fill="currentColor">${fmt(sectionWidth)} ft · ${t('total span','ancho total')}</text>
        <g transform="translate(${112-pw/2} 278)"><path d="M0 0H${pw}V${-ph}Z" fill="#b5def5" fill-opacity=".65" stroke="#26729f" stroke-width="2"/><text x="${pw/2}" y="14" text-anchor="middle" fill="currentColor">12 in</text><text x="${pw+7}" y="${-ph/2||-8}" fill="currentColor">${fmt(m.pitch)} in</text></g><text x="263" y="249" text-anchor="middle" fill="currentColor" font-weight="700">${fmt(m.pitch)}/12</text><text x="263" y="267" text-anchor="middle" fill="currentColor">${fmt(angle)}°</text></svg>`;
      const notes=KN3XRoofMath.planAnnotations({parts:[{model:m,block:b,point:p=>p}]});
-     const planNotes=planNotesSvg(notes,p=>[x+p[0]*scale,y+p[1]*scale],9.5);
+     const planNotes=planNotesSvg(notes,p=>[x+p[0]*scale,y+p[1]*scale],9.5,false,-1,[3,3,357,307],[[x-5,y+h+13,x+w+5,y+h+43],[x+w+13,y-5,x+w+46,y+h+5]]);
      const valleyLines=(m.valleys||[]).map(([a,b])=>`<path d="M${x+a[0]*scale} ${y+a[1]*scale}L${x+b[0]*scale} ${y+b[1]*scale}" stroke="#e7832b" stroke-width="3" fill="none"/>`).join('');
-     view.innerHTML=`<div class="roof-model-drawings"><figure><figcaption>${t('Top view · tap a face','Vista superior · toca una cara')}</figcaption><svg viewBox="0 0 360 310" role="group" aria-label="${t('Roof face plan','Planta de las caras del techo')}">${polygons}${valleyLines}${planNotes}<path d="M${x} ${y+h+14}v8m0 -4H${x+w}m0 -4v8M${x+w+14} ${y}h8m-4 0V${y+h}m-4 0h8" stroke="currentColor" fill="none" stroke-width="1"/><text x="${x+w/2}" y="${y+h+35}" text-anchor="middle" fill="currentColor" font-size="12">${fmt(m.length)} ft</text><text x="${x+w+32}" y="${y+h/2}" transform="rotate(-90 ${x+w+32} ${y+h/2})" text-anchor="middle" fill="currentColor" font-size="12">${fmt(m.width)} ft</text></svg></figure><figure><figcaption>${t('Pitch · run and actual rise','Pendiente · recorrido y altura real')}${['tee','cross'].includes(m.kind)?' · '+t('main roof','techo principal'):''}</figcaption>${diagram}<p class="roof-pitch-explanation">${t('For every 12 horizontal inches, the roof rises','Por cada 12 pulgadas horizontales, el techo sube')} <strong>${fmt(m.pitch)} in</strong>. ${t('Actual rise','Altura real')}: <strong>${fmt(rise)} ft</strong>.${['tee','cross'].includes(m.kind)?' '+t('Wing ridge rise','Altura de la cumbrera del ala')+': '+fmt(m.branchRise??Number(b.branchWidth)/2*m.pitch/12)+' ft · '+t('Wing pitch','Pendiente del ala')+' '+fmt(m.branchPitch??m.pitch)+'/12.':''}</p></figure></div><div class="roof-summary">${t('Horizontal','Horizontal')}: ${fmt(m.ground)} SqFt · ${t('Actual roof','Techo real')}: <strong>${fmt(m.area)} SqFt</strong> · ${fmt(m.area/100)} squares</div><p class="roof-model-face-info">${t('Tap a face to see its area. Dashed arrows show fall direction, pitch and sloped length; edge dimensions show actual lengths.','Toca una cara para ver su área. Las flechas discontinuas indican caída, pendiente y largo inclinado; las cotas de borde indican longitudes reales.')}</p><p>${t('Eaves','Aleros')}: ${fmt(m.eaves)} ft · ${t('Rakes','Bordes inclinados')}: ${fmt(m.rakes)} ft · ${t('Ridge','Cumbrera')}: ${fmt(m.ridge)} ft · ${t('Hips','Limatesas')}: ${fmt(m.hips)} ft${m.valley?' · '+t('Valleys','Limahoyas')+': '+fmt(m.valley)+' ft (2 × '+fmt(m.valley/2)+' ft)':''}</p>${['tee','cross'].includes(m.kind)?`<p>${t('Main roof','Techo principal')}: ${fmt(m.length)} × ${fmt(m.mainWidth)} ft · ${t('Connected wing','Ala conectada')}: ${fmt(Number(b.branchWidth))} × ${fmt(Number(b.branchDepth))} ft</p>`:''}`;
+     view.innerHTML=`<div class="roof-model-drawings"><figure><figcaption>${t('Top view · tap a face','Vista superior · toca una cara')}</figcaption><svg viewBox="0 0 360 310" role="group" aria-label="${t('Roof face plan','Planta de las caras del techo')}">${polygons}${valleyLines}${planNotes}<path d="M${x} ${y+h+14}v8m0 -4H${x+w}m0 -4v8M${x+w+14} ${y}h8m-4 0V${y+h}m-4 0h8" stroke="currentColor" fill="none" stroke-width="1"/><text x="${x+w/2}" y="${y+h+35}" text-anchor="middle" fill="currentColor" font-size="12">${fmt(m.length)} ft</text><text x="${x+w+32}" y="${y+h/2}" transform="rotate(-90 ${x+w+32} ${y+h/2})" text-anchor="middle" fill="currentColor" font-size="12">${fmt(m.width)} ft</text></svg><details class="roof-product-settings"><summary>${t('All dimensions','Todas las cotas')}</summary>${noteRows(notes,false)}</details></figure><figure><figcaption>${t('Pitch · run and actual rise','Pendiente · recorrido y altura real')}${['tee','cross'].includes(m.kind)?' · '+t('main roof','techo principal'):''}</figcaption>${diagram}<p class="roof-pitch-explanation">${t('For every 12 horizontal inches, the roof rises','Por cada 12 pulgadas horizontales, el techo sube')} <strong>${fmt(m.pitch)} in</strong>. ${t('Actual rise','Altura real')}: <strong>${fmt(rise)} ft</strong>.${['tee','cross'].includes(m.kind)?' '+t('Wing ridge rise','Altura de la cumbrera del ala')+': '+fmt(m.branchRise??Number(b.branchWidth)/2*m.pitch/12)+' ft · '+t('Wing pitch','Pendiente del ala')+' '+fmt(m.branchPitch??m.pitch)+'/12.':''}</p></figure></div><div class="roof-summary">${t('Horizontal','Horizontal')}: ${fmt(m.ground)} SqFt · ${t('Actual roof','Techo real')}: <strong>${fmt(m.area)} SqFt</strong> · ${fmt(m.area/100)} squares</div><p class="roof-model-face-info">${t('Tap a face to see its area. Dashed arrows show fall direction, pitch and sloped length; edge dimensions show actual lengths.','Toca una cara para ver su área. Las flechas discontinuas indican caída, pendiente y largo inclinado; las cotas de borde indican longitudes reales.')}</p><p>${t('Eaves','Aleros')}: ${fmt(m.eaves)} ft · ${t('Rakes','Bordes inclinados')}: ${fmt(m.rakes)} ft · ${t('Ridge','Cumbrera')}: ${fmt(m.ridge)} ft · ${t('Hips','Limatesas')}: ${fmt(m.hips)} ft${m.valley?' · '+t('Valleys','Limahoyas')+': '+fmt(m.valley)+' ft (2 × '+fmt(m.valley/2)+' ft)':''}</p>${['tee','cross'].includes(m.kind)?`<p>${t('Main roof','Techo principal')}: ${fmt(m.length)} × ${fmt(m.mainWidth)} ft · ${t('Connected wing','Ala conectada')}: ${fmt(Number(b.branchWidth))} × ${fmt(Number(b.branchDepth))} ft</p>`:''}`;
      view.querySelectorAll('[data-preview-face]').forEach(el=>{
       const show=()=>{const i=Number(el.dataset.previewFace),f=m.facets[i],a=KN3XRoofMath.measureFacets({facets:[f]})[0];view.querySelector('.roof-model-face-info').textContent=`F${i+1} · ${t('Horizontal','Horizontal')}: ${fmt(a.ground)} SqFt → ${t('Actual','Real')}: ${fmt(a.area)} SqFt · ${f.pitch}/12`;};
       el.addEventListener('click',show);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});
@@ -353,11 +383,10 @@
      const measures=host.querySelector('[data-roof-plan-dimensions]');
      if(!drag){measures.innerHTML='';host.querySelector('.roof-plan-measurements').hidden=!parts.length;}
      if(!drag&&parts.length){
-       const font=Math.max(.35,Number(stage.getAttribute('viewBox').split(' ')[2])*.024);
+       const [vx,vy,vw,vh]=stage.getAttribute('viewBox').split(' ').map(Number),font=Math.max(.35,vw*.027);
        const notes=KN3XRoofMath.planAnnotations({parts});
-       if(showNotes)stage.innerHTML+=planNotesSvg(notes,p=>p,font,true);
-       const kindName={edge:t('Edge','Borde'),ridge:t('Ridge','Cumbrera'),hip:t('Hip','Limatesa'),valley:t('Valley','Limahoya')};
-       measures.innerHTML=notes.lines.map(l=>`<div class="roof-plan-measure-row"><span>${l.blocks.map(n=>'B'+(n+1)).join(' / ')} · ${kindName[l.kind]}</span><b>${fmt(l.length)} ft</b></div>`).join('')+notes.slopes.map(s=>`<div class="roof-plan-measure-row"><span>B${s.block+1} · F${s.face+1} · ${fmt(s.pitch)}/12 · ${t('Fall line','Línea de caída')}</span><b>${fmt(s.length)} ft</b></div>`).join('');
+       if(showNotes)stage.innerHTML+=planNotesSvg(notes,p=>p,font,parts.length>1,-1,[vx,vy,vx+vw,vy+vh]);
+       measures.innerHTML=noteRows(notes);
      }
      stage.innerHTML+=b.markers.map((m,i)=>{
        const title=t(...markerNames[m.kind])+' '+(i+1),selectedClass=i===selectedMarker?'is-selected':'';
