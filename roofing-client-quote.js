@@ -76,6 +76,16 @@
   row(es?'Precio completo del trabajo de roofing':'Complete roofing job price',combined.price);
   roofIndexes.forEach(i=>copy[i]?.remove());
  }
+ function profilesFor(model){
+  const section=(role,kind,span,pitch)=>{
+   const run=kind==='gable'?span/2:span;
+   return {role,kind,span,run,pitch,rise:run*pitch/12};
+  };
+  const connected=model.kind==='tee'||model.kind==='cross';
+  const profiles=[section(connected?'main':'roof',model.kind==='flat'?'flat':model.kind==='shed'?'shed':'gable',model.mainWidth||model.width,model.pitch)];
+  if(connected)profiles.push(section('wing','gable',model.footprints[1].w,model.branchPitch??model.pitch));
+  return profiles;
+ }
  function capturePlan(state,math=root.KN3XRoofMath){
   try{
    const measured=math.measureFacets(state);
@@ -85,7 +95,7 @@
    const applied=state.facets.filter(f=>f.layout);
    const same=!state.visual?.layoutDirty&&!layout.overlaps.size&&expected.length&&expected.length===applied.length&&expected.every((f,i)=>['shape','length','width','topWidth','pitch','basis'].every(k=>String(f[k])===String(applied[i][k]))&&JSON.stringify(f.modelPoints||[])===JSON.stringify(applied[i].modelPoints||[]));
    if(same){
-    const sections=layout.parts.map(({model,point,w,h,x,y})=>({w,h,x,y,pitch:model.pitch,area:model.area,facePitches:model.facets.map(f=>Number(f.pitch)),...(model.branchPitch?{branchPitch:model.branchPitch}:{}),faces:model.facets.map(f=>f.plan.map(point)),...(model.valleys?{valleys:model.valleys.map(line=>line.map(point))}:{})}));
+    const sections=layout.parts.map(({model,point,w,h,x,y})=>({w,h,x,y,pitch:model.pitch,area:model.area,profiles:profilesFor(model),facePitches:model.facets.map(f=>Number(f.pitch)),...(model.branchPitch?{branchPitch:model.branchPitch}:{}),faces:model.facets.map(f=>f.plan.map(point)),...(model.valleys?{valleys:model.valleys.map(line=>line.map(point))}:{})}));
     const mode=state.visual?.viewMode==='perspective'?'perspective':'isometric',angle=Number.isFinite(Number(state.visual?.viewAngle))?Number(state.visual.viewAngle):45;
     const view=math.isometricRoof(layout,angle,mode),roofView=view?{mode,maxRise:view.maxRise,faces:view.faces.map(f=>({shade:f.shade,points:f.points.map(p=>p.slice(0,2))})),valleys:view.valleys.map(l=>l.map(p=>p.slice(0,2)))}:null;
     return {mode:'layout',area,sections,roofView,marks:(state.visual.markers||[]).map(({kind,x,y,w,h,flip})=>({kind,x,y,w,h,...(kind==='valley'?{flip:flip===true}:{})}))};
@@ -108,13 +118,23 @@
    if(!Array.isArray(s.faces))return [];
    const faces=s.faces.slice(0,10).filter(f=>Array.isArray(f)&&f.length>=3&&f.length<=80&&f.every(q=>Array.isArray(q)&&q.length===2&&q.every(num))).map(f=>f.map(q=>q.slice()));
    const valleys=Array.isArray(s.valleys)?s.valleys.slice(0,4).filter(line=>Array.isArray(line)&&line.length===2&&line.every(p=>Array.isArray(p)&&p.length===2&&p.every(num))):[];
-   return faces.length?[{faces,pitch:s.pitch,area:s.area,...(Array.isArray(s.facePitches)&&s.facePitches.length===faces.length&&s.facePitches.every(num)?{facePitches:s.facePitches}:{}),...(num(s.branchPitch)?{branchPitch:s.branchPitch}:{}),...(valleys.length?{valleys}:{}),...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];
+   const profiles=Array.isArray(s.profiles)?s.profiles.slice(0,2).flatMap(v=>v&&['roof','main','wing'].includes(v.role)&&['gable','shed','flat'].includes(v.kind)&&num(v.span)&&v.span>0&&num(v.pitch)&&v.pitch>=0&&v.pitch<=36?[profile(v)]:[]):[];
+   function profile(v){const run=v.kind==='gable'?v.span/2:v.span;return {role:v.role,kind:v.kind,span:v.span,run,pitch:v.pitch,rise:run*v.pitch/12};}
+   return faces.length?[{faces,pitch:s.pitch,area:s.area,...(profiles.length?{profiles}:{}),...(Array.isArray(s.facePitches)&&s.facePitches.length===faces.length&&s.facePitches.every(num)?{facePitches:s.facePitches}:{}),...(num(s.branchPitch)?{branchPitch:s.branchPitch}:{}),...(valleys.length?{valleys}:{}),...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];
   });
   const marks=Array.isArray(p.marks)?p.marks.slice(0,30).flatMap(m=>m&&['duct','chimney','pipe','vent','decking','valley'].includes(m.kind)&&[m.x,m.y,m.w,m.h].every(num)&&(m.kind==='valley'?m.w>=0&&m.h>=0&&Math.hypot(m.w,m.h)>0:m.w>0&&m.h>0)?[{kind:m.kind,x:m.x,y:m.y,w:m.w,h:m.h,...(m.kind==='valley'?{flip:m.flip===true}:{})}]:[]):[];
   const rv=p.roofView,point=v=>Array.isArray(v)&&v.length===2&&v.every(num);
   const viewFaces=Array.isArray(rv?.faces)?rv.faces.slice(0,150).filter(f=>f&&num(f.shade)&&Array.isArray(f.points)&&f.points.length>=3&&f.points.length<=80&&f.points.every(point)).map(f=>({shade:Math.max(30,Math.min(75,f.shade)),points:f.points})):[];
   const roofView=viewFaces.length&&num(rv.maxRise)?{mode:rv.mode==='perspective'?'perspective':'isometric',maxRise:rv.maxRise,faces:viewFaces,valleys:Array.isArray(rv.valleys)?rv.valleys.slice(0,80).filter(l=>Array.isArray(l)&&l.length===2&&l.every(point)):[]}:null;
   return sections.length?{mode:p.mode,area:p.area,sections,marks,...(roofView?{roofView}:{})}:null;
+ }
+ function sameLayoutGeometry(a,b){
+  if(a?.mode!=='layout'||b?.mode!=='layout'||Math.abs(a.area-b.area)>1e-6||a.sections.length!==b.sections.length||JSON.stringify(a.marks)!==JSON.stringify(b.marks))return false;
+  return a.sections.every((s,i)=>{
+   const next=b.sections[i];
+   return ['x','y','w','h','pitch','area'].every(k=>s[k]===next[k])&&JSON.stringify(s.faces)===JSON.stringify(next.faces)&&
+     (!s.branchPitch||s.branchPitch===next.branchPitch)&&(!s.facePitches||JSON.stringify(s.facePitches)===JSON.stringify(next.facePitches));
+  });
  }
  function appendPlan(pdf,saved,lang,site='',brand=null){
   const p=cleanPlan(saved);if(!p)return false;
@@ -135,12 +155,37 @@
    if(address)pdf.text(pdf.splitTextToSize(address,185).slice(0,2),14,33+shift);
   };
   const summary=t('Total measured roof surface: ','Superficie de techo medida: ')+fmt(p.area)+' ft²';
+  const profiles=p.mode==='layout'?p.sections.flatMap((s,i)=>(s.profiles||[]).map(profile=>({...profile,block:i+1}))):[];
+  function drawProfile(v,x,y,w,h){
+   const title='B'+v.block+' · '+(v.role==='main'?t('Main roof','Techo principal'):v.role==='wing'?t('Wing','Ala'):t('Roof section','Corte del techo'));
+   const angle=Math.atan(v.pitch/12)*180/Math.PI;
+   pdf.setDrawColor(187,203,216);pdf.setFillColor(242,247,251);pdf.setLineWidth(.22);pdf.roundedRect(x,y,w,h,2,2,'FD');
+   pdf.setTextColor(27,56,82);pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.text(title,x+3,y+5);
+   pdf.setFontSize(8);pdf.text(fmt(v.pitch)+'/12 · '+fmt(angle)+'°',x+w-3,y+5,{align:'right'});
+   const chartWidth=w-32,baseY=y+h-13,chartTop=y+9,scale=Math.min(chartWidth/Math.max(v.span,.01),Math.max(1,baseY-chartTop)/Math.max(v.rise,.01));
+   const left=x+4+(chartWidth-v.span*scale)/2,right=left+v.span*scale,peak=left+v.run*scale,top=baseY-v.rise*scale;
+   pdf.setDrawColor(145,161,175);pdf.setLineWidth(.25);pdf.line(left,baseY,right,baseY);
+   pdf.setDrawColor(44,129,184);pdf.setLineWidth(.75);
+   if(v.kind==='flat')pdf.line(left,baseY,right,baseY);
+   else{pdf.line(left,baseY,peak,top);if(v.kind==='gable')pdf.line(peak,top,right,baseY);}
+   if(v.rise>0){pdf.setDrawColor(209,115,37);pdf.setLineWidth(.35);pdf.setLineDashPattern?.([1,1],0);pdf.line(peak,top,peak,baseY);pdf.setLineDashPattern?.([],0);}
+   pdf.setDrawColor(209,115,37);pdf.setLineWidth(.25);pdf.line(left,baseY+2,peak,baseY+2);pdf.line(left,baseY, left,baseY+3);pdf.line(peak,baseY,peak,baseY+3);
+   pdf.setTextColor(49,72,95);pdf.setFont('helvetica','normal');pdf.setFontSize(8);
+   pdf.text(t('Run','Recorrido')+' '+fmt(v.run)+' ft',x+3,y+h-6);
+   pdf.text(t('Span','Ancho')+' '+fmt(v.span)+' ft',x+w-3,y+h-6,{align:'right'});
+   pdf.setFont('helvetica','bold');pdf.setTextColor(169,88,26);pdf.text(t('Rise','Altura')+' '+fmt(v.rise)+' ft',x+w/2,y+h-2.1,{align:'center'});
+   const ratioW=Math.min(15,11/Math.max(v.pitch/12,.01)),ratioH=ratioW*v.pitch/12,rx=x+w-26,ry=baseY-2;
+   pdf.setDrawColor(44,129,184);pdf.setLineWidth(.4);pdf.line(rx,ry,rx+ratioW,ry);pdf.line(rx+ratioW,ry,rx+ratioW,ry-ratioH);pdf.line(rx,ry,rx+ratioW,ry-ratioH);
+   pdf.setTextColor(27,56,82);pdf.setFont('helvetica','normal');pdf.setFontSize(7);pdf.text('12 in',rx+ratioW/2,ry+3,{align:'center'});pdf.text(fmt(v.pitch)+' in',rx+ratioW+2,Math.max(y+11,ry-ratioH/2));
+  }
   if(p.mode!=='manual'){
    heading(t('Roof measurement plan','Plano de medición del techo'),t('Top view. Dimensions shown in feet (ft).','Vista superior. Cotas en pies (ft).'));
    const pts=p.sections.flatMap(s=>s.faces.flat());
    const left=Math.min(...pts.map(q=>q[0])),right=Math.max(...pts.map(q=>q[0])),top=Math.min(...pts.map(q=>q[1])),bottom=Math.max(...pts.map(q=>q[1]));
-   const k=Math.min(153/Math.max(right-left,.01),(p.roofView?88:132)/Math.max(bottom-top,.01));
-   const at=([x,y])=>[30+(x-left)*k,51+shift+(y-top)*k];
+   const compact=profiles.length>0&&p.roofView;
+   const planLeft=compact?25:30,planTop=51+shift,planWidth=compact?82:153,maxHeight=p.roofView?88:132;
+   const k=Math.min(planWidth/Math.max(right-left,.01),maxHeight/Math.max(bottom-top,.01));
+   const at=([x,y])=>[planLeft+(x-left)*k,planTop+(y-top)*k];
    const dimension=(x1,y1,x2,y2,label)=>{
     pdf.setDrawColor(90,105,117);pdf.setLineWidth(.18);pdf.line(x1,y1,x2,y2);
     for(const [x,y] of [[x1,y1],[x2,y2]])pdf.line(x-1,y+1,x+1,y-1);
@@ -158,9 +203,10 @@
     pdf.setTextColor(22,49,71);pdf.setFontSize(9);pdf.text((p.mode==='layout'?'B':'F')+(i+1),...c,{align:'center'});
    });
    p.marks.forEach((m,i)=>{if(m.x<left||m.y<top||m.x+m.w>right||m.y+m.h>bottom)return;const [x,y]=at([m.x,m.y]);pdf.setDrawColor(155,61,31);pdf.setFillColor(255,231,197);if(m.kind==='valley'){pdf.setLineWidth(.8);pdf.line(x,y+(m.flip?m.h*k:0),x+m.w*k,y+(m.flip?0:m.h*k));}else{if(m.kind==='decking')pdf.setFillColor(246,207,135);pdf.rect(x,y,m.w*k,m.h*k,'FD');}pdf.setTextColor(109,47,27);pdf.setFontSize(8);pdf.text('P'+(i+1),x+m.w*k+1,y-1);});
-   dimension(30,42+shift,30+(right-left)*k,42+shift,fmt(right-left)+' ft');
-   dimension(26,51+shift,26,51+shift+(bottom-top)*k,fmt(bottom-top)+' ft');
-   const planBottom=p.roofView?51+shift+(bottom-top)*k+10:200+shift;
+   dimension(planLeft,42+shift,planLeft+(right-left)*k,42+shift,fmt(right-left)+' ft');
+   dimension(planLeft-4,planTop,planLeft-4,planTop+(bottom-top)*k,fmt(bottom-top)+' ft');
+   if(compact)profiles.slice(0,2).forEach((v,i)=>drawProfile(v,112,44+shift+i*46,88,44));
+   const planBottom=p.roofView?Math.max(planTop+(bottom-top)*k,compact?44+shift+Math.min(2,profiles.length)*46:0)+9:200+shift;
    pdf.setTextColor(31,54,74);pdf.setFontSize(11);pdf.text(summary,14,planBottom);
    pdf.setFontSize(9);pdf.text(t('Overall dimensions are projected horizontally. The detailed schedule follows.','Las cotas generales son horizontales. A continuación se detallan las medidas.'),14,planBottom+7);
    if(p.roofView){
@@ -175,6 +221,11 @@
     }
     pdf.setDrawColor(205,102,28);pdf.setLineWidth(.45);for(const line of rv.valleys)pdf.line(...projected(line[0]),...projected(line[1]));
    }
+  }
+  const remaining=profiles.slice(p.roofView?2:0);
+  for(let i=0;i<remaining.length;i+=6){
+   heading(t('Roof side views & pitch','Cortes laterales y pendientes'),t('Horizontal run, roof span and rise above the eaves.','Recorrido horizontal, ancho y altura sobre los aleros.'));
+   remaining.slice(i,i+6).forEach((v,j)=>drawProfile(v,14+(j%2)*94,46+shift+Math.floor(j/2)*60,90,55));
   }
   const rows=[];
   p.sections.forEach((s,i)=>{
@@ -207,5 +258,5 @@
   const contacts=[...source.querySelectorAll('.estimate-company-banner .pdf-contact-text')].map(el=>el.textContent.trim());
   return appendPlan(pdf,plan,lang,source.querySelector('#inputAddress')?.value||'',{logo,folio,contacts});
  }
- const api={project,renderPdf,details,cleanDetails,capturePlan,cleanPlan,appendPlan,appendEstimatePlan};root.KN3XRoofClient=api;if(typeof module==='object')module.exports=api;
+ const api={project,renderPdf,details,cleanDetails,capturePlan,cleanPlan,sameLayoutGeometry,appendPlan,appendEstimatePlan};root.KN3XRoofClient=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);
