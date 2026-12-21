@@ -198,7 +198,7 @@
    pdf.setFont('helvetica','bold');pdf.setTextColor(6,75,42);pdf.setFontSize(8);
    pdf.text(t('Rise','Altura')+' '+fmt(v.rise)+' ft',x+w/2,y+h-1.7,{align:'center'});
   }
-  heading(t('Roof plan & side section','Plano de techo y corte lateral'),bounds&&illustrated?t('Dimensions in feet (ft). Plan and sections share the same scale.','Cotas en pies (ft). Planta y cortes con la misma escala.'):t('Dimensions in feet (ft). Pitch is rise per 12 horizontal inches.','Cotas en pies (ft). Pendiente: subida por cada 12 pulgadas horizontales.'));
+  heading(t('Roof plan & side section','Plano de techo y corte lateral'),bounds&&illustrated?t('Plan dimensions are horizontal projections (ft). Plan and sections share one scale.','Cotas en planta: proyección horizontal (ft). Planta y cortes a la misma escala.'):t('Dimensions in feet (ft). Pitch is rise per 12 horizontal inches.','Cotas en pies (ft). Pendiente: subida por cada 12 pulgadas horizontales.'));
   headingText(p.mode==='manual'?t('Measured roof faces','Faldones medidos'):t('Dimensioned top view','Planta acotada'),planX,panelTop);
   headingText(t('Side section & height','Corte lateral y altura'),profileX,panelTop);
   pdf.setDrawColor(203,213,225);pdf.setLineWidth(.2);pdf.line(128,panelTop+3,128,panelBottom);
@@ -318,40 +318,41 @@
    // Overall dimensions are outside the perimeter. Suppress their identical edge dimensions.
    measure(...totalTop,x1-x0,'overall',10);
    measure(...totalLeft,y1-y0,'overall',-10);
-   const unique=[];
-   for(const l of edgeLines){
-    const a=at(l.a),b=at(l.b);
-    if(l.kind==='edge'&&((sameEdge(a,b,...totalTop)&&Math.abs(l.length-(x1-x0))<.001)||(sameEdge(a,b,...totalLeft)&&Math.abs(l.length-(y1-y0))<.001)))continue;
-    if(unique.some(v=>sameEdge(a,b,v.a,v.b)&&Math.abs(v.length-l.length)<.001))continue;
-    unique.push({...l,a,b});
+   // A plan is an orthographic projection. Dimension the projected geometry once;
+   // the takeoff retains the actual sloped lengths for purchasing and estimating.
+   const unique=[],axis=(a,b)=>Math.abs(a[1]-b[1])<.001?'x':Math.abs(a[0]-b[0])<.001?'y':null;
+   const interval=(a,b,k)=>{const n=k==='x'?0:1;return [Math.min(a[n],b[n]),Math.max(a[n],b[n])];};
+   const sameInterval=(a,b)=>Math.abs(a[0]-b[0])<.001&&Math.abs(a[1]-b[1])<.001;
+   const sortedEdges=[...edgeLines].sort((a,b)=>Math.min(a.a[0],a.b[0])-Math.min(b.a[0],b.b[0])||Math.min(a.a[1],a.b[1])-Math.min(b.a[1],b.b[1]));
+   for(const l of sortedEdges){
+    const a=at(l.a),b=at(l.b),length=dist(l.a,l.b),direction=axis(a,b),range=direction?interval(a,b,direction):null;
+    const overall=direction==='x'?interval(...totalTop,'x'):direction==='y'?interval(...totalLeft,'y'):null;
+    if((l.kind==='edge'||l.kind==='ridge')&&overall&&sameInterval(range,overall))continue;
+    if(unique.some(v=>sameEdge(a,b,v.a,v.b)))continue;
+    // Matching opposing perimeter segments of the same roof block locate the same
+    // horizontal or vertical reference; retain the first dimension on the chain.
+    if(l.kind==='edge'&&direction&&l.blocks?.length&&unique.some(v=>v.kind==='edge'&&axis(v.a,v.b)===direction&&JSON.stringify(v.blocks||[])===JSON.stringify(l.blocks)&&sameInterval(interval(v.a,v.b,direction),range)))continue;
+    unique.push({...l,a,b,length});
    }
    unique.sort((a,b)=>Number(a.kind==='edge')-Number(b.kind==='edge')||b.length-a.length);
    for(const {s,a,b,n} of slopeLabels){
-    const faceName=(p.sections.length>1?'B'+(s.block+1)+' ':'')+'F'+(s.face+1),values=[faceName+' · '+fmt(s.pitch)+'/12',fmt(s.length)+' ft'];
+    const faceName=(p.sections.length>1?'B'+(s.block+1)+' ':'')+'F'+(s.face+1),value=faceName+' · '+fmt(s.pitch)+'/12';
     let placed=false;
-    for(const offset of [4,-4,6,-6,9,-9,12,-12]){if(placed)break;for(const along of [.5,.3,.7]){
-     const mid=mix(a,b,along),point=[mid[0]+n[0]*offset,mid[1]+n[1]*offset],second=[point[0],point[1]+2.8];
-     if(!roofContains(point)||!roofContains(second)||!clear(box(values[0],point,0,6))||!clear(box(values[1],second,0,6)))continue;
-     writeLabel(values[0],point,0,6);writeLabel(values[1],second,0,6);placed=true;break;
-    }}
-    if(!placed){
-     const value=faceName+' · '+fmt(s.pitch)+'/12 · '+fmt(s.length)+' ft';
-     for(const offset of [4,-4,7,-7,10,-10,13,-13,16,-16,20,-20,24,-24,30,-30,36,-36]){
-      if(placed)break;
-      for(const along of [.5,.3,.7,.9,.1]){
-       const mid=mix(a,b,along),point=[mid[0]+n[0]*offset,mid[1]+n[1]*offset],rect=box(value,point,0,6);
-       if(!clear(rect))continue;
-       const outside=!roofContains(point);
-       if(outside||Math.abs(offset)>12){
-        const to=[point[0]-Math.sign(point[0]-mid[0])*rect.w,point[1]];
-        if(occupied.some(r=>hits(mid,to,r)))continue;
-        pdf.setDrawColor(6,75,42);pdf.setLineWidth(.18);pdf.line(...mid,...to);ink.push([mid,to]);
-       }
-       writeLabel(value,point,0,6);placed=true;break;
+    for(const offset of [4,-4,6,-6,9,-9,12,-12,16,-16,20,-20,24,-24,30,-30]){
+     if(placed)break;
+     for(const along of [.5,.3,.7,.9,.1]){
+      const mid=mix(a,b,along),point=[mid[0]+n[0]*offset,mid[1]+n[1]*offset],rect=box(value,point,0,font);
+      if(!clear(rect))continue;
+      const outside=!roofContains(point);
+      if(outside||Math.abs(offset)>12){
+       const to=[point[0]-Math.sign(point[0]-mid[0])*rect.w,point[1]];
+       if(occupied.some(r=>hits(mid,to,r)))continue;
+       pdf.setDrawColor(6,75,42);pdf.setLineWidth(.18);pdf.line(...mid,...to);ink.push([mid,to]);
       }
+      writeLabel(value,point);placed=true;break;
      }
     }
-    if(!placed)unplaced.push(faceName+' · '+fmt(s.pitch)+'/12 · '+fmt(s.length)+' ft');
+    if(!placed)unplaced.push(value);
    }
    for(const l of unique){if(!measure(l.a,l.b,l.length,l.kind))unplaced.push((l.blocks||[]).map(i=>'B'+(i+1)).join('/')+' '+({edge:t('Edge','Borde'),ridge:t('Ridge','Cumbrera'),hip:t('Hip','Limatesa'),valley:t('Valley','Limahoya')}[l.kind]||'')+' · '+fmt(l.length)+' ft');}
    for(const m of markerLabels)for(const point of m.points){if(clear(box(m.text,point,0))){writeLabel(m.text,point);break;}}
@@ -397,7 +398,7 @@
    pdf.setDrawColor(205,102,28);pdf.setLineWidth(.45);for(const line of rv.valleys)pdf.line(...projected(line[0]),...projected(line[1]));
   }
   pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(27,56,82);pdf.text(summary,14,253);
-  pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text(p.mode==='manual'?t('Manual face measurements; site arrangement is not assumed.','Medidas manuales por faldón; no se presupone ubicación.'):t('Green: dimensions. Magenta: fall direction. Orange: valleys.','Verde: cotas. Magenta: dirección de caída. Naranja: limahoyas.'),14,260);
+  pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text(p.mode==='manual'?t('Manual face measurements; site arrangement is not assumed.','Medidas manuales por faldón; no se presupone ubicación.'):t('Green: plan dimensions. Magenta arrows: fall direction. Ratio: pitch. Orange: valleys.','Verde: cotas en planta. Flechas magenta: caída. Relación: pendiente. Naranja: limahoyas.'),14,260);
   return true;
  }
  function appendEstimatePlan(pdf,plan,lang,source,printedRoot){
