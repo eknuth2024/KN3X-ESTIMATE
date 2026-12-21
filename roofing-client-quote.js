@@ -210,45 +210,160 @@
     const poly=f.map(at);pdf.setFillColor(...fills[(i+j)%fills.length]);pdf.setDrawColor(53,90,120);pdf.setLineWidth(.22);
     pdf.lines(poly.slice(1).map((v,n)=>[v[0]-poly[n][0],v[1]-poly[n][1]]),poly[0][0],poly[0][1],[1,1],'FD',true);
    }));
-   const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
-   const label=(value,x,y,angle=0)=>{pdf.setTextColor(6,75,42);pdf.setFont('helvetica','normal');pdf.setFontSize(6.5);pdf.text(value,x,y,{align:'center',angle});};
-   function measure(a,b,value,offset=2.6){
-    const length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<5)return;
-    let angle=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(angle>90)angle-=180;if(angle< -90)angle+=180;
-    const rad=angle*Math.PI/180,d=[Math.cos(rad),Math.sin(rad)],n=[Math.sin(rad),-Math.cos(rad)];
-    const shift=(p,s)=>[p[0]+n[0]*s,p[1]+n[1]*s],first=shift(a,offset),last=shift(b,offset);
-    pdf.setDrawColor(6,75,42);pdf.setLineWidth(.19);pdf.line(...shift(a,.4),...shift(a,offset+1));pdf.line(...shift(b,.4),...shift(b,offset+1));pdf.line(...first,...last);
-    for(const p of [first,last])pdf.line(p[0]-d[0]*.6-n[0]*.6,p[1]-d[1]*.6-n[1]*.6,p[0]+d[0]*.6+n[0]*.6,p[1]+d[1]*.6+n[1]*.6);
-    const pos=shift(mix(a,b,.5),offset+.8);label(fmt(value)+' ft',pos[0],pos[1],-angle);
+   // Keep architectural annotations apart from roof geometry and from one another.
+   const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),dist=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+   const polygons=p.sections.flatMap(s=>s.faces.map(f=>f.map(at)));
+   const geometry=polygons.flatMap(f=>f.map((a,i)=>[a,f[(i+1)%f.length]])),ink=[...geometry],occupied=[],arrows=[],dimInk=[],unplaced=[];
+   const limits=[planX+1,panelTop+4,planX+planW-1,panelBottom-2];
+   const font=6.5;
+   const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+   function box(value,point,angle,size=font){
+    pdf.setFont('helvetica','normal');pdf.setFontSize(size);
+    const w=pdf.getTextWidth(value)/2+1.0,h=size*.3528/2+.9,rad=angle*Math.PI/180,cos=Math.cos(rad),sin=Math.sin(rad);
+    const ex=Math.abs(cos)*w+Math.abs(sin)*h,ey=Math.abs(sin)*w+Math.abs(cos)*h;
+    return {point,w,h,cos,sin,bounds:[point[0]-ex,point[1]-ey,point[0]+ex,point[1]+ey]};
    }
-   for(const s of p.sections)for(const valley of s.valleys||[]){pdf.setDrawColor(198,103,28);pdf.setLineWidth(.55);pdf.line(...at(valley[0]),...at(valley[1]));}
-   if(p.notes){
-    for(const l of p.notes.lines){
-     const a=at(l.a),b=at(l.b);pdf.setDrawColor(...(l.kind==='valley'?[198,103,28]:[53,90,120]));pdf.setLineWidth(l.kind==='valley'?.45:.24);pdf.line(...a,...b);measure(a,b,l.length);
+   function hits(a,b,rect){
+    const local=([x,y])=>{const dx=x-rect.point[0],dy=y-rect.point[1];return [dx*rect.cos+dy*rect.sin,-dx*rect.sin+dy*rect.cos];};
+    const first=local(a),last=local(b);let lo=0,hi=1;
+    for(let k=0;k<2;k++){
+     const half=k?rect.h:rect.w,d=last[k]-first[k];
+     if(Math.abs(d)<1e-9){if(Math.abs(first[k])>half)return false;continue;}
+     const t1=(-half-first[k])/d,t2=(half-first[k])/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));if(lo>hi)return false;
     }
-    for(const s of p.notes.slopes){
-     const a=at(s.a),b=at(s.b),length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<5)continue;
-     const d=[(b[0]-a[0])/length,(b[1]-a[1])/length],n=[-d[1],d[0]],first=mix(a,b,.18),last=mix(a,b,.82),head=Math.min(2.3,length*.17);
-     pdf.setDrawColor(197,0,137);pdf.setLineWidth(.38);pdf.setLineDashPattern?.([1.1,.8],0);pdf.line(...first,...last);pdf.setLineDashPattern?.([],0);
-     pdf.line(last[0]-d[0]*head+n[0]*head*.45,last[1]-d[1]*head+n[1]*head*.45,...last);pdf.line(last[0]-d[0]*head-n[0]*head*.45,last[1]-d[1]*head-n[1]*head*.45,...last);
-     const mid=mix(a,b,.5),sign=n[0]<0?-1:1,side=[mid[0]+n[0]*4*sign,mid[1]+n[1]*4*sign];
-     label('B'+(s.block+1)+' F'+(s.face+1)+' · '+fmt(s.pitch)+'/12',side[0],side[1]);label(fmt(s.length)+' ft',side[0],side[1]+3);
-    }
-   }else{
-    for(const s of p.sections)for(const face of s.faces)face.forEach((a,i)=>{const b=face[(i+1)%face.length];measure(at(a),at(b),Math.hypot(b[0]-a[0],b[1]-a[1]));});
-    p.sections.forEach((s,i)=>{const q=s.faces[0],center=q.reduce((a,v)=>[a[0]+v[0]/q.length,a[1]+v[1]/q.length],[0,0]);label((p.mode==='layout'?'B':'F')+(i+1)+' · '+fmt(s.pitch)+'/12',...at(center));});
+    return true;
    }
-   // Overall horizontal dimensions remain separate from the sloped edge measurements.
-   const [left,top]=at([x0,y0]),[right,bottom]=at([x1,y1]);
-   measure([left,top],[right,top],x1-x0,7);
-   measure([left,top],[left,bottom],y1-y0,-10);
+   function clear(rect){
+    const b=rect.bounds;
+    return b[0]>=limits[0]&&b[1]>=limits[1]&&b[2]<=limits[2]&&b[3]<=limits[3]&&!occupied.some(r=>overlaps(b,r.bounds))&&!ink.some(([a,b])=>hits(a,b,rect));
+   }
+   function writeLabel(value,point,angle=0,size=font){
+    const rect=box(value,point,angle,size);
+    occupied.push(rect);pdf.setTextColor(6,75,42);pdf.setFont('helvetica','normal');pdf.setFontSize(size);
+    const rad=angle*Math.PI/180,d=[Math.cos(rad),Math.sin(rad)],normal=[-d[1],d[0]],half=pdf.getTextWidth(value)/2,baseline=size*.3528*.3;
+    pdf.text(value,point[0]-d[0]*half+normal[0]*baseline,point[1]-d[1]*half+normal[1]*baseline,{angle:-angle});
+   }
+   function roofContains(point){
+    return polygons.some(poly=>{
+     let inside=false;
+     for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+      const a=poly[i],b=poly[j];
+      if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+     }
+     return inside;
+    });
+   }
+   function intersects(a,b,c,d){const cross=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return cross(a,b,c)*cross(a,b,d)<-1e-8&&cross(c,d,a)*cross(c,d,b)<-1e-8;}
+   function parallelCrowding(a,b,c,d){const length=dist(a,b),ux=(b[0]-a[0])/length,uy=(b[1]-a[1])/length;const normal=p=>Math.abs((p[0]-a[0])*uy-(p[1]-a[1])*ux),along=p=>(p[0]-a[0])*ux+(p[1]-a[1])*uy;return normal(c)<2&&normal(d)<2&&Math.min(length,Math.max(along(c),along(d)))-Math.max(0,Math.min(along(c),along(d)))>1;}
+   function measure(a,b,value,kind='edge',preferred=null){
+    if(b[0]<a[0]-1e-7||(Math.abs(b[0]-a[0])<=1e-7&&b[1]<a[1]))[a,b]=[b,a];
+    const length=dist(a,b);if(length<.1)return;
+    const d=[(b[0]-a[0])/length,(b[1]-a[1])/length],n=[d[1],-d[0]],angle=Math.atan2(d[1],d[0])*180/Math.PI;
+    const offsetPoint=(p,s)=>[p[0]+n[0]*s,p[1]+n[1]*s],mid=mix(a,b,.5),valueText=fmt(value)+' ft';
+    const outside=kind==='edge'&&roofContains(offsetPoint(mid,.25))!==roofContains(offsetPoint(mid,-.25))?(roofContains(offsetPoint(mid,.25))?-1:1):0;
+    const offsets=preferred!=null?[preferred,preferred-Math.sign(preferred)*2,preferred-Math.sign(preferred)*4,preferred+Math.sign(preferred)*2]:outside?[3,5,7,9,11].map(v=>v*outside):[3,-3,5,-5,7,-7,9,-9,11,-11];
+    let choice=null;
+    for(const offset of offsets){
+     const side=Math.sign(offset),first=offsetPoint(a,offset),last=offsetPoint(b,offset);
+     if(occupied.some(rect=>hits(first,last,rect))||arrows.some(([a,b])=>intersects(first,last,a,b))||dimInk.some(([a,b])=>parallelCrowding(first,last,a,b)))continue;
+     for(const along of [.5,.32,.68,.2,.8]){
+      const point=offsetPoint(mix(a,b,along),offset+side*2.5),rect=box(valueText,point,angle);
+      if(clear(rect)){choice={offset,point,first,last};break;}
+     }
+     if(choice)break;
+    }
+    if(choice){
+     const {offset,point,first,last}=choice,side=Math.sign(offset);
+     const extA=[offsetPoint(a,side*.45),offsetPoint(a,offset+side*.8)],extB=[offsetPoint(b,side*.45),offsetPoint(b,offset+side*.8)];
+     pdf.setDrawColor(6,75,42);pdf.setLineWidth(.18);
+     for(const [u,v] of [extA,extB,[first,last]])pdf.line(...u,...v);
+     for(const q of [first,last])pdf.line(q[0]-d[0]*.65-n[0]*.65,q[1]-d[1]*.65-n[1]*.65,q[0]+d[0]*.65+n[0]*.65,q[1]+d[1]*.65+n[1]*.65);
+     ink.push(extA,extB,[first,last]);dimInk.push([first,last]);writeLabel(valueText,point,angle);return true;
+    }
+    // A leader preserves the measurement when a conventional parallel dimension cannot fit.
+    for(const textAngle of [angle,0])for(const offset of [...offsets,14,-14,17,-17,21,-21,26,-26,32,-32])for(const along of [.5,.25,.75,.1,.9]){
+     const from=mix(a,b,along),point=offsetPoint(from,offset),rect=box(valueText,point,textAngle);
+     if(!clear(rect))continue;
+     const dx=from[0]-point[0],dy=from[1]-point[1],lx=dx*rect.cos+dy*rect.sin,ly=-dx*rect.sin+dy*rect.cos;
+     const x=Math.max(-rect.w,Math.min(rect.w,lx)),y=Math.max(-rect.h,Math.min(rect.h,ly)),to=[point[0]+x*rect.cos-y*rect.sin,point[1]+x*rect.sin+y*rect.cos];
+     if(occupied.some(r=>hits(from,to,r))||arrows.some(([a,b])=>intersects(from,to,a,b)))continue;
+     pdf.setDrawColor(6,75,42);pdf.setLineWidth(.18);pdf.line(...from,...to);ink.push([from,to]);writeLabel(valueText,point,textAngle);return true;
+    }
+   }
+   const edgeLines=p.notes?p.notes.lines:p.sections.flatMap(s=>s.faces.flatMap(face=>face.map((a,i)=>{const b=face[(i+1)%face.length];return {a,b,length:dist(a,b),kind:'edge'};})));
+   const [left,top]=at([x0,y0]),[right,bottom]=at([x1,y1]),samePoint=(a,b)=>dist(a,b)<.001;
+   const sameEdge=(a,b,c,d)=>(samePoint(a,c)&&samePoint(b,d))||(samePoint(a,d)&&samePoint(b,c));
+   const totalTop=[[left,top],[right,top]],totalLeft=[[left,top],[left,bottom]];
+   for(const l of edgeLines){
+    const a=at(l.a),b=at(l.b);pdf.setDrawColor(...(l.kind==='valley'?[198,103,28]:[53,90,120]));pdf.setLineWidth(l.kind==='valley'?.45:.24);pdf.line(...a,...b);ink.push([a,b]);
+   }
+   for(const s of p.sections)for(const valley of s.valleys||[]){const a=at(valley[0]),b=at(valley[1]);pdf.setDrawColor(198,103,28);pdf.setLineWidth(.55);pdf.line(...a,...b);ink.push([a,b]);}
+   // Reserve fall arrows before placing any dimension labels.
+   const slopeLabels=[];
+   for(const s of p.notes?.slopes||[]){
+    const a=at(s.a),b=at(s.b),length=dist(a,b);if(length<5)continue;
+    const d=[(b[0]-a[0])/length,(b[1]-a[1])/length],n=[-d[1],d[0]],first=mix(a,b,.18),last=mix(a,b,.82),head=Math.min(2.3,length*.17);
+    const tip1=[last[0]-d[0]*head+n[0]*head*.45,last[1]-d[1]*head+n[1]*head*.45],tip2=[last[0]-d[0]*head-n[0]*head*.45,last[1]-d[1]*head-n[1]*head*.45];
+    pdf.setDrawColor(197,0,137);pdf.setLineWidth(.38);pdf.setLineDashPattern?.([1.1,.8],0);pdf.line(...first,...last);pdf.setLineDashPattern?.([],0);pdf.line(...tip1,...last);pdf.line(...tip2,...last);
+    ink.push([first,last],[tip1,last],[tip2,last]);arrows.push([first,last],[tip1,last],[tip2,last]);slopeLabels.push({s,a,b,n});
+   }
+   const markerLabels=[];
    p.marks.forEach((m,i)=>{
     if(m.x<x0||m.y<y0||m.x+m.w>x1||m.y+m.h>y1)return;
-    const [x,y]=at([m.x,m.y]);pdf.setDrawColor(155,61,31);pdf.setFillColor(255,231,197);
-    if(m.kind==='valley'){pdf.setLineWidth(.6);pdf.line(x,y+(m.flip?m.h*scale:0),x+m.w*scale,y+(m.flip?0:m.h*scale));}
-    else pdf.rect(x,y,m.w*scale,m.h*scale,'FD');
-    label('P'+(i+1)+' · '+fmt(m.w)+' × '+fmt(m.h)+' ft',x+m.w*scale/2,y-1);
+    const [x,y]=at([m.x,m.y]),w=m.w*scale,h=m.h*scale;pdf.setDrawColor(155,61,31);pdf.setFillColor(255,231,197);
+    if(m.kind==='valley'){const a=[x,y+(m.flip?h:0)],b=[x+w,y+(m.flip?0:h)];pdf.setLineWidth(.6);pdf.line(...a,...b);ink.push([a,b]);}
+    else{pdf.rect(x,y,w,h,'FD');const corners=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];corners.forEach((a,i)=>ink.push([a,corners[(i+1)%4]]));}
+    markerLabels.push({text:'P'+(i+1)+' · '+fmt(m.w)+' × '+fmt(m.h)+' ft',points:[[x+w/2,y-2],[x+w/2,y+h+2],[x+w/2,y-5]]});
    });
+   // Overall dimensions are outside the perimeter. Suppress their identical edge dimensions.
+   measure(...totalTop,x1-x0,'overall',10);
+   measure(...totalLeft,y1-y0,'overall',-10);
+   const unique=[];
+   for(const l of edgeLines){
+    const a=at(l.a),b=at(l.b);
+    if(l.kind==='edge'&&((sameEdge(a,b,...totalTop)&&Math.abs(l.length-(x1-x0))<.001)||(sameEdge(a,b,...totalLeft)&&Math.abs(l.length-(y1-y0))<.001)))continue;
+    if(unique.some(v=>sameEdge(a,b,v.a,v.b)&&Math.abs(v.length-l.length)<.001))continue;
+    unique.push({...l,a,b});
+   }
+   unique.sort((a,b)=>Number(a.kind==='edge')-Number(b.kind==='edge')||b.length-a.length);
+   for(const {s,a,b,n} of slopeLabels){
+    const faceName=(p.sections.length>1?'B'+(s.block+1)+' ':'')+'F'+(s.face+1),values=[faceName+' · '+fmt(s.pitch)+'/12',fmt(s.length)+' ft'];
+    let placed=false;
+    for(const offset of [4,-4,6,-6,9,-9,12,-12]){if(placed)break;for(const along of [.5,.3,.7]){
+     const mid=mix(a,b,along),point=[mid[0]+n[0]*offset,mid[1]+n[1]*offset],second=[point[0],point[1]+2.8];
+     if(!roofContains(point)||!roofContains(second)||!clear(box(values[0],point,0,6))||!clear(box(values[1],second,0,6)))continue;
+     writeLabel(values[0],point,0,6);writeLabel(values[1],second,0,6);placed=true;break;
+    }}
+    if(!placed){
+     const value=faceName+' · '+fmt(s.pitch)+'/12 · '+fmt(s.length)+' ft';
+     for(const offset of [4,-4,7,-7,10,-10,13,-13,16,-16,20,-20,24,-24,30,-30,36,-36]){
+      if(placed)break;
+      for(const along of [.5,.3,.7,.9,.1]){
+       const mid=mix(a,b,along),point=[mid[0]+n[0]*offset,mid[1]+n[1]*offset],rect=box(value,point,0,6);
+       if(!clear(rect))continue;
+       const outside=!roofContains(point);
+       if(outside||Math.abs(offset)>12){
+        const to=[point[0]-Math.sign(point[0]-mid[0])*rect.w,point[1]];
+        if(occupied.some(r=>hits(mid,to,r)))continue;
+        pdf.setDrawColor(6,75,42);pdf.setLineWidth(.18);pdf.line(...mid,...to);ink.push([mid,to]);
+       }
+       writeLabel(value,point,0,6);placed=true;break;
+      }
+     }
+    }
+    if(!placed)unplaced.push(faceName+' · '+fmt(s.pitch)+'/12 · '+fmt(s.length)+' ft');
+   }
+   for(const l of unique){if(!measure(l.a,l.b,l.length,l.kind))unplaced.push((l.blocks||[]).map(i=>'B'+(i+1)).join('/')+' '+({edge:t('Edge','Borde'),ridge:t('Ridge','Cumbrera'),hip:t('Hip','Limatesa'),valley:t('Valley','Limahoya')}[l.kind]||'')+' · '+fmt(l.length)+' ft');}
+   for(const m of markerLabels)for(const point of m.points){if(clear(box(m.text,point,0))){writeLabel(m.text,point);break;}}
+   for(const value of unplaced){
+    let placed=false;
+    for(let y=limits[3]-2;y>=limits[1]+2&&!placed;y-=3.5)for(const x of [planX+planW/2,planX+planW*.28,planX+planW*.72]){
+     const point=[x,y],rect=box(value,point,0,6);
+     if(roofContains(point)||!clear(rect))continue;
+     writeLabel(value,point,0,6);placed=true;break;
+    }
+   }
+   if(!p.notes)p.sections.forEach((s,i)=>{const q=s.faces[0].map(at),center=q.reduce((a,v)=>[a[0]+v[0]/q.length,a[1]+v[1]/q.length],[0,0]),value=(p.mode==='layout'?'B':'F')+(i+1)+' · '+fmt(s.pitch)+'/12';if(clear(box(value,center,0)))writeLabel(value,center);});
   }else{
    const rowHeight=Math.min(8,(panelBottom-panelTop-12)/p.sections.length);
    for(const [i,s] of p.sections.entries()){
