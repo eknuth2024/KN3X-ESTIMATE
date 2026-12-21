@@ -452,7 +452,7 @@
     return Math.max(0,Math.min(y,model.width-y))*pitch;
   }
   // Architectural plan notes are derived from the same measured surfaces used for takeoff.
-  function planAnnotations(layout){
+  function planAnnotations(layout,includeWorld=false){
     const faces=[],edges=new Map(),vertices=[];
     const eps=1e-6,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
     const cross=(a,b)=>a[0]*b[1]-a[1]*b[0],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
@@ -499,7 +499,7 @@
         continue;
       }
       const kind=!others.length?'edge':dot(face.gradient,first.inward)>eps&&others.every(o=>dot(o.face.gradient,o.inward)>eps)?'valley':Math.abs(a[2]-b[2])<eps?'ridge':'hip';
-      lines.push({a:a.slice(0,2),b:b.slice(0,2),length:Math.hypot(...a.map((v,i)=>v-b[i])),kind,blocks:[...new Set(owners.map(o=>o.face.block))]});
+      lines.push({a:a.slice(0,2),b:b.slice(0,2),length:Math.hypot(...a.map((v,i)=>v-b[i])),kind,blocks:[...new Set(owners.map(o=>o.face.block))],...(includeWorld?{world:[a,b]}:{})});
     }
     const slopes=[],combined=new Map();
     for(const f of faces){
@@ -537,7 +537,7 @@
     }
     return {lines,slopes};
   }
-  function isometricRoof(layout,angle=45,mode='isometric',elevation=35.264389682754654){
+  function isometricRoof(layout,angle=45,mode='isometric',elevation=35.264389682754654,includeDimensions=false){
     if(!layout.parts.length)return null;
     const radians=angle*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians),elev=Math.max(4,Math.min(89,Number.isFinite(elevation)?elevation:35.264389682754654))*Math.PI/180;
     const centerX=(Math.min(...layout.parts.map(p=>p.x))+Math.max(...layout.parts.map(p=>p.x+p.w)))/2;
@@ -571,7 +571,36 @@
     });
     faces.sort((a,b)=>a.depth-b.depth);
     const points=faces.flatMap(f=>f.points),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
-    return {faces,valleys,maxRise,bounds:{minX,maxX,minY,maxY}};
+    const dimensions=[];
+    if(includeDimensions){
+      // Face depth at a projected point, for suppressing dimensions of hidden roof edges.
+      function depthAt(face,point){
+        const polygon=face.points;let inside=false;
+        for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+          const a=polygon[i],b=polygon[j];
+          if((a[1]>point[1])!==(b[1]>point[1])&&point[0]<(b[0]-a[0])*(point[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+        }
+        if(!inside)return -Infinity;
+        const a=polygon[0];
+        for(let i=1;i<polygon.length-1;i++){
+          const b=polygon[i],c=polygon[i+1],ux=b[0]-a[0],uy=b[1]-a[1],vx=c[0]-a[0],vy=c[1]-a[1],det=ux*vy-uy*vx;
+          if(Math.abs(det)<1e-8)continue;
+          const x=point[0]-a[0],y=point[1]-a[1],s=(x*vy-y*vx)/det,t=(ux*y-uy*x)/det;
+          if(mode==='perspective'){
+            const inverse=(1-s-t)/(distance-a[2])+s/(distance-b[2])+t/(distance-c[2]);
+            return distance-1/inverse;
+          }
+          return a[2]+s*(b[2]-a[2])+t*(c[2]-a[2]);
+        }
+        return -Infinity;
+      }
+      for(const line of planAnnotations(layout,true).lines){
+        const [a,b]=line.world,mid=project(a.map((x,i)=>(x+b[i])/2));
+        if(faces.some(face=>depthAt(face,mid)>mid[2]+1e-5))continue;
+        dimensions.push({a:project(a).slice(0,2),b:project(b).slice(0,2),length:line.length,kind:line.kind});
+      }
+    }
+    return {faces,valleys,maxRise,bounds:{minX,maxX,minY,maxY},...(includeDimensions?{dimensions}:{})};
   }
   const api={calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
