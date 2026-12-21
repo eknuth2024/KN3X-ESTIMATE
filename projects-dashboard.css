@@ -233,4 +233,21 @@ html #projectDeleteDialog button:disabled{opacity:.5!important;cursor:wait!impor
  }
 }
 
-@layer projectsWorkspace{@media screen{html #projectsContainer .project-card[data-status] .project-status{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;box-sizing:border-box!important;width:64px!important;height:64px!important;min-width:64px!important;padding:5px!important;border-radius:50%!important;background:var(--status-bg)!important;color:var(--status-text)!important;border:2px solid var(--status-accent)!important;white-space:normal!important;line-height:1.1!important;overflow-wrap:anywhere!important}html #projectsContainer .project-status-row{min-height:72px!important;overflow:visible!important;align-items:center!important}html #projectsContainer .project-status-stack{flex:0 0 auto!important}}}
+@layer projectsWorkspace {
+ @media screen {
+  html #projectsContainer .project-card[data-status] .project-status {
+   display:inline-block!important;
+   max-width:100%!important;
+   padding:5px 10px!important;
+   border-radius:12px!important;
+   background:var(--status-bg)!important;
+   color:var(--status-text)!important;
+   font:700 14px/1.25 Arial,sans-serif!important;
+   text-decoration:underline!important;
+   text-underline-offset:3px!important;
+   white-space:normal!important;
+   overflow-wrap:normal!important;
+  }
+  html #projectsContainer .project-status-stack{max-width:52%!important}
+ }
+}
