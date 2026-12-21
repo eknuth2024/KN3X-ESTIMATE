@@ -198,7 +198,7 @@
    pdf.setFont('helvetica','bold');pdf.setTextColor(6,75,42);pdf.setFontSize(8);
    pdf.text(t('Rise','Altura')+' '+fmt(v.rise)+' ft',x+w/2,y+h-1.7,{align:'center'});
   }
-  heading(t('Roof plan & side section','Plano de techo y corte lateral'),bounds&&illustrated?t('Plan dimensions are horizontal projections (ft). Plan and sections share one scale.','Cotas en planta: proyección horizontal (ft). Planta y cortes a la misma escala.'):t('Dimensions in feet (ft). Pitch is rise per 12 horizontal inches.','Cotas en pies (ft). Pendiente: subida por cada 12 pulgadas horizontales.'));
+  heading(t('Roof plan & side section','Plano de techo y corte lateral'),p.notes?t('Roof edge dimensions are actual lengths (ft). Overall dimensions marked H are horizontal.','Cotas de aristas: longitudes reales (ft). Cotas generales H: horizontales.'):bounds&&illustrated?t('Plan dimensions are horizontal projections (ft). Plan and sections share one scale.','Cotas en planta: proyección horizontal (ft). Planta y cortes a la misma escala.'):t('Dimensions in feet (ft). Pitch is rise per 12 horizontal inches.','Cotas en pies (ft). Pendiente: subida por cada 12 pulgadas horizontales.'));
   headingText(p.mode==='manual'?t('Measured roof faces','Faldones medidos'):t('Dimensioned top view','Planta acotada'),planX,panelTop);
   headingText(t('Side section & height','Corte lateral y altura'),profileX,panelTop);
   pdf.setDrawColor(203,213,225);pdf.setLineWidth(.2);pdf.line(128,panelTop+3,128,panelBottom);
@@ -259,7 +259,7 @@
     if(b[0]<a[0]-1e-7||(Math.abs(b[0]-a[0])<=1e-7&&b[1]<a[1]))[a,b]=[b,a];
     const length=dist(a,b);if(length<.1)return;
     const d=[(b[0]-a[0])/length,(b[1]-a[1])/length],n=[d[1],-d[0]],angle=Math.atan2(d[1],d[0])*180/Math.PI;
-    const offsetPoint=(p,s)=>[p[0]+n[0]*s,p[1]+n[1]*s],mid=mix(a,b,.5),valueText=fmt(value)+' ft';
+    const offsetPoint=(p,s)=>[p[0]+n[0]*s,p[1]+n[1]*s],mid=mix(a,b,.5),valueText=fmt(value)+' ft'+(kind==='overall'&&p.notes?' · H':'');
     const outside=kind==='edge'&&roofContains(offsetPoint(mid,.25))!==roofContains(offsetPoint(mid,-.25))?(roofContains(offsetPoint(mid,.25))?-1:1):0;
     const offsets=preferred!=null?[preferred,preferred-Math.sign(preferred)*2,preferred-Math.sign(preferred)*4,preferred+Math.sign(preferred)*2]:outside?[3,5,7,9,11].map(v=>v*outside):[3,-3,5,-5,7,-7,9,-9,11,-11];
     let choice=null;
@@ -318,20 +318,19 @@
    // Overall dimensions are outside the perimeter. Suppress their identical edge dimensions.
    measure(...totalTop,x1-x0,'overall',10);
    measure(...totalLeft,y1-y0,'overall',-10);
-   // A plan is an orthographic projection. Dimension the projected geometry once;
-   // the takeoff retains the actual sloped lengths for purchasing and estimating.
+   // Dimension actual roof edges once. Overall H dimensions describe the horizontal footprint.
    const unique=[],axis=(a,b)=>Math.abs(a[1]-b[1])<.001?'x':Math.abs(a[0]-b[0])<.001?'y':null;
    const interval=(a,b,k)=>{const n=k==='x'?0:1;return [Math.min(a[n],b[n]),Math.max(a[n],b[n])];};
    const sameInterval=(a,b)=>Math.abs(a[0]-b[0])<.001&&Math.abs(a[1]-b[1])<.001;
    const sortedEdges=[...edgeLines].sort((a,b)=>Math.min(a.a[0],a.b[0])-Math.min(b.a[0],b.b[0])||Math.min(a.a[1],a.b[1])-Math.min(b.a[1],b.b[1]));
    for(const l of sortedEdges){
-    const a=at(l.a),b=at(l.b),length=dist(l.a,l.b),direction=axis(a,b),range=direction?interval(a,b,direction):null;
+    const a=at(l.a),b=at(l.b),length=l.length,projected=dist(l.a,l.b),direction=axis(a,b),range=direction?interval(a,b,direction):null;
     const overall=direction==='x'?interval(...totalTop,'x'):direction==='y'?interval(...totalLeft,'y'):null;
-    if((l.kind==='edge'||l.kind==='ridge')&&overall&&sameInterval(range,overall))continue;
+    if((l.kind==='edge'||l.kind==='ridge')&&overall&&sameInterval(range,overall)&&Math.abs(length-projected)<.001)continue;
     if(unique.some(v=>sameEdge(a,b,v.a,v.b)))continue;
     // Matching opposing perimeter segments of the same roof block locate the same
     // horizontal or vertical reference; retain the first dimension on the chain.
-    if(l.kind==='edge'&&direction&&l.blocks?.length&&unique.some(v=>v.kind==='edge'&&axis(v.a,v.b)===direction&&JSON.stringify(v.blocks||[])===JSON.stringify(l.blocks)&&sameInterval(interval(v.a,v.b,direction),range)))continue;
+    if(l.kind==='edge'&&direction&&l.blocks?.length&&unique.some(v=>v.kind==='edge'&&axis(v.a,v.b)===direction&&JSON.stringify(v.blocks||[])===JSON.stringify(l.blocks)&&sameInterval(interval(v.a,v.b,direction),range)&&Math.abs(v.length-length)<.001))continue;
     unique.push({...l,a,b,length});
    }
    unique.sort((a,b)=>Number(a.kind==='edge')-Number(b.kind==='edge')||b.length-a.length);
@@ -398,7 +397,7 @@
    pdf.setDrawColor(205,102,28);pdf.setLineWidth(.45);for(const line of rv.valleys)pdf.line(...projected(line[0]),...projected(line[1]));
   }
   pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(27,56,82);pdf.text(summary,14,253);
-  pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text(p.mode==='manual'?t('Manual face measurements; site arrangement is not assumed.','Medidas manuales por faldón; no se presupone ubicación.'):t('Green: plan dimensions. Magenta arrows: fall direction. Ratio: pitch. Orange: valleys.','Verde: cotas en planta. Flechas magenta: caída. Relación: pendiente. Naranja: limahoyas.'),14,260);
+  pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text(p.mode==='manual'?t('Manual face measurements; site arrangement is not assumed.','Medidas manuales por faldón; no se presupone ubicación.'):p.notes?t('H: horizontal footprint. Other dimensions: actual lengths. Magenta: fall. Orange: valleys.','H: huella horizontal. Otras cotas: longitudes reales. Magenta: caída. Naranja: limahoyas.'):t('Green: plan dimensions. Magenta arrows: fall direction. Ratio: pitch. Orange: valleys.','Verde: cotas en planta. Flechas magenta: caída. Relación: pendiente. Naranja: limahoyas.'),14,260);
   return true;
  }
  function appendEstimatePlan(pdf,plan,lang,source,printedRoot){
