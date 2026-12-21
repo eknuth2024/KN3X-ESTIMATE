@@ -4,6 +4,10 @@ const root=document.getElementById('projectsContainer');
 const es=()=>document.documentElement.lang==='es';
 const t=(en,sp)=>es()?sp:en;
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const services=window.KN3XProjectServices;
+const serviceProfile=data=>services.profile(data||{});
+const serviceTypeLabel=record=>services.typeLabel(record.estimateMode,es()?'es':'en');
+const serviceCategoryLabels=record=>(Array.isArray(record.serviceCategories)?record.serviceCategories:[]).map(key=>services.categoryLabel(key,es()?'es':'en')).filter(Boolean);
 const statuses=['pending','planned','starting','active','paused','completed','cancelled'];
 const statusText=value=>({pending:t('Pending','Pendiente'),starting:t('Starting','Comenzando'),planned:t('Planned','Programado'),active:t('In progress','En progreso'),paused:t('On hold','En pausa'),completed:t('Completed','Finalizado'),cancelled:t('Cancelled','Cancelado')}[value]||value);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -21,18 +25,20 @@ let rows=[],filter='all',query='',generation=0;
 function database(){return new Promise((resolve,reject)=>{const r=indexedDB.open('kn3x-projects',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 async function read(){const db=await database();try{return await new Promise((resolve,reject)=>{const r=db.transaction('projects').objectStore('projects').getAll();r.onsuccess=()=>resolve(r.result.filter(p=>!p._deleted));r.onerror=()=>reject(r.error);});}finally{db.close();}}
 async function write(record,remove=false){const db=await database();try{await new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite');const s=tx.objectStore('projects');if(remove){s.get(record.id).onsuccess=event=>{const current=event.target.result;if(!current)return;if(current.invoiceId||current.estimateId)s.put({id:current.id,invoiceId:current.invoiceId||'',estimateId:current.estimateId||'',_deleted:true});else s.delete(current.id);};}else s.put(record);tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>{};});}finally{db.close();}window.dispatchEvent(new Event('kn3x:projectschanged'));}
-function projectFromInvoice(invoice,existing){
+function projectFromInvoice(invoice,existing,source){
  if(!invoice||!invoice.id||existing?._deleted)return null;
  const depositGate=KN3XInvoiceDeposit.deposit(invoice);
+ const recorded=serviceProfile(invoice),linked=serviceProfile(source),previous=serviceProfile(existing);
+ const classification=invoice.estimateMode&&recorded.estimateMode?recorded:linked.estimateMode?linked:recorded.estimateMode?recorded:previous;
  if(invoice.status==='void'&&(!existing||!depositGate.gated))return null;
  if(existing){
-  if(existing.invoiceId===invoice.id&&existing.invoiceNumber===invoice.number&&JSON.stringify(existing.depositGate||null)===JSON.stringify(depositGate.gated?depositGate:null))return null;
-  return {...existing,invoiceId:invoice.id,invoiceNumber:invoice.number,depositGate:depositGate.gated?depositGate:null};
+  if(existing.invoiceId===invoice.id&&existing.invoiceNumber===invoice.number&&JSON.stringify(existing.depositGate||null)===JSON.stringify(depositGate.gated?depositGate:null)&&existing.estimateMode===classification.estimateMode&&JSON.stringify(existing.serviceCategories||[])===JSON.stringify(classification.serviceCategories))return null;
+  return {...existing,...classification,invoiceId:invoice.id,invoiceNumber:invoice.number,depositGate:depositGate.gated?depositGate:null};
  }
- return {id:'invoice-project:'+invoice.id,estimateId:invoice.id,estimateNumber:invoice.estimateNumber||'',invoiceId:invoice.id,invoiceNumber:invoice.number||'',depositGate:depositGate.gated?depositGate:null,clientName:invoice.clientName||'',name:invoice.estimateNumber||invoice.number||'',address:invoice.address||'',startDate:'',endDate:'',status:'pending',progress:0,notes:'',createdAt:invoice.approvedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+ return {id:'invoice-project:'+invoice.id,...classification,estimateId:invoice.id,estimateNumber:invoice.estimateNumber||'',invoiceId:invoice.id,invoiceNumber:invoice.number||'',depositGate:depositGate.gated?depositGate:null,clientName:invoice.clientName||'',name:invoice.estimateNumber||invoice.number||'',address:invoice.address||'',startDate:'',endDate:'',status:'pending',progress:0,notes:'',createdAt:invoice.approvedAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
 }
 
-async function linkInvoice(invoice){
+async function linkInvoice(invoice,source){
  if(!invoice||!invoice.id)return;
  const db=await database();
  try{await new Promise((resolve,reject)=>{
@@ -41,7 +47,7 @@ async function linkInvoice(invoice){
   request.onsuccess=()=>{
    const matches=p=>p.invoiceId===invoice.id||p.estimateId===invoice.id||p.id==='invoice-project:'+invoice.id;
    const existing=request.result.find(p=>!p._deleted&&matches(p))||request.result.find(matches);
-   const record=projectFromInvoice(invoice,existing);
+   const record=projectFromInvoice(invoice,existing,source);
    if(record)store.put(record);
   };
   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>{};
@@ -50,9 +56,13 @@ async function linkInvoice(invoice){
 async function reconcileInvoices(){
  if(!window.kn3xAdminAccounting?.records)return;
  const invoices=await window.kn3xAdminAccounting.records();
- for(const invoice of invoices)await linkInvoice(invoice);
+ let sources=[];try{sources=await window.kn3xAdminAccounting.projects(true);}catch{}
+ const byId=new Map(sources.map(source=>[source.id,source]));
+ for(const invoice of invoices)await linkInvoice(invoice,byId.get(invoice.id));
+ const direct=(await read()).filter(record=>!record.invoiceId&&record.estimateId&&byId.has(record.estimateId));
+ if(direct.length){const db=await database();try{await new Promise((resolve,reject)=>{const tx=db.transaction('projects','readwrite'),store=tx.objectStore('projects');for(const record of direct){const profile=serviceProfile(byId.get(record.estimateId));if(!profile.estimateMode)continue;const req=store.get(record.id);req.onsuccess=()=>{const current=req.result;if(current&&!current._deleted&&!current.invoiceId&&(current.estimateMode!==profile.estimateMode||JSON.stringify(current.serviceCategories||[])!==JSON.stringify(profile.serviceCategories)))store.put({...current,...profile});};}tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);tx.onerror=()=>{};});}finally{db.close();}}
 }
-window.kn3xProjects={openFromSearch:async id=>{const data=await read();const record=data.find(r=>String(r.id)===String(id));if(!record)throw Error(t('Project unavailable','Proyecto no disponible'));rows=data;filter='all';query='';render();const card=Array.from(root.querySelectorAll('[data-project-id]')).find(e=>e.dataset.projectId===String(id));card?.scrollIntoView({block:'center',behavior:'smooth'});openUpdate(record.id);},fromInvoice:async invoice=>{await linkInvoice(invoice);window.dispatchEvent(new Event('kn3x:projectschanged'));}};
+window.kn3xProjects={openFromSearch:async id=>{const data=await read();const record=data.find(r=>String(r.id)===String(id));if(!record)throw Error(t('Project unavailable','Proyecto no disponible'));rows=data;filter='all';query='';render();const card=Array.from(root.querySelectorAll('[data-project-id]')).find(e=>e.dataset.projectId===String(id));card?.scrollIntoView({block:'center',behavior:'smooth'});openUpdate(record.id);},fromInvoice:async (invoice,source)=>{await linkInvoice(invoice,source);window.dispatchEvent(new Event('kn3x:projectschanged'));}};
 
 function stableProjectOrder(a,b){
  return String(a.createdAt||'').localeCompare(String(b.createdAt||''))||String(a.id).localeCompare(String(b.id));
@@ -211,11 +221,11 @@ function layoutProgressDates(){
 function renderCards(){
  const grid=root.querySelector('.projects-grid');if(!grid)return;
  const q=query.trim().toLocaleLowerCase();
- const visible=rows.filter(r=>(filter==='all'||r.status===filter)&&(!q||[r.clientName,r.name,r.address,r.estimateNumber,r.invoiceNumber].join(' ').toLocaleLowerCase().includes(q))).sort(stableProjectOrder);
+ const visible=rows.filter(r=>(filter==='all'||r.status===filter)&&(!q||[r.clientName,r.name,r.address,r.estimateNumber,r.invoiceNumber,serviceTypeLabel(r),...serviceCategoryLabels(r)].join(' ').toLocaleLowerCase().includes(q))).sort(stableProjectOrder);
  if(!visible.length){grid.innerHTML='<div class="projects-empty">'+icon+'<h3>'+(!rows.length?t('Your projects, in one place','Tus proyectos, en un solo lugar'):t('No matching projects','No hay proyectos con este filtro'))+'</h3><p>'+(!rows.length?t('Create a project to start tracking dates and progress.','Crea un proyecto para comenzar a registrar fechas y avances.'):t('Try another status or search.','Prueba con otro estado o búsqueda.'))+'</p>'+(!rows.length?'<button class="projects-add" type="button" data-empty-new>+ '+t('Create project','Crear proyecto')+'</button>':'')+'</div>';grid.querySelector('[data-empty-new]')?.addEventListener('click',()=>openEditor());return;}
  grid.innerHTML=visible.map(r=>{
  const p=Math.min(100,Math.max(0,Number(r.progress)||0));
- return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div>'+depositNotice(r,true)+'<div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div>'+projectProgressTrack(r,p)+'<p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-share="'+escape(r.id)+'" aria-label="'+t('Share project','Compartir proyecto')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg> '+t('Share','Compartir')+'</button><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
+ return '<article class="project-card" data-project-id="'+escape(r.id)+'" data-status="'+escape(r.status)+'"><header><div class="project-avatar">'+escape((r.clientName||'?').trim().slice(0,2).toUpperCase())+'</div><div class="project-name"><h3 title="'+escape(r.clientName)+'">'+escape(r.clientName)+'</h3><p class="project-reference">'+escape(r.estimateNumber||t('Direct project','Proyecto directo'))+'</p><p class="project-address-top" title="'+escape(r.address||'')+'">'+escape(r.address||t('Address not recorded','Dirección sin registrar'))+'</p></div><button class="project-delete-card" type="button" data-project-delete="'+escape(r.id)+'" title="'+t('Delete project','Eliminar proyecto')+'" aria-label="'+t('Delete project: ','Eliminar proyecto: ')+escape(r.clientName)+'">×</button></header><div class="project-status-row"><div class="project-status-stack"><span class="project-status">'+escape(statusText(r.status))+'</span>'+(overdue(r)?'<span class="project-overdue">'+t('Overdue','Atrasado')+'</span>':'')+'</div><div class="project-service-type"><strong>'+escape(serviceTypeLabel(r))+'</strong>'+((r.estimateMode==='general')?'<span>'+escape(serviceCategoryLabels(r).join(' · ')||t('Category not recorded','Categoría sin registrar'))+'</span>':'')+'</div></div>'+depositNotice(r,true)+'<div class="project-progress-title"><span>'+t('Progress','Avance')+'</span><strong>'+p+'%</strong></div>'+projectProgressTrack(r,p)+'<p class="project-current-stage" title="'+escape(r.progressStage||'')+'">'+escape(r.progressStage||'')+'</p><div class="project-dates"><div><span>'+t('Start date','Fecha de inicio')+'</span><strong>'+escape(dateText(r.startDate))+'</strong></div><span aria-hidden="true">→</span><div><span>'+t('Delivery date','Fecha de entrega')+'</span><strong>'+escape(dateText(r.endDate))+'</strong></div></div><footer><button type="button" data-project-share="'+escape(r.id)+'" aria-label="'+t('Share project','Compartir proyecto')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg> '+t('Share','Compartir')+'</button><button type="button" data-project-edit="'+escape(r.id)+'">'+t('Update project','Actualizar proyecto')+' ↗</button></footer></article>';
  }).join('');
  grid.querySelectorAll('[data-deposit-invoice]').forEach(b=>b.onclick=()=>window.kn3xAdminAccounting.openInvoice(b.dataset.depositInvoice));
  grid.querySelectorAll('[data-project-edit]').forEach(b=>b.onclick=()=>openUpdate(b.dataset.projectEdit));
@@ -249,7 +259,9 @@ function renderProjectCardImage(card,record){
  const reference=wrap(record.estimateNumber||t('Direct project','Proyecto directo'),inner-48,11,700);
  const address=wrap(record.address||t('Address not recorded','Dirección sin registrar'),inner-48,11);
  const headHeight=Math.max(76,name.length*18+reference.length*16+address.length*16+10);
- const statusY=pad+headHeight+8,progressY=statusY+49,barY=progressY+27;
+ const statusY=pad+headHeight+8,label=statusText(record.status);font(10,700);const pillWidth=ctx.measureText(label).width+18;
+ const typeWidth=Math.max(80,inner-pillWidth-12),typeLines=wrap(serviceTypeLabel(record),typeWidth,12,700),categoryLines=record.estimateMode==='general'?wrap(serviceCategoryLabels(record).join(' · ')||t('Category not recorded','Categoría sin registrar'),typeWidth,11):[];
+ const progressY=statusY+Math.max(49,typeLines.length*16+categoryLines.length*14+10),barY=progressY+27;
  const progress=Math.min(100,Math.max(0,Number(record.progress)||0));
  const markers=projectProgressMarkers(record);
  const ends=[];const dates=markers.map(entry=>{
@@ -272,11 +284,11 @@ function renderProjectCardImage(card,record){
  let y=pad;for(const line of name){text(line,pad+48,y,13,700,textColor);y+=18;}
  y+=3;for(const line of reference){text(line,pad+48,y,11,700,night?'#dce7f5':'#426288');y+=16;}
  y+=6;for(const line of address){text(line,pad+48,y,11,400,muted);y+=16;}
- const status=card.querySelector('.project-status'),sc=status?getComputedStyle(status):null,label=statusText(record.status);
- font(10,700);const pillWidth=ctx.measureText(label).width+18;
+ const status=card.querySelector('.project-status'),sc=status?getComputedStyle(status):null;
  rounded(pad,statusY,pillWidth,23,12,sc?.backgroundColor||'#dce7ff');
  text(label,pad+9,statusY+6,10,700,sc?.color||'#325cbb');
- if(overdue(record))text(t('Overdue','Atrasado'),pad+pillWidth+9,statusY+6,10,700,'#dc6b61');
+ if(overdue(record))text(t('Overdue','Atrasado'),pad,statusY+27,10,700,'#dc6b61');
+ let typeY=statusY;typeLines.forEach(line=>{text(line,width-pad,typeY,12,700,textColor,'right');typeY+=16;});categoryLines.forEach(line=>{text(line,width-pad,typeY,11,500,muted,'right');typeY+=14;});
  text(t('Progress','Avance'),pad,progressY,11,400,muted);text(progress+'%',width-pad,progressY-1,13,700,textColor,'right');
  rounded(pad,barY,inner,7,4,night?'#47566a':'#d3dae0');
  ctx.save();ctx.beginPath();ctx.roundRect(pad,barY,inner,7,4);ctx.clip();
@@ -387,7 +399,7 @@ async function openEditor(record){
  if(!clientName||!name||!Number.isInteger(progress)||progress<0||progress>100||!statuses.includes(status)||(field('endDate').value&&field('startDate').value&&field('endDate').value<field('startDate').value)){error.textContent=t('Check the name, dates and progress (0–100).','Revisa el nombre, las fechas y el avance (0–100).');return;}
  const button=form.querySelector('[type=submit]');button.disabled=true;
  try{
-  const next={...r,id:r.id||crypto.randomUUID(),clientName,name,address:field('address').value.trim(),startDate:field('startDate').value,endDate:field('endDate').value,status,progress:status==='completed'?100:progress,notes:field('notes').value.trim(),estimateId:sourceId,estimateNumber:sourceNumber,createdAt:r.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const selectedSource=sources.find(s=>s.id===sourceId);const next={...r,...serviceProfile(selectedSource),id:r.id||crypto.randomUUID(),clientName,name,address:field('address').value.trim(),startDate:field('startDate').value,endDate:field('endDate').value,status,progress:status==='completed'?100:progress,notes:field('notes').value.trim(),estimateId:sourceId,estimateNumber:sourceNumber,createdAt:r.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
   if(sourceId){
    const invoices=await currentInvoiceGates(),invoice=invoices.find(i=>i.id===sourceId);
    if(invoice){
