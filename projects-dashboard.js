@@ -259,9 +259,9 @@ function renderProjectCardImage(card,record){
  const reference=wrap(record.estimateNumber||t('Direct project','Proyecto directo'),inner-48,11,700);
  const address=wrap(record.address||t('Address not recorded','Dirección sin registrar'),inner-48,11);
  const headHeight=Math.max(76,name.length*18+reference.length*16+address.length*16+10);
- const statusY=pad+headHeight+8,label=statusText(record.status);font(10,700);const pillWidth=ctx.measureText(label).width+18;
+ const statusY=pad+headHeight+8,label=statusText(record.status);font(10,700);const pillWidth=64,statusLines=wrap(label,53,10,700);
  const typeWidth=Math.max(80,inner-pillWidth-12),typeLines=wrap(serviceTypeLabel(record),typeWidth,12,700),categoryLines=record.estimateMode==='general'?wrap(serviceCategoryLabels(record).join(' · ')||t('Category not recorded','Categoría sin registrar'),typeWidth,11):[];
- const progressY=statusY+Math.max(49,typeLines.length*16+categoryLines.length*14+10),barY=progressY+27;
+ const progressY=statusY+Math.max(overdue(record)?88:74,typeLines.length*16+categoryLines.length*14+10),barY=progressY+27;
  const progress=Math.min(100,Math.max(0,Number(record.progress)||0));
  const markers=projectProgressMarkers(record);
  const ends=[];const dates=markers.map(entry=>{
@@ -285,9 +285,9 @@ function renderProjectCardImage(card,record){
  y+=3;for(const line of reference){text(line,pad+48,y,11,700,night?'#dce7f5':'#426288');y+=16;}
  y+=6;for(const line of address){text(line,pad+48,y,11,400,muted);y+=16;}
  const status=card.querySelector('.project-status'),sc=status?getComputedStyle(status):null;
- rounded(pad,statusY,pillWidth,23,12,sc?.backgroundColor||'#dce7ff');
- text(label,pad+9,statusY+6,10,700,sc?.color||'#325cbb');
- if(overdue(record))text(t('Overdue','Atrasado'),pad,statusY+27,10,700,'#dc6b61');
+ rounded(pad,statusY,pillWidth,pillWidth,32,sc?.backgroundColor||'#dce7ff',sc?.borderTopColor||'#325cbb');
+ statusLines.forEach((line,i)=>text(line,pad+32,statusY+32-statusLines.length*6+i*12,10,700,sc?.color||'#325cbb','center'));
+ if(overdue(record))text(t('Overdue','Atrasado'),pad,statusY+68,10,700,'#dc6b61');
  let typeY=statusY;typeLines.forEach(line=>{text(line,width-pad,typeY,12,700,textColor,'right');typeY+=16;});categoryLines.forEach(line=>{text(line,width-pad,typeY,11,500,muted,'right');typeY+=14;});
  text(t('Progress','Avance'),pad,progressY,11,400,muted);text(progress+'%',width-pad,progressY-1,13,700,textColor,'right');
  rounded(pad,barY,inner,7,4,night?'#47566a':'#d3dae0');

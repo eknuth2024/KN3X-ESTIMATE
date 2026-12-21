@@ -412,7 +412,8 @@
     const packs={starter:['starterCoverage','starter_bundle','bundle'],ridge:['ridgeCoverage','ridge_bundle','bundle'],barrier:['barrierCoverage','barrier_roll','roll'],valley:['valleyCoverage','valley_roll','roll']};
     for(const key of ['starter','drip','ridge','valley','flashing','barrier']){
       const qty=s[key]===''||s[key]==null?0:number(s[key],key);if(!qty)continue;
-      const required=qty*(1+trimWaste/100),pack=packs[key];
+      if(s.material==='metal'&&key==='starter')continue;
+      const required=qty*(1+trimWaste/100),pack=s.material==='metal'&&key==='ridge'?null:packs[key];
       if(pack&&optional(pack[0])){const cover=number(p[pack[0]],'products',true);lines.push({key:pack[1],qty:Math.ceil(required/cover),unit:pack[2],required,measureUnit:'linft',coverage:cover});}
       else if(key==='drip'&&optional('dripLength')){
         const length=number(p.dripLength,'products',true),overlap=optional('dripOverlap')?number(p.dripOverlap,'products')/12:0;

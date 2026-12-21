@@ -45,7 +45,7 @@
       <div id="roofFacets"></div><button type="button" id="roofAddManualFace" data-action="facet">+ ${t('Add manual roof face','Agregar sección manual')}</button>
       </div>
       <h4>3. ${t('Product coverage & accessories','Cobertura del producto y accesorios')}</h4>
-      <div class="roof-grid"><div class="roof-accessory-field">${label(t('Roofing material','Material del techo'),`<select data-roof-key="material" aria-describedby="roof-guide-material"><option value="shingle">Shingles</option><option value="metal">${t('Metal','Metal')}</option></select>`)}<div id="roof-guide-material">${window.KN3XRoofVisual?.accessoryGuide?.(state.material==='metal'?'metalMaterial':'shingleMaterial')||''}</div></div>${input('waste',t('Material waste (%) — adjustable','Desperdicio de material (%) — ajustable'))}</div>
+      <div class="roof-grid"><div class="roof-accessory-field">${label(t('Roofing material','Material del techo'),`<select data-roof-key="material" aria-describedby="roof-guide-material"><option value="shingle">Shingles</option><option value="metal">${t('Metal roofing · exposed fasteners','Techo metálico · fijación expuesta')}</option></select>`)}<div id="roof-guide-material">${window.KN3XRoofVisual?.accessoryGuide?.(state.material==='metal'?'metalMaterial':'shingleMaterial')||''}</div></div>${input('waste',t('Material waste (%) — adjustable','Desperdicio de material (%) — ajustable'))}</div>
       <div class="roof-grid">${input('coverage',state.material==='metal'?t('Metal panel effective width (in)','Ancho útil del panel metálico (in)'):t('Shingle bundle coverage (SqFt)','Cobertura por paquete de shingles (SqFt)'))}${input('underlay',t('Underlayment usable coverage / roll (SqFt)','Cobertura útil de membrana / rollo (SqFt)'))}${input('layers',t('Demolition: existing layers to remove (0 = new construction)','Demolición: capas existentes a retirar (0 = techo nuevo sin retiro)'))}</div>
       <h4>${t('Where to measure each roof accessory','Dónde medir cada accesorio del techo')}</h4>
       <p>${t('Orange marks the part described in each drawing. The applied drawing updates measured accessories. Place objects or trace valleys in the plan; review quantities and correct any manually if needed. Leave a field blank if it does not apply.','El naranja marca la pieza o el tramo de cada dibujo. El plano aplicado actualiza los accesorios. Coloca piezas o traza limahoyas en el plano; revisa las cantidades y corrige manualmente cuando haga falta. Si no aplica, deja el campo en blanco.')}</p>
@@ -135,7 +135,7 @@
   }
   function updateFaceAreas(){state.facets.forEach((f,i)=>{const el=panel.querySelector(`[data-face-area="${i}"]`);if(!el)return;try{const a=KN3XRoofMath.measureFacets({...state,facets:[f]})[0],fmt=n=>n.toLocaleString(es()?'es-US':'en-US',{maximumFractionDigits:2});el.textContent=t(`Horizontal: ${fmt(a.ground)} SqFt → actual: ${fmt(a.area)} SqFt${f.basis==='surface'?' · pitch already included':''}`,`Horizontal: ${fmt(a.ground)} SqFt → real: ${fmt(a.area)} SqFt${f.basis==='surface'?' · pendiente ya incluida':''}`);}catch{el.textContent=t('Complete the measurements to see this face area.','Completa las medidas para ver el área de esta cara.');}});}
   function prepareFirstRoof(){
-    if(Object.values(state.rates).some(value=>value!==''&&value!=null))return;
+    
     window.KN3XRoofReferences?.prepare(state);
     for(const key of ['coverage','underlay']){const el=panel.querySelector(`[data-roof-key="${key}"]`);if(el)el.value=state[key];}
     window.KN3XRoofProducts?.render($('roofProductSettings'),state);
@@ -297,7 +297,7 @@
   });
   panel.addEventListener('change',event=>{
     if(event.target.dataset.facetKey==='basis'||event.target.dataset.facetKey==='shape'){renderFacets();}
-    if(event.target.dataset.roofKey==='material'){state.material=event.target.value;state.coverage='';changed();render();}
+    if(event.target.dataset.roofKey==='material'){state.material=event.target.value;state.coverage='';window.KN3XRoofReferences?.prepare(state);render();changed();}
     if(event.target.id==='roofMeasurementSource'){
       state.measurementSource=event.target.value;drawing=null;pending=[];syncMeasurementSource();draw();
     }

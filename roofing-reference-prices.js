@@ -32,7 +32,7 @@
  function upgrade(state){
   state.rates=state.rates||{};state.referenceAutoRates=state.referenceAutoRates||{};
   for(const [key,e] of Object.entries(entries)){
-   if(state.material==='metal'&&['shingle','starter_bundle','ridge_bundle','nails_box','labor','tearoff'].includes(key))continue;
+   if(state.material==='metal'&&['shingle','starter_bundle','ridge_bundle','nails_box'].includes(key))continue;
    if(e.field){const owner=['coverage','underlay'].includes(e.field)?state:(state.products||{});if(!isBlank(owner[e.field])&&e.field!=='underlay'&&Math.abs(Number(owner[e.field])-e.coverage)>.001)continue;}
    const value=state.rates[key];
    // Only migrate recognized old reference costs, never an agreed/custom price or explicit zero.
@@ -44,9 +44,10 @@
  function prepare(state){
   state.products=state.products||{};state.rates=state.rates||{};state.referenceAutoRates=state.referenceAutoRates||{};
   if(isBlank(state.products.dripOverlap)&&(!state.products.dripLength||Number(state.products.dripLength)===10))state.products.dripOverlap='2';
+  if(state.material==='metal'&&isBlank(state.coverage))state.coverage='36';
   if(state.material!=='metal'&&isBlank(state.products.nailsPerSquare))state.products.nailsPerSquare='320';
   for(const [key,e] of Object.entries(entries)){
-   if(state.material==='metal'&&['shingle','starter_bundle','ridge_bundle','nails_box','labor','tearoff'].includes(key))continue;
+   if(state.material==='metal'&&['shingle','starter_bundle','ridge_bundle','nails_box'].includes(key))continue;
    if(e.field){const owner=['coverage','underlay'].includes(e.field)?state:state.products;if(isBlank(owner[e.field]))owner[e.field]=String(e.coverage);}
    // Never overwrite entered prices (including 0), or assign a package price to a different package size.
    if(!isBlank(state.rates[key])||state.manualRates?.[key])continue;

@@ -487,6 +487,29 @@
        last.block.x=snap(part.x,part.w,others.flatMap(p=>p.footprints.flatMap(f=>[f.x,f.x+f.w])));
        last.block.y=snap(part.y,part.h,others.flatMap(p=>p.footprints.flatMap(f=>[f.y,f.y+f.h])));
        last.block.autoJoin='1';
+       // A gable dropped over the receiving eave is snapped back to its edge.
+       if(last.block.kind==='gable'){
+         const original={x:last.block.x,y:last.block.y},current=KN3XRoofMath.layoutPlan(b.blocks);
+         if(!current.connections.some(c=>c.wing===selected)){
+           const candidates=[];
+           for(const other of current.parts.filter(p=>p.block!==last.block)){
+             const wing=current.parts[selected];
+             if((other.block.turn||0)%2===(wing.block.turn||0)%2)continue;
+             for(const f of other.footprints){
+               if(wing.block.turn%2){for(const y of [f.y-wing.h,f.y+f.h])candidates.push({x:wing.x,y});}
+               else{for(const x of [f.x-wing.w,f.x+f.w])candidates.push({x,y:wing.y});}
+             }
+           }
+           candidates.sort((a,b)=>Math.hypot(a.x-original.x,a.y-original.y)-Math.hypot(b.x-original.x,b.y-original.y));
+           for(const candidate of candidates){
+             if(Math.hypot(candidate.x-original.x,candidate.y-original.y)>Math.min(8,current.parts[selected].model.length/2))break;
+             Object.assign(last.block,candidate);
+             const test=KN3XRoofMath.layoutPlan(b.blocks);
+             if(!test.overlaps.size&&test.connections.some(c=>c.wing===selected))break;
+             Object.assign(last.block,original);
+           }
+         }
+       }
        layoutChanged();
      }else refreshLayout();
    }

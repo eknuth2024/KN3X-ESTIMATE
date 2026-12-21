@@ -55,3 +55,44 @@
  install('estimateServiceMode','estimateServiceModeLabel','estimateTypeGlassTrigger','estimateTypeGlassMenu');
  install('estimateServiceCategory','estimateCategoryLabel','estimateCategoryGlassTrigger','estimateCategoryGlassMenu');
 })();
+
+(()=>{
+ const menu=document.createElement('div');menu.id='universalGlassMenu';menu.className='no-print';menu.role='listbox';menu.hidden=true;document.body.append(menu);
+ let active=null;
+ const eligible=el=>el instanceof HTMLSelectElement&&!el.disabled&&!el.multiple&&el.size<=1&&!el.matches('.estimate-type-native,#savedLocalEstimates')&&el.getClientRects().length;
+ function close(focus=false){const select=active;active=null;menu.hidden=true;if(select){select.removeAttribute('aria-expanded');if(focus&&select.isConnected)select.focus({preventScroll:true});}}
+ function position(){
+  if(!active||!eligible(active)){close();return;}
+  const r=active.getBoundingClientRect(),v=window.visualViewport,left=v?.offsetLeft||0,top=v?.offsetTop||0,w=v?.width||innerWidth,h=v?.height||innerHeight;
+  if(r.bottom<top||r.top>top+h){close();return;}
+  menu.style.width=Math.min(Math.max(r.width,180),w-16)+'px';
+  menu.style.left=Math.max(left+8,Math.min(r.left,left+w-menu.offsetWidth-8))+'px';
+  const below=top+h-r.bottom-12,above=r.top-top-12;
+  menu.style.maxHeight=Math.max(60,Math.max(above,below))+'px';
+  menu.style.top=(below<menu.offsetHeight&&above>below?Math.max(top+8,r.top-menu.offsetHeight-6):Math.min(r.bottom+6,top+h-menu.offsetHeight-8))+'px';
+ }
+ function open(select){
+  if(active===select){close(true);return;}close();active=select;
+  (select.closest('dialog[open]')||document.body).append(menu);menu.replaceChildren();
+  let group=null;
+  for(const option of select.options){
+   if(option.hidden||option.style.display==='none'||option.parentElement.hidden||option.parentElement.style.display==='none')continue;
+   const parent=option.parentElement;
+   if(parent.tagName==='OPTGROUP'&&parent!==group){group=parent;const heading=document.createElement('div');heading.className='glass-option-group';heading.textContent=group.label;heading.setAttribute('role','presentation');menu.append(heading);}
+   const item=document.createElement('button');item.type='button';item.role='option';item.disabled=option.disabled||parent.disabled===true;item.setAttribute('aria-selected',String(option.index===select.selectedIndex));item.textContent=option.textContent;
+   item.addEventListener('click',()=>{const index=option.index;close(true);if(select.selectedIndex!==index){select.selectedIndex=index;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}});
+   menu.append(item);
+  }
+  menu.hidden=false;select.setAttribute('aria-expanded','true');position();(menu.querySelector('button[aria-selected=true]:not(:disabled)')||menu.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
+ }
+ document.addEventListener('pointerdown',ev=>{if(eligible(ev.target)&&ev.button===0){ev.preventDefault();open(ev.target);}else if(active&&!menu.contains(ev.target))close();},true);
+ document.addEventListener('click',ev=>{if(eligible(ev.target)){ev.preventDefault();if(!active&&ev.detail===0)open(ev.target);}},true);
+ document.addEventListener('keydown',ev=>{
+  if(eligible(ev.target)&&['Enter',' ','ArrowDown','ArrowUp'].includes(ev.key)){ev.preventDefault();open(ev.target);return;}
+  if(!active||!menu.contains(ev.target))return;
+  if(ev.key==='Escape'){ev.preventDefault();close(true);}
+  else if(ev.key==='Tab'){close(true);}
+  else if(['ArrowDown','ArrowUp','Home','End'].includes(ev.key)){ev.preventDefault();const items=[...menu.querySelectorAll('button:not(:disabled)')],i=items.indexOf(document.activeElement);items[ev.key==='Home'?0:ev.key==='End'?items.length-1:(i+(ev.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();}
+ },true);
+ window.addEventListener('resize',position);window.addEventListener('scroll',ev=>{if(!menu.contains(ev.target))position();},true);window.visualViewport?.addEventListener('resize',position);window.visualViewport?.addEventListener('scroll',position);
+})();
