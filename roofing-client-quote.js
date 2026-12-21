@@ -163,7 +163,7 @@
     const run=s.surface?s.h/Math.hypot(1,s.pitch/12):s.h;
     return run>0?[{block:i+1,role:'roof',kind:s.pitch===0?'flat':'shed',span:run,run,pitch:s.pitch,rise:run*s.pitch/12}]:[];
    }):[];
-  const panelTop=45+shift,panelBottom=245,planX=14,planW=112,profileX=130,profileW=71;
+  const panelTop=45+shift,panelBottom=p.roofView?182:245,planX=14,planW=112,profileX=130,profileW=71;
   const headingText=(title,x,y)=>{pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(27,56,82);pdf.text(title,x,y);};
   const profileName=v=>(p.mode==='manual'?'F':'B')+v.block+' · '+(v.role==='main'?t('Main roof','Techo principal'):v.role==='wing'?t('Wing','Ala'):t('Roof section','Corte del techo'));
   function drawProfile(v,x,y,w,h){
@@ -194,7 +194,7 @@
   pdf.setDrawColor(203,213,225);pdf.setLineWidth(.2);pdf.line(128,panelTop+3,128,panelBottom);
   if(p.mode!=='manual'){
    const pts=p.sections.flatMap(s=>s.faces.flat()),x0=Math.min(...pts.map(v=>v[0])),x1=Math.max(...pts.map(v=>v[0])),y0=Math.min(...pts.map(v=>v[1])),y1=Math.max(...pts.map(v=>v[1]));
-   const planTop=panelTop+13,planHeight=panelBottom-planTop-16;
+   const planTop=panelTop+10,planHeight=panelBottom-planTop-10;
    const scale=Math.min((planW-28)/Math.max(x1-x0,.01),(planHeight-14)/Math.max(y1-y0,.01));
    const at=([x,y])=>[planX+planW/2+(x-(x0+x1)/2)*scale,planTop+planHeight/2+(y-(y0+y1)/2)*scale];
    const fills=[[219,237,247],[233,244,239],[246,234,218],[238,233,248]];
@@ -249,9 +249,10 @@
    }
   }
   if(profiles.length){
-   const illustrated=profiles.length>4?2:profiles.length,startY=panelTop+4;
-   const chartH=Math.min(70,(panelBottom-startY-(profiles.length>4?56:0)-(illustrated-1)*3)/illustrated);
-   const profileTop=startY+(profiles.length>4?0:Math.max(0,(panelBottom-startY-illustrated*chartH-(illustrated-1)*3)/2));
+   const illustrated=p.roofView?Math.min(profiles.length,profiles.length>4?1:2):profiles.length>4?2:profiles.length,startY=panelTop+4;
+   const otherCount=profiles.length-illustrated,otherSpace=otherCount?Math.min(48,12+otherCount*5):0;
+   const chartH=Math.min(70,(panelBottom-startY-otherSpace-(illustrated-1)*3)/illustrated);
+   const profileTop=startY+(otherCount?0:Math.max(0,(panelBottom-startY-illustrated*chartH-(illustrated-1)*3)/2));
    profiles.slice(0,illustrated).forEach((v,i)=>drawProfile(v,profileX,profileTop+i*(chartH+3),profileW,chartH));
    const remaining=profiles.slice(illustrated);
    if(remaining.length){
@@ -262,6 +263,19 @@
   }else{
    pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(49,72,95);
    pdf.text(pdf.splitTextToSize(t('A reliable side section requires the horizontal run and fall direction. Use the modeled roof to calculate the height.','Para calcular una altura fiable se necesita el recorrido horizontal y la dirección de caída. Utiliza el modelo del techo.'),profileW-4),profileX,panelTop+10);
+  }
+  if(p.roofView){
+   const rv=p.roofView,points=rv.faces.flatMap(f=>f.points),x0=Math.min(...points.map(v=>v[0])),x1=Math.max(...points.map(v=>v[0])),y0=Math.min(...points.map(v=>v[1])),y1=Math.max(...points.map(v=>v[1]));
+   const viewTop=panelBottom+14,viewBottom=246,scale=Math.min(175/Math.max(x1-x0,.01),(viewBottom-viewTop)/Math.max(y1-y0,.01));
+   pdf.setDrawColor(203,213,225);pdf.setLineWidth(.2);pdf.line(14,panelBottom+3,201,panelBottom+3);
+   headingText(rv.mode==='perspective'?t('3D roof · perspective','Techo 3D · perspectiva'):t('3D roof · isometric','Techo 3D · isométrica'),14,panelBottom+10);
+   const projected=([x,y])=>[107.5+(x-(x0+x1)/2)*scale,viewTop+(viewBottom-viewTop-(y1-y0)*scale)/2+(y-y0)*scale];
+   for(const face of rv.faces){
+    const q=face.points.map(projected),gray=Math.round(face.shade*2.55);
+    pdf.setFillColor(Math.max(0,gray-22),gray,Math.min(255,gray+19));pdf.setDrawColor(43,63,84);pdf.setLineWidth(.22);
+    pdf.lines(q.slice(1).map((v,i)=>[v[0]-q[i][0],v[1]-q[i][1]]),q[0][0],q[0][1],[1,1],'FD',true);
+   }
+   pdf.setDrawColor(205,102,28);pdf.setLineWidth(.45);for(const line of rv.valleys)pdf.line(...projected(line[0]),...projected(line[1]));
   }
   pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(27,56,82);pdf.text(summary,14,253);
   pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text(p.mode==='manual'?t('Manual face measurements; site arrangement is not assumed.','Medidas manuales por faldón; no se presupone ubicación.'):t('Green: dimensions. Magenta: fall direction. Orange: valleys.','Verde: cotas. Magenta: dirección de caída. Naranja: limahoyas.'),14,260);
