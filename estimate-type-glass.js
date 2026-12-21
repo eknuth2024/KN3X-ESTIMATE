@@ -1,17 +1,18 @@
 (()=>{
- const select=document.getElementById('estimateServiceMode');
- if(!select)return;
- const label=document.getElementById('estimateServiceModeLabel');
+ function install(selectId,labelId,triggerId,menuId){
+ const select=document.getElementById(selectId),label=document.getElementById(labelId);
+ if(!select||!label)return;
  const trigger=document.createElement('button'),menu=document.createElement('div');
- trigger.type='button';trigger.id='estimateTypeGlassTrigger';trigger.className='no-print';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
- trigger.setAttribute('aria-controls','estimateTypeGlassMenu');trigger.setAttribute('aria-labelledby',label.id+' '+trigger.id);
- menu.id='estimateTypeGlassMenu';menu.className='no-print';menu.setAttribute('role','listbox');menu.setAttribute('aria-labelledby',label.id);menu.hidden=true;
+ trigger.type='button';trigger.id=triggerId;trigger.className='no-print';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');
+ trigger.setAttribute('aria-controls',menuId);trigger.setAttribute('aria-labelledby',label.id+' '+trigger.id);
+ menu.id=menuId;menu.className='no-print';menu.setAttribute('role','listbox');menu.setAttribute('aria-labelledby',label.id);menu.hidden=true;
  select.after(trigger);document.body.append(menu);select.classList.add('estimate-type-native');select.tabIndex=-1;
  function sync(){
   trigger.textContent=select.selectedOptions[0]?.textContent||'';
   trigger.setAttribute('aria-invalid',String(select.getAttribute('aria-invalid')==='true'));
   const described=select.getAttribute('aria-describedby');if(described)trigger.setAttribute('aria-describedby',described);else trigger.removeAttribute('aria-describedby');
   trigger.disabled=select.disabled;
+  if(!trigger.getClientRects().length)close();
  }
  function close(focus=false){menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(focus)trigger.focus({preventScroll:true});}
  function position(){
@@ -46,8 +47,11 @@
  label.addEventListener('click',e=>{e.preventDefault();trigger.focus();});
  select.addEventListener('focus',()=>trigger.focus({preventScroll:true}));
  select.addEventListener('change',sync);
- new MutationObserver(sync).observe(select,{attributes:true,subtree:true,childList:true,characterData:true});
+ new MutationObserver(()=>{sync();if(!menu.hidden)close();}).observe(select,{attributes:true,subtree:true,childList:true,characterData:true});
  new MutationObserver(()=>{sync();if(!trigger.getClientRects().length)close();}).observe(document.getElementById('estimateContainer'),{attributes:true,attributeFilter:['class','data-estimate-mode']});
  window.addEventListener('resize',position);window.addEventListener('scroll',position,true);window.visualViewport?.addEventListener('resize',position);window.visualViewport?.addEventListener('scroll',position);
  sync();
+ }
+ install('estimateServiceMode','estimateServiceModeLabel','estimateTypeGlassTrigger','estimateTypeGlassMenu');
+ install('estimateServiceCategory','estimateCategoryLabel','estimateCategoryGlassTrigger','estimateCategoryGlassMenu');
 })();
