@@ -3107,7 +3107,7 @@ html #mainContent .desktop-estimate-number{display:inline!important;font-size:11
 html #estimateCategoryRow[hidden]{display:none!important}
 html #estimateCategoryRow{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:center;gap:10px;margin:-4px 0 0!important}
 html #estimateContainer[data-estimate-mode=general] #estimateServiceModeHint{display:none!important}
-html #estimateCategoryRow label{margin:0!important;color:inherit!important;min-width:0}
+html #estimateCategoryRow label{margin:0!important;color:inherit!important;min-width:0;text-align:right!important;justify-self:end!important}
 html #estimateCategoryRow select{width:100%!important;min-width:0!important;background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-color:#30291b!important;border-radius:999px!important}
 }</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
@@ -4737,7 +4737,7 @@ html[data-workspace-theme=night] #invoiceApprovalDepositDialog [role=alert]{colo
                     
                 </td>
                 <td class="p-1 md:p-2 print:py-1 print:px-0 align-top pt-2 md:pt-3 print:pt-1">
-                    <span class="service-field-label no-print" data-service-label-en="Quantity" data-service-label-es="Cantidad">${currentLang === 'es' ? 'Cantidad' : 'Quantity'}</span>
+                    <span class="service-field-label no-print" data-service-label-en="Qty" data-service-label-es="Cantidad">${currentLang === 'es' ? 'Cantidad' : 'Qty'}</span>
                     <input type="number" inputmode="decimal" aria-label="${currentLang === 'es' ? 'Cantidad' : 'Quantity'}" placeholder="${currentLang === 'es' ? 'CANT.' : 'QTY'}" onfocus="syncQuantityHint(this)" onblur="syncQuantityHint(this)" min="0" step="any" value="" class="w-full p-1 border border-transparent hover:border-gray-200 focus:border-slate-500 rounded focus:outline-none bg-transparent text-center transition qty text-[10px] md:text-sm print:p-0 print:text-xs mt-5 md:mt-6 print:mt-0" onchange="calcularTotales()" onkeyup="calcularTotales()">
                 </td>
                 <td class="estimate-unit-cell p-1 md:p-2 print:py-1 print:px-0 align-top">
