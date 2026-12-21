@@ -143,7 +143,7 @@
  function appendPlan(pdf,saved,lang,site='',brand=null){
   const p=cleanPlan(saved);if(!p)return false;
   const es=lang==='es',t=(en,sp)=>es?sp:en,fmt=n=>n.toLocaleString(es?'es-US':'en-US',{maximumFractionDigits:2});
-  const shift=brand?24:0;
+  const shift=brand?.client?40:brand?24:0;
   const heading=(title,note)=>{pdf.addPage();
    if(brand){
     pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(80,94,111);pdf.text('KN3X PROJECT LLC',14,12);
@@ -153,10 +153,26 @@
     pdf.setFont('helvetica','normal');pdf.setFontSize(8);
     const contacts=(brand.contacts||[]).slice(0,5).map(s=>String(s).trim()).filter(Boolean);
     for(let i=0;i<contacts.length;i+=3)pdf.text(contacts.slice(i,i+3).join('  |  '),65,23+i*2);
+    if(brand.client){
+     const field=(label,value,x,y,width,maxLines=2)=>{
+      pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(100,116,139);pdf.text(label,x,y);
+      pdf.setFont('helvetica','normal');pdf.setTextColor(26,36,48);
+      let size=9,lines=[];
+      do{pdf.setFontSize(size);lines=pdf.splitTextToSize(String(value||''),width);if(lines.length<=maxLines||size<=6.5)break;size-=.5;}while(true);
+      pdf.text(lines,x,y+3.5,{lineHeightFactor:1.15});
+     };
+     const customer=brand.client;
+     field(t('CLIENT / PROJECT NAME','CLIENTE / PROYECTO'),customer.name,14,35,140);
+     field(t('DATE','FECHA'),customer.date,160,35,41);
+     field(t('EMAIL ADDRESS','CORREO ELECTRÓNICO'),customer.email,14,44,70);
+     field(t('PHONE NUMBER','TELÉFONO'),customer.phone,87,44,39);
+     field(t('JOB SITE ADDRESS','DIRECCIÓN DE OBRA'),site,130,44,70,3);
+     pdf.setDrawColor(203,213,225);pdf.setLineWidth(.2);pdf.line(14,55.5,201,55.5);
+    }
    }
-   pdf.setFont('helvetica','bold');pdf.setFontSize(17);pdf.setTextColor(27,56,82);pdf.text(title,14,21+shift);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text(note,14,28+shift);
+   pdf.setFont('helvetica','bold');pdf.setFontSize(brand?.client?15:17);pdf.setTextColor(27,56,82);pdf.text(title,14,21+shift);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text(note,14,28+shift);
    const address=String(site).trim().replace(/\s+/g,' ').slice(0,180);
-   if(address)pdf.text(pdf.splitTextToSize(address,185).slice(0,2),14,33+shift);
+   if(address&&!brand?.client)pdf.text(pdf.splitTextToSize(address,185).slice(0,2),14,33+shift);
   };
   const summary=t('Total measured roof surface: ','Superficie de techo medida: ')+fmt(p.area)+' ft²';
   const profiles=p.mode==='layout'?p.sections.flatMap((s,i)=>(s.profiles||[]).map(profile=>({...profile,block:i+1}))):
@@ -164,7 +180,7 @@
     const run=s.surface?s.h/Math.hypot(1,s.pitch/12):s.h;
     return run>0?[{block:i+1,role:'roof',kind:s.pitch===0?'flat':'shed',span:run,run,pitch:s.pitch,rise:run*s.pitch/12}]:[];
    }):[];
-  const panelTop=45+shift,panelBottom=p.roofView?176:245,planX=14,planW=112,profileX=130,profileW=71;
+  const panelTop=(brand?.client?35:45)+shift,panelBottom=p.roofView?176:245,planX=14,planW=112,profileX=130,profileW=71;
   const illustrated=p.roofView?Math.min(profiles.length,profiles.length>4?1:2):profiles.length>4?2:profiles.length;
   const visibleProfiles=profiles.slice(0,illustrated),startY=panelTop+4,otherCount=profiles.length-illustrated,otherSpace=otherCount?Math.min(48,12+otherCount*5):0;
   const chartH=illustrated?Math.min(70,(panelBottom-startY-otherSpace-(illustrated-1)*3)/illustrated):0;
@@ -419,8 +435,8 @@
      const len=distance(a,b);if(len<5)continue;
      const d=[(b[0]-a[0])/len,(b[1]-a[1])/len],n=[d[1],-d[0]],middle=[(a[0]+b[0])/2,(a[1]+b[1])/2];
      const color=line.kind==='edge'?[170,81,16]:[6,75,42],value=fmt(line.length)+' ft';
-     pdf.setFont('helvetica','normal');pdf.setFontSize(6.5);
-     const half=pdf.getTextWidth(value)/2+.8,height=1.8;
+     pdf.setFont('helvetica','normal');pdf.setFontSize(5.5);
+     const half=pdf.getTextWidth(value)/2+.65,height=1.45;
      const shift=(p,s)=>[p[0]+n[0]*s,p[1]+n[1]*s];
      let chosen=null;
      const preferredSide=inside(shift(middle,.6))===inside(shift(middle,-.6))?0:inside(shift(middle,.6))?-1:1;
@@ -441,7 +457,7 @@
      pdf.line(...shift(a,side*.4),...shift(a,offset+side*.7));pdf.line(...shift(b,side*.4),...shift(b,offset+side*.7));pdf.line(...first,...last);
      for(const endpoint of [first,last])pdf.line(endpoint[0]-.65*(d[0]+n[0]),endpoint[1]-.65*(d[1]+n[1]),endpoint[0]+.65*(d[0]+n[0]),endpoint[1]+.65*(d[1]+n[1]));
      // An opaque white label keeps dimensions legible on shaded roof surfaces.
-     pdf.setFillColor(255,255,255);pdf.roundedRect(box[0],box[1],box[2]-box[0],box[3]-box[1],.65,.65,'F');
+     pdf.setFillColor(255,255,255);pdf.roundedRect(box[0],box[1],box[2]-box[0],box[3]-box[1],.5,.5,'F');
      pdf.setTextColor(...color);pdf.text(value,...point,{align:'center',baseline:'middle'});
      labels.push(box);dimLines.push([first,last]);
     }
@@ -462,7 +478,10 @@
   }catch{}
   const folio=source.querySelector('#inputEstNum')?.value||'';
   const contacts=[...source.querySelectorAll('.estimate-company-banner .pdf-contact-text')].map(el=>el.textContent.trim());
-  return appendPlan(pdf,plan,lang,source.querySelector('#inputAddress')?.value||'',{logo,folio,contacts});
+  const value=id=>source.querySelector('#'+id)?.value||'';
+  const date=value('fechaActual');
+  const client={name:value('inputClientName'),email:value('inputClientEmail'),phone:value('inputPhone'),date:date?date.split('-').reverse().join('/'):''};
+  return appendPlan(pdf,plan,lang,value('inputAddress'),{logo,folio,contacts,client});
  }
  const api={project,renderPdf,details,cleanDetails,capturePlan,cleanPlan,sameLayoutGeometry,appendPlan,appendEstimatePlan};root.KN3XRoofClient=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);
