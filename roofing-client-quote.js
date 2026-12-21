@@ -164,14 +164,24 @@
     return run>0?[{block:i+1,role:'roof',kind:s.pitch===0?'flat':'shed',span:run,run,pitch:s.pitch,rise:run*s.pitch/12}]:[];
    }):[];
   const panelTop=45+shift,panelBottom=p.roofView?182:245,planX=14,planW=112,profileX=130,profileW=71;
+  const illustrated=p.roofView?Math.min(profiles.length,profiles.length>4?1:2):profiles.length>4?2:profiles.length;
+  const visibleProfiles=profiles.slice(0,illustrated),startY=panelTop+4,otherCount=profiles.length-illustrated,otherSpace=otherCount?Math.min(48,12+otherCount*5):0;
+  const chartH=illustrated?Math.min(70,(panelBottom-startY-otherSpace-(illustrated-1)*3)/illustrated):0;
+  const profileTop=startY+(otherCount?0:Math.max(0,(panelBottom-startY-illustrated*chartH-(illustrated-1)*3)/2));
+  const planPoints=p.mode==='manual'?[]:p.sections.flatMap(s=>s.faces.flat());
+  const bounds=planPoints.length?{x0:Math.min(...planPoints.map(v=>v[0])),x1:Math.max(...planPoints.map(v=>v[0])),y0:Math.min(...planPoints.map(v=>v[1])),y1:Math.max(...planPoints.map(v=>v[1]))}:null;
+  const planTop=panelTop+10,planHeight=panelBottom-planTop-10;
+  const planScale=bounds?Math.min((planW-28)/Math.max(bounds.x1-bounds.x0,.01),(planHeight-14)/Math.max(bounds.y1-bounds.y0,.01)):Infinity;
+  const profileScale=illustrated?Math.min((profileW-19)/Math.max(...visibleProfiles.map(v=>v.span),.01),Math.max(1,chartH-28)/Math.max(...visibleProfiles.map(v=>v.rise),.01)):Infinity;
+  const drawingScale=Math.min(planScale,profileScale);
   const headingText=(title,x,y)=>{pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(27,56,82);pdf.text(title,x,y);};
   const profileName=v=>(p.mode==='manual'?'F':'B')+v.block+' · '+(v.role==='main'?t('Main roof','Techo principal'):v.role==='wing'?t('Wing','Ala'):t('Roof section','Corte del techo'));
   function drawProfile(v,x,y,w,h){
    pdf.setFillColor(242,247,251);pdf.setDrawColor(187,203,216);pdf.setLineWidth(.22);pdf.roundedRect(x,y,w,h,2,2,'FD');
    headingText(profileName(v),x+3,y+5);
    pdf.setTextColor(27,56,82);pdf.setFontSize(8);pdf.text(fmt(v.pitch)+'/12 · '+fmt(Math.atan(v.pitch/12)*180/Math.PI)+'°',x+w-3,y+10,{align:'right'});
-   const chartTop=y+13,chartBottom=y+h-13,chartWidth=w-19,scale=Math.min(chartWidth/Math.max(v.span,.01),Math.max(1,chartBottom-chartTop)/Math.max(v.rise,.01));
-   const baseY=chartTop+(chartBottom-chartTop+v.rise*scale)/2;
+   const chartBottom=y+h-13,chartWidth=w-19,scale=drawingScale;
+   const baseY=chartBottom-2;
    const left=x+4+(chartWidth-v.span*scale)/2,right=left+v.span*scale,peak=left+v.run*scale,top=baseY-v.rise*scale;
    pdf.setDrawColor(145,161,175);pdf.setLineWidth(.25);pdf.line(left,baseY,right,baseY);
    pdf.setDrawColor(44,129,184);pdf.setLineWidth(.8);
@@ -188,14 +198,12 @@
    pdf.setFont('helvetica','bold');pdf.setTextColor(6,75,42);pdf.setFontSize(8);
    pdf.text(t('Rise','Altura')+' '+fmt(v.rise)+' ft',x+w/2,y+h-1.7,{align:'center'});
   }
-  heading(t('Roof plan & side section','Plano de techo y corte lateral'),t('Dimensions in feet (ft). Pitch is rise per 12 horizontal inches.','Cotas en pies (ft). Pendiente: subida por cada 12 pulgadas horizontales.'));
+  heading(t('Roof plan & side section','Plano de techo y corte lateral'),bounds&&illustrated?t('Dimensions in feet (ft). Plan and sections share the same scale.','Cotas en pies (ft). Planta y cortes con la misma escala.'):t('Dimensions in feet (ft). Pitch is rise per 12 horizontal inches.','Cotas en pies (ft). Pendiente: subida por cada 12 pulgadas horizontales.'));
   headingText(p.mode==='manual'?t('Measured roof faces','Faldones medidos'):t('Dimensioned top view','Planta acotada'),planX,panelTop);
   headingText(t('Side section & height','Corte lateral y altura'),profileX,panelTop);
   pdf.setDrawColor(203,213,225);pdf.setLineWidth(.2);pdf.line(128,panelTop+3,128,panelBottom);
   if(p.mode!=='manual'){
-   const pts=p.sections.flatMap(s=>s.faces.flat()),x0=Math.min(...pts.map(v=>v[0])),x1=Math.max(...pts.map(v=>v[0])),y0=Math.min(...pts.map(v=>v[1])),y1=Math.max(...pts.map(v=>v[1]));
-   const planTop=panelTop+10,planHeight=panelBottom-planTop-10;
-   const scale=Math.min((planW-28)/Math.max(x1-x0,.01),(planHeight-14)/Math.max(y1-y0,.01));
+   const {x0,x1,y0,y1}=bounds,scale=drawingScale;
    const at=([x,y])=>[planX+planW/2+(x-(x0+x1)/2)*scale,planTop+planHeight/2+(y-(y0+y1)/2)*scale];
    const fills=[[219,237,247],[233,244,239],[246,234,218],[238,233,248]];
    p.sections.forEach((s,i)=>s.faces.forEach((f,j)=>{
@@ -249,11 +257,7 @@
    }
   }
   if(profiles.length){
-   const illustrated=p.roofView?Math.min(profiles.length,profiles.length>4?1:2):profiles.length>4?2:profiles.length,startY=panelTop+4;
-   const otherCount=profiles.length-illustrated,otherSpace=otherCount?Math.min(48,12+otherCount*5):0;
-   const chartH=Math.min(70,(panelBottom-startY-otherSpace-(illustrated-1)*3)/illustrated);
-   const profileTop=startY+(otherCount?0:Math.max(0,(panelBottom-startY-illustrated*chartH-(illustrated-1)*3)/2));
-   profiles.slice(0,illustrated).forEach((v,i)=>drawProfile(v,profileX,profileTop+i*(chartH+3),profileW,chartH));
+   visibleProfiles.forEach((v,i)=>drawProfile(v,profileX,profileTop+i*(chartH+3),profileW,chartH));
    const remaining=profiles.slice(illustrated);
    if(remaining.length){
     const y=profileTop+illustrated*(chartH+3)+3,step=Math.min(5.5,(panelBottom-y-3)/remaining.length);
