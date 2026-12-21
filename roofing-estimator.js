@@ -26,9 +26,12 @@
   }
   function render(){
     const active=document.activeElement?.dataset?.roofKey;
+    const activeMaterialId=active==='material'?document.activeElement.id:null;
+    const materialOptions=`<option value="shingle">Shingles</option><option value="metal">${t('Metal roofing · exposed fasteners','Techo metálico · fijación expuesta')}</option>`;
     panel.innerHTML=`<h3>${t('ROOFING · MEASUREMENTS & MATERIALS','ROOFING · MEDIDAS Y MATERIALES')}</h3>
       <h4>1. ${t('Choose how to measure','Elige cómo medir')}</h4>
       ${label(t('Source of measurements','Origen de las medidas'),`<select id="roofMeasurementSource"><option value="template">${t('Roof template: length, width and pitch','Plantilla de techo: largo, ancho y pendiente')}</option><option value="image">${t('Image or roof plan with a known scale','Imagen o plano con escala conocida')}</option><option value="manual">${t('Manual measurements by roof face','Medidas manuales por cada cara')}</option></select>`)}
+      ${label(t('Roofing material type','Tipo de material del techo'),`<select id="roofMaterialType" data-roof-key="material">${materialOptions}</select>`)}
       <p>${t('Switch methods to add another face or block. Measurements already added stay below.','Cambia de método para agregar otra cara o bloque. Las medidas que ya agregaste se conservan abajo.')}</p>
       <h4>2. ${t('Enter and review measurements','Introduce y revisa las medidas')}</h4>
       <div id="roofVisualGuide"></div>
@@ -45,7 +48,7 @@
       <div id="roofFacets"></div><button type="button" id="roofAddManualFace" data-action="facet">+ ${t('Add manual roof face','Agregar sección manual')}</button>
       </div>
       <h4>3. ${t('Product coverage & accessories','Cobertura del producto y accesorios')}</h4>
-      <div class="roof-grid"><div class="roof-accessory-field">${label(t('Roofing material','Material del techo'),`<select data-roof-key="material" aria-describedby="roof-guide-material"><option value="shingle">Shingles</option><option value="metal">${t('Metal roofing · exposed fasteners','Techo metálico · fijación expuesta')}</option></select>`)}<div id="roof-guide-material">${window.KN3XRoofVisual?.accessoryGuide?.(state.material==='metal'?'metalMaterial':'shingleMaterial')||''}</div></div>${input('waste',t('Material waste (%) — adjustable','Desperdicio de material (%) — ajustable'))}</div>
+      <div class="roof-grid"><div class="roof-accessory-field">${label(t('Roofing material','Material del techo'),`<select id="roofMaterialDetails" data-roof-key="material" aria-describedby="roof-guide-material">${materialOptions}</select>`)}<div id="roof-guide-material">${window.KN3XRoofVisual?.accessoryGuide?.(state.material==='metal'?'metalMaterial':'shingleMaterial')||''}</div></div>${input('waste',t('Material waste (%) — adjustable','Desperdicio de material (%) — ajustable'))}</div>
       <div class="roof-grid">${input('coverage',state.material==='metal'?t('Metal panel effective width (in)','Ancho útil del panel metálico (in)'):t('Shingle bundle coverage (SqFt)','Cobertura por paquete de shingles (SqFt)'))}${input('underlay',t('Underlayment usable coverage / roll (SqFt)','Cobertura útil de membrana / rollo (SqFt)'))}${input('layers',t('Demolition: existing layers to remove (0 = new construction)','Demolición: capas existentes a retirar (0 = techo nuevo sin retiro)'))}</div>
       <h4>${t('Where to measure each roof accessory','Dónde medir cada accesorio del techo')}</h4>
       <p>${t('Orange marks the part described in each drawing. The applied drawing updates measured accessories. Place objects or trace valleys in the plan; review quantities and correct any manually if needed. Leave a field blank if it does not apply.','El naranja marca la pieza o el tramo de cada dibujo. El plano aplicado actualiza los accesorios. Coloca piezas o traza limahoyas en el plano; revisa las cantidades y corrige manualmente cuando haga falta. Si no aplica, deja el campo en blanco.')}</p>
@@ -71,10 +74,10 @@
       <button type="button" class="roof-primary" data-action="transfer">${t('Add / update roofing items in estimate','Agregar / actualizar partidas de roofing en el presupuesto')}</button>
       <p>${t('The image and measurement worksheet stay in the saved estimate; only transferred service items go into the customer PDF. Recalculate and update items after changing measurements.','La imagen y la hoja de medidas se guardan con el presupuesto; solo las partidas transferidas pasan al PDF del cliente. Recalcula y actualiza las partidas después de cambiar medidas.')}</p>`;
     $('roofMeasurementSource').value=state.measurementSource;
-    panel.querySelector('[data-roof-key=material]').value=state.material;
+    panel.querySelectorAll('[data-roof-key=material]').forEach(select=>select.value=state.material);
     window.KN3XRoofProducts?.render($('roofProductSettings'),state);
     window.KN3XRoofVisual?.render($('roofVisualGuide'),state,{draft(){},applyLayout,applyAccessories,syncAccessories(values){return applyAccessories(values,false,true);},layoutChanged:changed});
-    renderFacets();draw();changed();if(active)panel.querySelector(`[data-roof-key="${active}"]`)?.focus();
+    renderFacets();draw();changed();if(activeMaterialId)$(activeMaterialId)?.focus({preventScroll:true});else if(active)panel.querySelector(`[data-roof-key="${active}"]`)?.focus();
   }
   function applyLayout(layout,takeoff){
     if(layout.overlaps.size)return false;
