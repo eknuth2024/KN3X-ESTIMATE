@@ -71,7 +71,7 @@
       </details>
       <div id="roofOutput" role="status"></div><div id="roofPurchaseList"></div><div id="roofClientPreview"></div><details class="roof-product-settings"><summary>${t('Internal calculation · not shown to the customer','Cálculo interno · no se muestra al cliente')}</summary><div id="roofPrices"></div></details>
       <p>${t('Internal rates include the commercial allowance. The customer sees every scope item and one complete job price; internal unit rates are hidden.','El cálculo interno incluye el recargo comercial. El cliente ve todas las partidas del alcance y un precio completo; las tarifas unitarias internas se ocultan.')}</p>
-      <button type="button" class="roof-primary" data-action="transfer">${t('Add / update roofing items in estimate','Agregar / actualizar partidas de roofing en el presupuesto')}</button>
+      <button type="button" class="roof-primary roof-step" data-action="transfer"><span class="roof-step-number">3</span><span>${t('Add / update roofing items in estimate','Agregar / actualizar partidas de roofing en el presupuesto')}</span></button>
       <p>${t('The image and measurement worksheet stay in the saved estimate; only transferred service items go into the customer PDF. Recalculate and update items after changing measurements.','La imagen y la hoja de medidas se guardan con el presupuesto; solo las partidas transferidas pasan al PDF del cliente. Recalcula y actualiza las partidas después de cambiar medidas.')}</p>`;
     $('roofMeasurementSource').value=state.measurementSource;
     panel.querySelectorAll('[data-roof-key=material]').forEach(select=>select.value=state.material);
