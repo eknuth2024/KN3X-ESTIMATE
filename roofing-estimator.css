@@ -35,9 +35,9 @@ html #mainContent #roofingEstimator .roof-step-number{
 }
 html #roofingEstimator .roof-step-divider{
  width:100%;
- margin:18px 0;
- border:0;
- border-top:2px solid #ed8a25;
+ margin:18px 0!important;
+ border:0!important;
+ border-top:2px solid #ed8a25!important;
 }
 html #roofingEstimator .roof-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 html #roofingEstimator .roof-facet{padding:12px;margin:10px 0;border:1px solid #bcc7d4;border-radius:18px;min-width:0}
