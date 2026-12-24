@@ -13,6 +13,17 @@ html #roofingEstimator input[type=file]{height:auto;font-size:12px}
 html #mainContent #roofingEstimator button{padding:8px 12px!important;border-radius:20px!important;background:#d4deeb!important;color:#223d61!important;-webkit-text-fill-color:#223d61!important;font-size:12px!important;line-height:1.35!important;font-weight:700!important;border:1px solid #aab9cc!important;cursor:pointer;min-height:38px!important;height:auto!important;white-space:normal!important;box-shadow:none!important;max-width:100%}
 html #roofingEstimator button:disabled{opacity:.5;cursor:default}
 html #mainContent #roofingEstimator button.roof-primary{background:#ed8a25!important;color:#171717!important;-webkit-text-fill-color:#171717!important;border-color:#f4b46d!important}
+html #mainContent #roofingEstimator button[data-layout-action="add"],
+html[data-workspace-theme=night] #mainContent #roofingEstimator button[data-layout-action="add"]{
+ background:#30df78!important;
+ border-color:#16ae59!important;
+ color:#062d19!important;
+ -webkit-text-fill-color:#062d19!important;
+}
+html #mainContent #roofingEstimator button[data-layout-action="add"]:hover,
+html[data-workspace-theme=night] #mainContent #roofingEstimator button[data-layout-action="add"]:hover{
+ background:#20cb66!important;
+}
 html #roofingEstimator .roof-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 html #roofingEstimator .roof-facet{padding:12px;margin:10px 0;border:1px solid #bcc7d4;border-radius:18px;min-width:0}
 html #roofingEstimator .roof-facet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
