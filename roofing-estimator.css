@@ -19,7 +19,7 @@ html #mainContent #roofingEstimator button[data-layout-action="add"]{
  color:#062d19!important;
  -webkit-text-fill-color:#062d19!important;
 }
-html #mainContent #roofingEstimator button[data-layout-action="add"]:hover:hover{
+html #mainContent #roofingEstimator button[data-layout-action="add"]:hover{
  background:#20cb66!important;
 }
 html #roofingEstimator .roof-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
