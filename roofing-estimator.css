@@ -336,3 +336,18 @@ html #roofingEstimator .roof-tool-message:empty {display:none}
   html #roofingEstimator .roof-insert-tools {grid-template-columns:repeat(3,minmax(0,1fr))}
   html #roofingEstimator .roof-marker-sizes button {width:100%}
 }
+
+html #mainContent #roofingEstimator .roof-drawing-tools .roof-tool-row button span {
+  color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;
+  font-size:inherit!important;
+  line-height:inherit!important;
+}
+html #mainContent #roofingEstimator .roof-drawing-tools .roof-tool-row button {
+  border-radius:10px!important;
+}
+html #mainContent #roofingEstimator .roof-move-pad button {
+  min-width:42px!important;
+  min-height:42px!important;
+  font-size:18px!important;
+}
