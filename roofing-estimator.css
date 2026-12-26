@@ -353,37 +353,33 @@ html #mainContent #roofingEstimator .roof-move-pad button {
 }
 
 /* Roof controls use their own contrast in the night workspace. */
-html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:not([aria-pressed=true]) {
+html[data-workspace-theme=night] #mainWrapper #mainContent #estimateContainer #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:not([aria-pressed=true]) {
   color:#f4f9ff!important;
   -webkit-text-fill-color:#f4f9ff!important;
   background:#334e6a!important;
   border-color:#7593b0!important;
 }
-html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:disabled {
+html[data-workspace-theme=night] #mainWrapper #mainContent #estimateContainer #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:disabled {
   opacity:1!important;
   background:#27384b!important;
   color:#bed0e5!important;
   -webkit-text-fill-color:#bed0e5!important;
   border-color:#526c87!important;
 }
-html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:is(:hover:enabled,[aria-expanded=true], [aria-pressed=true]) {
+html[data-workspace-theme=night] #mainWrapper #mainContent #estimateContainer #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:is(:hover:enabled,[aria-expanded=true], [aria-pressed=true]) {
   background:#b8e3ff!important;
   color:#123451!important;
   -webkit-text-fill-color:#123451!important;
   border-color:#80caff!important;
 }
-html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button > span {
-  color:inherit!important;
-  -webkit-text-fill-color:currentColor!important;
-}
-html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator .roof-tool-row button svg {
+html[data-workspace-theme=night] #mainWrapper #mainContent #estimateContainer #roofingEstimator .roof-tool-row button svg {
   color:inherit!important;
   stroke:currentColor!important;
 }
-html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator .roof-template-types button:not([aria-pressed=true]) svg :is(rect,.roof-tee-thumb) {
+html[data-workspace-theme=night] #mainWrapper #mainContent #estimateContainer #roofingEstimator .roof-template-types button:not([aria-pressed=true]) svg :is(rect,.roof-tee-thumb) {
   fill:#c5eaff!important;
   stroke:#a9ddff!important;
 }
-html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator .roof-template-types svg .roof-tee-valleys {
+html[data-workspace-theme=night] #mainWrapper #mainContent #estimateContainer #roofingEstimator .roof-template-types svg .roof-tee-valleys {
   stroke:#a84605!important;
 }
