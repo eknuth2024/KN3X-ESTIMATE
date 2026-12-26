@@ -146,7 +146,7 @@
  };
  const toolButton=(action,title,label=title)=>{
    const mirror=action==='rotate',key=action==='rotate-left'?'rotate':action;
-   return `<button type="button" data-layout-action="${action}" title="${title}" aria-label="${title}" ${action==='move'?'aria-expanded="false"':isLine(action)?'aria-pressed="false"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path ${mirror?'transform="translate(24 0) scale(-1 1)"':''} d="${toolIcons[key]}"/></svg><span>${label}</span></button>`;
+   return `<button type="button" data-layout-action="${action}" title="${title}" aria-label="${title}" ${action==='move'?'aria-expanded="false"':isLine(action)?'aria-pressed="false"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path ${mirror?'transform="translate(24 0) scale(-1 1)"':''} d="${toolIcons[key]}"/></svg>${label}</button>`;
  };
  const markerLabel=(m,i)=>m.label||(m.kind==='duct'?t('Duct','Ducto'):t(...markerNames[m.kind]))+' '+(i+1);
  const markerDimension=n=>Number.isFinite(n)&&n>0&&n<=100;

@@ -337,12 +337,6 @@ html #roofingEstimator .roof-tool-message:empty {display:none}
   html #roofingEstimator .roof-marker-sizes button {width:100%}
 }
 
-html #mainContent #roofingEstimator .roof-drawing-tools .roof-tool-row button span {
-  color:inherit!important;
-  -webkit-text-fill-color:currentColor!important;
-  font-size:inherit!important;
-  line-height:inherit!important;
-}
 html #mainContent #roofingEstimator .roof-drawing-tools .roof-tool-row button {
   border-radius:10px!important;
 }
