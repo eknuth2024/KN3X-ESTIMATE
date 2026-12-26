@@ -324,18 +324,21 @@ html #roofingEstimator .roof-move-pad {align-items:center;justify-content:center
 html #roofingEstimator .roof-move-pad span {flex:1 1 145px;font-size:12px}
 html #roofingEstimator .roof-tool-message {margin:0;font-weight:700}
 html #roofingEstimator .roof-tool-message:empty {display:none}
+html #mainContent #roofingEstimator .roof-insert-tools button span {
+  color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;
+}
 @container(max-width:620px) {
   html #roofingEstimator .roof-insert-tools {gap:3px}
+  html #mainContent #roofingEstimator .roof-insert-tools button span {display:none!important}
   html #mainContent #roofingEstimator .roof-drawing-tools .roof-insert-tools button {
-    font-size:0!important;
-    line-height:0!important;
     gap:0;
     padding:4px 0!important;
     min-height:44px!important;
   }
 }
 @container(max-width:510px) {
-  html #roofingEstimator .roof-tool-row {grid-template-columns:repeat(3,minmax(0,1fr))}
+  html #roofingEstimator .roof-tool-row:not(.roof-insert-tools) {grid-template-columns:repeat(3,minmax(0,1fr))}
   html #roofingEstimator .roof-move-pad span {flex-basis:100%;text-align:center}
 }
 @container(max-width:355px) {
