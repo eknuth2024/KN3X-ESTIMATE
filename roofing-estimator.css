@@ -383,3 +383,25 @@ html[data-workspace-theme=night] #mainWrapper #mainContent #estimateContainer #r
 html[data-workspace-theme=night] #mainWrapper #mainContent #estimateContainer #roofingEstimator .roof-template-types svg .roof-tee-valleys {
   stroke:#a84605!important;
 }
+
+html #roofingEstimator .roof-layout-stage.is-placing-text,
+html #roofingEstimator .roof-layout-stage.is-placing-text * {cursor:crosshair!important}
+html #roofingEstimator .roof-free-text rect {
+  cursor:grab;
+  fill:#fcfeff;
+  stroke:#4e6782;
+  stroke-width:1;
+}
+html #roofingEstimator .roof-free-text .is-selected rect {
+  stroke:#1686c6;
+  stroke-width:2;
+  fill:#e0f4ff;
+}
+html #roofingEstimator .roof-layout-stage .roof-free-text text {
+  fill:#132c42!important;
+  stroke:none!important;
+  font:700 13px Arial,sans-serif!important;
+  pointer-events:none;
+}
+html #roofingEstimator .roof-label-editor label {flex-basis:100%}
+html #roofingEstimator .roof-label-editor input {min-width:0;width:100%}

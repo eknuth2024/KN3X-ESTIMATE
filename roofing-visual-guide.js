@@ -4,7 +4,7 @@
  const t=(en,es)=>document.documentElement.lang==='es'?es:en;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=n=>Number(n).toLocaleString(document.documentElement.lang==='es'?'es-US':'en-US',{maximumFractionDigits:2});
- const defaults=()=>({level:'1',eave1:'0',eave2:'',coverage:'',planLevel:'both',kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',branchWidth:'',branchDepth:'',branchOffset:'',branchPitch:'6',teeEqualRidge:'1',autoJoin:'1',pitch:'6',viewMode:'isometric',viewAngle:45,viewElevation:35.264389682754654,north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:'2000'});
+ const defaults=()=>({level:'1',eave1:'0',eave2:'',coverage:'',planLevel:'both',kind:'gable',hipEnd:'right',basis:'house',length:'',width:'',branchWidth:'',branchDepth:'',branchOffset:'',branchPitch:'6',teeEqualRidge:'1',autoJoin:'1',pitch:'6',viewMode:'isometric',viewAngle:45,viewElevation:35.264389682754654,north:'0',south:'0',east:'0',west:'0',generatedAccessories:{},sequence:0,blocks:[],markers:[],annotations:[],layoutDirty:false,accessorySettingsVersion:2,barrierCourses:'1',barrierExtra:'',flashMarkers:true,flashExtra:'',valleyBarrier:false,fullDecking:false,disposalCapacity:'2000'});
  const colors=['#2286c8','#d97627','#24957d','#9567cb'];
  const shapes={gable:['Gable · 2 faces','Dos aguas · 2 caras'],three:['One hipped end · 3 faces','Tres aguas · 3 caras'],shed:['Shed · 1 face','Una agua · 1 cara'],hip:['Hip · 4 faces','Cuatro aguas · 4 caras'],flat:['Flat · 1 face','Plano · 1 cara'],tee:['T-shaped · connected wing','En T · ala conectada'],cross:['Cross-gable · connected roofs','Dos aguas cruzadas · unión']};
  function thumb(kind){
@@ -156,6 +156,14 @@
    if(!Array.isArray(items))return [];
    return items.slice(0,30).flatMap(m=>m&&Object.hasOwn(markerNames,m.kind)&&validMarker(m.kind,m.w,m.h)&&Number.isFinite(m.x)&&Number.isFinite(m.y)?[{kind:m.kind,label:String(m.label??"").slice(0,24),level:m.level==='2'?'2':'1',w:m.w,h:m.h,x:coord(m.x),y:coord(m.y),...(isLine(m.kind)?{flip:m.flip===true}:{})}]:[]);
  }
+ function restoreAnnotations(items){
+   if(!Array.isArray(items))return [];
+   return items.slice(0,30).flatMap(note=>{
+     if(!note||typeof note.text!=='string'||!Number.isFinite(note.x)||!Number.isFinite(note.y))return [];
+     const text=note.text.trim().slice(0,100);
+     return text?[{text,x:coord(note.x),y:coord(note.y),level:note.level==='2'?'2':'1'}]:[];
+   });
+ }
  function render(host,state,callbacks){
    if(!host)return;
    state.visual={...defaults(),...(state.visual||{})};const b=state.visual;if(['tee','cross'].includes(b.kind))b.basis='roof';
@@ -204,7 +212,7 @@
         ${toolButton('rotate-left',t('Rotate 90° left','Girar 90° a la izquierda'),t('90° left','90° izq.'))}
         ${toolButton('rotate',t('Rotate 90° right','Girar 90° a la derecha'),t('90° right','90° der.'))}
         ${toolButton('edit',t('Edit dimensions','Editar medidas'),t('Dimensions','Medidas'))}
-        ${toolButton('text',t('Edit text','Editar texto'),t('Text','Texto'))}
+        ${toolButton('text',t('Place text on plan','Colocar texto en el plano'),t('Text','Texto'))}
         ${toolButton('remove',t('Remove selection','Quitar selección'),t('Remove','Quitar'))}
       </div>
       <div class="roof-move-pad" hidden>
@@ -212,8 +220,10 @@
         ${[['left','←','Left','Izquierda'],['up','↑','Up','Arriba'],['down','↓','Down','Abajo'],['right','→','Right','Derecha']].map(([id,arrow,en,es])=>`<button type="button" data-layout-action="${id}" aria-label="${t(en,es)} · 1 ft">${arrow}</button>`).join('')}
       </div>
       <div class="roof-label-editor" hidden>
-        <label>${t('Name on drawing','Nombre en el plano')}<input type="text" maxlength="24" data-drawing-label placeholder="${t('Default name','Nombre automático')}"></label>
-        <button type="button" data-layout-action="rename">${t('Save text','Guardar texto')}</button>
+        <label>${t('Plan text','Texto del plano')}<input type="text" maxlength="100" data-drawing-label placeholder="${t('Location or note','Ubicación o leyenda')}"></label>
+        <button type="button" data-layout-action="place-text">${t('Place','Colocar')}</button>
+        <button type="button" data-layout-action="new-text" hidden>${t("New text","Nuevo texto")}</button>
+        <button type="button" data-layout-action="cancel-text">${t('Cancel','Cancelar')}</button>
       </div>
       <div class="roof-tool-row roof-insert-tools" role="group" aria-label="${t('Insert roof details','Insertar elementos')}">
         ${['duct','chimney','pipe','vent','decking','valley','wall'].map(kind=>toolButton(kind,t(...markerNames[kind]),t(...({
@@ -370,7 +380,7 @@
    const stage=host.querySelector('.roof-layout-stage'),blockSelect=host.querySelector('[data-layout-select]'),status=host.querySelector('.roof-layout-status'),message=host.querySelector('.roof-model-message');
    const levelOf=KN3XRoofMath.levelOf,visible=block=>b.planLevel==='both'||levelOf(block)===b.planLevel;
    const levelLabel=block=>t('Level ','Nivel ')+levelOf(block);
-   const activeLevel=()=>b.planLevel!=='both'?b.planLevel:levelOf(b.blocks[selected]||b.markers[selectedMarker]||b);
+   const activeLevel=()=>b.planLevel!=='both'?b.planLevel:levelOf(selection()||b);
    const layout=()=>KN3XRoofMath.layoutPlan(b.blocks);
    const quote=plan=>KN3XRoofMath.quoteLayout(plan,b.coverage);
    host.querySelector('[data-model-field=level]').value=b.level;
@@ -380,7 +390,7 @@
      host.querySelector('[data-level-info]').textContent=t('Shared by all blocks on this level. Different levels stay separate.','La altura se comparte entre los bloques del mismo nivel. Los niveles se mantienen separados.');
    }
    syncHeight();
-   let selected=b.blocks.length?0:-1,selectedMarker=b.blocks.length||!b.markers.length?-1:0,editing=-1,drag=null,valleyMode=false,valleyStart=null;
+   let selectedNote=-1,placingText=null,selected=b.blocks.length?0:-1,selectedMarker=b.blocks.length||!b.markers.length?-1:0,editing=-1,drag=null,valleyMode=false,valleyStart=null;
    let takeoff=null,isometricAngle=Number.isFinite(Number(b.viewAngle))?Number(b.viewAngle)%360:45,isoElevation=Number.isFinite(Number(b.viewElevation))?Math.max(4,Math.min(89,Number(b.viewElevation))):35.264389682754654,isoMode=b.viewMode==='perspective'?'perspective':'isometric',joinCandidates=[];
    // Place names in screen pixels so they stay readable at every drawing scale.
    function drawMarkerLabels(svg,anchors){
@@ -430,6 +440,31 @@
        });
      }
      drawMarkerLabels(stage,anchors);
+     stage.querySelector('.roof-free-text')?.remove();
+     const matrix=stage.getScreenCTM();
+     if(!matrix?.a||!b.annotations.length)return;
+     const bounds=stage.getBoundingClientRect(),scale=matrix.a;
+     const context=drawMarkerLabels.context??=document.createElement('canvas').getContext('2d');
+     context.font='bold 13px Arial';
+     const labels=b.annotations.map((note,i)=>{
+       if(!visible(note))return '';
+       const maxWidth=Math.max(40,Math.min(270,bounds.width-24)),lines=[];
+       let line='';
+       for(const char of note.text){
+         if(line&&context.measureText(line+char).width>maxWidth){
+           const space=line.lastIndexOf(' ');
+           lines.push(space>0?line.slice(0,space):line);
+           line=space>0?line.slice(space+1):'';
+         }
+         line+=char;
+       }
+       lines.push(line);
+       const w=Math.ceil(Math.max(...lines.map(s=>context.measureText(s).width)))+14,h=lines.length*16+9;
+       const x=Math.max(2,Math.min(bounds.width-w-2,note.x*scale+matrix.e-bounds.left-w/2));
+       const y=Math.max(2,Math.min(bounds.height-h-2,note.y*scale+matrix.f-bounds.top-h/2));
+       return `<g data-layout-note="${i}" class="${i===selectedNote?'is-selected':''}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="5"/>${lines.map((line,j)=>`<text x="${w/2}" y="${16+j*16}" text-anchor="middle">${esc(line)}</text>`).join('')}</g>`;
+     }).join('');
+     stage.insertAdjacentHTML('beforeend',`<g class="roof-free-text" transform="translate(${(bounds.left-matrix.e)/scale} ${(bounds.top-matrix.f)/scale}) scale(${1/scale})">${labels}</g>`);
    }
    function nearbyMarker(p){
      const scale=stage.getScreenCTM().a;
@@ -570,14 +605,17 @@
        note.textContent=t('Calculated fields updated from the drawing. Manual overrides are kept.','Campos calculados actualizados desde el plano. Se conservan las medidas manuales.');
      }
    }
+   function selectNote(i){
+     selectedNote=i;selected=selectedMarker=editing=-1;
+   }
    function selectMarker(i){
-     selected=-1;selectedMarker=i;editing=-1;
+     selectedNote=-1;selected=-1;selectedMarker=i;editing=-1;
      const marker=b.markers[i];for(const [field,value] of [['width',marker.w],['height',marker.h]]){const input=host.querySelector('[data-marker-'+field+']');input.min=isLine(marker.kind)?'0':'0.01';input.max=isLine(marker.kind)?'2000':'100';input.value=value;}
    }
    function refreshLayout(sync=false){
      const plan=layout(),{parts,overlaps,touching,area,connections,stacked}=plan;
      if(!drag){
-       const items=[...parts.filter(p=>visible(p.block)),...b.markers.filter(visible)],xs=items.flatMap(p=>[p.x,p.x+p.w]),ys=items.flatMap(p=>[p.y,p.y+p.h]);
+       const items=[...parts.filter(p=>visible(p.block)),...b.markers.filter(visible),...b.annotations.filter(visible).map(n=>({...n,w:0,h:0}))],xs=items.flatMap(p=>[p.x,p.x+p.w]),ys=items.flatMap(p=>[p.y,p.y+p.h]);
        const x=xs.length?Math.min(...xs):0,y=ys.length?Math.min(...ys):0;
        const w=Math.max(40,xs.length?Math.max(...xs)-x:0),h=Math.max(28,ys.length?Math.max(...ys)-y:0),pad=Math.max(w,h)*.12;
        stage.setAttribute('viewBox',`${x-pad} ${y-pad} ${w+pad*2} ${h+pad*2}`);
@@ -627,10 +665,11 @@
      if(!drag){
        blockSelect.innerHTML=parts.map(({model},i)=>`<option value="${i}">${i+1} · ${parts[i].block.label?esc(parts[i].block.label)+' · ':''}${levelLabel(parts[i].block)} · ${t(...shapes[model.kind])} · ${fmt(model.length)} × ${fmt(model.width)} ft · ${model.pitch}/12 · ${fmt(model.area)} SqFt</option>`).join('');
        blockSelect.innerHTML+=b.markers.map((m,i)=>`<option value="marker:${i}">${esc(markerLabel(m,i))} · ${levelLabel(m)} · ${fmt(m.w)} × ${fmt(m.h)} ft</option>`).join('');
-       blockSelect.value=selectedMarker>=0?'marker:'+selectedMarker:String(selected);
+       blockSelect.innerHTML+=b.annotations.map((n,i)=>`<option value="note:${i}">${t('Text','Texto')} · ${esc(n.text)} · ${levelLabel(n)}</option>`).join('');
+       blockSelect.value=selectedNote>=0?'note:'+selectedNote:selectedMarker>=0?'marker:'+selectedMarker:String(selected);
        updateTools();
-       host.querySelector('.roof-layout-controls').hidden=!parts.length&&!b.markers.length;
-       if(!selection())blockSelect.insertAdjacentHTML('afterbegin',`<option value="" selected disabled>${t('Select a block or object','Selecciona un bloque o pieza')}</option>`);
+       host.querySelector('.roof-layout-controls').hidden=!parts.length&&!b.markers.length&&!b.annotations.length;
+       if(!selection())blockSelect.insertAdjacentHTML('afterbegin',`<option value="" selected disabled>${t('Select a block, object or text','Selecciona un bloque, pieza o texto')}</option>`);
        host.querySelector('[data-layout-action=resize]').hidden=selectedMarker<0;
        host.querySelector('[data-layout-action=save]').hidden=editing<0;
      }
@@ -682,14 +721,29 @@
    }
    const stagePoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(stage.getScreenCTM().inverse());
    function startDrag(e){
+     if(placingText&&e.isPrimary&&e.button===0){
+       e.preventDefault();
+       const p=stagePoint(e);
+       b.annotations.push({...placingText,x:coord(p.x),y:coord(p.y)});
+       selectNote(b.annotations.length-1);closeTools();callbacks.draft();refreshLayout();
+       toolMessage.textContent=t('Drag to move. Select Text to edit.','Arrastra para mover. Pulsa Texto para editar.');
+       return;
+     }
      if(valleyMode&&e.isPrimary&&e.button===0){e.preventDefault();const p=stagePoint(e);if(!valleyStart){valleyStart=p;refreshLayout();return;}const w=Math.abs(p.x-valleyStart.x),h=Math.abs(p.y-valleyStart.y);if(!validMarker(valleyMode,w,h))return;b.markers.push({kind:valleyMode,level:activeLevel(),x:Math.min(p.x,valleyStart.x),y:Math.min(p.y,valleyStart.y),w,h,flip:(p.x-valleyStart.x)*(p.y-valleyStart.y)<0});valleyMode=false;valleyStart=null;selectMarker(b.markers.length-1);callbacks.draft();refreshLayout(true);toolMessage.textContent=t('Line measured on the roof.','Línea medida sobre el techo.');return;}
      if(!e.isPrimary||e.button!==0)return;
      if(!labelEditor.hidden)closeTools();
+     const note=e.target.closest('[data-layout-note]');
+     if(note){
+       selectNote(Number(note.dataset.layoutNote));
+       const block=selection();
+       drag={pointer:e.pointerId,block,note:true,anchor:stagePoint(e),x:block.x,y:block.y,moved:false};
+       stage.setPointerCapture(e.pointerId);refreshLayout();return;
+     }
      const group=e.target.closest('[data-layout-block],[data-layout-marker],[data-roof-label]'),p=stagePoint(e);
      const index=Number(group?.dataset.roofLabel??group?.dataset.layoutMarker??nearbyMarker(p));
      const marker=index>=0;
      if(marker){selectMarker(index);blockSelect.value='marker:'+index;}
-     else if(group?.dataset.layoutBlock!==undefined){selected=Number(group.dataset.layoutBlock);selectedMarker=-1;blockSelect.value=String(selected);}
+     else if(group?.dataset.layoutBlock!==undefined){selected=Number(group.dataset.layoutBlock);selectedMarker=selectedNote=-1;blockSelect.value=String(selected);}
      else return;
      const block=marker?b.markers[selectedMarker]:b.blocks[selected];
      drag={pointer:e.pointerId,block,marker,anchor:p,x:block.x,y:block.y,moved:false};
@@ -699,13 +753,19 @@
      if(!drag||drag.pointer!==e.pointerId)return;
      const p=stagePoint(e);
      if(!drag.moved&&Math.hypot(p.x-drag.anchor.x,p.y-drag.anchor.y)<.25)return;
-     drag.moved=true;drag.block.x=coord(drag.x+Math.round((p.x-drag.anchor.x)*2)/2);drag.block.y=coord(drag.y+Math.round((p.y-drag.anchor.y)*2)/2);
+     drag.moved=true;
+     if(drag.note){
+       drag.block.x=coord(drag.x+p.x-drag.anchor.x);drag.block.y=coord(drag.y+p.y-drag.anchor.y);
+       labelPlan();return;
+     }
+     drag.block.x=coord(drag.x+Math.round((p.x-drag.anchor.x)*2)/2);drag.block.y=coord(drag.y+Math.round((p.y-drag.anchor.y)*2)/2);
      refreshLayout();
    }
    function endDrag(e){
      if(!drag||drag.pointer!==e.pointerId)return;
      const last=drag;drag=null;
      if(e.type==='pointercancel'){last.block.x=last.x;last.block.y=last.y;refreshLayout();}
+     else if(last.moved&&last.note){callbacks.draft();refreshLayout();}
      else if(last.moved&&last.marker){callbacks.draft();refreshLayout(true);}
      else if(last.moved){
        const parts=layout().parts;
@@ -755,12 +815,13 @@
    const tools=host.querySelector('.roof-drawing-tools'),toolMessage=tools.querySelector('.roof-tool-message');
    const movePad=tools.querySelector('.roof-move-pad'),moveButton=tools.querySelector('[data-layout-action=move]');
    const labelEditor=tools.querySelector('.roof-label-editor'),labelField=tools.querySelector('[data-drawing-label]');
-   const selection=()=>b.markers[selectedMarker]||b.blocks[selected];
+   const selection=()=>b.annotations[selectedNote]||b.markers[selectedMarker]||b.blocks[selected];
    let lastSelection;
    function closeTools(){
      movePad.hidden=labelEditor.hidden=true;
      moveButton.setAttribute('aria-expanded','false');
-     valleyMode=false;valleyStart=null;
+     valleyMode=false;valleyStart=null;placingText=null;
+     stage.classList.remove('is-placing-text');
      toolMessage.textContent='';
    }
    function updateTools(){
@@ -769,16 +830,21 @@
      tools.querySelectorAll('.roof-tool-row button').forEach(button=>{
        const action=button.dataset.layoutAction;
        button.disabled=button.closest('.roof-insert-tools')?!b.blocks.some(visible):!item;
+       if(action==='text'){
+         button.disabled=false;
+         button.setAttribute('aria-pressed',String(!labelEditor.hidden||!!placingText));
+       }
+       if(selectedNote>=0&&['edit','rotate','rotate-left'].includes(action))button.disabled=true;
        if(isLine(action))button.setAttribute('aria-pressed',String(action===valleyMode));
      });
      if(valleyMode)toolMessage.textContent=valleyStart?t('Tap the other end of the line.','Toca el otro extremo de la línea.'):t('Tap the first end of the line on the plan.','Toca el primer extremo de la línea en el plano.');
    }
    function onToolKey(event){
-     if(event.key==='Escape'&&(!movePad.hidden||!labelEditor.hidden||valleyMode)){
+     if(event.key==='Escape'&&(!movePad.hidden||!labelEditor.hidden||valleyMode||placingText)){
        closeTools();refreshLayout();moveButton.focus();return;
      }
      if(event.target===labelField&&event.key==='Enter'){
-       event.preventDefault();layoutAction('rename');return;
+       event.preventDefault();layoutAction('place-text');return;
      }
      const direction={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[event.key];
      if(direction&&!movePad.hidden&&event.target.closest('button')){
@@ -789,24 +855,51 @@
      message.textContent='';
      toolMessage.textContent='';
      const moving=action==='move'&&movePad.hidden;
-     const editingLabel=action==='text'&&labelEditor.hidden;
+     const editingLabel=action==='text'&&labelEditor.hidden&&!placingText;
      const cancelLine=valleyMode===action;
      if(!['up','down','left','right'].includes(action))closeTools();
      if(action==='move'){
        movePad.hidden=!moving;moveButton.setAttribute('aria-expanded',String(moving));refreshLayout();return;
      }
-     if(action==='text'){
-       labelEditor.hidden=!editingLabel;
-       if(editingLabel){labelField.value=selection().label||'';labelField.focus();labelField.select();}
+     if(action==='new-text'){
+       selectedNote=-1;selected=b.blocks.findIndex(visible);refreshLayout();
+     }
+     if(action==='text'||action==='new-text'){
+       labelEditor.hidden=action==='text'&&!editingLabel;
+       if(!labelEditor.hidden){
+         labelEditor.querySelector('[data-layout-action=new-text]').hidden=selectedNote<0;
+         labelField.value=b.annotations[selectedNote]?.text||'';
+         labelEditor.querySelector('[data-layout-action=place-text]').textContent=selectedNote>=0?t('Save','Guardar'):t('Place','Colocar');
+         labelField.focus();labelField.select();
+       }
        refreshLayout();return;
      }
-     if(action==='rename'){
-       selection().label=labelField.value.trim().slice(0,24);
-       callbacks.draft();refreshLayout();tools.querySelector('[data-layout-action=text]').focus();return;
+     if(action==='cancel-text'){refreshLayout();return;}
+     if(action==='place-text'){
+       const text=labelField.value.trim();
+       if(!text){labelEditor.hidden=false;labelField.focus();toolMessage.textContent=t('Enter a note.','Escribe una leyenda.');return;}
+       if(selectedNote>=0){
+         b.annotations[selectedNote].text=text;callbacks.draft();refreshLayout();return;
+       }
+       if(b.annotations.length>=30){toolMessage.textContent=t('Maximum of 30 notes.','Máximo de 30 leyendas.');return;}
+       placingText={text,level:activeLevel()};
+       stage.classList.add('is-placing-text');
+       toolMessage.textContent=t('Tap anywhere on the plan to place the text.','Toca cualquier punto del plano para colocar el texto.');
+       refreshLayout();return;
+     }
+     if(selectedNote>=0&&(action==='remove'||['left','right','up','down'].includes(action))){
+       const note=b.annotations[selectedNote];
+       if(action==='remove'){
+         b.annotations.splice(selectedNote,1);selectedNote=-1;selected=b.blocks.findIndex(visible);
+       }else{
+         note.x=coord(note.x+(action==='right'?1:action==='left'?-1:0));
+         note.y=coord(note.y+(action==='down'?1:action==='up'?-1:0));
+       }
+       callbacks.draft();refreshLayout();return;
      }
      if(action==='join'){
        const j=joinCandidates[Number(host.querySelector('[data-roof-join-select]').value)];if(!j||j.error)return;
-       const insert=Math.min(j.main,j.wing);b.blocks=b.blocks.filter((_,i)=>i!==j.main&&i!==j.wing);b.blocks.splice(insert,0,j.block);selected=insert;selectedMarker=-1;editing=-1;layoutChanged();message.textContent=t('Roofs joined. Apply the drawing to update quantities.','Techos unidos. Aplica el plano para actualizar las cantidades.');return;
+       const insert=Math.min(j.main,j.wing);b.blocks=b.blocks.filter((_,i)=>i!==j.main&&i!==j.wing);b.blocks.splice(insert,0,j.block);selected=insert;selectedMarker=selectedNote=-1;editing=-1;layoutChanged();message.textContent=t('Roofs joined. Apply the drawing to update quantities.','Techos unidos. Aplica el plano para actualizar las cantidades.');return;
      }
      if(action==='accessories'){
        const note=host.querySelector('.roof-layout-accessory-message');
@@ -862,7 +955,7 @@
          const edge=parts.length?Math.max(...parts.map(p=>p.x+p.w)):0;
          b.blocks.push({...data,x:edge,y:parts[selected]?.y??0,turn:0});selected=b.blocks.length-1;editing=-1;
        }
-       selectedMarker=-1;layoutChanged();return;
+       selectedMarker=selectedNote=-1;layoutChanged();return;
      }
      if(action==='apply'){
        const plan=layout();
@@ -915,8 +1008,8 @@
     }
     if(el.hasAttribute('data-plan-level')){
       b.planLevel=el.value;closeTools();
-      if(!visible(b.blocks[selected]||b.markers[selectedMarker]||b)){
-        selected=b.blocks.findIndex(p=>visible(p));selectedMarker=-1;
+      if(!visible(selection()||b)){
+        selected=b.blocks.findIndex(p=>visible(p));selectedMarker=selectedNote=-1;
       }
       callbacks.draft();refreshLayout();return;
     }
@@ -931,7 +1024,7 @@
     if(e.target.hasAttribute('data-takeoff-flash')){b.flashMarkers=e.target.checked;host.querySelector('.roof-layout-accessory-message').textContent='';callbacks.draft();refreshAccessories(layout(),true);}
     if(e.target.dataset.takeoffCheck){b[e.target.dataset.takeoffCheck]=e.target.checked;callbacks.draft();refreshAccessories(layout(),true);}
     if(e.target.hasAttribute('data-roof-join-select'))updateJoinMessage();
-    if(e.target===blockSelect){closeTools();const value=blockSelect.value;if(value.startsWith('marker:'))selectMarker(Number(value.slice(7)));else{selected=Number(value);selectedMarker=-1;}if(!visible(b.blocks[selected]||b.markers[selectedMarker]||b)){b.planLevel='both';host.querySelector('[data-plan-level]').value='both';}refreshLayout();}
+    if(e.target===blockSelect){closeTools();const value=blockSelect.value;if(value.startsWith('note:'))selectNote(Number(value.slice(5)));else if(value.startsWith('marker:'))selectMarker(Number(value.slice(7)));else{selected=Number(value);selectedMarker=selectedNote=-1;}if(!visible(selection()||b)){b.planLevel='both';host.querySelector('[data-plan-level]').value='both';}refreshLayout();}
    }
    function onClick(e){
     const button=e.target.closest('button');if(!button)return;
@@ -950,5 +1043,5 @@
    host.refreshRoofAccessories=()=>refreshAccessories(layout(),true);
    preview();refreshLayout(true);
  }
- window.KN3XRoofVisual={render,defaults,caption,accessoryGuide,restoreBlocks,restoreMarkers};
+ window.KN3XRoofVisual={render,defaults,caption,accessoryGuide,restoreBlocks,restoreMarkers,restoreAnnotations};
 })();

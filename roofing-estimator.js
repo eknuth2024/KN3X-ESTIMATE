@@ -361,6 +361,7 @@
       base.visual.viewElevation=value.visual?.viewElevation!=null&&Number.isFinite(Number(value.visual.viewElevation))?Math.max(4,Math.min(89,Number(value.visual.viewElevation))):35.264389682754654;
       base.visual.blocks=window.KN3XRoofVisual?.restoreBlocks(value.visual?.blocks)||[];
       base.visual.markers=window.KN3XRoofVisual?.restoreMarkers(value.visual?.markers)||[];
+      base.visual.annotations=window.KN3XRoofVisual?.restoreAnnotations(value.visual?.annotations)||[];
       base.visual.level=value.visual?.level==='2'?'2':'1';
       base.visual.planLevel=['1','2'].includes(value.visual?.planLevel)?value.visual.planLevel:'both';
       base.visual.coverage=['full','exposed'].includes(value.visual?.coverage)?value.visual.coverage:'';
