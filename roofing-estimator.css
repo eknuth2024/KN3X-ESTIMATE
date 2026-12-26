@@ -82,7 +82,7 @@ html #roofingEstimator .roof-template-types{display:grid;grid-template-columns:r
 html #mainContent #roofingEstimator .roof-template-types button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px!important;border-radius:14px!important;font-size:11px!important;gap:3px}
 html #mainContent #roofingEstimator .roof-template-types button[aria-pressed=true]{outline:2px solid #268ed5!important;outline-offset:1px;background:#b9def5!important;color:#143951!important;-webkit-text-fill-color:#143951!important}
 html #roofingEstimator .roof-template-types svg{width:100%!important;height:58px!important;max-width:100px!important;filter:none!important}
-html #roofingEstimator .roof-template-types svg path{stroke:#25658b!important;fill:none!important}
+html #roofingEstimator .roof-template-types svg path:not(.roof-tee-thumb){stroke:#25658b!important;fill:none!important}
 html #roofingEstimator .roof-template-types svg rect{fill:#b5def5!important;stroke:#25658b!important}
 html #roofingEstimator .roof-overhangs[hidden],html #roofingEstimator .roof-model-pitch[hidden]{display:none!important}
 html #roofingEstimator .roof-overhangs{margin-top:12px;padding:10px;border-radius:14px;background:#e2d9c9}
@@ -324,10 +324,6 @@ html #roofingEstimator .roof-move-pad {align-items:center;justify-content:center
 html #roofingEstimator .roof-move-pad span {flex:1 1 145px;font-size:12px}
 html #roofingEstimator .roof-tool-message {margin:0;font-weight:700}
 html #roofingEstimator .roof-tool-message:empty {display:none}
-html #mainContent #roofingEstimator .roof-insert-tools button span {
-  color:inherit!important;
-  -webkit-text-fill-color:currentColor!important;
-}
 @container(max-width:620px) {
   html #roofingEstimator .roof-insert-tools {gap:3px}
   html #mainContent #roofingEstimator .roof-insert-tools button span {display:none!important}
@@ -354,4 +350,40 @@ html #mainContent #roofingEstimator .roof-move-pad button {
   min-width:42px!important;
   min-height:42px!important;
   font-size:18px!important;
+}
+
+/* Roof controls use their own contrast in the night workspace. */
+html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:not([aria-pressed=true]) {
+  color:#f4f9ff!important;
+  -webkit-text-fill-color:#f4f9ff!important;
+  background:#334e6a!important;
+  border-color:#7593b0!important;
+}
+html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:disabled {
+  opacity:1!important;
+  background:#27384b!important;
+  color:#bed0e5!important;
+  -webkit-text-fill-color:#bed0e5!important;
+  border-color:#526c87!important;
+}
+html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button:is(:hover:enabled,[aria-expanded=true], [aria-pressed=true]) {
+  background:#b8e3ff!important;
+  color:#123451!important;
+  -webkit-text-fill-color:#123451!important;
+  border-color:#80caff!important;
+}
+html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator :is(.roof-template-types,.roof-tool-row,.roof-isometric-controls) button > span {
+  color:inherit!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator .roof-tool-row button svg {
+  color:inherit!important;
+  stroke:currentColor!important;
+}
+html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator .roof-template-types button:not([aria-pressed=true]) svg :is(rect,.roof-tee-thumb) {
+  fill:#c5eaff!important;
+  stroke:#a9ddff!important;
+}
+html[data-workspace-theme=night] #mainWrapper #mainContent #roofingEstimator .roof-template-types svg .roof-tee-valleys {
+  stroke:#a84605!important;
 }
