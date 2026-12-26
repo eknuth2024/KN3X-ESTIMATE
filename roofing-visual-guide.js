@@ -615,10 +615,23 @@
    function refreshLayout(sync=false){
      const plan=layout(),{parts,overlaps,touching,area,connections,stacked}=plan;
      if(!drag){
-       const items=[...parts.filter(p=>visible(p.block)),...b.markers.filter(visible),...b.annotations.filter(visible).map(n=>({...n,w:0,h:0}))],xs=items.flatMap(p=>[p.x,p.x+p.w]),ys=items.flatMap(p=>[p.y,p.y+p.h]);
+       const items=[...parts.filter(p=>visible(p.block)),...b.markers.filter(visible)],xs=items.flatMap(p=>[p.x,p.x+p.w]),ys=items.flatMap(p=>[p.y,p.y+p.h]);
        const x=xs.length?Math.min(...xs):0,y=ys.length?Math.min(...ys):0;
        const w=Math.max(40,xs.length?Math.max(...xs)-x:0),h=Math.max(28,ys.length?Math.max(...ys)-y:0),pad=Math.max(w,h)*.12;
-       stage.setAttribute('viewBox',`${x-pad} ${y-pad} ${w+pad*2} ${h+pad*2}`);
+       // Keep the drawing steady when a note is placed in the existing margin.
+       let left=x-pad,top=y-pad,right=x+w+pad,bottom=y+h+pad;
+       const aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
+       if(aspect>0){
+         const extraX=Math.max(0,((bottom-top)*aspect-(right-left))/2);
+         const extraY=Math.max(0,((right-left)/aspect-(bottom-top))/2);
+         for(const note of b.annotations.filter(visible)){
+           if(note.x<left-extraX)left=note.x-pad;
+           if(note.x>right+extraX)right=note.x+pad;
+           if(note.y<top-extraY)top=note.y-pad;
+           if(note.y>bottom+extraY)bottom=note.y+pad;
+         }
+       }
+       stage.setAttribute('viewBox',`${left} ${top} ${right-left} ${bottom-top}`);
      }
      const showNotes=b.showPlanNotes!==false&&!drag;
      const multiple=new Set(parts.map(p=>levelOf(p.block))).size>1;
