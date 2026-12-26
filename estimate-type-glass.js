@@ -65,7 +65,12 @@
   if(!active||!eligible(active)){close();return;}
   const r=active.getBoundingClientRect(),v=window.visualViewport,left=v?.offsetLeft||0,top=v?.offsetTop||0,w=v?.width||innerWidth,h=v?.height||innerHeight;
   if(r.bottom<top||r.top>top+h){close();return;}
-  menu.style.width=Math.min(Math.max(r.width,180),w-16)+'px';
+  let width=Math.max(r.width,180);
+  if(active.matches('#estimateContainer[data-estimate-mode="general"] #listaItems select.catalogo-select')&&matchMedia('(min-width:1024px) and ((orientation:landscape) or (min-width:1367px))').matches){
+   const row=active.closest('tr').getBoundingClientRect();
+   width=Math.max(width,row.right-r.left);
+  }
+  menu.style.width=Math.min(width,w-16)+'px';
   menu.style.left=Math.max(left+8,Math.min(r.left,left+w-menu.offsetWidth-8))+'px';
   const below=top+h-r.bottom-12,above=r.top-top-12;
   menu.style.maxHeight=Math.max(60,Math.max(above,below))+'px';
