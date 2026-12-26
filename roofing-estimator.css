@@ -232,3 +232,11 @@ html #roofingEstimator .roof-plan-measure-row{display:flex;justify-content:space
 html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-dimension-halo{fill:none;stroke:#f9fff9;stroke-width:2.4;stroke-opacity:.93;vector-effect:non-scaling-stroke;pointer-events:none;}
 html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-dimension-line{fill:none;stroke:#064b2a;stroke-width:1.05;vector-effect:non-scaling-stroke;pointer-events:none;}
 html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-fall-halo{fill:none;stroke:#fff4fc;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none;}
+
+@media screen {
+ html #roofingEstimator .roof-marker-labels line{stroke:#16283d;stroke-width:1.5;pointer-events:none}
+ html #roofingEstimator .roof-marker-labels rect{fill:#f9fcff;stroke:#304964;stroke-width:1;cursor:pointer}
+ html #roofingEstimator .roof-marker-labels text{fill:#14283d!important;stroke:none!important;font:700 12px Arial,sans-serif!important;pointer-events:none}
+ html #roofingEstimator .roof-marker-labels :is(.is-selected,:hover)>rect{fill:#ffdc89;stroke:#7e4000;stroke-width:1.5}
+ html #roofingEstimator .roof-layout-stage [data-roof-label] rect{cursor:grab}
+}

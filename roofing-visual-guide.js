@@ -300,6 +300,65 @@
    const stage=host.querySelector('.roof-layout-stage'),blockSelect=host.querySelector('[data-layout-select]'),status=host.querySelector('.roof-layout-status'),message=host.querySelector('.roof-model-message');
    let selected=b.blocks.length?0:-1,selectedMarker=b.blocks.length||!b.markers.length?-1:0,editing=-1,drag=null,valleyMode=false,valleyStart=null;
    let takeoff=null,isometricAngle=Number.isFinite(Number(b.viewAngle))?Number(b.viewAngle)%360:45,isoElevation=Number.isFinite(Number(b.viewElevation))?Math.max(4,Math.min(89,Number(b.viewElevation))):35.264389682754654,isoMode=b.viewMode==='perspective'?'perspective':'isometric',joinCandidates=[];
+   // Place names in screen pixels so they stay readable at every drawing scale.
+   function drawMarkerLabels(svg,anchors){
+     svg.querySelector('.roof-marker-labels')?.remove();
+     const matrix=svg.getScreenCTM();
+     if(!matrix?.a||!anchors.length)return;
+     const bounds=svg.getBoundingClientRect(),scale=matrix.a;
+     const toScreen=([x,y])=>[x*scale+matrix.e-bounds.left,y*scale+matrix.f-bounds.top];
+     const boxes=anchors.map(({index,points})=>{
+       const projected=points.map(toScreen),xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
+       const x=(Math.min(...xs)+Math.max(...xs))/2,y=(Math.min(...ys)+Math.max(...ys))/2;
+       const halfW=Math.max(8,(Math.max(...xs)-Math.min(...xs))/2),halfH=Math.max(8,(Math.max(...ys)-Math.min(...ys))/2);
+       return {index,x,y,left:x-halfW,right:x+halfW,top:y-halfH,bottom:y+halfH};
+     });
+     const occupied=[...boxes],labels=[],lines=[];
+     const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+     const context=drawMarkerLabels.context??=document.createElement('canvas').getContext('2d');
+     context.font='bold 12px Arial';
+     for(const {index,x,y,left:anchorLeft,top:anchorTop} of boxes){
+       const kind=b.markers[index].kind;
+       const name=(kind==='duct'?t('Duct','Ducto'):t(...markerNames[kind]))+' '+(index+1);
+       const width=Math.ceil(context.measureText(name).width)+14,height=22;
+       let best=null,score=Infinity;
+       for(let radius=0;radius<=Math.max(bounds.width,bounds.height);radius+=24){
+         for(const [dx,dy] of [[1,-1],[-1,-1],[1,1],[-1,1],[0,-1],[0,1],[1,0],[-1,0]]){
+           const left=Math.max(3,Math.min(bounds.width-width-3,x-width/2+dx*(width/2+Math.max(12,x-anchorLeft+4)+radius)));
+           const top=Math.max(3,Math.min(bounds.height-height-3,y-height/2+dy*(height/2+Math.max(12,y-anchorTop+4)+radius)));
+           const box={left,top,right:left+width,bottom:top+height};
+           const penalty=occupied.filter(p=>overlaps(box,p)).length;
+           if(penalty<score){best=box;score=penalty;}
+           if(!score)break;
+         }
+         if(!score)break;
+       }
+       occupied.push(best);
+       const px=Math.max(best.left,Math.min(best.right,x)),py=Math.max(best.top,Math.min(best.bottom,y));
+       lines.push(`<line x1="${x}" y1="${y}" x2="${px}" y2="${py}"/>`);
+       labels.push(`<g data-roof-label="${index}" class="${index===selectedMarker?'is-selected':''}" transform="translate(${best.left} ${best.top})"><rect width="${width}" height="${height}" rx="6"/><text x="${width/2}" y="15" text-anchor="middle">${name}</text></g>`);
+     }
+     const transform=`translate(${(bounds.left-matrix.e)/scale} ${(bounds.top-matrix.f)/scale}) scale(${1/scale})`;
+     svg.insertAdjacentHTML('beforeend',`<g class="roof-marker-labels" transform="${transform}">${lines.join('')}${labels.join('')}</g>`);
+   }
+   function labelPlan(){
+     drawMarkerLabels(stage,b.markers.map((m,index)=>({index,points:m.kind==='valley'?[[m.x+m.w/2,m.y+m.h/2]]:[[m.x,m.y],[m.x+m.w,m.y+m.h]]})));
+   }
+   function nearbyMarker(p){
+     const scale=stage.getScreenCTM().a;
+     let nearest=-1,best=12;
+     b.markers.forEach((m,i)=>{
+       let dx=Math.max(0,m.x-p.x,p.x-m.x-m.w),dy=Math.max(0,m.y-p.y,p.y-m.y-m.h);
+       if(m.kind==='valley'){
+         const y=m.y+(m.flip?m.h:0),h=m.flip?-m.h:m.h;
+         const u=Math.max(0,Math.min(1,((p.x-m.x)*m.w+(p.y-y)*h)/(m.w*m.w+h*h)));
+         dx=p.x-m.x-u*m.w;dy=p.y-y-u*h;
+       }
+       const distance=Math.hypot(dx,dy)*scale;
+       if(distance<best){nearest=i;best=distance;}
+     });
+     return nearest;
+   }
    function refreshIsometric(plan){
      const svg=host.querySelector('.roof-isometric-stage'),note=host.querySelector('.roof-isometric-status'),view=KN3XRoofMath.isometricRoof(plan,isometricAngle,isoMode,isoElevation,false,b.markers);
      host.querySelector('.roof-isometric-panel').hidden=!view;
@@ -314,6 +373,12 @@
          :`<polygon points="${coordinates}" fill="${color}" stroke="#23394a" stroke-width=".75" stroke-linejoin="round"/>`;
        return `<g data-roof-3d-marker="${index}" class="${kind}">${shape}<title>${t(...markerNames[kind])} ${index+1}</title></g>`;
      }).join('');
+     const anchors=new Map();
+     for(const object of view.objects){
+       if(!anchors.has(object.index))anchors.set(object.index,[]);
+       anchors.get(object.index).push(...object.points.map(at));
+     }
+     drawMarkerLabels(svg,[...anchors].map(([index,points])=>({index,points})));
      host.querySelectorAll('[data-roof-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.roofView===isoMode)));
      note.textContent=t('Maximum rise above eaves','Altura máxima sobre los aleros')+': '+fmt(view.maxRise)+' ft · '+t('Drag with a finger or mouse to rotate in any direction.','Arrastra con el dedo o el mouse para girar en cualquier dirección.')+(view.objects.length?' '+t('Fitting heights are illustrative.','Las alturas de las piezas son ilustrativas.'):'')+(plan.overlaps.size?' '+t('Overlapping blocks need review.','Revisa los bloques superpuestos.'):'');
    }
@@ -336,20 +401,27 @@
      if(!event.isPrimary||event.button!==0||orbitDrag)return;
      event.preventDefault();
      orbitPlan=KN3XRoofMath.layoutPlan(b.blocks);
-     orbitDrag={id:event.pointerId,x:event.clientX,y:event.clientY,angle:isometricAngle,elevation:isoElevation};
+     orbitDrag={marker:event.target.closest('[data-roof-label],[data-roof-3d-marker]'),id:event.pointerId,x:event.clientX,y:event.clientY,angle:isometricAngle,elevation:isoElevation};
      orbitStage.setPointerCapture(event.pointerId);
      orbitStage.style.cursor='grabbing';
    });
    orbitStage.addEventListener('pointermove',event=>{
      if(!orbitDrag||event.pointerId!==orbitDrag.id)return;
+     if(orbitDrag.marker&&Math.hypot(event.clientX-orbitDrag.x,event.clientY-orbitDrag.y)<5)return;
+     orbitDrag.marker=null;
      const sensitivity=180/Math.max(orbitStage.getBoundingClientRect().width,240);
      setOrbit(orbitDrag.angle-(event.clientX-orbitDrag.x)*sensitivity,orbitDrag.elevation+(event.clientY-orbitDrag.y)*sensitivity);
      paintOrbit();
    });
    function finishOrbit(event){
      if(!orbitDrag||event.pointerId!==orbitDrag.id)return;
+     const picked=orbitDrag.marker;
      orbitDrag=null;
      orbitStage.style.cursor='grab';
+     if(picked&&event.type==='pointerup'){
+       selectMarker(Number(picked.dataset.roofLabel??picked.dataset.roof3dMarker));
+       orbitPlan=null;refreshLayout();return;
+     }
      if(orbitFrame){cancelAnimationFrame(orbitFrame);orbitFrame=0;}
      if(orbitPlan)refreshIsometric(orbitPlan);
      orbitPlan=null;
@@ -424,6 +496,7 @@
        const detail=m.kind==='chimney'?'M0 .33H1M0 .67H1M.33 0V.33M.66 .33V.67M.33 .67V1':m.kind==='pipe'?'M.5 .1A.4 .4 0 1 1 .49 .1':m.kind==='decking'?'M0 .5H1M.5 0V1':'M.23 .3H.77M.23 .5H.77M.23 .7H.77';
        return `<g data-layout-marker="${i}" class="${selectedClass} ${m.kind}" transform="translate(${m.x} ${m.y}) scale(${m.w} ${m.h})"><rect width="1" height="1" class="roof-marker-fill"/><path d="${detail}"/><title>${title}</title></g>`;
      }).join('');
+     labelPlan();
      if(valleyStart)stage.innerHTML+=`<circle cx="${valleyStart.x}" cy="${valleyStart.y}" r=".6" fill="#d63f2f" stroke="white" vector-effect="non-scaling-stroke"/>`;
      if(!drag){
        blockSelect.innerHTML=parts.map(({model},i)=>`<option value="${i}">${i+1} · ${t(...shapes[model.kind])} · ${fmt(model.length)} × ${fmt(model.width)} ft · ${model.pitch}/12 · ${fmt(model.area)} SqFt</option>`).join('');
@@ -466,10 +539,14 @@
    const stagePoint=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(stage.getScreenCTM().inverse());
    function startDrag(e){
      if(valleyMode&&e.isPrimary&&e.button===0){e.preventDefault();const p=stagePoint(e);if(!valleyStart){valleyStart=p;message.textContent=t('Tap the other end of the valley.','Toca el otro extremo de la limahoya.');refreshLayout();return;}const w=Math.abs(p.x-valleyStart.x),h=Math.abs(p.y-valleyStart.y);if(!validMarker('valley',w,h))return;b.markers.push({kind:'valley',x:Math.min(p.x,valleyStart.x),y:Math.min(p.y,valleyStart.y),w,h,flip:(p.x-valleyStart.x)*(p.y-valleyStart.y)<0});valleyMode=false;valleyStart=null;selectMarker(b.markers.length-1);callbacks.draft();refreshLayout(true);message.textContent=t('Valley measured from the drawing.','Limahoya medida desde el plano.');return;}
-     const group=e.target.closest('[data-layout-block],[data-layout-marker]');if(!group||!e.isPrimary||e.button!==0)return;
-     const marker=group.dataset.layoutMarker!==undefined;
-     if(marker)selectMarker(Number(group.dataset.layoutMarker));else{selected=Number(group.dataset.layoutBlock);selectedMarker=-1;}
-     const block=marker?b.markers[selectedMarker]:b.blocks[selected],p=stagePoint(e);
+     if(!e.isPrimary||e.button!==0)return;
+     const group=e.target.closest('[data-layout-block],[data-layout-marker],[data-roof-label]'),p=stagePoint(e);
+     const index=Number(group?.dataset.roofLabel??group?.dataset.layoutMarker??nearbyMarker(p));
+     const marker=index>=0;
+     if(marker){selectMarker(index);blockSelect.value='marker:'+index;}
+     else if(group?.dataset.layoutBlock!==undefined){selected=Number(group.dataset.layoutBlock);selectedMarker=-1;blockSelect.value=String(selected);}
+     else return;
+     const block=marker?b.markers[selectedMarker]:b.blocks[selected];
      drag={pointer:e.pointerId,block,marker,anchor:p,x:block.x,y:block.y,moved:false};
      stage.setPointerCapture(e.pointerId);refreshLayout();
    }
@@ -630,7 +707,9 @@
     }
    }
    // The host is replaced on language/import changes; remove previous handlers before rebinding.
-   callbacks.cleanup?.();callbacks.setCleanup?.(()=>{host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);host.removeEventListener('click',onClick);});
+   const labelResize=new ResizeObserver(()=>{labelPlan();refreshIsometric(KN3XRoofMath.layoutPlan(b.blocks));});
+   labelResize.observe(stage);
+   callbacks.cleanup?.();callbacks.setCleanup?.(()=>{labelResize.disconnect();host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);host.removeEventListener('click',onClick);});
    host.refreshRoofAccessories=()=>refreshAccessories(KN3XRoofMath.layoutPlan(b.blocks),true);
    preview();refreshLayout(true);
  }
