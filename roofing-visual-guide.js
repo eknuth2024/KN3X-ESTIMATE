@@ -301,14 +301,21 @@
    let selected=b.blocks.length?0:-1,selectedMarker=b.blocks.length||!b.markers.length?-1:0,editing=-1,drag=null,valleyMode=false,valleyStart=null;
    let takeoff=null,isometricAngle=Number.isFinite(Number(b.viewAngle))?Number(b.viewAngle)%360:45,isoElevation=Number.isFinite(Number(b.viewElevation))?Math.max(4,Math.min(89,Number(b.viewElevation))):35.264389682754654,isoMode=b.viewMode==='perspective'?'perspective':'isometric',joinCandidates=[];
    function refreshIsometric(plan){
-     const svg=host.querySelector('.roof-isometric-stage'),note=host.querySelector('.roof-isometric-status'),view=KN3XRoofMath.isometricRoof(plan,isometricAngle,isoMode,isoElevation);
+     const svg=host.querySelector('.roof-isometric-stage'),note=host.querySelector('.roof-isometric-status'),view=KN3XRoofMath.isometricRoof(plan,isometricAngle,isoMode,isoElevation,false,b.markers);
      host.querySelector('.roof-isometric-panel').hidden=!view;
      if(!view){svg.innerHTML='';note.textContent=t('Add a measured roof block to see its 3D form.','Agrega un bloque de techo con medidas para ver su forma en 3D.');return;}
      const {minX,maxX,minY,maxY}=view.bounds,scale=Math.min(510/Math.max(maxX-minX,.001),278/Math.max(maxY-minY,.001));
      const at=p=>[280+(p[0]-(minX+maxX)/2)*scale,160+(p[1]-(minY+maxY)/2)*scale];
      svg.innerHTML=view.faces.map(f=>`<polygon points="${f.points.map(p=>at(p).map(n=>n.toFixed(2)).join(',')).join(' ')}" fill="hsl(211 24% ${f.shade}%)" stroke="${f.overlap?'#e04444':'#293e54'}" stroke-width="${f.overlap?2:1.25}" stroke-linejoin="round"/>`).join('')+view.valleys.map(line=>{const a=at(line[0]),b=at(line[1]);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#eaa653" stroke-width="1.8" stroke-linecap="round"/>`;}).join('');
+     svg.innerHTML+=view.objects.map(({index,kind,color,points})=>{
+       const coordinates=points.map(p=>at(p).map(n=>n.toFixed(2)).join(',')).join(' ');
+       const shape=points.length===2
+         ?`<polyline points="${coordinates}" stroke="${color}" stroke-width="${kind==='valley'?3:1}" fill="none" stroke-linecap="round"/>`
+         :`<polygon points="${coordinates}" fill="${color}" stroke="#23394a" stroke-width=".75" stroke-linejoin="round"/>`;
+       return `<g data-roof-3d-marker="${index}" class="${kind}">${shape}<title>${t(...markerNames[kind])} ${index+1}</title></g>`;
+     }).join('');
      host.querySelectorAll('[data-roof-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.roofView===isoMode)));
-     note.textContent=t('Maximum rise above eaves','Altura máxima sobre los aleros')+': '+fmt(view.maxRise)+' ft · '+t('Drag with a finger or mouse to rotate in any direction.','Arrastra con el dedo o el mouse para girar en cualquier dirección.')+(plan.overlaps.size?' '+t('Overlapping blocks need review.','Revisa los bloques superpuestos.'):'');
+     note.textContent=t('Maximum rise above eaves','Altura máxima sobre los aleros')+': '+fmt(view.maxRise)+' ft · '+t('Drag with a finger or mouse to rotate in any direction.','Arrastra con el dedo o el mouse para girar en cualquier dirección.')+(view.objects.length?' '+t('Fitting heights are illustrative.','Las alturas de las piezas son ilustrativas.'):'')+(plan.overlaps.size?' '+t('Overlapping blocks need review.','Revisa los bloques superpuestos.'):'');
    }
    const orbitStage=host.querySelector('.roof-isometric-stage');
    let orbitDrag=null,orbitFrame=0,orbitPlan=null;
@@ -435,7 +442,9 @@
      status.textContent=overlaps.size?t('Blocks outlined in red overlap. Move them apart or measure the exposed faces manually.','Los bloques con borde rojo se superponen. Sepáralos o mide manualmente las caras expuestas.'):parts.length?t(`Actual roof surface: ${fmt(area)} SqFt · ${fmt(area/100)} squares · Horizontal footprint: ${fmt(parts.reduce((sum,p)=>sum+p.model.ground,0))} SqFt.${touching?' Blocks share an edge; verify the joint and trim lengths.':''}`,`Superficie real de techo: ${fmt(area)} SqFt · ${fmt(area/100)} squares · Huella horizontal: ${fmt(parts.reduce((sum,p)=>sum+p.model.ground,0))} SqFt.${touching?' Hay un borde compartido; revisa la unión y los largos de accesorios.':''}`):t('No blocks yet. Choose a shape and enter its dimensions above.','Todavía no hay bloques. Elige una forma y pon sus medidas arriba.');
      if(connections.length)status.textContent+=' '+t('Automatic roof connections: ','Uniones automáticas: ')+connections.length+'.';
      if(b.layoutDirty&&state.facets.some(f=>f.layout))status.textContent+=' '+t('Apply the drawing again to update the estimate quantities.','Vuelve a aplicar el dibujo para actualizar las cantidades.');
-     if(!drag){const plan={parts,overlaps,touching,area,connections};refreshAccessories(plan,sync);refreshIsometric(plan);}
+     const plan={parts,overlaps,touching,area,connections};
+     if(!drag)refreshAccessories(plan,sync);
+     refreshIsometric(plan);
    }
    function updateJoinControls(plan){
      const controls=host.querySelector('.roof-join-controls'),select=host.querySelector('[data-roof-join-select]'),last=select.value;
