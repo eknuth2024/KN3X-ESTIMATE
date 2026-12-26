@@ -197,7 +197,7 @@
     <div class="roof-actions"><div class="roof-step-row"><button type="button" class="roof-primary roof-step" data-layout-action="add"><span class="roof-step-number">1</span><span>${t('Add block to drawing','Agregar bloque al plano')}</span></button></div><button type="button" data-layout-action="save" hidden>${t('Save changes to this block','Guardar cambios de este bloque')}</button></div>
     <h4>${t('Build your roof · top view','Arma tu techo · vista superior')}</h4>
     <p>${t('Drag blocks to move them. Rotate a wing and bring its open end to a compatible eave to connect the roofs.','Arrastra los bloques para moverlos. Gira el ala y acerca su extremo abierto a un alero compatible para unir los techos.')}</p>
-    <p data-shed-help hidden>${t('For a diagonal joint, rotate one shed roof 90° and overlap the two outer corners. Both roofs must have the same rise and be on the same level.','Para una unión diagonal, gira un techo de una agua 90° y superpone las esquinas exteriores. Ambos techos deben tener la misma subida y estar en el mismo nivel.')}</p>
+    <p data-shed-help hidden>${t('For a diagonal joint, rotate one shed roof 90° and overlap the two outer corners. Use the same level. With different widths, the moving pitch adjusts to match the rise.','Para una unión diagonal, gira un techo de una agua 90° y superpone las esquinas exteriores. Usa el mismo nivel. Con anchos distintos se ajusta la pendiente del bloque que mueves para igualar la altura.')}</p>
     <label>${t('Plan view','Vista de planta')}<select data-plan-level>
       <option value="both">${t('Both levels','Ambos niveles')}</option>
       <option value="1">${t('Level 1 · Lower roof','Nivel 1 · Techo inferior')}</option>
@@ -240,6 +240,7 @@
     </div>
     <svg class="roof-layout-stage" role="img" aria-label="${t('Roof blocks drawn to scale','Plano de bloques del techo a escala')}"></svg>
     <p class="roof-layout-status" role="status"></p>
+    <button type="button" data-layout-action="fit-shed" hidden></button>
     <details class="roof-product-settings roof-plan-measurements"><summary>${t('Actual measured lengths','Longitudes reales medidas')}</summary><div data-roof-plan-dimensions></div></details>
     <details class="roof-product-settings"><summary>${t('Drawing tools help','Ayuda de las herramientas')}</summary>
       <p>${t('For wall flashing, select the lower roof and mark the two ends of the wall joint.','Para tapajuntas de muro, selecciona el techo inferior y marca los dos extremos del encuentro con el muro.')}</p>
@@ -679,7 +680,7 @@
      labelPlan();
      if(valleyStart)stage.innerHTML+=`<circle cx="${valleyStart.x}" cy="${valleyStart.y}" r=".6" fill="#d63f2f" stroke="white" vector-effect="non-scaling-stroke"/>`;
      if(!drag){
-       blockSelect.innerHTML=parts.map(({model},i)=>`<option value="${i}">${i+1} · ${parts[i].block.label?esc(parts[i].block.label)+' · ':''}${levelLabel(parts[i].block)} · ${t(...shapes[model.kind])} · ${fmt(model.length)} × ${fmt(model.width)} ft · ${model.pitch}/12 · ${fmt(model.area)} SqFt</option>`).join('');
+       blockSelect.innerHTML=parts.map(({model},i)=>`<option value="${i}">${i+1} · ${parts[i].block.label?esc(parts[i].block.label)+' · ':''}${levelLabel(parts[i].block)} · ${t(...shapes[model.kind])} · ${fmt(model.length)} × ${fmt(model.width)} ft · ${fmt(model.pitch)}/12 · ${fmt(model.area)} SqFt</option>`).join('');
        blockSelect.innerHTML+=b.markers.map((m,i)=>`<option value="marker:${i}">${esc(markerLabel(m,i))} · ${levelLabel(m)} · ${fmt(m.w)} × ${fmt(m.h)} ft</option>`).join('');
        blockSelect.innerHTML+=b.annotations.map((n,i)=>`<option value="note:${i}">${t('Text','Texto')} · ${esc(n.text)} · ${levelLabel(n)}</option>`).join('');
        blockSelect.value=selectedNote>=0?'note:'+selectedNote:selectedMarker>=0?'marker:'+selectedMarker:String(selected);
@@ -710,14 +711,25 @@
          return levelLabel(group[0].block)+' · '+t('Eave','Alero')+' '+fmt(group[0].block.eave)+' ft · '+fmt(group.reduce((s,p)=>s+p.model.area,0))+' SqFt';
        }).join(' | ')+(stacked.length&&!b.coverage?' · '+t('Confirm lower coverage below.','Confirma la cobertura inferior abajo.'):' · '+t('Total','Total')+': '+fmt(measured.area)+' SqFt');
      }
+     const fitButton=host.querySelector('[data-layout-action=fit-shed]');
+     fitButton.hidden=true;
      if(plan.shedErrors.length){
-       const reason=plan.shedErrors[0].error;
+       const issue=plan.shedErrors.find(c=>c.main===selected||c.wing===selected)||plan.shedErrors[0];
+       const reason=issue.error;
+       const moving=issue.main===selected?issue.main:issue.wing;
+       const reference=issue.main===moving?issue.wing:issue.main;
+       const fit=KN3XRoofMath.fitShed(b.blocks[moving],b.blocks[reference]);
+       if(fit&&reason==='rise'){
+         fitButton.hidden=false;
+         fitButton.textContent=t('Fit block ','Ajustar bloque ')+(moving+1)+' · '+fmt(fit.pitch)+'/12';
+       }
        status.textContent=reason==='rise'
          ?t('To join the two shed roofs, match their rise (width × pitch ÷ 12) and eave height.','Para unir los dos techos de una agua, iguala la altura de subida (ancho × pendiente ÷ 12) y la altura del alero.')
          :t('Align the two low corners for a hip or the two high corners for a valley. Rotate one block 180°.','Alinea las dos esquinas bajas para una limatesa o las dos altas para una limahoya. Gira un bloque 180°.');
      }
      for(const joint of connections.filter(c=>c.kind)){
-       status.textContent+=' '+(joint.kind==='hip'?t('Diagonal hip','Limatesa diagonal'):t('Valley','Limahoya'))+': '+fmt(joint.length)+' ft.';
+       status.textContent+=' '+(joint.kind==='hip'?t('Diagonal hip','Limatesa diagonal'):t('Valley','Limahoya'))+': '+fmt(joint.length)+' ft. ';
+       status.textContent+=[joint.main,joint.wing].map(i=>'B'+(i+1)+' · '+fmt(parts[i].model.pitch)+'/12').join(' · ')+'.';
      }
      if(plan.heightConflict)status.textContent+=' '+t('The roofs intersect vertically. Check the eave heights.','Los techos se cruzan en altura. Revisa las alturas de los aleros.');
      if(connections.length)status.textContent+=' '+t('Automatic roof connections: ','Uniones automáticas: ')+connections.length+'.';
@@ -795,17 +807,19 @@
        for(const x of [other.x,other.x+other.w-moving.w])for(const y of [other.y,other.y+other.h-moving.h]){
          const distance=Math.hypot(x-moving.x,y-moving.y);
          if(distance>Math.min(limit,Math.min(moving.w,moving.h)*.2))continue;
-         candidates.push({x,y,distance});
+         candidates.push({x,y,distance,other:other.block});
        }
      }
      candidates.sort((a,b)=>a.distance-b.distance);
-     const original={x:block.x,y:block.y,turn:block.turn};
-     for(const {x,y} of candidates){
+     const original={x:block.x,y:block.y,turn:block.turn,pitch:block.pitch};
+     for(const {x,y,other} of candidates){
        block.x=x;block.y=y;
        let test=layout();
-       if(test.shedErrors.some(c=>c.error==='direction'&&(c.main===selected||c.wing===selected))){
-         block.turn=(original.turn+2)%4;
-         test=layout();
+       if(test.shedErrors.some(c=>c.main===selected||c.wing===selected)){
+         // Equal entered pitches on different widths need a fitted moving slope.
+         const compatible=Number(block.pitch)===Number(other.pitch)||test.shedErrors.some(c=>c.error==='direction'&&(c.main===selected||c.wing===selected));
+         const fitted=compatible&&KN3XRoofMath.fitShed(block,other);
+         if(fitted){Object.assign(block,fitted);test=layout();}
        }
        if(!test.overlaps.size&&test.connections.some(c=>c.kind&&(c.main===selected||c.wing===selected)))return;
        Object.assign(block,original);
@@ -948,6 +962,18 @@
        }
        callbacks.draft();refreshLayout();return;
      }
+     if(action==='fit-shed'){
+       const errors=layout().shedErrors;
+       const issue=errors.find(c=>c.main===selected||c.wing===selected)||errors[0];
+       if(!issue)return;
+       const moving=issue.main===selected?issue.main:issue.wing;
+       const reference=issue.main===moving?issue.wing:issue.main;
+       const fit=KN3XRoofMath.fitShed(b.blocks[moving],b.blocks[reference]);
+       if(!fit)return;
+       Object.assign(b.blocks[moving],fit);
+       selected=moving;selectedMarker=selectedNote=editing=-1;
+       layoutChanged();return;
+     }
      if(action==='join'){
        const j=joinCandidates[Number(host.querySelector('[data-roof-join-select]').value)];if(!j||j.error)return;
        const insert=Math.min(j.main,j.wing);b.blocks=b.blocks.filter((_,i)=>i!==j.main&&i!==j.wing);b.blocks.splice(insert,0,j.block);selected=insert;selectedMarker=selectedNote=-1;editing=-1;layoutChanged();message.textContent=t('Roofs joined. Apply the drawing to update quantities.','Techos unidos. Aplica el plano para actualizar las cantidades.');return;
@@ -999,7 +1025,28 @@
        const data={...draftModel(b),eave,autoJoin:'1'};
        if(b.planLevel!=='both')b.planLevel=b.level;
        host.querySelector('[data-plan-level]').value=b.planLevel;
-       if(action==='save'&&b.blocks[editing]){Object.assign(b.blocks[editing],data);selected=editing;editing=-1;}
+       if(action==='save'&&b.blocks[editing]){
+         const before=layout(),current=b.blocks[editing];
+         const joint=before.connections.find(c=>c.kind&&(c.main===editing||c.wing===editing));
+         if(joint&&data.kind==='shed'&&levelOf(current)===data.level){
+           const other=b.blocks[joint.main===editing?joint.wing:joint.main];
+           const fitted=KN3XRoofMath.fitShed({...current,...data},other,joint.start);
+           if(!fitted){
+             message.textContent=t('These dimensions cannot maintain the corner joint. Check the lengths and the required pitch (up to 36/12).','Estas medidas no permiten mantener la unión. Revisa los largos y la pendiente necesaria (máximo 36/12).');
+             return;
+           }
+           if(Number(data.pitch)!==Number(current.pitch)&&Math.abs(Number(data.pitch)-Number(fitted.pitch))>1e-6){
+             message.textContent=t('The shared corner requires a pitch of ','La esquina compartida requiere una pendiente de ')+fmt(fitted.pitch)+'/12. '+t('Use the matching pitch to save.','Usa la pendiente correspondiente para guardar.');
+             host.querySelector('[data-model-field=pitch]').focus();return;
+           }
+           Object.assign(data,fitted);
+           b.pitch=data.pitch;
+           host.querySelector('[data-model-field=pitch]').value=b.pitch;
+           host.querySelector('[data-model-range]').value=b.pitch;
+           preview();
+         }
+         Object.assign(current,data);selected=editing;editing=-1;
+       }
        else {
          if(b.blocks.length>=20){message.textContent=t('The drawing supports up to 20 blocks.','El dibujo admite hasta 20 bloques.');return;}
          const parts=layout().parts;

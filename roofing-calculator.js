@@ -161,6 +161,27 @@
     const high=near(localA[1],a.model.width);
     return {start,end,kind:high?'valley':'hip',length:Math.hypot(right-left,bottom-top,a.model.rise)};
   }
+  // Keep the shared corner fixed while a shed is resized. A continuous
+  // diagonal requires the same rise on both planes, even at different runs.
+  function fitShed(block,reference,corner){
+    if(block.kind!=='shed'||reference.kind!=='shed'||levelOf(block)!==levelOf(reference))return null;
+    const model=createTemplate(block),other=createTemplate(reference);
+    const width=block.turn%2?model.width:model.length,height=block.turn%2?model.length:model.width;
+    const pitch=other.rise*12/model.width;
+    if(pitch<=0||pitch>36)return null;
+    const fixed={...block,pitch:String(pitch)};
+    if(corner){
+      const [x,y]=corner;
+      fixed.x=x-(Math.abs(x-block.x)<1e-6?0:width);
+      fixed.y=y-(Math.abs(y-block.y)<1e-6?0:height);
+    }
+    let plan=layoutPlan([reference,fixed]);
+    if(plan.shedErrors[0]?.error==='direction'){
+      fixed.turn=(fixed.turn+2)%4;
+      plan=layoutPlan([reference,fixed]);
+    }
+    return plan.connections[0]?.kind?fixed:null;
+  }
   function cutShed(part,joint){
     const {model}=part,{length:l,width:w}=model;
     const start=roofLocal(part,joint.start),end=roofLocal(part,joint.end);
@@ -832,6 +853,6 @@
     }
     return {faces,valleys,objects,outlines,maxRise,bounds:{minX,maxX,minY,maxY},...(includeDimensions?{dimensions}:{})};
   }
-  const api={levelOf,quoteLayout,calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
+  const api={levelOf,fitShed,quoteLayout,calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);
