@@ -146,7 +146,7 @@
  };
  const toolButton=(action,title,label=title)=>{
    const mirror=action==='rotate',key=action==='rotate-left'?'rotate':action;
-   return `<button type="button" data-layout-action="${action}" title="${title}" aria-label="${title}" ${action==='move'?'aria-expanded="false"':isLine(action)?'aria-pressed="false"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path ${mirror?'transform="translate(24 0) scale(-1 1)"':''} d="${toolIcons[key]}"/></svg>${Object.hasOwn(markerNames,action)?`<span style="color:inherit!important;-webkit-text-fill-color:currentColor!important">${label}</span>`:label}</button>`;
+   return `<button type="button" data-layout-action="${action}" style="font-size:clamp(10px,2.5cqi,11px)!important;line-height:1.2!important;white-space:nowrap!important;overflow-wrap:normal!important;padding:5px 2px!important" title="${title}" aria-label="${title}" ${action==='move'?'aria-expanded="false"':isLine(action)?'aria-pressed="false"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path ${mirror?'transform="translate(24 0) scale(-1 1)"':''} d="${toolIcons[key]}"/></svg>${Object.hasOwn(markerNames,action)?`<span style="color:inherit!important;-webkit-text-fill-color:currentColor!important;font-size:inherit!important;line-height:inherit!important">${label}</span>`:label}</button>`;
  };
  const markerLabel=(m,i)=>m.label||(m.kind==='duct'?t('Duct','Ducto'):t(...markerNames[m.kind]))+' '+(i+1);
  const markerDimension=n=>Number.isFinite(n)&&n>0&&n<=100;

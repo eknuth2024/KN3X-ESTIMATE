@@ -287,10 +287,6 @@ html #mainWrapper #mainContent #estimateContainer #roofingEstimator #roofVisualG
   border-radius:10px!important;
   min-height:54px!important;
   min-width:0!important;
-  font-size:clamp(10px,2.5cqi,11px)!important;
-  line-height:1.2!important;
-  white-space:nowrap!important;
-  overflow-wrap:normal!important;
   word-break:normal!important;
 }
 html #mainContent #roofingEstimator .roof-tool-row svg {
@@ -348,10 +344,6 @@ html #roofingEstimator .roof-tool-message:empty {display:none}
   html #roofingEstimator .roof-marker-sizes button {width:100%}
 }
 
-html #mainWrapper #mainContent #estimateContainer #roofingEstimator #roofVisualGuide .roof-insert-tools button span {
-  font-size:inherit!important;
-  line-height:inherit!important;
-}
 html #mainContent #roofingEstimator .roof-move-pad button {
   min-width:42px!important;
   min-height:42px!important;
