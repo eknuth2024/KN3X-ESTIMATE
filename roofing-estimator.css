@@ -277,7 +277,7 @@ html #roofingEstimator .roof-insert-tools {
   border-top:1px solid #8ca4bd70;
   padding-top:8px;
 }
-html #mainContent #roofingEstimator .roof-tool-row button {
+html #mainWrapper #mainContent #estimateContainer #roofingEstimator #roofVisualGuide .roof-tool-row button {
   display:flex!important;
   flex-direction:column;
   align-items:center;
@@ -287,9 +287,11 @@ html #mainContent #roofingEstimator .roof-tool-row button {
   border-radius:10px!important;
   min-height:54px!important;
   min-width:0!important;
-  font-size:11px!important;
+  font-size:clamp(10px,2.5cqi,11px)!important;
   line-height:1.2!important;
-  overflow-wrap:anywhere;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
 }
 html #mainContent #roofingEstimator .roof-tool-row svg {
   width:23px!important;
@@ -327,15 +329,18 @@ html #roofingEstimator .roof-tool-message:empty {display:none}
 @container(max-width:620px) {
   html #roofingEstimator .roof-insert-tools {gap:3px}
   html #mainContent #roofingEstimator .roof-insert-tools button span {display:none!important}
-  html #mainContent #roofingEstimator .roof-drawing-tools .roof-insert-tools button {
+  html #mainWrapper #mainContent #estimateContainer #roofingEstimator #roofVisualGuide .roof-tool-row.roof-insert-tools button {
     gap:0;
     padding:4px 0!important;
     min-height:44px!important;
   }
 }
-@container(max-width:510px) {
+@container(max-width:555px) {
   html #roofingEstimator .roof-tool-row:not(.roof-insert-tools) {grid-template-columns:repeat(3,minmax(0,1fr))}
   html #roofingEstimator .roof-move-pad span {flex-basis:100%;text-align:center}
+}
+@container(max-width:305px) {
+  html #roofingEstimator .roof-tool-row:not(.roof-insert-tools) {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container(max-width:355px) {
   html #roofingEstimator .roof-insert-tools {gap:2px}
@@ -343,8 +348,9 @@ html #roofingEstimator .roof-tool-message:empty {display:none}
   html #roofingEstimator .roof-marker-sizes button {width:100%}
 }
 
-html #mainContent #roofingEstimator .roof-drawing-tools .roof-tool-row button {
-  border-radius:10px!important;
+html #mainWrapper #mainContent #estimateContainer #roofingEstimator #roofVisualGuide .roof-insert-tools button span {
+  font-size:inherit!important;
+  line-height:inherit!important;
 }
 html #mainContent #roofingEstimator .roof-move-pad button {
   min-width:42px!important;
