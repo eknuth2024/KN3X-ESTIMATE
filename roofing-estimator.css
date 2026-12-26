@@ -240,3 +240,13 @@ html #roofingEstimator :is(.roof-layout-stage,.roof-model-drawings) .roof-fall-h
  html #roofingEstimator .roof-marker-labels :is(.is-selected,:hover)>rect{fill:#ffdc89;stroke:#7e4000;stroke-width:1.5}
  html #roofingEstimator .roof-layout-stage [data-roof-label] rect{cursor:grab}
 }
+
+@media screen {
+ html #roofingEstimator .roof-level-settings{margin:14px 0 6px}
+ html #roofingEstimator .roof-level-review{padding:12px;margin:12px 0;border:1px solid #ed8a25;border-radius:14px}
+ html #roofingEstimator .roof-level-review[hidden]{display:none!important}
+ html #roofingEstimator .roof-layout-stage [data-roof-level="2"] .roof-layout-boundary{stroke:#e6fbff;stroke-width:3.5}
+ html #roofingEstimator .roof-layout-stage [data-layout-marker].wall.is-selected line{stroke:#6400a6;stroke-width:4}
+ html #roofingEstimator .roof-layout-stage [data-layout-marker].wall{cursor:grab}
+ @media(max-width:600px){html #roofingEstimator .roof-level-settings{grid-template-columns:minmax(0,1fr)}}
+}

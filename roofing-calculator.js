@@ -137,6 +137,9 @@
     const dripRuns=kind==='hip'||kind==='flat'?[length,length,width,width]:kind==='three'?[length,length,width,half*factor,half*factor]:[length,length,width*factor,width*factor];
     return {kind,length,width,pitch,facets,area,ground:length*width,ridge,hips,eaves,rakes,edges:{ridge:ridge+hips,starter:kind==='flat'?0:eaves+rakes,drip:kind==='shed'?2*length+rakes:eaves+rakes,dripRuns},rise:(kind==='shed'?width:half)*pitch/12};
   }
+  const levelOf=block=>String(block.level)==='2'?'2':'1';
+  const eaveOf=block=>Number(block.eave)||0;
+  const worldHeight=(part,point)=>eaveOf(part.block)+roofElevation(part.model,part.block,point);
   function layoutPlan(blocks){
     const parts=blocks.map(block=>{
       const model=createTemplate(block),turn=block.turn||0,{length:l,width:w}=model;
@@ -148,22 +151,35 @@
       return {block,model,x:block.x,y:block.y,w:turn%2?w:l,h:turn%2?l:w,point,footprints};
     });
     const overlaps=new Set();
-    const contacts=new Set();
+    const contacts=new Set(),stacked=[];
     let touching=false;
     for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
       for(const a of parts[i].footprints)for(const b of parts[j].footprints){
         const dx=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),dy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
+        if(levelOf(parts[i].block)!==levelOf(parts[j].block)){
+          if(dx>1e-7&&dy>1e-7)stacked.push([i,j]);
+          continue;
+        }
         if(dx>1e-7&&dy>1e-7){overlaps.add(i);overlaps.add(j);}
         if((Math.abs(dx)<=1e-7&&dy>1e-7)||(Math.abs(dy)<=1e-7&&dx>1e-7)){touching=true;contacts.add(`${i}:${j}`);}
       }
     }
     const connections=overlaps.size?[]:coupleRoofs(parts,contacts);
-    return {parts,overlaps,touching:touching&&contacts.size>connections.length,connections,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
+    const heightConflict=stacked.some(([i,j])=>{
+      const [lower,upper]=levelOf(parts[i].block)==='1'?[parts[i],parts[j]]:[parts[j],parts[i]];
+      if(eaveOf(lower.block)+lower.model.rise<eaveOf(upper.block))return false;
+      return lower.model.facets.some(f=>upper.model.facets.some(g=>{
+        const top=g.plan.map(upper.point),base=f.plan.map(lower.point);
+        const intersection=splitRoofPolygon(base,top);
+        return intersection.removed>1e-7&&intersection.intersection.some(p=>worldHeight(lower,roofLocal(lower,p))>=worldHeight(upper,roofLocal(upper,p))-1e-7);
+      }));
+    });
+    return {parts,overlaps,stacked,heightConflict,touching:touching&&contacts.size>connections.length,connections,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
   }
   // Subtract a convex roof intersection, retaining the exposed planar pieces.
   function splitRoofPolygon(points,triangle){
     const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
-    const orientation=Math.sign(cross(...triangle)),pieces=[];
+    const orientation=Math.sign(triangle.reduce((sum,p,i)=>sum+cross(triangle[0],p,triangle[(i+1)%triangle.length]),0)),pieces=[];
     const clean=poly=>poly.filter((p,i)=>Math.hypot(p[0]-poly[(i+poly.length-1)%poly.length][0],p[1]-poly[(i+poly.length-1)%poly.length][1])>1e-8);
     const clip=(poly,a,b,sign)=>{
       const next=[];
@@ -175,17 +191,43 @@
       return clean(next);
     };
     let remaining=points;
-    for(let i=0;i<3&&remaining.length;i++){
-      const a=triangle[i],b=triangle[(i+1)%3],outside=clip(remaining,a,b,-orientation);
+    for(let i=0;i<triangle.length&&remaining.length;i++){
+      const a=triangle[i],b=triangle[(i+1)%triangle.length],outside=clip(remaining,a,b,-orientation);
       if(outside.length>=3&&polygonArea(outside)>1e-7)pieces.push(outside);
       remaining=clip(remaining,a,b,orientation);
     }
-    return {pieces,removed:remaining.length>=3?polygonArea(remaining):0};
+    return {pieces,intersection:remaining,removed:remaining.length>=3?polygonArea(remaining):0};
   }
   const roofLocal=(p,[x,y])=>{
       const a=x-p.x,b=y-p.y,L=p.model.length,W=p.model.width;
       return [[a,b],[b,W-a],[L-a,W-b],[L-b,a]][p.block.turn||0];
     };
+  // Keep the actual drawing intact. Only the takeoff is cut at upper footprints.
+  function quoteLayout(layout,coverage){
+    if(!layout.stacked?.length||coverage!=='exposed')return layout;
+    const upper=layout.parts.filter(p=>levelOf(p.block)==='2').flatMap(p=>p.footprints);
+    const parts=layout.parts.map(part=>{
+      if(levelOf(part.block)==='2')return part;
+      const model={...part.model},original=model.facets;
+      let facets=original.map((f,i)=>({...f,slopeX:f.slopeX??((model.kind==='hip'&&(i===1||i===3))||(model.kind==='three'&&i===1))}));
+      for(const r of upper){
+        const box=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]].map(p=>roofLocal(part,p));
+        facets=facets.flatMap(f=>{
+          const cut=splitRoofPolygon(f.plan,box);
+          if(cut.removed<1e-7)return [f];
+          return cut.pieces.map(plan=>({...f,shape:'polygon',length:'',width:'',topWidth:'',modelPoints:plan,plan}));
+        });
+      }
+      if(facets.length===original.length&&facets.every((f,i)=>f.plan===original[i].plan))return part;
+      model.facets=facets.map((f,i)=>({...f,name:'F'+(i+1)}));
+      model.surfaceParts=model.facets;
+      const measured=facets.length?measureFacets({facets}):[];
+      model.area=measured.reduce((a,f)=>a+f.area,0);
+      model.ground=measured.reduce((a,f)=>a+f.ground,0);
+      return {...part,model,trimmed:true};
+    });
+    return {...layout,parts,area:parts.reduce((total,p)=>total+p.model.area,0),original:layout};
+  }
   function coupleRoofs(parts,contacts){
     const connected=[],usedWings=new Set(),near=(a,b)=>Math.abs(a-b)<1e-6;
     const polygonFacet=(f,plan,i)=>({...f,name:'F'+(i+1),shape:'polygon',length:'',width:'',topWidth:'',modelPoints:plan,plan});
@@ -266,6 +308,7 @@
     for(let i=0;i<layout.parts.length;i++)for(let j=0;j<layout.parts.length;j++){
       if(i===j||(selected>=0&&i!==selected&&j!==selected)||layout.connections?.some(c=>c.main===i&&c.wing===j))continue;
       const main=layout.parts[i],wing=layout.parts[j],turn=main.block.turn||0;
+      if(levelOf(main.block)!==levelOf(wing.block))continue;
       if(main.model.kind!=='gable'||wing.model.kind!=='gable'||turn%2===(wing.block.turn||0)%2)continue;
       const L=main.model.length,W=main.model.width;
       function local(x,y){const a=x-main.x,b=y-main.y;return [[a,b],[b,W-a],[L-a,W-b],[L-b,a]][turn];}
@@ -273,7 +316,7 @@
       const left=Math.min(...corners.map(p=>p[0])),right=Math.max(...corners.map(p=>p[0])),bottom=Math.min(...corners.map(p=>p[1])),top=Math.max(...corners.map(p=>p[1]));
       const north=near(top,0)&&bottom<0,south=near(bottom,W)&&top>W;
       if(!north&&!south||left<=0||right>=L)continue;
-      const block={kind:'cross',basis:'roof',hipEnd:'right',length:String(L),width:String(W),branchWidth:String(right-left),branchDepth:String(top-bottom),branchOffset:String(north?L-right:left),pitch:String(main.model.pitch),branchPitch:String(wing.model.pitch),north:'0',south:'0',east:'0',west:'0',x:Math.min(main.x,wing.x),y:Math.min(main.y,wing.y),turn:(turn+(north?2:0))%4};
+      const block={level:levelOf(main.block),eave:eaveOf(main.block),kind:'cross',basis:'roof',hipEnd:'right',length:String(L),width:String(W),branchWidth:String(right-left),branchDepth:String(top-bottom),branchOffset:String(north?L-right:left),pitch:String(main.model.pitch),branchPitch:String(wing.model.pitch),north:'0',south:'0',east:'0',west:'0',x:Math.min(main.x,wing.x),y:Math.min(main.y,wing.y),turn:(turn+(north?2:0))%4};
       let error='';try{createTemplate(block);}catch(e){error=e.message;}
       joins.push({main:i,wing:j,block,error});
     }
@@ -325,8 +368,24 @@
   }
   function layoutAccessories(layout,markers=[]){
     if(!layout.parts.length||layout.overlaps.size)return null;
+    const levels=[...new Set(layout.parts.map(p=>levelOf(p.block)))];
+    if(levels.length>1){
+      const result={ridge:0,hips:0,eaves:0,starter:0,drip:0,flashing:0,wall:0,valley:0,boots:0,vents:0,decking:0,dripRuns:[],unplaced:[],crosses:[],overlapping:[],details:[]};
+      for(const level of levels){
+        const indices=markers.map((m,i)=>levelOf(m)===level?i:-1).filter(i=>i>=0);
+        const parts=layout.parts.filter(p=>levelOf(p.block)===level);
+        const row=layoutAccessories({...layout,parts},indices.map(i=>markers[i]));
+        for(const key of ['ridge','hips','eaves','starter','drip','flashing','wall','valley','boots','vents','decking'])result[key]+=row[key];
+        result.dripRuns.push(...row.dripRuns);
+        for(const key of ['unplaced','crosses','overlapping'])result[key].push(...row[key].map(i=>indices[i-1]+1));
+        indices.forEach((i,j)=>result.details[i]=row.details[j]);
+      }
+      markers.forEach((m,i)=>{if(!levels.includes(levelOf(m)))result.unplaced.push(i+1);});
+      return result;
+    }
     const near=(a,b)=>Math.abs(a-b)<1e-7;
-    const sum=key=>layout.parts.reduce((n,p)=>n+p.model[key],0);
+    const trimmed=layout.parts.some(p=>p.trimmed);
+    const sum=key=>layout.parts.reduce((n,p)=>n+(p.model[key]||0),0);
     let eaves=0,starter=0;
     const dripRuns=[],surfaces=[];
     layout.parts.forEach(p=>{
@@ -345,7 +404,7 @@
       for(const side of sides){
         const [a,b]=side.points.map(point),h=near(a[1],b[1]),fixed=h?a[1]:a[0],d=h?0:1;
         const low=Math.min(a[d],b[d]),high=Math.max(a[d],b[d]);
-        const joins=layout.parts.filter(q=>q!==p).flatMap(q=>q.footprints||[q]).filter(q=>(h?(near(q.y,fixed)||near(q.y+q.h,fixed)):(near(q.x,fixed)||near(q.x+q.w,fixed))))
+        const joins=layout.parts.filter(q=>q!==p&&levelOf(q.block)===levelOf(p.block)).flatMap(q=>q.footprints||[q]).filter(q=>(h?(near(q.y,fixed)||near(q.y+q.h,fixed)):(near(q.x,fixed)||near(q.x+q.w,fixed))))
           .map(q=>[Math.max(low,h?q.x:q.y),Math.min(high,h?q.x+q.w:q.y+q.h)])
           .filter(([start,end])=>end>start).sort((a,b)=>a[0]-b[0]);
         const runs=[];let cursor=low;
@@ -377,14 +436,38 @@
         return total+Math.hypot(dx,dy,(surface.slopeX?dx:dy)*surface.pitch);
       },0);
     }
+    let ridge=sum('ridge'),hips=sum('hips'),valley=sum('valley');
+    if(trimmed){
+      // Only original outer edges receive drip edge. A cut at the upper footprint is not an eave.
+      const original=planAnnotations({parts:layout.original.parts.filter(p=>levelOf(p.block)===levels[0])},true).lines;
+      const exposed=planAnnotations(layout,true).lines;
+      const matches=(edge,p)=>{
+        const [a,b]=edge.a[0]===edge.b[0]?[edge.a[1],edge.b[1]]:[edge.a[0],edge.b[0]];
+        const axis=edge.a[0]===edge.b[0]?1:0;
+        return near(p[1-axis],edge.a[1-axis])&&p[axis]>=Math.min(a,b)-1e-7&&p[axis]<=Math.max(a,b)+1e-7;
+      };
+      ridge=hips=valley=eaves=starter=0;dripRuns.length=0;
+      for(const line of exposed){
+        if(line.kind==='ridge'){ridge+=line.length;continue;}
+        if(line.kind==='hip'){hips+=line.length;continue;}
+        if(line.kind==='valley'){valley+=line.length;continue;}
+        if(!original.some(o=>o.kind==='edge'&&matches(o,line.a)&&matches(o,line.b)))continue;
+        dripRuns.push(line.length);
+        const part=layout.parts[line.blocks[0]],kind=part.model.kind;
+        const eave=line.world.every(p=>near(p[2],eaveOf(part.block)));
+        if(eave&&kind!=='flat')eaves+=line.length;
+        if(kind!=='flat'&&!(kind==='shed'&&!eave&&near(line.world[0][2],line.world[1][2])))starter+=line.length;
+      }
+    }
     const crosses=[],overlapping=[],validDecks=[];
     const details=markers.map((m,i)=>{
       const kind=m.kind||'chimney';
-      if(kind==='valley')return measureLine([m.x,m.y+(m.flip?m.h:0)],[m.x+m.w,m.y+(m.flip?0:m.h)]);
+      if(levelOf(m)!==levels[0])return null;
+      if(kind==='wall'||kind==='valley')return measureLine([m.x,m.y+(m.flip?m.h:0)],[m.x+m.w,m.y+(m.flip?0:m.h)]);
       const roof=measureRectangle(m);if(!roof)return null;
       if(roof.crosses)crosses.push(i+1);
       if(kind==='decking'){validDecks.push(m);return roof.area;}
-      if(markers.some((q,j)=>j!==i&&!['decking','valley'].includes(q.kind)&&m.x<q.x+q.w&&q.x<m.x+m.w&&m.y<q.y+q.h&&q.y<m.y+m.h))overlapping.push(i+1);
+      if(markers.some((q,j)=>j!==i&&!['decking','valley','wall'].includes(q.kind)&&m.x<q.x+q.w&&q.x<m.x+m.w&&m.y<q.y+q.h&&q.y<m.y+m.h))overlapping.push(i+1);
       if(kind==='pipe'||kind==='vent')return 1;
       const corners=[[m.x,m.y],[m.x+m.w,m.y],[m.x+m.w,m.y+m.h],[m.x,m.y+m.h]];
       const edges=corners.map((p,j)=>measureLine(p,corners[(j+1)%4]));
@@ -399,8 +482,8 @@
       if(validDecks.some(m=>cell.x>=m.x&&cell.x+cell.w<=m.x+m.w&&cell.y>=m.y&&cell.y+cell.h<=m.y+m.h))decking+=measureRectangle(cell)?.area||0;
     }
     const vents=details.filter((v,i)=>v!==null&&['duct','vent'].includes(markers[i].kind)).length;
-    return {ridge:sum('ridge'),hips:sum('hips'),eaves,starter,drip:dripRuns.reduce((n,v)=>n+v,0),dripRuns,
-      flashing:byKind(['duct','chimney']),valley:layout.parts.reduce((sum,p)=>sum+(p.model.valley||0),0)+byKind(['valley']),boots:byKind(['pipe']),vents,decking,
+    return {ridge,hips,eaves,starter,drip:dripRuns.reduce((n,v)=>n+v,0),dripRuns,
+      flashing:byKind(['duct','chimney']),wall:byKind(['wall']),valley:valley+byKind(['valley']),boots:byKind(['pipe']),vents,decking,
       unplaced:details.map((v,i)=>v===null?i+1:0).filter(Boolean),crosses,overlapping,details};
   }
 
@@ -478,7 +561,7 @@
     const eps=1e-6,dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
     const cross=(a,b)=>a[0]*b[1]-a[1]*b[0],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
     layout.parts.forEach((part,block)=>part.model.facets.forEach((f,index)=>{
-      const points=f.plan.map(p=>[...part.point(p),roofElevation(part.model,part.block,p)]);
+      const points=f.plan.map(p=>[...part.point(p),worldHeight(part,p)]);
       const a=points[0];let gradient=[0,0];
       for(let i=1;i<points.length-1;i++){
         const b=points[i].map((n,j)=>n-a[j]),c=points[i+1].map((n,j)=>n-a[j]),det=cross(b,c);
@@ -501,7 +584,7 @@
       for(let j=1;j<cuts.length;j++){
         if(cuts[j]-cuts[j-1]<eps)continue;
         const p=a.map((v,k)=>v+d[k]*cuts[j-1]),q=a.map((v,k)=>v+d[k]*cuts[j]);
-        const id=[key(p),key(q)].sort().join('|');
+        const id=levelOf(layout.parts[face.block].block)+':'+[key(p),key(q)].sort().join('|');
         if(!edges.has(id))edges.set(id,[]);
         edges.get(id).push({a:p,b:q,face,inward:[-d[1]/len*face.orientation,d[0]/len*face.orientation]});
       }
@@ -562,17 +645,18 @@
   function projectRoofMarkers(layout,markers,project){
     if(!markers.length||layout.overlaps.size)return [];
     const surfaces=layout.parts.flatMap(part=>part.model.facets.map(f=>({part,points:f.plan.map(part.point)})));
-    const lift=({part},p)=>[...p,roofElevation(part.model,part.block,roofLocal(part,p))];
+    const lift=({part},p)=>[...p,worldHeight(part,roofLocal(part,p))];
     const objects=[];
     for(const [index,m] of markers.entries()){
       const {kind,x,y,w,h}=m;
+      const roof=surfaces.filter(s=>levelOf(s.part.block)===levelOf(m));
       const add=(points,color)=>objects.push({index,kind,color,points:points.map(project)});
-      if(kind==='valley'){
-        const segments=splitSurfaceLine(surfaces,[x,y+(m.flip?h:0)],[x+w,y+(m.flip?0:h)]);
-        for(const {surface,points} of segments||[])add(points.map(p=>lift(surface,p)),'#ff6247');
+      if(kind==='valley'||kind==='wall'){
+        const segments=splitSurfaceLine(roof,[x,y+(m.flip?h:0)],[x+w,y+(m.flip?0:h)]);
+        for(const {surface,points} of segments||[])add(points.map(p=>lift(surface,p)),kind==='wall'?'#ffce45':'#ff6247');
         continue;
       }
-      const patches=surfaces.map(surface=>({surface,points:clipRectangle(surface.points,m)})).filter(p=>polygonArea(p.points)>1e-8);
+      const patches=roof.map(surface=>({surface,points:clipRectangle(surface.points,m)})).filter(p=>polygonArea(p.points)>1e-8);
       if(Math.abs(patches.reduce((sum,p)=>sum+polygonArea(p.points),0)-w*h)>Math.max(1e-5,w*h*1e-6))continue;
       const bases=patches.map(({surface,points})=>points.map(p=>lift(surface,p)));
       if(kind==='decking'||kind==='pipe'){
@@ -585,7 +669,7 @@
       const cap=perimeter.map(p=>[...p,height]);
       const sides=[];
       perimeter.forEach((a,i)=>{
-        const segments=splitSurfaceLine(surfaces,a,perimeter[(i+1)%perimeter.length])||[];
+        const segments=splitSurfaceLine(roof,a,perimeter[(i+1)%perimeter.length])||[];
         for(const {surface,points} of segments){
           const base=points.map(p=>lift(surface,p));
           const side=[...base,...points.slice().reverse().map(p=>[...p,height])];
@@ -614,7 +698,7 @@
     const radians=angle*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians),elev=Math.max(4,Math.min(89,Number.isFinite(elevation)?elevation:35.264389682754654))*Math.PI/180;
     const centerX=(Math.min(...layout.parts.map(p=>p.x))+Math.max(...layout.parts.map(p=>p.x+p.w)))/2;
     const centerY=(Math.min(...layout.parts.map(p=>p.y))+Math.max(...layout.parts.map(p=>p.y+p.h)))/2;
-    const extent=Math.max(...layout.parts.map(p=>Math.hypot(Math.abs(p.x-centerX)+p.w,Math.abs(p.y-centerY)+p.h,p.model.rise)),1),distance=extent*3.1;
+    const extent=Math.max(...layout.parts.map(p=>Math.hypot(Math.abs(p.x-centerX)+p.w,Math.abs(p.y-centerY)+p.h,p.model.rise+eaveOf(p.block))),1),distance=extent*3.1;
     const project=([x,y,z])=>{
       const u=cos*(x-centerX)-sin*(y-centerY),v=sin*(x-centerX)+cos*(y-centerY),depth=v*Math.cos(elev)+z*Math.sin(elev);
       const perspective=mode==='perspective'?distance/Math.max(distance-depth,distance/4):1;
@@ -634,7 +718,7 @@
       return Math.round(35+intensity*33);
     }
     layout.parts.forEach((p,index)=>{
-      const world=point=>{const [x,y]=p.point(point),z=roofElevation(p.model,p.block,point);maxRise=Math.max(maxRise,z);return [x,y,z];};
+      const world=point=>{const [x,y]=p.point(point),z=worldHeight(p,point);maxRise=Math.max(maxRise,z-eaveOf(p.block));return [x,y,z];};
       p.model.facets.forEach(f=>{
         const vertices=f.plan.map(world),points=vertices.map(project);
         faces.push({points,depth:points.reduce((n,v)=>n+v[2],0)/points.length,shade:shade(vertices),block:index,overlap:layout.overlaps.has(index)});
@@ -689,6 +773,6 @@
     }
     return {faces,valleys,objects,outlines,maxRise,bounds:{minX,maxX,minY,maxY},...(includeDimensions?{dimensions}:{})};
   }
-  const api={calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
+  const api={levelOf,quoteLayout,calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -91,14 +91,15 @@
    const measured=math.measureFacets(state);
    const area=measured.reduce((sum,f)=>sum+f.area,0);
    const layout=math.layoutPlan(state.visual?.blocks||[]);
-   const expected=layout.parts.flatMap(({model})=>model.facets);
+   const measuredLayout=math.quoteLayout(layout,state.visual?.coverage);
+   const expected=measuredLayout.parts.flatMap(({model})=>model.facets);
    const applied=state.facets.filter(f=>f.layout);
    const same=!state.visual?.layoutDirty&&!layout.overlaps.size&&expected.length&&expected.length===applied.length&&expected.every((f,i)=>['shape','length','width','topWidth','pitch','basis'].every(k=>String(f[k])===String(applied[i][k]))&&JSON.stringify(f.modelPoints||[])===JSON.stringify(applied[i].modelPoints||[]));
    if(same){
-    const sections=layout.parts.map(({model,point,w,h,x,y})=>({w,h,x,y,pitch:model.pitch,area:model.area,profiles:profilesFor(model),facePitches:model.facets.map(f=>Number(f.pitch)),...(model.branchPitch?{branchPitch:model.branchPitch}:{}),faces:model.facets.map(f=>f.plan.map(point)),...(model.valleys?{valleys:model.valleys.map(line=>line.map(point))}:{})}));
+    const sections=layout.parts.map(({model,point,w,h,x,y,block},i)=>({w,h,x,y,level:math.levelOf(block),eave:Number(block.eave)||0,pitch:model.pitch,area:measuredLayout.parts[i].model.area,profiles:profilesFor(model),facePitches:model.facets.map(f=>Number(f.pitch)),...(model.branchPitch?{branchPitch:model.branchPitch}:{}),faces:model.facets.map(f=>f.plan.map(point)),...(model.valleys?{valleys:model.valleys.map(line=>line.map(point))}:{})}));
     const mode=state.visual?.viewMode==='perspective'?'perspective':'isometric',angle=Number.isFinite(Number(state.visual?.viewAngle))?Number(state.visual.viewAngle):45;
     const view=math.isometricRoof(layout,angle,mode,state.visual?.viewElevation,true,state.visual.markers||[]),roofView=view?{mode,maxRise:view.maxRise,faces:view.faces.map(f=>({shade:f.shade,points:f.points.map(p=>p.slice(0,2))})),valleys:view.valleys.map(l=>l.map(p=>p.slice(0,2))),objects:(view.objects||[]).map(o=>({color:o.color,points:o.points.map(p=>p.slice(0,2))})),dimensions:view.dimensions||[]}:null;
-    return {mode:'layout',area,sections,roofView,notes:math.planAnnotations?.(layout),marks:(state.visual.markers||[]).map(({kind,x,y,w,h,flip})=>({kind,x,y,w,h,...(kind==='valley'?{flip:flip===true}:{})}))};
+    return {mode:'layout',area,sections,coverage:layout.stacked.length?state.visual.coverage:'',roofView,notes:math.planAnnotations?.(layout),marks:(state.visual.markers||[]).map(({kind,x,y,w,h,flip,level})=>({kind,x,y,w,h,level:level==='2'?'2':'1',...(['wall','valley'].includes(kind)?{flip:flip===true}:{})}))};
    }
    const image=measured.filter(f=>f.points?.length);
    if(image.length&&state.scale?.points?.length===2){
@@ -120,9 +121,9 @@
    const valleys=Array.isArray(s.valleys)?s.valleys.slice(0,80).filter(line=>Array.isArray(line)&&line.length===2&&line.every(p=>Array.isArray(p)&&p.length===2&&p.every(num))):[];
    const profiles=Array.isArray(s.profiles)?s.profiles.slice(0,2).flatMap(v=>v&&['roof','main','wing'].includes(v.role)&&['gable','shed','flat'].includes(v.kind)&&num(v.span)&&v.span>0&&num(v.pitch)&&v.pitch>=0&&v.pitch<=36?[profile(v)]:[]):[];
    function profile(v){const run=v.kind==='gable'?v.span/2:v.span;return {role:v.role,kind:v.kind,span:v.span,run,pitch:v.pitch,rise:run*v.pitch/12};}
-   return faces.length?[{faces,pitch:s.pitch,area:s.area,...(profiles.length?{profiles}:{}),...(Array.isArray(s.facePitches)&&s.facePitches.length===faces.length&&s.facePitches.every(num)?{facePitches:s.facePitches}:{}),...(num(s.branchPitch)?{branchPitch:s.branchPitch}:{}),...(valleys.length?{valleys}:{}),...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];
+   return faces.length?[{faces,level:s.level==='2'?'2':'1',eave:num(s.eave)?s.eave:0,pitch:s.pitch,area:s.area,...(profiles.length?{profiles}:{}),...(Array.isArray(s.facePitches)&&s.facePitches.length===faces.length&&s.facePitches.every(num)?{facePitches:s.facePitches}:{}),...(num(s.branchPitch)?{branchPitch:s.branchPitch}:{}),...(valleys.length?{valleys}:{}),...([s.x,s.y,s.w,s.h].every(num)?{x:s.x,y:s.y,w:s.w,h:s.h}:{})}]:[];
   });
-  const marks=Array.isArray(p.marks)?p.marks.slice(0,30).flatMap(m=>m&&['duct','chimney','pipe','vent','decking','valley'].includes(m.kind)&&[m.x,m.y,m.w,m.h].every(num)&&(m.kind==='valley'?m.w>=0&&m.h>=0&&Math.hypot(m.w,m.h)>0:m.w>0&&m.h>0)?[{kind:m.kind,x:m.x,y:m.y,w:m.w,h:m.h,...(m.kind==='valley'?{flip:m.flip===true}:{})}]:[]):[];
+  const marks=Array.isArray(p.marks)?p.marks.slice(0,30).flatMap(m=>m&&['duct','chimney','pipe','vent','decking','valley','wall'].includes(m.kind)&&[m.x,m.y,m.w,m.h].every(num)&&(['valley','wall'].includes(m.kind)?m.w>=0&&m.h>=0&&Math.hypot(m.w,m.h)>0:m.w>0&&m.h>0)?[{kind:m.kind,level:m.level==='2'?'2':'1',x:m.x,y:m.y,w:m.w,h:m.h,...(['valley','wall'].includes(m.kind)?{flip:m.flip===true}:{})}]:[]):[];
   const rv=p.roofView,point=v=>Array.isArray(v)&&v.length===2&&v.every(num);
   const viewFaces=Array.isArray(rv?.faces)?rv.faces.slice(0,150).filter(f=>f&&num(f.shade)&&Array.isArray(f.points)&&f.points.length>=3&&f.points.length<=80&&f.points.every(point)).map(f=>({shade:Math.max(30,Math.min(75,f.shade)),points:f.points})):[];
   const viewDimensions=Array.isArray(rv?.dimensions)?rv.dimensions.slice(0,1200).filter(l=>l&&point(l.a)&&point(l.b)&&num(l.length)&&l.length>0&&['edge','ridge','hip','valley'].includes(l.kind)):[];
@@ -131,13 +132,13 @@
   const lines=Array.isArray(p.notes?.lines)?p.notes.lines.slice(0,1200).filter(l=>l&&point(l.a)&&point(l.b)&&num(l.length)&&l.length>0&&['edge','ridge','hip','valley'].includes(l.kind)&&Array.isArray(l.blocks)).map(l=>({a:l.a,b:l.b,length:l.length,kind:l.kind,blocks:l.blocks.filter(i=>Number.isInteger(i)&&i>=0&&i<sections.length)})):[];
   const slopes=Array.isArray(p.notes?.slopes)?p.notes.slopes.slice(0,150).filter(l=>l&&point(l.a)&&point(l.b)&&num(l.length)&&l.length>0&&num(l.pitch)&&Number.isInteger(l.block)&&l.block>=0&&l.block<sections.length&&Number.isInteger(l.face)&&l.face>=0).map(l=>({a:l.a,b:l.b,length:l.length,pitch:l.pitch,block:l.block,face:l.face})):[];
   const notes=lines.length?{lines,slopes}:null;
-  return sections.length?{mode:p.mode,area:p.area,sections,marks,...(roofView?{roofView}:{}),...(notes?{notes}:{})}:null;
+  return sections.length?{mode:p.mode,area:p.area,sections,marks,coverage:['full','exposed'].includes(p.coverage)?p.coverage:'',...(roofView?{roofView}:{}),...(notes?{notes}:{})}:null;
  }
  function sameLayoutGeometry(a,b){
-  if(a?.mode!=='layout'||b?.mode!=='layout'||Math.abs(a.area-b.area)>1e-6||a.sections.length!==b.sections.length||JSON.stringify(a.marks)!==JSON.stringify(b.marks))return false;
+  if(a?.mode!=='layout'||b?.mode!=='layout'||Math.abs(a.area-b.area)>1e-6||a.sections.length!==b.sections.length||a.coverage!==b.coverage||JSON.stringify(a.marks)!==JSON.stringify(b.marks))return false;
   return a.sections.every((s,i)=>{
    const next=b.sections[i];
-   return ['x','y','w','h','pitch','area'].every(k=>s[k]===next[k])&&JSON.stringify(s.faces)===JSON.stringify(next.faces)&&
+   return ['x','y','w','h','pitch','area','level','eave'].every(k=>s[k]===next[k])&&JSON.stringify(s.faces)===JSON.stringify(next.faces)&&
      (!s.branchPitch||s.branchPitch===next.branchPitch)&&(!s.facePitches||JSON.stringify(s.facePitches)===JSON.stringify(next.facePitches));
   });
  }
@@ -176,7 +177,8 @@
    if(address&&!brand?.client)pdf.text(pdf.splitTextToSize(address,185).slice(0,2),14,33+shift);
   };
   const summary=t('Total measured roof surface: ','Superficie de techo medida: ')+fmt(p.area)+' ft²';
-  const profiles=p.mode==='layout'?p.sections.flatMap((s,i)=>(s.profiles||[]).map(profile=>({...profile,block:i+1}))):
+  const multi=new Set(p.sections.map(s=>s.level)).size>1;
+  const profiles=p.mode==='layout'?p.sections.flatMap((s,i)=>(s.profiles||[]).map(profile=>({...profile,block:i+1,level:s.level,eave:s.eave}))):
    p.mode==='manual'?p.sections.flatMap((s,i)=>{
     const run=s.surface?s.h/Math.hypot(1,s.pitch/12):s.h;
     return run>0?[{block:i+1,role:'roof',kind:s.pitch===0?'flat':'shed',span:run,run,pitch:s.pitch,rise:run*s.pitch/12}]:[];
@@ -193,7 +195,7 @@
   const profileScale=illustrated?Math.min((profileW-19)/Math.max(...visibleProfiles.map(v=>v.span),.01),Math.max(1,chartH-28)/Math.max(...visibleProfiles.map(v=>v.rise),.01)):Infinity;
   const drawingScale=Math.min(planScale,profileScale);
   const headingText=(title,x,y)=>{pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(27,56,82);pdf.text(title,x,y);};
-  const profileName=v=>(p.mode==='manual'?'F':'B')+v.block+' · '+(v.role==='main'?t('Main roof','Techo principal'):v.role==='wing'?t('Wing','Ala'):t('Roof section','Corte del techo'));
+  const profileName=v=>multi?'B'+v.block+' · '+t('Level','Nivel')+' '+v.level+' · '+t('Eave','Alero')+' '+fmt(v.eave)+' ft':(p.mode==='manual'?'F':'B')+v.block+' · '+(v.role==='main'?t('Main roof','Techo principal'):v.role==='wing'?t('Wing','Ala'):t('Roof section','Corte del techo'));
   function drawProfile(v,x,y,w,h){
    pdf.setFillColor(242,247,251);pdf.setDrawColor(187,203,216);pdf.setLineWidth(.22);pdf.roundedRect(x,y,w,h,2,2,'FD');
    headingText(profileName(v),x+3,y+5);
@@ -224,7 +226,7 @@
    const {x0,x1,y0,y1}=bounds,scale=drawingScale;
    const at=([x,y])=>[planX+planW/2+(x-(x0+x1)/2)*scale,planTop+planHeight/2+(y-(y0+y1)/2)*scale];
    const fills=[[219,237,247],[233,244,239],[246,234,218],[238,233,248]];
-   p.sections.forEach((s,i)=>s.faces.forEach((f,j)=>{
+   p.sections.map((s,i)=>({s,i})).sort((a,b)=>Number(a.s.level)-Number(b.s.level)).forEach(({s,i})=>s.faces.forEach((f,j)=>{
     const poly=f.map(at);pdf.setFillColor(...fills[(i+j)%fills.length]);pdf.setDrawColor(53,90,120);pdf.setLineWidth(.22);
     pdf.lines(poly.slice(1).map((v,n)=>[v[0]-poly[n][0],v[1]-poly[n][1]]),poly[0][0],poly[0][1],[1,1],'FD',true);
    }));
@@ -329,7 +331,7 @@
    p.marks.forEach((m,i)=>{
     if(m.x<x0||m.y<y0||m.x+m.w>x1||m.y+m.h>y1)return;
     const [x,y]=at([m.x,m.y]),w=m.w*scale,h=m.h*scale;pdf.setDrawColor(155,61,31);pdf.setFillColor(255,231,197);
-    if(m.kind==='valley'){const a=[x,y+(m.flip?h:0)],b=[x+w,y+(m.flip?0:h)];pdf.setLineWidth(.6);pdf.line(...a,...b);ink.push([a,b]);}
+    if(['valley','wall'].includes(m.kind)){if(m.kind==='wall')pdf.setDrawColor(175,115,0);const a=[x,y+(m.flip?h:0)],b=[x+w,y+(m.flip?0:h)];pdf.setLineWidth(.6);pdf.line(...a,...b);ink.push([a,b]);}
     else{pdf.rect(x,y,w,h,'FD');const corners=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];corners.forEach((a,i)=>ink.push([a,corners[(i+1)%4]]));}
     markerLabels.push({text:'P'+(i+1)+' · '+fmt(m.w)+' × '+fmt(m.h)+' ft',points:[[x+w/2,y-2],[x+w/2,y+h+2],[x+w/2,y-5]]});
    });

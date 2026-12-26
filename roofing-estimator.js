@@ -82,7 +82,8 @@
   function applyLayout(layout,takeoff){
     if(layout.overlaps.size)return false;
     const other=state.facets.filter(f=>!f.layout);
-    const facets=layout.parts.flatMap(({model},i)=>model.facets.map(({plan,...f})=>({...f,layout:true,name:t('Block ','Bloque ')+(i+1)+' · '+f.name})));
+    const multi=new Set(layout.parts.map(p=>p.block.level||'1')).size>1;
+    const facets=layout.parts.flatMap(({model,block},i)=>model.facets.map(({plan,...f})=>({...f,layout:true,name:(multi?t('Level ','Nivel ')+block.level+' · ':'')+t('Block ','Bloque ')+(i+1)+' · '+f.name})));
     if(other.length+facets.length>100)throw new Error('facets');
     if(other.length&&facets.length&&!confirm(t('This drawing will be added to existing manual, image or older template faces. Keep them only if they represent separate roof areas. Continue?','El plano se sumará a las caras manuales, de imagen o de plantillas anteriores. Consérvalas solo si representan áreas distintas. ¿Continuar?')))return false;
     state.facets=[...other,...facets];
@@ -173,6 +174,7 @@
     $('roofOutput').textContent=(errors[code]||['Check quantities: use nonnegative numbers.','Revisa las cantidades: usa números no negativos.'])[es()?1:0];
   }
   function calculate(){
+    if(state.visual.layoutDirty&&state.facets.some(f=>f.layout)){showError('layout-dirty');return false;}
     $('roofPurchaseList').replaceChildren();$('roofPrices').replaceChildren();
     try{result=KN3XRoofMath.calculate(state);window.KN3XRoofReferences?.quantityRates(state,result.lines);}catch(err){result=null;syncDisposalControl();showError(err.message);return false;}
     syncDisposalControl();
@@ -359,6 +361,15 @@
       base.visual.viewElevation=value.visual?.viewElevation!=null&&Number.isFinite(Number(value.visual.viewElevation))?Math.max(4,Math.min(89,Number(value.visual.viewElevation))):35.264389682754654;
       base.visual.blocks=window.KN3XRoofVisual?.restoreBlocks(value.visual?.blocks)||[];
       base.visual.markers=window.KN3XRoofVisual?.restoreMarkers(value.visual?.markers)||[];
+      base.visual.level=value.visual?.level==='2'?'2':'1';
+      base.visual.planLevel=['1','2'].includes(value.visual?.planLevel)?value.visual.planLevel:'both';
+      base.visual.coverage=['full','exposed'].includes(value.visual?.coverage)?value.visual.coverage:'';
+      for(const level of ['1','2']){
+        const key='eave'+level,first=base.visual.blocks.find(p=>p.level===level);
+        const raw=first?.eave??value.visual?.[key]??base.visual[key];
+        if(raw!==''&&Number.isFinite(Number(raw))&&Number(raw)>=0&&Number(raw)<=500)base.visual[key]=String(raw);
+        base.visual.blocks.filter(p=>p.level===level).forEach(p=>p.eave=Number(base.visual[key]));
+      }
       for(const k of ['barrierCourses','barrierExtra','flashExtra','disposalCapacity'])base.visual[k]=String(value.visual?.[k]??base.visual[k]).slice(0,20);
       const linkedSettings=value.visual?.accessorySettingsVersion===2;
       if(!linkedSettings&&base.visual.barrierCourses==='0'&&!value.barrier)base.visual.barrierCourses='1';
