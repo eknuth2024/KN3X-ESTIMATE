@@ -197,7 +197,7 @@
     <div class="roof-actions"><div class="roof-step-row"><button type="button" class="roof-primary roof-step" data-layout-action="add"><span class="roof-step-number">1</span><span>${t('Add block to drawing','Agregar bloque al plano')}</span></button></div><button type="button" data-layout-action="save" hidden>${t('Save changes to this block','Guardar cambios de este bloque')}</button></div>
     <h4>${t('Build your roof · top view','Arma tu techo · vista superior')}</h4>
     <p>${t('Drag blocks to move them. Rotate a wing and bring its open end to a compatible eave to connect the roofs.','Arrastra los bloques para moverlos. Gira el ala y acerca su extremo abierto a un alero compatible para unir los techos.')}</p>
-    <p data-shed-help hidden>${t('For a diagonal joint, rotate one shed roof 90° and overlap the two outer corners. Use the same level. With different widths, the moving pitch adjusts to match the rise.','Para una unión diagonal, gira un techo de una agua 90° y superpone las esquinas exteriores. Usa el mismo nivel. Con anchos distintos se ajusta la pendiente del bloque que mueves para igualar la altura.')}</p>
+    <p data-shed-help hidden>${t('For a diagonal joint, rotate one shed roof 90° and overlap the two outer corners. Use the same level. The moving block adjusts its pitch to match the fixed roof rise.','Para una unión diagonal, gira un techo de una agua 90° y superpone las esquinas exteriores. Usa el mismo nivel. La pendiente del bloque que mueves se ajusta para igualar la altura del techo fijo.')}</p>
     <label>${t('Plan view','Vista de planta')}<select data-plan-level>
       <option value="both">${t('Both levels','Ambos niveles')}</option>
       <option value="1">${t('Level 1 · Lower roof','Nivel 1 · Techo inferior')}</option>
@@ -816,12 +816,15 @@
        block.x=x;block.y=y;
        let test=layout();
        if(test.shedErrors.some(c=>c.main===selected||c.wing===selected)){
-         // Equal entered pitches on different widths need a fitted moving slope.
-         const compatible=Number(block.pitch)===Number(other.pitch)||test.shedErrors.some(c=>c.error==='direction'&&(c.main===selected||c.wing===selected));
-         const fitted=compatible&&KN3XRoofMath.fitShed(block,other);
+         const fitted=KN3XRoofMath.fitShed(block,other);
          if(fitted){Object.assign(block,fitted);test=layout();}
        }
-       if(!test.overlaps.size&&test.connections.some(c=>c.kind&&(c.main===selected||c.wing===selected)))return;
+       if(!test.overlaps.size&&test.connections.some(c=>c.kind&&(c.main===selected||c.wing===selected))){
+         if(Number(block.pitch)!==Number(original.pitch)){
+           toolMessage.textContent=t('Block ','Bloque ')+(selected+1)+' · '+t('Pitch adjusted from ','Pendiente ajustada de ')+fmt(original.pitch)+'/12 '+t('to ','a ')+fmt(block.pitch)+'/12.';
+         }
+         return;
+       }
        Object.assign(block,original);
      }
    }
