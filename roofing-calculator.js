@@ -140,6 +140,41 @@
   const levelOf=block=>String(block.level)==='2'?'2':'1';
   const eaveOf=block=>Number(block.eave)||0;
   const worldHeight=(part,point)=>eaveOf(part.block)+roofElevation(part.model,part.block,point);
+  // A perpendicular pair of shed roofs shares a corner and a rectangular
+  // intersection. Each plane owns one side of the equal-elevation diagonal.
+  function shedJoint(a,b){
+    if(a.model.kind!=='shed'||b.model.kind!=='shed'||levelOf(a.block)!==levelOf(b.block)
+      ||(a.block.turn||0)%2===(b.block.turn||0)%2)return null;
+    const near=(x,y)=>Math.abs(x-y)<1e-6;
+    const left=Math.max(a.x,b.x),right=Math.min(a.x+a.w,b.x+b.w);
+    const top=Math.max(a.y,b.y),bottom=Math.min(a.y+a.h,b.y+b.h);
+    if(right-left<1e-7||bottom-top<1e-7)return null;
+    const horizontal=(a.block.turn||0)%2===0?a:b,vertical=horizontal===a?b:a;
+    if(!near(bottom-top,horizontal.h)||!near(right-left,vertical.w))return null;
+    const x=near(horizontal.x,vertical.x)?left:near(horizontal.x+horizontal.w,vertical.x+vertical.w)?right:null;
+    const y=near(horizontal.y,vertical.y)?top:near(horizontal.y+horizontal.h,vertical.y+vertical.h)?bottom:null;
+    if(x===null||y===null)return null;
+    const start=[x,y],end=[x===left?right:left,y===top?bottom:top];
+    const localA=roofLocal(a,start),localB=roofLocal(b,start);
+    if(!near(eaveOf(a.block),eaveOf(b.block))||!near(a.model.rise,b.model.rise))return {error:'rise'};
+    if(near(localA[1],0)!==near(localB[1],0))return {error:'direction'};
+    const high=near(localA[1],a.model.width);
+    return {start,end,kind:high?'valley':'hip',length:Math.hypot(right-left,bottom-top,a.model.rise)};
+  }
+  function cutShed(part,joint){
+    const {model}=part,{length:l,width:w}=model;
+    const start=roofLocal(part,joint.start),end=roofLocal(part,joint.end);
+    const corner=start[0]<l/2?0:l,far=corner===0?l:0;
+    const low=start[1]<w/2,run=low?0:w,opposite=low?w:0;
+    const tip=Math.abs(end[0]-far)<1e-6?far:end[0];
+    const plan=[[corner,run],[far,run],[far,opposite]];
+    if(tip!==far)plan.push([tip,opposite]);
+    const facet={...model.facets[0],shape:'polygon',length:'',width:'',topWidth:'',modelPoints:plan,plan};
+    const measured=measureFacets({facets:[facet]})[0];
+    model.facets=[facet];model.ground=measured.ground;model.area=measured.area;
+    model.boundary=plan;
+    model.shedJoint=true;
+  }
   function layoutPlan(blocks){
     const parts=blocks.map(block=>{
       const model=createTemplate(block),turn=block.turn||0,{length:l,width:w}=model;
@@ -151,7 +186,8 @@
       return {block,model,x:block.x,y:block.y,w:turn%2?w:l,h:turn%2?l:w,point,footprints};
     });
     const overlaps=new Set();
-    const contacts=new Set(),stacked=[];
+    const contacts=new Set(),stacked=[],shedPairs=[],shedErrors=[];
+    const usedSheds=new Set();
     let touching=false;
     for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
       for(const a of parts[i].footprints)for(const b of parts[j].footprints){
@@ -160,11 +196,34 @@
           if(dx>1e-7&&dy>1e-7)stacked.push([i,j]);
           continue;
         }
-        if(dx>1e-7&&dy>1e-7){overlaps.add(i);overlaps.add(j);}
+        if(dx>1e-7&&dy>1e-7){
+          const joint=shedJoint(parts[i],parts[j]);
+          if(joint&&!joint.error&&!usedSheds.has(i)&&!usedSheds.has(j)){
+            shedPairs.push({main:i,wing:j,...joint});
+            usedSheds.add(i);usedSheds.add(j);
+          }else{
+            if(joint?.error)shedErrors.push({main:i,wing:j,error:joint.error});
+            overlaps.add(i);overlaps.add(j);
+          }
+        }
         if((Math.abs(dx)<=1e-7&&dy>1e-7)||(Math.abs(dy)<=1e-7&&dx>1e-7)){touching=true;contacts.add(`${i}:${j}`);}
       }
     }
     const connections=overlaps.size?[]:coupleRoofs(parts,contacts);
+    const joinedContacts=connections.length;
+    for(const pair of shedPairs){
+      const a=parts[pair.main],b=parts[pair.wing];
+      if(overlaps.has(pair.main)||overlaps.has(pair.wing)){
+        overlaps.add(pair.main);overlaps.add(pair.wing);continue;
+      }
+      cutShed(a,pair);cutShed(b,pair);
+      if(pair.kind==='hip')a.model.hips=pair.length;
+      else{
+        a.model.valley=pair.length;
+        a.model.valleys=[[pair.start,pair.end].map(p=>roofLocal(a,p))];
+      }
+      connections.push(pair);
+    }
     const heightConflict=stacked.some(([i,j])=>{
       const [lower,upper]=levelOf(parts[i].block)==='1'?[parts[i],parts[j]]:[parts[j],parts[i]];
       if(eaveOf(lower.block)+lower.model.rise<eaveOf(upper.block))return false;
@@ -174,7 +233,7 @@
         return intersection.removed>1e-7&&intersection.intersection.some(p=>worldHeight(lower,roofLocal(lower,p))>=worldHeight(upper,roofLocal(upper,p))-1e-7);
       }));
     });
-    return {parts,overlaps,stacked,heightConflict,touching:touching&&contacts.size>connections.length,connections,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
+    return {parts,overlaps,stacked,heightConflict,shedErrors,touching:touching&&contacts.size>joinedContacts,connections,area:parts.reduce((sum,p)=>sum+p.model.area,0)};
   }
   // Subtract a convex roof intersection, retaining the exposed planar pieces.
   function splitRoofPolygon(points,triangle){
@@ -437,10 +496,10 @@
       },0);
     }
     let ridge=sum('ridge'),hips=sum('hips'),valley=sum('valley');
-    if(trimmed){
-      // Only original outer edges receive drip edge. A cut at the upper footprint is not an eave.
-      const original=planAnnotations({parts:layout.original.parts.filter(p=>levelOf(p.block)===levels[0])},true).lines;
+    if(trimmed||layout.parts.some(p=>p.model.shedJoint)){
+      // Use physical edges for a mitered joint, including two coincident squares.
       const exposed=planAnnotations(layout,true).lines;
+      const original=trimmed?planAnnotations({parts:layout.original.parts.filter(p=>levelOf(p.block)===levels[0])},true).lines:null;
       const matches=(edge,p)=>{
         const [a,b]=edge.a[0]===edge.b[0]?[edge.a[1],edge.b[1]]:[edge.a[0],edge.b[0]];
         const axis=edge.a[0]===edge.b[0]?1:0;
@@ -451,7 +510,7 @@
         if(line.kind==='ridge'){ridge+=line.length;continue;}
         if(line.kind==='hip'){hips+=line.length;continue;}
         if(line.kind==='valley'){valley+=line.length;continue;}
-        if(!original.some(o=>o.kind==='edge'&&matches(o,line.a)&&matches(o,line.b)))continue;
+        if(original&&!original.some(o=>o.kind==='edge'&&matches(o,line.a)&&matches(o,line.b)))continue;
         dripRuns.push(line.length);
         const part=layout.parts[line.blocks[0]],kind=part.model.kind;
         const eave=line.world.every(p=>near(p[2],eaveOf(part.block)));

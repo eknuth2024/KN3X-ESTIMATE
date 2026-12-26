@@ -197,6 +197,7 @@
     <div class="roof-actions"><div class="roof-step-row"><button type="button" class="roof-primary roof-step" data-layout-action="add"><span class="roof-step-number">1</span><span>${t('Add block to drawing','Agregar bloque al plano')}</span></button></div><button type="button" data-layout-action="save" hidden>${t('Save changes to this block','Guardar cambios de este bloque')}</button></div>
     <h4>${t('Build your roof · top view','Arma tu techo · vista superior')}</h4>
     <p>${t('Drag blocks to move them. Rotate a wing and bring its open end to a compatible eave to connect the roofs.','Arrastra los bloques para moverlos. Gira el ala y acerca su extremo abierto a un alero compatible para unir los techos.')}</p>
+    <p data-shed-help hidden>${t('For a diagonal joint, rotate one shed roof 90° and overlap the two outer corners. Both roofs must have the same rise and be on the same level.','Para una unión diagonal, gira un techo de una agua 90° y superpone las esquinas exteriores. Ambos techos deben tener la misma subida y estar en el mismo nivel.')}</p>
     <label>${t('Plan view','Vista de planta')}<select data-plan-level>
       <option value="both">${t('Both levels','Ambos niveles')}</option>
       <option value="1">${t('Level 1 · Lower roof','Nivel 1 · Techo inferior')}</option>
@@ -614,6 +615,7 @@
    }
    function refreshLayout(sync=false){
      const plan=layout(),{parts,overlaps,touching,area,connections,stacked}=plan;
+     host.querySelector('[data-shed-help]').hidden=parts.filter(p=>p.model.kind==='shed').length<2;
      if(!drag){
        const items=[...parts.filter(p=>visible(p.block)),...b.markers.filter(visible)],xs=items.flatMap(p=>[p.x,p.x+p.w]),ys=items.flatMap(p=>[p.y,p.y+p.h]);
        const x=xs.length?Math.min(...xs):0,y=ys.length?Math.min(...ys):0;
@@ -646,9 +648,10 @@
        return `<g data-roof-level="${levelOf(p.block)}" data-layout-block="${i}" class="${overlaps.has(i)?'has-overlap ':''}${i===selected?'is-selected':''}">${p.block.label?`<title>${esc(p.block.label)}</title>`:''}${model.facets.map((f,j)=>`<polygon points="${f.plan.map(q=>p.point(q).join(',')).join(' ')}" fill="${colors[(i+j)%colors.length]}"${joined.has(i)?' style="stroke:none"':''}/>`).join('')}${joined.has(i)?'':`<polygon class="roof-layout-boundary" points="${boundary}"/>${valleys}`}${!showNotes||model.pitch===0?`<text x="${p.x+p.w/2}" y="${p.y+p.h/2}" font-size="${Math.min(p.w,p.h)*.17}" text-anchor="middle" dominant-baseline="central">${i+1}</text>`:''}</g>`;
      }).join('');
      // Only draw physical edges, leaving coplanar faces continuous across the junction.
-     if(joined.size)stage.innerHTML+=notes.lines.filter(l=>l.blocks.some(i=>joined.has(i)&&visible(parts[i].block))&&(!showNotes||l.kind==='edge')).map(l=>{
+     if(joined.size)stage.innerHTML+=notes.lines.filter(l=>l.blocks.some(i=>joined.has(i)&&visible(parts[i].block))&&(!showNotes||l.kind==='edge'||(l.kind==='hip'&&l.blocks.length===2&&parts[l.blocks[0]].model.kind==='shed'))).map(l=>{
+       const diagonal=l.kind==='hip'&&l.blocks.length===2&&parts[l.blocks[0]].model.kind==='shed';
        const stroke=l.kind==='valley'?'#ffb35b':l.kind==='edge'?'#223c58':'#fff';
-       const width=l.blocks.includes(selected)?2.5:1.5;
+       const width=diagonal?3:l.blocks.includes(selected)?2.5:1.5;
        return `<line x1="${l.a[0]}" y1="${l.a[1]}" x2="${l.b[0]}" y2="${l.b[1]}" stroke="${stroke}" stroke-width="${width}" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
      }).join('');
      if(multiple&&b.planLevel==='both'){
@@ -706,6 +709,15 @@
          const group=measured.parts.filter(p=>levelOf(p.block)===level);
          return levelLabel(group[0].block)+' · '+t('Eave','Alero')+' '+fmt(group[0].block.eave)+' ft · '+fmt(group.reduce((s,p)=>s+p.model.area,0))+' SqFt';
        }).join(' | ')+(stacked.length&&!b.coverage?' · '+t('Confirm lower coverage below.','Confirma la cobertura inferior abajo.'):' · '+t('Total','Total')+': '+fmt(measured.area)+' SqFt');
+     }
+     if(plan.shedErrors.length){
+       const reason=plan.shedErrors[0].error;
+       status.textContent=reason==='rise'
+         ?t('To join the two shed roofs, match their rise (width × pitch ÷ 12) and eave height.','Para unir los dos techos de una agua, iguala la altura de subida (ancho × pendiente ÷ 12) y la altura del alero.')
+         :t('Align the two low corners for a hip or the two high corners for a valley. Rotate one block 180°.','Alinea las dos esquinas bajas para una limatesa o las dos altas para una limahoya. Gira un bloque 180°.');
+     }
+     for(const joint of connections.filter(c=>c.kind)){
+       status.textContent+=' '+(joint.kind==='hip'?t('Diagonal hip','Limatesa diagonal'):t('Valley','Limahoya'))+': '+fmt(joint.length)+' ft.';
      }
      if(plan.heightConflict)status.textContent+=' '+t('The roofs intersect vertically. Check the eave heights.','Los techos se cruzan en altura. Revisa las alturas de los aleros.');
      if(connections.length)status.textContent+=' '+t('Automatic roof connections: ','Uniones automáticas: ')+connections.length+'.';
@@ -774,6 +786,31 @@
      drag.block.x=coord(drag.x+Math.round((p.x-drag.anchor.x)*2)/2);drag.block.y=coord(drag.y+Math.round((p.y-drag.anchor.y)*2)/2);
      refreshLayout();
    }
+   function snapShed(block,limit=2){
+     const plan=layout(),moving=plan.parts[selected];
+     if(!moving||block.kind!=='shed'||plan.connections.some(c=>c.main===selected||c.wing===selected))return;
+     const candidates=[];
+     for(const other of plan.parts){
+       if(other===moving||other.model.kind!=='shed'||levelOf(other.block)!==levelOf(block)||(other.block.turn||0)%2===(block.turn||0)%2)continue;
+       for(const x of [other.x,other.x+other.w-moving.w])for(const y of [other.y,other.y+other.h-moving.h]){
+         const distance=Math.hypot(x-moving.x,y-moving.y);
+         if(distance>Math.min(limit,Math.min(moving.w,moving.h)*.2))continue;
+         candidates.push({x,y,distance});
+       }
+     }
+     candidates.sort((a,b)=>a.distance-b.distance);
+     const original={x:block.x,y:block.y,turn:block.turn};
+     for(const {x,y} of candidates){
+       block.x=x;block.y=y;
+       let test=layout();
+       if(test.shedErrors.some(c=>c.error==='direction'&&(c.main===selected||c.wing===selected))){
+         block.turn=(original.turn+2)%4;
+         test=layout();
+       }
+       if(!test.overlaps.size&&test.connections.some(c=>c.kind&&(c.main===selected||c.wing===selected)))return;
+       Object.assign(block,original);
+     }
+   }
    function endDrag(e){
      if(!drag||drag.pointer!==e.pointerId)return;
      const last=drag;drag=null;
@@ -791,6 +828,7 @@
        last.block.x=snap(part.x,part.w,others.flatMap(p=>p.footprints.flatMap(f=>[f.x,f.x+f.w])));
        last.block.y=snap(part.y,part.h,others.flatMap(p=>p.footprints.flatMap(f=>[f.y,f.y+f.h])));
        last.block.autoJoin='1';
+       if(last.block.kind==='shed')snapShed(last.block);
        // Snap the open end of a wing back to the receiving eave.
        if(['gable','three'].includes(last.block.kind)){
          const original={x:last.block.x,y:last.block.y},current=layout();
@@ -987,7 +1025,7 @@
      }
      if(action==='remove'){b.blocks.splice(selected,1);selected=b.blocks.findIndex(visible);editing=-1;if(selected<0){const next=b.markers.findIndex(visible);if(next>=0)selectMarker(next);}}
      if(rotation){block.turn=(block.turn+rotation+4)%4;block.autoJoin='1';}
-     if(nudge){block.x=coord(block.x+nudge[0]);block.y=coord(block.y+nudge[1]);block.autoJoin='1';}
+     if(nudge){block.x=coord(block.x+nudge[0]);block.y=coord(block.y+nudge[1]);block.autoJoin='1';if(block.kind==='shed')snapShed(block,0);}
      layoutChanged();
    }
    stage.addEventListener('pointerdown',startDrag);stage.addEventListener('pointermove',moveDrag);
