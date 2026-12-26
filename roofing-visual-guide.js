@@ -365,7 +365,12 @@
      if(!view){svg.innerHTML='';note.textContent=t('Add a measured roof block to see its 3D form.','Agrega un bloque de techo con medidas para ver su forma en 3D.');return;}
      const {minX,maxX,minY,maxY}=view.bounds,scale=Math.min(510/Math.max(maxX-minX,.001),278/Math.max(maxY-minY,.001));
      const at=p=>[280+(p[0]-(minX+maxX)/2)*scale,160+(p[1]-(minY+maxY)/2)*scale];
-     svg.innerHTML=view.faces.map(f=>`<polygon points="${f.points.map(p=>at(p).map(n=>n.toFixed(2)).join(',')).join(' ')}" fill="hsl(211 24% ${f.shade}%)" stroke="${f.overlap?'#e04444':'#293e54'}" stroke-width="${f.overlap?2:1.25}" stroke-linejoin="round"/>`).join('')+view.valleys.map(line=>{const a=at(line[0]),b=at(line[1]);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#eaa653" stroke-width="1.8" stroke-linecap="round"/>`;}).join('');
+     const joined=new Set(plan.connections.flatMap(({main,wing})=>[main,wing]));
+     svg.innerHTML=view.faces.map(f=>`<polygon points="${f.points.map(p=>at(p).map(n=>n.toFixed(2)).join(',')).join(' ')}" fill="hsl(211 24% ${f.shade}%)" stroke="${joined.has(f.block)?'none':f.overlap?'#e04444':'#293e54'}" stroke-width="${f.overlap?2:1.25}" stroke-linejoin="round"/>`).join('')+view.valleys.map(line=>{const a=at(line[0]),b=at(line[1]);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#eaa653" stroke-width="1.8" stroke-linecap="round"/>`;}).join('');
+     svg.innerHTML+=(view.outlines||[]).map(line=>{
+       const a=at(line[0]),b=at(line[1]);
+       return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#293e54" stroke-width="1.25"/>`;
+     }).join('');
      svg.innerHTML+=view.objects.map(({index,kind,color,points})=>{
        const coordinates=points.map(p=>at(p).map(n=>n.toFixed(2)).join(',')).join(' ');
        const shape=points.length===2
@@ -477,16 +482,23 @@
        stage.setAttribute('viewBox',`${x-pad} ${y-pad} ${w+pad*2} ${h+pad*2}`);
      }
      const showNotes=b.showPlanNotes!==false&&!drag;
+     const joined=new Set(connections.flatMap(({main,wing})=>[main,wing]));
+     const notes=parts.length&&(!drag||joined.size)?KN3XRoofMath.planAnnotations({parts}):null;
      stage.innerHTML=parts.map((p,i)=>{
        const model=p.model,boundary=(model.boundary||[[0,0],[model.length,0],[model.length,model.width],[0,model.width]]).map(q=>p.point(q).join(',')).join(' ');
        const valleys=(model.valleys||[]).map(([a,b])=>{const first=p.point(a),last=p.point(b);return `<line x1="${first[0]}" y1="${first[1]}" x2="${last[0]}" y2="${last[1]}" stroke="#ffb35b" stroke-width="3" vector-effect="non-scaling-stroke" pointer-events="none"/>`;}).join('');
-       return `<g data-layout-block="${i}" class="${overlaps.has(i)?'has-overlap ':''}${i===selected?'is-selected':''}">${model.facets.map((f,j)=>`<polygon points="${f.plan.map(q=>p.point(q).join(',')).join(' ')}" fill="${colors[(i+j)%colors.length]}"/>`).join('')}<polygon class="roof-layout-boundary" points="${boundary}"/>${valleys}${!showNotes||model.pitch===0?`<text x="${p.x+p.w/2}" y="${p.y+p.h/2}" font-size="${Math.min(p.w,p.h)*.17}" text-anchor="middle" dominant-baseline="central">${i+1}</text>`:''}</g>`;
+       return `<g data-layout-block="${i}" class="${overlaps.has(i)?'has-overlap ':''}${i===selected?'is-selected':''}">${model.facets.map((f,j)=>`<polygon points="${f.plan.map(q=>p.point(q).join(',')).join(' ')}" fill="${colors[(i+j)%colors.length]}"${joined.has(i)?' style="stroke:none"':''}/>`).join('')}${joined.has(i)?'':`<polygon class="roof-layout-boundary" points="${boundary}"/>${valleys}`}${!showNotes||model.pitch===0?`<text x="${p.x+p.w/2}" y="${p.y+p.h/2}" font-size="${Math.min(p.w,p.h)*.17}" text-anchor="middle" dominant-baseline="central">${i+1}</text>`:''}</g>`;
+     }).join('');
+     // Only draw physical edges, leaving coplanar faces continuous across the junction.
+     if(joined.size)stage.innerHTML+=notes.lines.filter(l=>l.blocks.some(i=>joined.has(i))&&(!showNotes||l.kind==='edge')).map(l=>{
+       const stroke=l.kind==='valley'?'#ffb35b':l.kind==='edge'?'#223c58':'#fff';
+       const width=l.blocks.includes(selected)?2.5:1.5;
+       return `<line x1="${l.a[0]}" y1="${l.a[1]}" x2="${l.b[0]}" y2="${l.b[1]}" stroke="${stroke}" stroke-width="${width}" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
      }).join('');
      const measures=host.querySelector('[data-roof-plan-dimensions]');
      if(!drag){measures.innerHTML='';host.querySelector('.roof-plan-measurements').hidden=!parts.length;}
      if(!drag&&parts.length){
        const [vx,vy,vw,vh]=stage.getAttribute('viewBox').split(' ').map(Number),font=Math.max(.35,vw*.027);
-       const notes=KN3XRoofMath.planAnnotations({parts});
        if(showNotes)stage.innerHTML+=planNotesSvg(notes,p=>p,font,parts.length>1,-1,[vx,vy,vx+vw,vy+vh]);
        measures.innerHTML=noteRows(notes);
      }
@@ -573,14 +585,14 @@
        last.block.x=snap(part.x,part.w,others.flatMap(p=>p.footprints.flatMap(f=>[f.x,f.x+f.w])));
        last.block.y=snap(part.y,part.h,others.flatMap(p=>p.footprints.flatMap(f=>[f.y,f.y+f.h])));
        last.block.autoJoin='1';
-       // A gable dropped over the receiving eave is snapped back to its edge.
-       if(last.block.kind==='gable'){
+       // Snap the open end of a wing back to the receiving eave.
+       if(['gable','three'].includes(last.block.kind)){
          const original={x:last.block.x,y:last.block.y},current=KN3XRoofMath.layoutPlan(b.blocks);
          if(!current.connections.some(c=>c.wing===selected)){
            const candidates=[];
            for(const other of current.parts.filter(p=>p.block!==last.block)){
              const wing=current.parts[selected];
-             if((other.block.turn||0)%2===(wing.block.turn||0)%2)continue;
+             if(other.model.kind!=='hip'&&(other.block.turn||0)%2===(wing.block.turn||0)%2)continue;
              for(const f of other.footprints){
                if(wing.block.turn%2){for(const y of [f.y-wing.h,f.y+f.h])candidates.push({x:wing.x,y});}
                else{for(const x of [f.x-wing.w,f.x+f.w])candidates.push({x,y:wing.y});}

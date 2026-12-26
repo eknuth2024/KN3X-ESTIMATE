@@ -200,19 +200,26 @@
       if(i===j||!contacts.has([Math.min(i,j),Math.max(i,j)].join(':'))||usedWings.has(j))continue;
       const main=parts[i],wing=parts[j],m=main.model,w=wing.model;
       if(main.block.autoJoin!=='1'&&wing.block.autoJoin!=='1')continue;
-      if(!['gable','three','hip','tee','cross'].includes(m.kind)||!['gable','three'].includes(w.kind)||(main.block.turn||0)%2===(wing.block.turn||0)%2)continue;
+      if(!['gable','three','hip','tee','cross'].includes(m.kind)||!['gable','three'].includes(w.kind))continue;
       const W=m.mainWidth||m.width,L=m.length;
       const ends=w.kind==='gable'?[0,w.length]:[wing.block.hipEnd==='left'?w.length:0];
       for(const end of ends){
         const [a,b]=[[end,0],[end,w.width]].map(p=>roofLocal(main,wing.point(p)));
-        const north=near(a[1],0)&&near(b[1],0),south=near(a[1],W)&&near(b[1],W);
-        if(!north&&!south)continue;
-        const left=Math.min(a[0],b[0]),right=Math.max(a[0],b[0]),edge=north?0:W,penetration=w.rise/(m.pitch/12);
-        if(left<=1e-6||right>=L-1e-6||penetration>W/2+1e-7)continue;
-        const middle=[(left+right)/2,edge+(north?1:-1)*penetration];
+        // A hip roof can receive a wing on any of its four eaves.
+        const sideX=m.kind==='hip'&&near(a[0],b[0]);
+        const axis=sideX?0:1,along=1-axis,span=sideX?W:L,depth=sideX?L:W;
+        const start=near(a[axis],0)&&near(b[axis],0),finish=near(a[axis],depth)&&near(b[axis],depth);
+        if(!start&&!finish)continue;
+        const left=Math.min(a[along],b[along]),right=Math.max(a[along],b[along]);
+        const edge=start?0:depth,penetration=w.rise/(m.pitch/12);
+        if(left< -1e-6||right>span+1e-6||penetration>depth/2+1e-7)continue;
+        const flushLeft=near(left,0),flushRight=near(right,span);
+        if((flushLeft||flushRight)&&(m.kind!=='hip'||!near(m.pitch,w.pitch)))continue;
+        const point=(s,d)=>sideX?[d,s]:[s,d];
+        const middle=point((left+right)/2,edge+(start?1:-1)*penetration);
         const tip=roofLocal(wing,main.point(middle));
         if(end===0?tip[0]>=0:tip[0]<=w.length)continue;
-        const triangle=[[left,edge],[right,edge],middle],target=polygonArea(triangle);
+        const triangle=[point(left,edge),point(right,edge),middle],target=polygonArea(triangle);
         let removed=0;
         const mainFaces=[];
         for(const [index,f] of m.facets.entries()){
@@ -220,7 +227,7 @@
           const split=splitRoofPolygon(f.plan,triangle);
           removed+=split.removed;
           if(split.removed<1e-7){mainFaces.push({...f,slopeX});continue;}
-          if(slopeX||Number(f.pitch)!==m.pitch){removed=NaN;break;}
+          if(slopeX!==sideX||Number(f.pitch)!==m.pitch){removed=NaN;break;}
           for(const plan of split.pieces)mainFaces.push(polygonFacet({...f,slopeX},plan,mainFaces.length));
         }
         if(Math.abs(removed-target)>Math.max(1e-6,target*1e-7)||!Number.isFinite(removed))continue;
@@ -238,9 +245,14 @@
         if(!near(roofElevation(m,main.block,middle),w.rise)||triangle.slice(0,2).some(p=>!near(roofElevation(m,main.block,p),0)))continue;
         try{measureFacets({facets:mainFaces});measureFacets({facets:wingFaces});}catch{continue;}
         update(m,mainFaces);update(w,wingFaces);
-        const valleys=[[a,middle],[b,middle]].map(line=>line.map(p=>roofLocal(wing,main.point(p))));
+        // At a flush corner the wing and the adjoining hip are coplanar.
+        const valleyEnds=triangle.slice(0,2).filter((_,i)=>!(i===0?flushLeft:flushRight));
+        const valleys=valleyEnds.map(p=>[p,middle].map(q=>roofLocal(wing,main.point(q))));
+        const seamLength=Math.hypot((right-left)/2,penetration,w.rise);
         w.valleys=[...(w.valleys||[]),...valleys];
-        w.valley=(w.valley||0)+2*Math.hypot((right-left)/2,penetration,w.rise);
+        w.valley=(w.valley||0)+valleys.length*seamLength;
+        m.hips=Math.max(0,m.hips-(2-valleys.length)*seamLength);
+        m.edges={...m.edges,ridge:m.ridge+m.hips};
         w.ridge+=penetration;
         w.edges={...w.edges,ridge:w.ridge+w.hips};
         usedWings.add(j);connected.push({main:i,wing:j});
@@ -666,14 +678,16 @@
         if(faces.some(face=>depthAt(face,center)>center[2]+1e-5))objects.splice(i,1);
       }
     }
-    if(includeDimensions){
+    const outlines=[],joined=new Set((layout.connections||[]).flatMap(({main,wing})=>[main,wing]));
+    if(includeDimensions||joined.size){
       for(const line of planAnnotations(layout,true).lines){
         const [a,b]=line.world,mid=project(a.map((x,i)=>(x+b[i])/2));
         if(faces.some(face=>depthAt(face,mid)>mid[2]+1e-5))continue;
-        dimensions.push({a:project(a).slice(0,2),b:project(b).slice(0,2),length:line.length,kind:line.kind});
+        if(line.kind!=='valley'&&line.blocks.some(i=>joined.has(i)))outlines.push([project(a),project(b)]);
+        if(includeDimensions)dimensions.push({a:project(a).slice(0,2),b:project(b).slice(0,2),length:line.length,kind:line.kind});
       }
     }
-    return {faces,valleys,objects,maxRise,bounds:{minX,maxX,minY,maxY},...(includeDimensions?{dimensions}:{})};
+    return {faces,valleys,objects,outlines,maxRise,bounds:{minX,maxX,minY,maxY},...(includeDimensions?{dimensions}:{})};
   }
   const api={calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
