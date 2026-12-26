@@ -231,8 +231,8 @@
     <p class="roof-layout-status" role="status"></p>
     <details class="roof-product-settings roof-plan-measurements"><summary>${t('Actual measured lengths','Longitudes reales medidas')}</summary><div data-roof-plan-dimensions></div></details>
     <details class="roof-product-settings"><summary>${t('Drawing tools help','Ayuda de las herramientas')}</summary>
-${v[186]}
-${v[189]}
+      <p>${t('For wall flashing, select the lower roof and mark the two ends of the wall joint.','Para tapajuntas de muro, selecciona el techo inferior y marca los dos extremos del encuentro con el muro.')}</p>
+      <p>${t('Place each object on the roof. Ducts count as roof vents, pipe markers count as seals, and decking patches measure replacement area. To draw a valley, select its button and tap its two endpoints on the plan.','Coloca cada pieza sobre el techo. Los ductos cuentan como ventilaciones, las tuberías como sellos y las zonas de base calculan área de reemplazo. Para dibujar una limahoya, selecciona su botón y toca sus dos extremos en el plano.')}</p>
     </details>
     <div class="roof-join-controls" hidden><label>${t('Join perpendicular roofs','Unir techos perpendiculares')}<select data-roof-join-select></select></label><button type="button" data-layout-action="join">${t('Create joined roof','Crear unión de techos')}</button><p class="roof-join-message" role="status"></p></div>
 
