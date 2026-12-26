@@ -590,7 +590,12 @@
         add(opening,kind==='duct'?'#567084':'#263849');
       }
     }
-    return objects;
+    // Draw surface markings first, then fittings from back to front.
+    const depth=objects.map(o=>o.points.reduce((sum,p)=>sum+p[2],0)/o.points.length);
+    const order=markers.map((m,index)=>({index,depth:0,count:0,surface:['decking','valley'].includes(m.kind)}));
+    objects.forEach((o,i)=>{order[o.index].depth+=depth[i];order[o.index].count++;});
+    order.sort((a,b)=>Number(b.surface)-Number(a.surface)||a.depth/Math.max(a.count,1)-b.depth/Math.max(b.count,1));
+    return order.flatMap(({index})=>objects.filter(o=>o.index===index));
   }
   function isometricRoof(layout,angle=45,mode='isometric',elevation=35.264389682754654,includeDimensions=false,markers=[]){
     if(!layout.parts.length)return null;
@@ -653,6 +658,11 @@
       // Hide pieces behind a higher roof plane when the viewer orbits the model.
       for(let i=objects.length-1;i>=0;i--){
         const shape=objects[i],center=shape.points.reduce((p,q)=>p.map((n,j)=>n+q[j]/shape.points.length),[0,0,0]);
+        // Screen-space averages need reciprocal depth for perspective projection.
+        if(mode==='perspective'){
+          const inverse=shape.points.reduce((sum,p)=>sum+1/(distance-p[2]),0)/shape.points.length;
+          center[2]=distance-1/inverse;
+        }
         if(faces.some(face=>depthAt(face,center)>center[2]+1e-5))objects.splice(i,1);
       }
     }
