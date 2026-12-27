@@ -1534,7 +1534,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
  html.kn3x-workspace-shell #mainWrapper {height:100%;}
 }
 @media screen and ((min-width:1024px) and ((orientation:landscape) or (min-width:1367px))) and (pointer:coarse) {
- html.kn3x-workspace-shell #mainContent::after {
+ html.kn3x-workspace-shell #mainContent:not(:has(> #estimateContainer:not(.hidden)))::after {
    content:"";display:block;height:calc(32px + env(safe-area-inset-bottom,0px));width:1px;
  }
 }
@@ -3241,7 +3241,7 @@ html.glass-preview #mainContent #estimateContainer #estimateActionToolbar #estim
 }
 #mainContent #estimateContainer #addEstimatePhotoButton svg{color:#27333e!important;position:relative;z-index:1;filter:none!important}
 }}</style><style>@media screen and ((min-width:1024px) and ((orientation:landscape) or (min-width:1367px))){
-#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;overflow:hidden!important;padding:0 18px 18px!important}
+#mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;grid-template-rows:minmax(0,1fr);align-items:start;overflow:hidden!important;padding:0 18px!important}
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden))>#estimateContainer{grid-column:1;grid-row:1;width:100%;max-width:none!important;height:100%;min-height:0;overflow-y:auto!important;overflow-x:hidden!important}
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden))>#customerLedgerContainer{display:block!important;grid-column:2;grid-row:1;width:100%;max-width:none!important;height:100%;min-height:0;overflow:auto}
 #mainWrapper #mainContent:has(>#estimateContainer:not(.hidden)) #formCustomer>.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
