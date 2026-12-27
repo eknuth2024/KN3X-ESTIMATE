@@ -1517,7 +1517,7 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
  border:1px solid #777;background:#3a3a3c;color:#f5f5f7;text-align:left;
  font-size:15px;line-height:20px;white-space:nowrap;position:relative;
  }
- #estimateContainer:not(.pdf-export) .mobile-service-trigger::after{content:"⌄";position:absolute;right:12px;top:10px;}
+
  #estimateContainer:not(.pdf-export) .mobile-service-trigger.has-selection{background:#f5e5bb;color:#30291b;}
  #estimateContainer:not(.pdf-export) .mobile-service-list:not([hidden]){
  display:block;position:absolute;left:0;top:100%;z-index:100;width:100%;max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;
@@ -2326,7 +2326,14 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
 </style><style>
 .saved-estimate-menu{position:relative;margin-bottom:0;color:#30291b}
 .saved-estimate-menu summary{cursor:pointer;list-style:none;background:#f5e5bb;border-radius:24px;padding:10px 16px;font-size:13px}@media print{.saved-estimate-menu summary{font-size:14px;}}
-.saved-estimate-menu summary::after{content:"⌄";float:right}
+@media screen{
+ #adminMovementDialog .admin-category-trigger b{display:none}
+ #adminMovementDialog :is(select,.admin-category-trigger),#materialsContainer select{--dropdown-size:24px;--dropdown-gap:5px}
+}
+@media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))){
+ .saved-estimate-menu summary{--dropdown-size:24px;--dropdown-gap:4px}
+ select,.mobile-service-trigger{--dropdown-size:26px;--dropdown-gap:5px}
+}
 .saved-estimate-options{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:100;max-height:45dvh;overflow:auto;background:#f5e5bb;border:1px solid #cbbd97;border-radius:14px;box-shadow:0 8px 20px #0003}
 .saved-estimate-option{display:flex;border-bottom:1px solid #d7c9a5}
 html.glass-preview #mainContent .saved-estimate-option button{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#30291b!important;padding:12px!important;text-align:left;font-size:13px!important}@media print{html.glass-preview #mainContent .saved-estimate-option button{font-size:14px!important;}}
@@ -7255,28 +7262,39 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('pagehide',()=>{if(url)URL.revokeObjectURL(url);});
 })();
 </script><dialog id="estimateGroupDialog" class="no-print"><form onsubmit="createEstimateGroup(event)"><h2 data-i18n="group_title">New room / area</h2><p data-i18n="group_help">Examples: Kitchen, Dining room, Master room. New services will use this group until you add another.</p><label for="newEstimateGroupName" data-i18n="group_name">Room / area name</label><input type="text" id="newEstimateGroupName" maxlength="100" required list="estimateGroupNames" autocomplete="off" oninput="this.setCustomValidity('')"><div><button type="button" onclick="document.getElementById('estimateGroupDialog').close()" data-i18n="group_cancel">Cancel</button><button type="submit" data-i18n="group_create">Create group</button></div></form></dialog><script>
-/* Match dropdown chevrons to each field's actual text color. */
+/* Share one silver indicator across native and custom dropdown controls. */
 (()=>{
- let pending=false;
- function sync(){
-  pending=false;
-  document.querySelectorAll('select').forEach(field=>{
-   if(field.closest('.pdf-export'))return;
-   const color=getComputedStyle(field).color;
-   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 20" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4 8 4 4 4-4"/></svg>';
-   field.style.setProperty('background-image','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")','important');
-   field.style.setProperty('background-size','16px 20px','important');
-   field.style.setProperty('background-position','right 12px center','important');
-   field.style.setProperty('background-repeat','no-repeat','important');
-   field.style.setProperty('appearance','none');
-   field.style.setProperty('-webkit-appearance','none');
-   field.style.setProperty('padding-right','36px','important');
-  });
+ const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'+
+  '<defs><linearGradient id="silver" x2="0" y2="1">'+
+  '<stop stop-color="#fcfdff"/><stop offset=".46" stop-color="#e0e3e7"/>'+
+  '<stop offset="1" stop-color="#b1b6be"/></linearGradient></defs>'+
+  '<circle cx="16" cy="16" r="15" fill="url(#silver)" stroke="#9299a3"/>'+
+  '<path d="M9.5 13.5 16 20l6.5-6.5" fill="none" stroke="#20262e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const image='url("data:image/svg+xml,'+encodeURIComponent(icon)+'")';
+ const controls='select:not([multiple]),.saved-estimate-menu>summary,.mobile-service-trigger,.admin-category-trigger';
+ function decorate(field){
+  if(field.closest('.pdf-export')||field.size>1)return;
+  const style=field.style;
+  style.setProperty('background-image',image,'important');
+  style.setProperty('background-size','var(--dropdown-size, 30px)','important');
+  style.setProperty('background-position','right var(--dropdown-gap, 7px) center','important');
+  style.setProperty('background-repeat','no-repeat','important');
+  style.setProperty('padding-right','calc(var(--dropdown-size, 30px) + var(--dropdown-gap, 7px) + 6px)','important');
+  if(field.matches('select')){
+   style.setProperty('appearance','none');
+   style.setProperty('-webkit-appearance','none');
+  }
  }
- function schedule(){if(!pending){pending=true;requestAnimationFrame(sync);}}
- document.addEventListener('change',schedule);document.addEventListener('input',schedule);
- new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
- schedule();
+ function scan(root){
+  if(root.matches(controls))decorate(root);
+  root.querySelectorAll(controls).forEach(decorate);
+ }
+ scan(document.body);
+ new MutationObserver(records=>{
+  for(const record of records)for(const node of record.addedNodes){
+   if(node.nodeType===1)scan(node);
+  }
+ }).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 <script src="agreement-workflow.js?v=20261207-discount" defer></script>
