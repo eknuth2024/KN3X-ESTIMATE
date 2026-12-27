@@ -3117,6 +3117,84 @@ html #estimateCategoryRow{grid-column:1/-1;display:grid!important;grid-template-
 html #estimateContainer[data-estimate-mode=general] #estimateServiceModeHint{display:none!important}
 html #estimateCategoryRow label{margin:0!important;color:inherit!important;min-width:0;text-align:right!important;justify-self:end!important}
 html #estimateCategoryRow select{width:100%!important;min-width:0!important;background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-color:#30291b!important;border-radius:999px!important}
+}</style><style>@media screen {
+  .quantity-stepper {
+    display:block!important;
+    position:relative!important;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    line-height:0;
+    --arrow-width:30px;
+  }
+  #listaItems .quantity-stepper {--arrow-width:18px}
+  #materialsContainer .quantity-stepper {
+    --arrow-width:20px;
+    width:calc(6ch + 26px);
+    font-size:11px!important;
+    margin-inline:auto;
+  }
+  .quantity-stepper > input:not(:read-only) {padding-right:calc(var(--arrow-width) + 2px)!important}
+  .quantity-stepper > input:is(:disabled,:read-only) + .quantity-arrows {display:none!important}
+  .quantity-stepper > .quantity-arrows {
+    display:grid!important;
+    grid-template-rows:1fr 1fr;
+    position:absolute!important;
+    top:1px;
+    bottom:1px;
+    right:1px;
+    width:var(--arrow-width);
+    overflow:hidden;
+    border-radius:0 18px 18px 0;
+    background:rgba(112,146,180,.12);
+    border-left:1px solid rgba(116,143,169,.34);
+    color:#385574!important;
+  }
+  html[data-workspace-theme=night] .quantity-stepper > .quantity-arrows {
+    background:#30455d;
+    color:#eef7ff!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction] {
+    all:unset!important;
+    display:grid!important;
+    place-items:center!important;
+    cursor:pointer!important;
+    touch-action:manipulation!important;
+    -webkit-tap-highlight-color:transparent!important;
+    color:inherit!important;
+    min-height:0!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction]::before {
+    content:""!important;
+    display:block!important;
+    width:6px!important;
+    height:6px!important;
+    box-sizing:border-box!important;
+    border:solid currentColor!important;
+    border-width:1.8px 1.8px 0 0!important;
+    transform:translateY(1px) rotate(-45deg)!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction=down] {
+    border-top:1px solid rgba(116,143,169,.34)!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction=down]::before {
+    transform:translateY(-1px) rotate(135deg)!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction]:is(:hover,:focus-visible,:active) {
+    background:#23669a!important;
+    color:white!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction]::after {content:none!important}
+  #estimateContainer.pdf-export .quantity-arrows {display:none!important}
+  #estimateContainer.pdf-export .quantity-stepper {display:contents!important}
+  @media (max-width:600px) {
+    .quantity-stepper {--arrow-width:32px}
+    #listaItems .quantity-stepper {--arrow-width:17px}
+  }
+}
+@media print {
+  .quantity-stepper {display:contents!important}
+  .quantity-arrows {display:none!important}
 }</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
@@ -5275,7 +5353,7 @@ function validEstimateForFinalizing() {
             document.body.appendChild(frame);
             try {
                 const doc = frame.contentDocument;
-                doc.open(); doc.write('<!doctype html><html><head><meta charset="UTF-8"></head><body></body></html>');doc.close();
+                doc.open(); doc.write('<!doctype html><html><head><meta charset="UTF-8"></head><body><script src="quantity-stepper.js?v=1" defer></script></body></html>');doc.close();
                 let styles = '';
                 function copyRules(rules) {
                     for (const rule of rules) {
