@@ -28,6 +28,85 @@
  const markup=25;
  const sell=cost=>Math.round(Math.round(cost*100)*(100+markup)/100)/100;
  for(const e of Object.values(entries)){e.cost=e.price;e.price=sell(e.cost);if(e.bulkCost)e.bulkPrice=sell(e.bulkCost);}
+ // Installed market rates are already selling prices. Store retail products
+ // separately so the materials markup is applied exactly once.
+ sources.loa='https://www.loaconstruction.com/austin-pricing/';
+ sources.austin='https://austinsroofing.com/roofing-tools/roof-cost-calculator/';
+ sources.repairs='https://www.masterbuiltroofing.com/roof-repair-price-guide';
+ sources.metalWork='https://austin-metal-roofing.com/';
+ sources.panels=hd+'b/Building-Materials-Roofing-Roof-Panels/Gibraltar-Building-Products/Pick-Up-Today/N-5yc1vZaq4rZ6h7Z1z175a5';
+ const manualGroups={
+  asphalt:['Asphalt · installed per square (100 SqFt)','Asfalto · instalado por square (100 pies²)'],
+  installedMetal:['Metal · installed per square (100 SqFt)','Metal · instalado por square (100 pies²)'],
+  repairs:['Repairs · shingles & accessories','Reparaciones · tejas y accesorios'],
+  metalRepairs:['Metal · repairs & coatings','Metal · reparaciones y recubrimientos'],
+  panels:['Metal · materials only','Metal · solo materiales']
+ };
+ const manual={};
+ function addGroup(group,source,rows){
+  for(const [key,unit,amount,en,es] of rows){
+   const material=group==='panels';
+   manual[key]={unit,price:material?sell(amount):amount,source,group:manualGroups[group],description:[en,es],material,
+    system:group==='asphalt'||group==='installedMetal',...(material?{cost:amount}:{})};
+  }
+ }
+ addGroup('asphalt','loa',[
+  ['class3','square',467.50,'Class 3 architectural shingles, installed','Tejas asfálticas arquitectónicas clase 3, instaladas'],
+  ['class4','square',522.50,'Class 4 impact-resistant shingles, installed','Tejas asfálticas resistentes a impacto clase 4, instaladas']
+ ]);
+ addGroup('asphalt','austin',[
+  ['three_tab','square',440,'3-tab asphalt shingles, installed','Tejas asfálticas de tres lengüetas, instaladas']
+ ]);
+ addGroup('installedMetal','loa',[
+  ['seam_galvalume','square',1028.50,'Standing seam · Galvalume, installed','Junta alzada · Galvalume, instalada'],
+  ['seam_color','square',1149.50,'Standing seam · standard color, installed','Junta alzada · color estándar, instalada']
+ ]);
+ addGroup('installedMetal','metalWork',[
+  ['rib_installed','square',900,'Exposed-fastener panels · replacement with tear-off','Paneles con tornillos expuestos · reemplazo con retiro'],
+  ['stone_installed','square',1200,'Stone-coated steel · replacement with tear-off','Acero con piedra granulada · reemplazo con retiro'],
+  ['metal_shingle','square',900,'Metal shingles, installed','Tejas metálicas, instaladas'],
+  ['copper_seam','square',2500,'Copper standing seam, installed','Junta alzada de cobre, instalada']
+ ]);
+ addGroup('repairs','repairs',[
+  ['patch_shingles','job',450,'Replace up to 20 damaged shingles','Reemplazo de hasta 20 tejas dañadas'],
+  ['pipe_first','each',350,'Metal pipe boot · first installed','Sello metálico de tubería · primera unidad instalada'],
+  ['pipe_extra','each',150,'Metal pipe boot · additional unit','Sello metálico de tubería · unidad adicional'],
+  ['vent_first','each',350,'Box vent repair · first unit','Reparación de ventilación de caja · primera unidad'],
+  ['vent_extra','each',100,'Box vent repair · additional unit','Reparación de ventilación de caja · unidad adicional'],
+  ['chimney_rebuild','each',1500,'Chimney flashing rebuild with cricket and wood repair','Reparación de tapajuntas de chimenea con desviador y madera'],
+  ['deck_patch','job',550,'Deck & shingle repair · up to 4 × 8 ft','Reparación de base y tejas · hasta 4 × 8 pies'],
+  ['tuneup','job',450,'Roof maintenance · seals, fasteners and flashing paint','Mantenimiento · sellos, fijaciones y pintura de tapajuntas'],
+  ['solar_vent','each',1200,'Solar attic vent, installed','Ventilador solar de ático, instalado'],
+  ['repair_base','job',350,'Service charge for linear flashing or drip-edge repair','Cargo de servicio para reparación lineal de tapajuntas o gotero'],
+  ['wall_repair','linft',100,'Wall flashing repair · linear portion','Reparación de tapajuntas de pared · tramo lineal'],
+  ['valley_repair','linft',100,'Valley repair · linear portion','Reparación de limahoya · tramo lineal'],
+  ['transition_repair','linft',100,'Pitch transition flashing repair · linear portion','Reparación de tapajuntas de cambio de pendiente · tramo lineal'],
+  ['drip_repair','linft',3,'Drip-edge repair · linear portion','Reparación de borde de goteo · tramo lineal']
+ ]);
+ addGroup('metalRepairs','metalWork',[
+  ['fastener_fix','job',450,'Reseal up to 10 exposed fasteners','Resellado de hasta 10 tornillos expuestos'],
+  ['seam_reseal','each',650,'Reseal one standing seam or penetration','Resellado de una junta alzada o penetración'],
+  ['metal_replace','each',1200,'Replace one matching metal panel','Reemplazo de un panel metálico equivalente'],
+  ['metal_chimney','each',800,'Metal roof · chimney flashing repair','Techo metálico · reparación de tapajuntas de chimenea'],
+  ['metal_skylight','each',900,'Metal roof · skylight flashing repair','Techo metálico · reparación de tapajuntas de tragaluz'],
+  ['metal_valley','each',1200,'Metal roof · replace valley flashing','Techo metálico · cambio de canal de limahoya'],
+  ['metal_seam','linft',15,'Standing seam repair · reseal and refasten','Reparación de junta alzada · resellado y fijación'],
+  ['rust','sqft',1.50,'Localized rust treatment','Tratamiento localizado de óxido'],
+  ['acrylic','sqft',2.50,'Acrylic coating with surface preparation','Recubrimiento acrílico con preparación de superficie'],
+  ['urethane','sqft',3.50,'Polyurethane coating','Recubrimiento de poliuretano'],
+  ['silicone','sqft',4,'Silicone roof coating','Recubrimiento de silicona para techo'],
+  ['tarp','job',300,'Temporary emergency roof tarp','Lona temporal de emergencia para techo']
+ ]);
+ addGroup('panels','panels',[
+  ['corrugated8','each',19.98,'Galvanized corrugated panel · 8 ft, 31 ga','Panel corrugado galvanizado · 8 pies, calibre 31'],
+  ['corrugated12','each',42.98,'Galvanized corrugated panel · 12 ft, 29 ga','Panel corrugado galvanizado · 12 pies, calibre 29'],
+  ['rib8','each',39.98,'SM-Rib black panel · 8 ft, 29 ga','Panel SM-Rib negro · 8 pies, calibre 29'],
+  ['rib12','each',78,'SM-Rib white panel · 12 ft, 29 ga','Panel SM-Rib blanco · 12 pies, calibre 29'],
+  ['crimp12','each',39.98,'5V Crimp galvanized panel · 12 ft, 29 ga','Panel galvanizado 5V Crimp · 12 pies, calibre 29'],
+  ['ridge_metal','each',24.98,'Galvanized ridge cap · 10 ft','Cumbrera galvanizada · 10 pies'],
+  ['ridge_rc2','each',34.98,'RC2 white ridge cap · 10 ft, 29 ga','Cumbrera RC2 blanca · 10 pies, calibre 29'],
+  ['closure','each',5.98,'5V Crimp foam closure · pack of 4','Cierre de espuma 5V Crimp · paquete de 4']
+ ]);
  const isBlank=v=>v===''||v==null;
  function upgrade(state){
   state.rates=state.rates||{};state.referenceAutoRates=state.referenceAutoRates||{};
@@ -68,7 +147,7 @@
    state.rates[key]=value;state.referenceAutoRates[key]=value;
   }
  }
- const api={date:'2026-12-20',markup,entries,sources,prepare,upgrade,quantityRates};
+ const api={date:'2026-12-20',markup,entries,manual,sources,prepare,upgrade,quantityRates};
  root.KN3XRoofReferences=api;
  if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);

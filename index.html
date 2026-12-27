@@ -4234,7 +4234,7 @@ html[data-workspace-theme=night] #invoiceApprovalDepositDialog [role=alert]{colo
             if(estimateServiceMode==='roofing'){
               document.querySelector('#tablaPresupuesto thead [data-i18n="service"]').textContent='ROOFING';
               document.getElementById('addServiceButton').textContent=es?'+ Añadir partida de roofing':'+ Add roofing item';
-              document.getElementById('estimateServiceModeHint').textContent=es?'Medidas manuales o imagen calibrada. Revisa cantidades y precios antes de añadir partidas.':'Manual measurements or a calibrated image. Review quantities and prices before adding items.';
+              document.getElementById('estimateServiceModeHint').textContent=es?'Usa el plano o añade partidas manuales en Servicio / Material. Los precios son editables. Una square equivale a 100 pies² de techo.':'Use the drawing or add manual items under Service / Material. Prices are editable. One square equals 100 SqFt of roof surface.';
             }
         }
         function changeEstimateServiceMode(picker) {
@@ -5064,9 +5064,37 @@ function validateEstimateAdjustments(){
             delete fila.dataset.roofLine;
             syncRoofPriceField(fila);
             const service = catalogoPrecios.find(item => item.id === selectElement.selectedOptions[0]?.dataset.id);
+            const roofKey=service?.id.startsWith('roof_')?service.id.slice(5):'';
+            if(roofKey){
+                const otherRows=[...document.querySelectorAll('#listaItems tr')].filter(row=>row!==fila);
+                const others=otherRows.map(row=>catalogoPrecios.find(c=>c.id===row.querySelector('.catalogo-select')?.selectedOptions[0]?.dataset.id));
+                if(service.system&&others.some(c=>c?.system)){
+                    alert(estimateMessage('Choose only one complete system. Add separate work as extras.','Elige un solo sistema completo. Agrega los trabajos adicionales como extras.'));
+                    selectElement.selectedIndex=0;
+                    precioInput.value='0.00';
+                    restoreEstimateUnit(fila);calcularTotales();return;
+                }
+                if(others.some(c=>c?.system)&&!service.system){
+                    precioInput.title=estimateMessage('Extra work only. Check the scope of the installed system.','Solo trabajos adicionales. Revisa el alcance del sistema instalado.');
+                }
+            }
             precioInput.value = (service ? Number(service.precio) : 0).toFixed(2);
             restoreEstimateUnit(fila);
-            if(service?.id==='roof_complete'){const quote=window.KN3XRoofing?.completeQuote();if(quote){precioInput.value=quote.price;fila.querySelector('.qty').value=1;fila.querySelector('.nota-input').value=quote.nota;restoreEstimateUnit(fila,{unit:'job'});}}
+            if(service?.id==='roof_custom'){
+                precioInput.value='';
+                fila.querySelector('.qty').value=1;
+            }
+            if(service?.id==='roof_complete'){
+                const quote=window.KN3XRoofing?.completeQuote();
+                if(!quote){
+                    alert(estimateMessage('Calculate the roof and check the worksheet prices first.','Calcula el techo y revisa los precios de la hoja primero.'));
+                    selectElement.selectedIndex=0;precioInput.value='0.00';restoreEstimateUnit(fila);
+                }else{
+                    fila.dataset.roofLine='complete';
+                    precioInput.value=quote.price;fila.querySelector('.qty').value=1;
+                    fila.querySelector('.nota-input').value=quote.nota;
+                }
+            }
             calcularTotales();
         }
 
@@ -5159,7 +5187,7 @@ function validateEstimateAdjustments(){
                 data.items.push({ ...(fila.dataset.roofLine ? {roofLineKey:fila.dataset.roofLine} : {}), ...(fila.querySelector('.estimate-group-input').value.trim()?{group:fila.querySelector('.estimate-group-input').value.trim()}:{}), ...(sel.selectedOptions[0]?.dataset.id==='roof_complete'?{roofScope:window.KN3XRoofing?.clientDetails()||[]}:{}), serviceId: sel.selectedOptions[0]?.dataset.id, selectIndex: sel.selectedIndex, nota: fila.querySelector('.nota-input').value, qty: fila.querySelector('.qty').value, unit: fila.querySelector('.unit-display').dataset.unit, price: fila.querySelector('.price').value });
             });
 
-            if(estimateServiceMode==='roofing'&&window.KN3XRoofClient)data.items=window.KN3XRoofClient.project(data.items,currentLang);
+            // Save editable rows. The PDF and invoice project them into one client price.
             data.serviceCategories=projectServiceProfile(data).serviceCategories;
             data.localEstimateId = activeEstimateId;
             return data;
@@ -5223,7 +5251,7 @@ function validEstimateForFinalizing() {
             if (!rows.length || rows.some(row => {
                 const selected = row.querySelector('select').selectedOptions[0];
                 const quantity = Number(row.querySelector('.qty').value), price = Number(row.querySelector('.price').value);
-                return !selected?.dataset.id || (selected.dataset.id === 'custom' && !row.querySelector('.nota-input').value.trim()) ||
+                return !selected?.dataset.id || (['custom','roof_custom'].includes(selected.dataset.id) && !row.querySelector('.nota-input').value.trim()) ||
                     !row.querySelector('.unit-display').dataset.unit || !Number.isFinite(quantity) || quantity <= 0 || !row.querySelector('.price').value.trim() || !Number.isFinite(price) || price < 0 || !Number.isFinite(quantity * price);
             })) {
                 alert(estimateMessage('Select a service and unit on every line and check quantities and prices. Describe custom services in Notes.','Selecciona un servicio y una unidad en cada partida y revisa cantidades y precios. Describe los servicios personalizados en Notas.'));
@@ -6427,7 +6455,7 @@ const toolKits=new Set();const equipmentJobs=[];let anyWork=false;
 document.querySelectorAll('#listaItems tr').forEach(tr=>{
  const item=catalogoPrecios.find(x=>x.id===tr.querySelector('select')?.selectedOptions[0]?.dataset.id),q=Number(tr.querySelector('.qty')?.value)||0;
  if(!item||q<=0)return;
- const area=tr.querySelector('.estimate-group-input')?.value.trim();const name=(area?area+' — ':'')+item[es()?'nom_es':'nom_en'],id=item.id;
+ const area=tr.querySelector('.estimate-group-input')?.value.trim();const name=(area?area+' — ':'')+(item.roofDescription?.[es()?1:0]||item[es()?'nom_es':'nom_en']),id=item.id;
  if(id.startsWith('roof_')){
    if(id==='roof_complete'){
      for(const l of (window.KN3XRoofing?.purchaseLines()||[])){
@@ -6437,10 +6465,11 @@ document.querySelectorAll('#listaItems tr').forEach(tr=>{
      return;
    }
 
-   materialTranslations.set(item.nom_en,{en:item.nom_en,es:item.nom_es});materialTranslations.set(item.nom_es,{en:item.nom_en,es:item.nom_es});
-   if(!['roof_labor','roof_tearoff','roof_disposal','roof_decking_labor','roof_chimney','roof_protection','roof_cleanup','roof_delivery','roof_permit_allowance','roof_extra_ton'].includes(id)){
+   const [en,sp]=item.roofDescription;
+   materialTranslations.set(en,{en,es:sp});materialTranslations.set(sp,{en,es:sp});
+   if(item.material){
      const unit=item.unit==='bundle'?txt('pack','paquete'):item.unit==='roll'?txt('roll','rollo'):item.unit==='linft'?txt('LinFt','pie lineal'):item.unit==='sqft'?'SqFt':item.unit==='box'?txt('box','caja'):item.unit==='sheet'?txt('sheet','lámina'):txt('each','unidad');
-     add(item[es()?'nom_es':'nom_en'],q,unit,name);
+     add(item.roofDescription[es()?1:0],q,unit,name);
    }
    return;
  }
@@ -7696,6 +7725,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=status-label-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=customer-heading-1" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-multi-2"></script><script src="roofing-visual-guide.js?v=shed-multi-2"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=dialog-top-layer-1"></script><script src="quantity-stepper.js?v=9" defer></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-multi-2"></script><script src="roofing-visual-guide.js?v=shed-multi-2"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=manual-roof-1"></script><script src="roofing-client-quote.js?v=manual-roof-1"></script><script src="roofing-estimator.js?v=manual-roof-1"></script><script src="estimate-type-glass.js?v=dialog-top-layer-1"></script><script src="quantity-stepper.js?v=9" defer></script></body>
 </html>
 

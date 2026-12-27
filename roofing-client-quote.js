@@ -17,9 +17,12 @@
    const saved=cleanDetails(x.roofScope);if(saved.length)return saved;
    return String(x.nota||'').split(/\.\s+/).filter(Boolean).map(text=>({description_en:text,description_es:text,qty:'',unit:''}));
   }
-  const name=labels[aliases[key]||key]||['Specified roofing work','Trabajo de roofing especificado'];
+  const manual=root.KN3XRoofReferences?.manual?.[key];
+  const name=manual?.description||labels[aliases[key]||key]||['Additional roofing work','Trabajo adicional de techo'];
   const unit=key==='tearoff'?'square-layer':String(x.unit||(key==='labor'?'square':''));
-  return [{description_en:name[0],description_es:name[1],...displayMeasure(String(x.qty),unit,key==='labor')}];
+  const note=String(x.nota||'').trim();
+  const suffix=note?' — '+note:'';
+  return [{description_en:name[0]+suffix,description_es:name[1]+suffix,...displayMeasure(String(x.qty),unit,key==='labor'||manual?.system)}];
  }).sort((a,b)=>Number(b.description_en===labels.tearoff[0])-Number(a.description_en===labels.tearoff[0]));}
  function project(items,lang='en'){
   const es=lang==='es',roof=items.filter(x=>String(x.serviceId||'').startsWith('roof_')&&Number(x.qty)>0);
@@ -47,6 +50,11 @@
   if(has('chimney'))add('Specified chimney flashing work.','Trabajo de tapajuntas de chimenea especificado.');
   if(has('protection'))add('Property protection.','Protección del inmueble.');
   if(has('delivery','extra_ton','permit_allowance'))add('Specified delivery, disposal surcharges and/or permit allowances.','Entregas, cargos de disposición y/o provisiones de permisos especificados.');
+  for(const item of roof){
+   const manual=root.KN3XRoofReferences?.manual?.[item.serviceId.slice(5)];
+   if(manual)add(...manual.description);
+   if(item.serviceId!=='roof_complete'&&item.nota?.trim())scope.push(item.nota.trim());
+  }
   if(!scope.length)add('Roofing work according to the agreed scope.','Trabajo de roofing conforme al alcance acordado.');
   const combined={serviceId:'roof_complete',roofLineKey:'complete',group:'Roofing',qty:'1',unit:'job',price:(total/100).toFixed(2),nota:[...new Set(scope)].join(' '),roofScope:details(roof)};
   let inserted=false;return items.flatMap(x=>{
@@ -61,7 +69,8 @@
   const doc=rootNode.ownerDocument,anchor=copy[roofIndexes[0]],es=lang==='es';
   const unitLabel=u=>({bundle:es?'paquetes':'bundles',roll:es?'rollos':'rolls',linft:'LinFt',sqft:'SqFt',square:'squares','square-layer':es?'sq × capas':'sq × layers',box:es?'cajas':'boxes',sheet:es?'láminas':'sheets',each:es?'unidades':'units',job:es?'trabajo':'job',trip:es?'viajes':'trips',ton:es?'toneladas':'tons'})[u]||u;
   const row=(text,amount)=>{const tr=doc.createElement('tr'),td=doc.createElement('td');const isTotal=amount!==undefined;if(isTotal)tr.className='roof-pdf-job-total';td.colSpan=isTotal?4:5;td.style.cssText='display:table-cell!important;padding:7px 5px;vertical-align:top;white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.45';td.textContent=text;tr.append(td);if(isTotal){td.style.fontWeight='700';const value=doc.createElement('td');value.style.cssText='display:table-cell!important;text-align:right;white-space:nowrap;font-weight:700;padding:7px 5px';value.textContent='$'+Number(amount).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});tr.append(value);}anchor.before(tr);};
-  row(es?'Reemplazo completo de techo - alcance detallado':'Complete roof replacement - detailed scope');
+  const full=items.some(x=>x.serviceId==='roof_complete'||root.KN3XRoofReferences?.manual?.[x.serviceId?.slice(5)]?.system);
+  row(full?(es?'Reemplazo completo de techo - alcance detallado':'Complete roof replacement - detailed scope'):(es?'Trabajos de techo - alcance detallado':'Roofing work - detailed scope'));
   combined.roofScope.forEach((d,i)=>{
    const tr=doc.createElement('tr');
    const cells=[(i+1)+'. '+(es?d.description_es:d.description_en),d.qty?Number(d.qty).toLocaleString(es?'es-US':'en-US',{maximumFractionDigits:2}):'',d.qty?unitLabel(d.unit):'','',''];

@@ -274,14 +274,21 @@
     const missing=result.lines.find(l=>state.rates[l.key]===''||state.rates[l.key]==null||!Number.isFinite(Number(state.rates[l.key]))||Number(state.rates[l.key])<0);
     if(missing){$('roofOutput').textContent=t('Enter a price for every item, including an explicit 0 if included in another item.','Introduce un precio para cada partida; usa 0 explícito si está incluida en otra.');return;}
     const clientLines=window.KN3XRoofClient.project(result.lines.map(l=>({serviceId:'roof_'+l.key,qty:l.qty,unit:l.unit,price:state.rates[l.key]})),es()?'es':'en').map(l=>({...l,key:'complete'}));
-    const previous=[...document.querySelectorAll('#listaItems tr')].filter(r=>r.querySelector('.catalogo-select')?.selectedOptions[0]?.dataset.id?.startsWith('roof_'));
-    if(previous.some(r=>Number(r.querySelector('.qty')?.value)>0)&&!confirm(t('Replace the roofing estimate rows with one complete job price from the current worksheet? Other services stay.','¿Reemplazar las partidas de roofing con un precio completo a partir de la hoja actual? Los demás servicios se conservan.')))return;
+    const rows=[...document.querySelectorAll('#listaItems tr')];
+    const previous=rows.filter(r=>r.querySelector('.catalogo-select')?.selectedOptions[0]?.dataset.id==='roof_complete');
+    const extras=rows.filter(r=>!previous.includes(r)&&r.querySelector('.catalogo-select')?.selectedOptions[0]?.dataset.id?.startsWith('roof_'));
+    if(extras.some(r=>catalogoPrecios.find(c=>c.id===r.querySelector('.catalogo-select').selectedOptions[0].dataset.id)?.system)){
+      alert(t('A full installed system is already listed. Remove that line before adding the calculated job.','Ya hay un sistema completo instalado. Retira esa partida antes de agregar el trabajo calculado.'));return;
+    }
+    if(extras.length&&!confirm(t('Keep the manual lines as extras? Check that their work is not already included in the calculated job.','¿Conservar las partidas manuales como extras? Revisa que el cálculo del techo no incluya ya ese trabajo.')))return;
+    if(!extras.length&&previous.some(r=>Number(r.querySelector('.qty')?.value)>0)&&!confirm(t('Update the calculated roofing job? Manual items stay.','¿Actualizar el trabajo calculado de roofing? Se conservan las partidas manuales.')))return;
     previous.forEach(row=>row.remove());state.clientScope=window.KN3XRoofClient.cleanDetails(clientLines[0]?.roofScope);
     state.clientPlan=window.KN3XRoofClient.capturePlan(state);
 
     for(const line of clientLines){
       const blank=[...document.querySelectorAll('#listaItems tr')].find(r=>!r.querySelector('.catalogo-select')?.selectedOptions[0]?.dataset.id&&!r.querySelector('.qty')?.value&&!r.querySelector('.nota-input')?.value&&!r.querySelector('.estimate-group-input')?.value);
       if(!blank)agregarFila();const row=blank||$('listaItems').lastElementChild,select=row.querySelector('.catalogo-select');
+      $('listaItems').prepend(row);
       select.innerHTML=`<option value="0" disabled>${i18n[currentLang].select}</option>${generarOpcionesCatalogo('roof_'+line.key)}`;
       select.selectedIndex=[...select.options].find(o=>o.dataset.id==='roof_'+line.key).index;
       row.dataset.roofLine=line.key;row.querySelector('.qty').value=line.qty;row.querySelector('.price').value=Number(line.price).toFixed(2);syncRoofPriceField(row);
@@ -391,7 +398,33 @@
   }
   // Register ordinary estimate catalog items, so existing totals, PDF and invoice flows are reused.
   const unitOf=k=>k==='complete'?'job':k==='shingle'||k.endsWith('_bundle')?'bundle':k==='underlay'||k.endsWith('_roll')?'roll':(k.endsWith('_box')||k==='cap_nails')?'box':['decking_sheet','decking_labor'].includes(k)?'sheet':k==='delivery'?'trip':k==='extra_ton'?'ton':['protection','cleanup','permit_allowance'].includes(k)?'job':['labor','tearoff'].includes(k)?'square':['metal','decking'].includes(k)?'sqft':['boots','vents','disposal','drip_piece','chimney','ridge_vent','cap_nails','sealant','protection','cleanup','delivery','permit_allowance','extra_ton'].includes(k)?'each':'linft';
-  for(const [key,v] of Object.entries(names))catalogoPrecios.push({id:'roof_'+key,cat_en:'Roofing',cat_es:'Roofing',nom_en:v[0],nom_es:v[1],precio:window.KN3XRoofReferences?.entries[key]?.price??0,unit:unitOf(key),legacy:key!=='complete'});
+  const refs=window.KN3XRoofReferences;
+  const manualUnits={square:['square','square'],job:['job','trabajo'],each:['each','unidad'],linft:['LinFt','pie lineal'],sqft:['SqFt','pie²'],sheet:['sheet','lámina'],bundle:['bundle','paquete'],box:['box','caja'],roll:['roll','rollo'],trip:['trip','viaje'],ton:['ton','tonelada']};
+  const groups={
+    supply:['Roofing · supplies only','Roofing · solo materiales'],
+    shingle:['Asphalt · supplies only','Asfalto · solo materiales'],
+    metal:['Metal · supplies only','Metal · solo materiales'],
+    crew:['Crew & job services','Cuadrilla y servicios de obra'],
+    complete:['Roofing · calculated job','Roofing · trabajo calculado']
+  };
+  const register=(key,description,group,unit,price,material,system=false)=>{
+    const id='roof_'+key;
+    const [en,es]=manualUnits[unit];
+    const suffix=key==='complete'?'':' · $'+price.toFixed(2)+' / ';
+    catalogoPrecios.push({id,cat_en:group[0],cat_es:group[1],nom_en:description[0]+(suffix?suffix+en:''),nom_es:description[1]+(suffix?suffix+es:''),
+      precio:price,unit,material,system,roofDescription:description});
+  };
+  for(const [key,entry] of Object.entries(refs.manual)){
+    register(key,entry.description,entry.group,entry.unit,entry.price,entry.material,entry.system);
+  }
+  for(const [key,description] of Object.entries(names)){
+    const group=key==='complete'?'complete':['shingle','starter_bundle','ridge_bundle','nails_box'].includes(key)?'shingle':
+      ['metal','screws_box'].includes(key)?'metal':supplyKeys.has(key)||['sealant','ridge_vent','cap_nails'].includes(key)?'supply':'crew';
+    register(key,description,groups[group],unitOf(key),refs.entries[key]?.price??0,group==='supply'||group==='metal'||group==='shingle',key==='complete');
+  }
+  catalogoPrecios.push({id:'roof_custom',cat_en:'Other work',cat_es:'Otros trabajos',
+    nom_en:'Installer add-on · enter scope and price',nom_es:'Extra del instalador · indicar trabajo y precio',
+    roofDescription:['Additional roofing work','Trabajo adicional de techo'],unit:'job',precio:0,material:false,system:false});
   for(const u of [{id:'square',en:'Square',es:'Square',descriptionEn:'100 square feet',descriptionEs:'100 pies cuadrados'},{id:'bundle',en:'Bundle',es:'Paq.',descriptionEn:'Manufacturer bundle',descriptionEs:'Paquete del fabricante'},{id:'roll',en:'Roll',es:'Rollo',descriptionEn:'Roll with configured usable coverage',descriptionEs:'Rollo con cobertura útil configurada'}])if(!estimateUnits.some(x=>x.id===u.id))estimateUnits.push(u);
   for(const u of [{id:'sheet',en:'Sheet',es:'Lámina',descriptionEn:'Sheet with configured usable coverage',descriptionEs:'Lámina con cobertura útil configurada'},{id:'box',en:'Box',es:'Caja',descriptionEn:'Box with configured fastener count',descriptionEs:'Caja con cantidad de fijaciones configurada'}])if(!estimateUnits.some(x=>x.id===u.id))estimateUnits.push(u);
   for(const u of [{id:'job',en:'Job',es:'Trabajo'},{id:'trip',en:'Trip',es:'Viaje'},{id:'ton',en:'Ton',es:'Tonelada'}])if(!estimateUnits.some(x=>x.id===u.id))estimateUnits.push(u);
