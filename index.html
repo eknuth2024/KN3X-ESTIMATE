@@ -6630,7 +6630,7 @@ function sync(){
  const heading=document.createElement('div');heading.className='service-group-heading';heading.textContent=group.label;list.append(heading);
  options.forEach(option=>{
  const button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.textContent=option.textContent;button.setAttribute('aria-selected',String(option.selected));
- button.onclick=()=>{select.selectedIndex=option.index;select.dispatchEvent(new Event('change',{bubbles:true}));list.hidden=true;trigger.setAttribute('aria-expanded','false');sync();trigger.focus();};
+ button.onclick=event=>{list.hidden=true;trigger.setAttribute('aria-expanded','false');select.selectedIndex=option.index;select.dispatchEvent(new Event('change',{bubbles:true}));sync();if(event.detail===0)trigger.focus({preventScroll:true});};
  list.append(button);
  });
  });
@@ -7626,6 +7626,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=status-label-1" defer></script><script src="finalized-selector.js?v=tablet-portrait-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-join-2"></script><script src="roofing-visual-guide.js?v=shed-join-3"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=desktop-service-width-1"></script><script src="quantity-stepper.js?v=7" defer></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-join-2"></script><script src="roofing-visual-guide.js?v=shed-join-3"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=single-picker-1"></script><script src="quantity-stepper.js?v=7" defer></script></body>
 </html>
 

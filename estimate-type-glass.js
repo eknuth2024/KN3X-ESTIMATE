@@ -30,7 +30,7 @@
   for(const option of select.options){
    if(option.disabled)continue;
    const item=document.createElement('button');item.type='button';item.setAttribute('role','option');item.setAttribute('aria-selected',String(option.value===select.value));item.textContent=option.textContent;
-   item.addEventListener('click',()=>{close(true);if(select.value!==option.value){select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));}sync();});
+   item.addEventListener('click',event=>{close(event.detail===0);if(select.value!==option.value){select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));}sync();});
    menu.append(item);
   }
   menu.hidden=false;trigger.setAttribute('aria-expanded','true');position();(menu.querySelector('[aria-selected=true]')||menu.firstElementChild)?.focus({preventScroll:true});
@@ -77,7 +77,7 @@
   menu.style.top=(below<menu.offsetHeight&&above>below?Math.max(top+8,r.top-menu.offsetHeight-6):Math.min(r.bottom+6,top+h-menu.offsetHeight-8))+'px';
  }
  function open(select){
-  if(active===select){close(true);return;}close();active=select;
+  if(active===select){close();return;}close();active=select;
   (select.closest('dialog[open]')||document.body).append(menu);menu.replaceChildren();
   let group=null;
   for(const option of select.options){
@@ -85,15 +85,41 @@
    const parent=option.parentElement;
    if(parent.tagName==='OPTGROUP'&&parent!==group){group=parent;const heading=document.createElement('div');heading.className='glass-option-group';heading.textContent=group.label;heading.setAttribute('role','presentation');menu.append(heading);}
    const item=document.createElement('button');item.type='button';item.role='option';item.disabled=option.disabled||parent.disabled===true;item.setAttribute('aria-selected',String(option.index===select.selectedIndex));item.textContent=option.textContent;
-   item.addEventListener('click',()=>{const index=option.index;close(true);if(select.selectedIndex!==index){select.selectedIndex=index;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}});
+   item.addEventListener('click',event=>{const index=option.index;close(event.detail===0);if(select.selectedIndex!==index){select.selectedIndex=index;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}});
    menu.append(item);
   }
   menu.hidden=false;select.setAttribute('aria-expanded','true');position();(menu.querySelector('button[aria-selected=true]:not(:disabled)')||menu.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
  }
- document.addEventListener('pointerdown',ev=>{if(eligible(ev.target)&&ev.button===0){ev.preventDefault();open(ev.target);}else if(active&&!menu.contains(ev.target))close();},true);
- document.addEventListener('click',ev=>{if(eligible(ev.target)){ev.preventDefault();if(!active&&ev.detail===0)open(ev.target);}},true);
+ // A native select can open on mouse-down or touch-end, before a click.
+ // Keep the browser picker closed and use just one activation per gesture.
+ document.addEventListener('pointerdown',ev=>{
+  if(eligible(ev.target)&&ev.button===0)ev.preventDefault();
+  else if(active&&!menu.contains(ev.target))close();
+ },true);
+ document.addEventListener('mousedown',ev=>{
+  if(eligible(ev.target)&&ev.button===0)ev.preventDefault();
+ },true);
+ let touch=null;
+ document.addEventListener('touchstart',ev=>{
+  const point=ev.touches[0];
+  touch=ev.touches.length===1&&eligible(ev.target)?{select:ev.target,x:point.clientX,y:point.clientY}:null;
+ },{capture:true,passive:true});
+ document.addEventListener('touchcancel',()=>{touch=null;},true);
+ document.addEventListener('touchend',ev=>{
+  const start=touch;touch=null;
+  if(!start||start.select!==ev.target||!ev.cancelable||!eligible(ev.target))return;
+  const point=ev.changedTouches[0];
+  if(Math.hypot(point.clientX-start.x,point.clientY-start.y)>10)return;
+  ev.preventDefault();
+  open(start.select);
+ },{capture:true,passive:false});
+ document.addEventListener('click',ev=>{
+  if(!eligible(ev.target))return;
+  ev.preventDefault();
+  open(ev.target);
+ },true);
  document.addEventListener('keydown',ev=>{
-  if(eligible(ev.target)&&['Enter',' ','ArrowDown','ArrowUp'].includes(ev.key)){ev.preventDefault();open(ev.target);return;}
+  if(eligible(ev.target)&&['Enter',' ','ArrowDown','ArrowUp','F4'].includes(ev.key)){ev.preventDefault();if(!ev.repeat)open(ev.target);return;}
   if(!active||!menu.contains(ev.target))return;
   if(ev.key==='Escape'){ev.preventDefault();close(true);}
   else if(ev.key==='Tab'){close(true);}
