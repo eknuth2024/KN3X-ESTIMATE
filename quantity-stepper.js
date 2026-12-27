@@ -28,7 +28,7 @@
       const button=document.createElement('button');
       button.type='button';
       // Keep workspace button themes from stretching the two half-height targets.
-      button.style.cssText='display:grid!important;place-items:center!important;min-height:0!important;height:100%!important;min-width:0!important;width:100%!important;border-radius:4px!important;padding:0!important;margin:0!important;background:#154b80!important;color:#ffffff!important;box-shadow:none!important;transform:none!important;border:none!important;';
+      button.style.cssText='display:grid!important;place-items:center!important;min-height:0!important;height:100%!important;min-width:0!important;width:100%!important;border-radius:3px 12px 12px 3px!important;padding:0!important;margin:0!important;background:#c8cbd0!important;color:#000000!important;box-shadow:none!important;transform:none!important;border:none!important;';
       button.dataset.direction=direction>0?'up':'down';
       button.addEventListener('click',()=>change(input,direction));
       arrows.append(button);
