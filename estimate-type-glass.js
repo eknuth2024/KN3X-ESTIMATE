@@ -59,8 +59,21 @@
 (()=>{
  const menu=document.createElement('div');menu.id='universalGlassMenu';menu.className='no-print';menu.role='listbox';menu.hidden=true;document.body.append(menu);
  let active=null;
- const eligible=el=>el instanceof HTMLSelectElement&&!el.disabled&&!el.multiple&&el.size<=1&&!el.matches('.estimate-type-native,#savedLocalEstimates')&&el.getClientRects().length;
- function close(focus=false){const select=active;active=null;menu.hidden=true;if(select){select.removeAttribute('aria-expanded');if(focus&&select.isConnected)select.focus({preventScroll:true});}}
+ const eligible=el=>el instanceof HTMLSelectElement&&
+  (typeof menu.showPopover==='function'||!el.closest('dialog[open]'))&&!el.disabled&&!el.multiple&&el.size<=1&&!el.matches('.estimate-type-native,#savedLocalEstimates')&&el.getClientRects().length;
+ function close(focus=false){
+  const select=active;active=null;
+  if(menu.hasAttribute('popover')){
+   menu.hidePopover();
+   menu.removeAttribute('popover');
+   menu.style.removeProperty('inset');
+   menu.style.removeProperty('margin');
+   document.body.append(menu);
+  }
+  menu.hidden=true;
+  if(select){select.removeAttribute('aria-expanded');if(focus&&select.isConnected)select.focus({preventScroll:true});}
+ }
+ document.addEventListener('close',event=>{if(active&&event.target.contains(active))close();},true);
  function position(){
   if(!active||!eligible(active)){close();return;}
   const r=active.getBoundingClientRect(),v=window.visualViewport,left=v?.offsetLeft||0,top=v?.offsetTop||0,w=v?.width||innerWidth,h=v?.height||innerHeight;
@@ -78,7 +91,16 @@
  }
  function open(select){
   if(active===select){close();return;}close();active=select;
-  (select.closest('dialog[open]')||document.body).append(menu);menu.replaceChildren();
+  const dialog=select.closest('dialog[open]');
+  if(dialog){
+   // A blurred dialog offsets and clips fixed descendants. Use the top
+   // layer to keep viewport coordinates while the dialog owns focus.
+   dialog.append(menu);
+   menu.popover='manual';
+   menu.style.inset='auto';
+   menu.style.margin='0';
+  }
+  menu.replaceChildren();
   let group=null;
   for(const option of select.options){
    if(option.hidden||option.style.display==='none'||option.parentElement.hidden||option.parentElement.style.display==='none')continue;
@@ -88,7 +110,9 @@
    item.addEventListener('click',event=>{const index=option.index;close(event.detail===0);if(select.selectedIndex!==index){select.selectedIndex=index;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));}});
    menu.append(item);
   }
-  menu.hidden=false;select.setAttribute('aria-expanded','true');position();(menu.querySelector('button[aria-selected=true]:not(:disabled)')||menu.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
+  menu.hidden=false;
+  if(dialog)menu.showPopover();
+  select.setAttribute('aria-expanded','true');position();(menu.querySelector('button[aria-selected=true]:not(:disabled)')||menu.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
  }
  // A native select can open on mouse-down or touch-end, before a click.
  // Keep the browser picker closed and use just one activation per gesture.
