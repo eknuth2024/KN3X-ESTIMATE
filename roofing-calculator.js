@@ -182,7 +182,45 @@
     }
     return plan.connections[0]?.kind?fixed:null;
   }
-  function cutShed(part,joints){
+  // Preserve each shared corner when a connected shed changes size. The
+  // first corner stays fixed and the other end carries its attached roofs.
+  function resizeShed(before,index,changes){
+    const original=before.parts[index];
+    const joints=before.connections.filter(c=>c.kind);
+    const anchor=joints.find(c=>c.main===index||c.wing===index);
+    if(!anchor)return null;
+    const neighbor=anchor.main===index?anchor.wing:anchor.main;
+    const fixed=fitShed({...original.block,...changes},before.parts[neighbor].block,anchor.start);
+    if(!fixed)return null;
+    const blocks=before.parts.map(p=>({...p.block}));
+    blocks[index]=fixed;
+    const resized=layoutPlan([fixed]).parts[0];
+    const queue=[index],visited=new Set(queue);
+    for(const i of queue){
+      const part=before.parts[i];
+      for(const joint of joints){
+        if(joint.main!==i&&joint.wing!==i)continue;
+        const j=joint.main===i?joint.wing:joint.main;
+        if(visited.has(j))continue;
+        const [x,y]=joint.start;
+        const dx=i===index
+          ?resized.x+(Math.abs(x-part.x)<1e-6?0:resized.w)-x
+          :blocks[i].x-part.x;
+        const dy=i===index
+          ?resized.y+(Math.abs(y-part.y)<1e-6?0:resized.h)-y
+          :blocks[i].y-part.y;
+        blocks[j].x+=dx;
+        blocks[j].y+=dy;
+        visited.add(j);
+        queue.push(j);
+      }
+    }
+    const after=layoutPlan(blocks);
+    if(after.overlaps.size||after.heightConflict||before.connections.some(c=>
+      !after.connections.some(n=>n.main===c.main&&n.wing===c.wing&&n.kind===c.kind)))return null;
+    return blocks;
+  }
+  function shedOutline(part,joints){
     const {model}=part,{length:l,width:w}=model;
     // Each end can meet a different roof. Cut both ends on the original
     // plane, then measure the remaining face once.
@@ -195,6 +233,9 @@
     }
     const plan=[[left[0],0],[right[0],0],[right[1],w],[left[1],w]]
       .filter((point,i,points)=>Math.hypot(...point.map((v,k)=>v-points[(i+3)%4][k]))>1e-7);
+    return plan;
+  }
+  function cutShed(model,plan){
     const facet={...model.facets[0],shape:'polygon',length:'',width:'',topWidth:'',modelPoints:plan,plan};
     const measured=measureFacets({facets:[facet]})[0];
     model.facets=[facet];model.ground=measured.ground;model.area=measured.area;
@@ -241,6 +282,21 @@
     const cuts=parts.map(()=>[]);
     for(const pair of shedPairs){
       cuts[pair.main].push(pair);cuts[pair.wing].push(pair);
+    }
+    // A short middle roof can make the two diagonal cuts cross. Reject
+    // the entire set of cuts on that roof before changing any face.
+    const outlines=cuts.map((joints,i)=>joints.length?shedOutline(parts[i],joints):null);
+    const invalid=new Set();
+    outlines.forEach((outline,i)=>{
+      if(outline&&!simplePolygon(outline)){
+        for(const joint of cuts[i]){
+          invalid.add(joint);
+          overlaps.add(joint.main);overlaps.add(joint.wing);
+        }
+      }
+    });
+    for(const pair of shedPairs){
+      if(invalid.has(pair))continue;
       const a=parts[pair.main];
       if(pair.kind==='hip')a.model.hips+=pair.length;
       else{
@@ -249,7 +305,10 @@
       }
       connections.push(pair);
     }
-    cuts.forEach((joints,i)=>{if(joints.length)cutShed(parts[i],joints);});
+    cuts.forEach((joints,i)=>{
+      const active=joints.filter(j=>!invalid.has(j));
+      if(active.length)cutShed(parts[i].model,active.length===joints.length?outlines[i]:shedOutline(parts[i],active));
+    });
     const heightConflict=stacked.some(([i,j])=>{
       const [lower,upper]=levelOf(parts[i].block)==='1'?[parts[i],parts[j]]:[parts[j],parts[i]];
       if(eaveOf(lower.block)+lower.model.rise<eaveOf(upper.block))return false;
@@ -858,6 +917,6 @@
     }
     return {faces,valleys,objects,outlines,maxRise,bounds:{minX,maxX,minY,maxY},...(includeDimensions?{dimensions}:{})};
   }
-  const api={levelOf,fitShed,quoteLayout,calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
+  const api={levelOf,fitShed,resizeShed,quoteLayout,calculate,disposalLoads,measureFacets,createTemplate,layoutPlan,gableJunctions,layoutAccessories,roofElevation,isometricRoof,planAnnotations,polygonArea,simplePolygon};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.KN3XRoofMath=api;
 })(typeof window!=='undefined'?window:globalThis);

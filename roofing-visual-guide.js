@@ -1032,16 +1032,17 @@
          const before=layout(),current=b.blocks[editing];
          const joint=before.connections.find(c=>c.kind&&(c.main===editing||c.wing===editing));
          if(joint&&data.kind==='shed'&&levelOf(current)===data.level){
-           const other=b.blocks[joint.main===editing?joint.wing:joint.main];
-           const fitted=KN3XRoofMath.fitShed({...current,...data},other,joint.start);
+           const resized=KN3XRoofMath.resizeShed(before,editing,data);
+           const fitted=resized?.[editing];
            if(!fitted){
-             message.textContent=t('These dimensions cannot maintain the corner joint. Check the lengths and the required pitch (up to 36/12).','Estas medidas no permiten mantener la unión. Revisa los largos y la pendiente necesaria (máximo 36/12).');
+             message.textContent=t('These dimensions cannot keep the connected corners. Check the lengths, overlaps, eave heights and required pitch (up to 36/12).','Estas medidas no permiten conservar las uniones. Revisa los largos, las superposiciones, las alturas de los aleros y la pendiente necesaria (máximo 36/12).');
              return;
            }
            if(Number(data.pitch)!==Number(current.pitch)&&Math.abs(Number(data.pitch)-Number(fitted.pitch))>1e-6){
              message.textContent=t('The shared corner requires a pitch of ','La esquina compartida requiere una pendiente de ')+fmt(fitted.pitch)+'/12. '+t('Use the matching pitch to save.','Usa la pendiente correspondiente para guardar.');
              host.querySelector('[data-model-field=pitch]').focus();return;
            }
+           resized.forEach((block,i)=>Object.assign(b.blocks[i],block));
            Object.assign(data,fitted);
            b.pitch=data.pitch;
            host.querySelector('[data-model-field=pitch]').value=b.pitch;
