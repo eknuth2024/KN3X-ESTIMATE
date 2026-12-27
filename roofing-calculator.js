@@ -182,14 +182,19 @@
     }
     return plan.connections[0]?.kind?fixed:null;
   }
-  function cutShed(part,joint){
+  function cutShed(part,joints){
     const {model}=part,{length:l,width:w}=model;
-    const start=roofLocal(part,joint.start),end=roofLocal(part,joint.end);
-    const corner=start[0]<l/2?0:l,far=corner===0?l:0;
-    const low=start[1]<w/2,run=low?0:w,opposite=low?w:0;
-    const tip=Math.abs(end[0]-far)<1e-6?far:end[0];
-    const plan=[[corner,run],[far,run],[far,opposite]];
-    if(tip!==far)plan.push([tip,opposite]);
+    // Each end can meet a different roof. Cut both ends on the original
+    // plane, then measure the remaining face once.
+    const left=[0,0],right=[l,l];
+    for(const joint of joints){
+      const start=roofLocal(part,joint.start),end=roofLocal(part,joint.end);
+      const side=start[0]<l/2?left:right;
+      const row=start[1]<w/2?1:0;
+      side[row]=Math.max(0,Math.min(l,end[0]));
+    }
+    const plan=[[left[0],0],[right[0],0],[right[1],w],[left[1],w]]
+      .filter((point,i,points)=>Math.hypot(...point.map((v,k)=>v-points[(i+3)%4][k]))>1e-7);
     const facet={...model.facets[0],shape:'polygon',length:'',width:'',topWidth:'',modelPoints:plan,plan};
     const measured=measureFacets({facets:[facet]})[0];
     model.facets=[facet];model.ground=measured.ground;model.area=measured.area;
@@ -208,7 +213,7 @@
     });
     const overlaps=new Set();
     const contacts=new Set(),stacked=[],shedPairs=[],shedErrors=[];
-    const usedSheds=new Set();
+    const shedEnds=parts.map(()=>new Set());
     let touching=false;
     for(let i=0;i<parts.length;i++)for(let j=i+1;j<parts.length;j++){
       for(const a of parts[i].footprints)for(const b of parts[j].footprints){
@@ -219,9 +224,10 @@
         }
         if(dx>1e-7&&dy>1e-7){
           const joint=shedJoint(parts[i],parts[j]);
-          if(joint&&!joint.error&&!usedSheds.has(i)&&!usedSheds.has(j)){
+          const ends=joint&&!joint.error?[i,j].map(k=>roofLocal(parts[k],joint.start)[0]<parts[k].model.length/2?0:1):null;
+          if(ends&&!shedEnds[i].has(ends[0])&&!shedEnds[j].has(ends[1])){
             shedPairs.push({main:i,wing:j,...joint});
-            usedSheds.add(i);usedSheds.add(j);
+            shedEnds[i].add(ends[0]);shedEnds[j].add(ends[1]);
           }else{
             if(joint?.error)shedErrors.push({main:i,wing:j,error:joint.error});
             overlaps.add(i);overlaps.add(j);
@@ -232,19 +238,18 @@
     }
     const connections=overlaps.size?[]:coupleRoofs(parts,contacts);
     const joinedContacts=connections.length;
+    const cuts=parts.map(()=>[]);
     for(const pair of shedPairs){
-      const a=parts[pair.main],b=parts[pair.wing];
-      if(overlaps.has(pair.main)||overlaps.has(pair.wing)){
-        overlaps.add(pair.main);overlaps.add(pair.wing);continue;
-      }
-      cutShed(a,pair);cutShed(b,pair);
-      if(pair.kind==='hip')a.model.hips=pair.length;
+      cuts[pair.main].push(pair);cuts[pair.wing].push(pair);
+      const a=parts[pair.main];
+      if(pair.kind==='hip')a.model.hips+=pair.length;
       else{
-        a.model.valley=pair.length;
-        a.model.valleys=[[pair.start,pair.end].map(p=>roofLocal(a,p))];
+        a.model.valley=(a.model.valley||0)+pair.length;
+        (a.model.valleys??=[]).push([pair.start,pair.end].map(p=>roofLocal(a,p)));
       }
       connections.push(pair);
     }
+    cuts.forEach((joints,i)=>{if(joints.length)cutShed(parts[i],joints);});
     const heightConflict=stacked.some(([i,j])=>{
       const [lower,upper]=levelOf(parts[i].block)==='1'?[parts[i],parts[j]]:[parts[j],parts[i]];
       if(eaveOf(lower.block)+lower.model.rise<eaveOf(upper.block))return false;
