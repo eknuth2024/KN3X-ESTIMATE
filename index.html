@@ -76,24 +76,27 @@
   #estimateContainer.pdf-export .quantity-stepper {display:contents!important}
   @media (max-width:639px), (pointer:coarse) and (max-width:1024px) {
     .quantity-stepper {--arrow-width:34px}
-    #listaItems .quantity-stepper, #materialsContainer .quantity-stepper {--arrow-width:28px}
+    #materialsContainer .quantity-stepper {--arrow-width:28px}
     #materialsContainer .quantity-stepper {width:calc(6ch + 36px)}
     .quantity-stepper > .quantity-arrows > button[data-direction]::before {
       width:14px!important;
       height:9px!important;
     }
-    html #mainWrapper #mainContent #estimateContainer:not(.pdf-export) .quantity-stepper > input:not(:read-only),
+    html #mainWrapper #mainContent #estimateContainer:not(.pdf-export) .quantity-stepper > input:not(:read-only,.qty),
     html #mainWrapper #mainContent #materialsContainer .quantity-stepper > input {
       height:56px!important;
       min-height:56px!important;
       border-radius:28px!important;
     }
   }
-  @media (max-width:639px) {
-    #estimateContainer:not(.pdf-export) #tablaPresupuesto #listaItems tr {
-      grid-template-columns:minmax(76px,1.15fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  @media (max-width:1023px), (orientation:portrait) and (max-width:1366px) {
+    #listaItems .quantity-stepper {display:contents!important;--arrow-width:0px}
+    #listaItems .quantity-arrows {display:none!important}
+    html #mainWrapper #mainContent #estimateContainer:not(.pdf-export) #listaItems input.qty {
+      height:36px!important;
+      min-height:36px!important;
+      border-radius:18px!important;
     }
-    #estimateContainer:not(.pdf-export) #listaItems td:nth-child(n+2) {align-self:end}
   }
 }
 @media print {
@@ -7626,6 +7629,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=status-label-1" defer></script><script src="finalized-selector.js?v=tablet-portrait-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-join-2"></script><script src="roofing-visual-guide.js?v=shed-join-3"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=single-picker-1"></script><script src="quantity-stepper.js?v=7" defer></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-join-2"></script><script src="roofing-visual-guide.js?v=shed-join-3"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=single-picker-1"></script><script src="quantity-stepper.js?v=8" defer></script></body>
 </html>
 
