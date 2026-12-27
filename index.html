@@ -1,6 +1,70 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer uniformSelectorTypography;</style><style>@media screen {
+<head><style>@layer uniformSelectorTypography;
+@layer estimateCustomerControls {
+ @media screen {
+  #estimateContainer:not(.pdf-export) #estimateTopActions {
+   display:grid!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   align-items:center!important;
+   gap:12px!important;
+   width:100%!important;
+   padding:12px 16px!important;
+   margin:0 0 12px!important;
+   box-sizing:border-box!important;
+   position:relative;
+   z-index:2;
+   overflow:visible!important;
+  }
+  #estimateTopActions > :is(.saved-estimate-menu,#selectCustomerDir) {
+   width:100%!important;
+   min-width:0!important;
+   max-width:none!important;
+   margin:0!important;
+   grid-row:1!important;
+  }
+  #estimateTopActions > .saved-estimate-menu {grid-column:1!important}
+  #estimateTopActions > #selectCustomerDir {grid-column:2!important}
+  #estimateTopActions :is(.estimate-local-file-help,#estimateWorkflowStatus){display:none!important}
+  #estimateTopActions summary {
+   display:block!important;
+   white-space:nowrap!important;
+   text-overflow:ellipsis!important;
+   overflow:hidden!important;
+  }
+  #estimateContainer #customerPickerBar {
+   display:flex!important;
+   align-items:center!important;
+   justify-content:center!important;
+   height:42px!important;
+   min-height:42px!important;
+   padding:0 10px!important;
+   border-radius:999px!important;
+  }
+  #customerPickerBar .customer-title {
+   display:flex;
+   align-items:center;
+   justify-content:center;
+   gap:10px;
+   margin:0;
+   font-size:14px!important;
+   font-weight:900!important;
+   text-transform:uppercase;
+   color:inherit!important;
+  }
+  #customerPickerBar .est-display {font-size:12px!important;color:inherit!important}
+ }
+ @media screen and (max-width:600px) {
+  #estimateContainer:not(.pdf-export) #estimateTopActions {
+   grid-template-columns:minmax(0,1fr)!important;
+   gap:8px!important;
+   padding:12px!important;
+  }
+  #estimateTopActions > #selectCustomerDir {grid-column:1!important;grid-row:2!important}
+ }
+ @media print {#estimateTopActions,#customerPickerBar {display:none!important}}
+}
+</style><style>@media screen {
   .quantity-stepper {
     display:block!important;
     position:relative!important;
@@ -519,7 +583,6 @@ html #mainContent #estimateContainer #estimateActionToolbar{
 }}</style><style>@layer desktopAlignmentFinal{@media screen and ((min-width:1024px) and ((orientation:landscape) or (min-width:1367px))){
 html #topHeader{display:flex!important;justify-content:flex-start!important;gap:14px!important}
 html #topHeader #topBarTitle{flex:0 0 auto!important;margin:0!important}
-html #topHeader #estimateTopActions{margin:0!important;width:320px!important;flex:0 1 320px!important}
 html #topHeader>div:last-child{margin-left:auto!important}
 html #mainContent #estimateContainer #estimateActionToolbar{
  grid-template-columns:repeat(2,minmax(0,57px)) 1px repeat(2,minmax(0,57px)) 1px repeat(2,minmax(0,57px))!important;
@@ -531,7 +594,6 @@ html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-a
 }}</style><style>@layer desktopCompact{@media screen and ((min-width:1024px) and ((orientation:landscape) or (min-width:1367px))){
 html #topHeader{justify-content:flex-start!important;gap:14px!important}
 html #topHeader #topBarTitle{flex:0 0 auto!important;margin-right:0!important}
-html #topHeader #estimateTopActions{margin:0!important;flex:0 1 340px!important;width:340px!important}
 html #topHeader>div:last-child{margin-left:auto!important}
 html #mainContent #estimateContainer #estimateActionToolbar{
  width:100%!important;max-width:none!important;margin:0!important;padding:14px 20px!important;
@@ -1889,8 +1951,6 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 @media screen {
 #estimateContainer:not(.pdf-export) #estimateCustomerPanel{background:#2563eb!important}
 #estimateContainer:not(.pdf-export) #estimateCustomerPanel #customerPickerBar{background:#2c2c2e!important;border-color:#48484a!important}
-#mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel select#selectCustomerDir{background-color:#f5e5bb!important;color:#30291b!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2330291b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E")!important}
-#mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel select#selectCustomerDir option{background:#f5e5bb;color:#30291b}
 }
 </style>
 <style>
@@ -1906,7 +1966,6 @@ html #mainContent #estimateContainer #estimateActionToolbar{background:transpare
 </style>
 <style>
 @media screen {
-#mainContent #estimateContainer:not(.pdf-export) #estimateCustomerPanel select#selectCustomerDir{width:55%!important;max-width:240px!important;min-width:0!important}
 #mainContent #estimateContainer:not(.pdf-export) #estimateServicePanel #tablaPresupuesto thead th:first-child .estimate-column-title{justify-content:center!important;text-align:center!important;width:100%}
 }
 </style>
@@ -2133,8 +2192,8 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
 </style>
 <style>
 @media screen {
- #mainContent #estimateContainer:not(.pdf-export) #estimateTopActions{padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid #647184}
- #mainContent #estimateTopActions #estimateWorkflowStatus{margin-bottom:8px}
+
+
  #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(3,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr));align-items:center;gap:7px;max-width:520px;margin:0 auto}
  #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) :is(.estimate-file-actions,.estimate-file-actions>div,.estimate-final-actions,.plan-material-actions){display:contents!important}
  #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) .estimate-action-divider{display:block;height:30px;width:1px;background:rgba(210,216,225,.55)}
@@ -2142,7 +2201,7 @@ display:inline-flex;min-width:0;max-width:100%;padding:0;
  #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button :is(svg,span){display:none!important}
  #mainContent :is(#estimateActionToolbar,#estimateBottomToolbar) button::before{content:"";display:block;width:23px;height:23px;flex:none;background:currentColor;mask:var(--action-symbol) center/contain no-repeat;-webkit-mask:var(--action-symbol) center/contain no-repeat}
  #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar) #generateEstimatePdfButton::before{content:"PDF";font-size:11px;font-weight:800;line-height:1;width:auto;height:auto;background:none;mask:none;-webkit-mask:none}
- #mainContent #estimateTopActions .estimate-local-file-help{display:none}
+
 }
 @media screen and (max-width:767px){
  #mainContent #estimateContainer:not(.pdf-export) :is(#estimateActionToolbar,#estimateBottomToolbar){gap:5px;margin:0 -8px}
@@ -3212,15 +3271,8 @@ html #mainContent #estimateContainer:not(.pdf-export) .estimate-company-banner{d
 html #mainContent #estimateContainer #estimateCustomerButton{display:none!important}
 html #mainContent #estimateContainer #estimateActionToolbar{grid-template-columns:repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr)) 1px repeat(2,minmax(0,1fr))!important;max-width:430px!important;padding:12px!important;border:1px solid #ffffffaa;border-radius:22px;background:rgba(255,255,255,.15)!important}
 html #mainContent #estimateContainer>.estimate-fixed-heading>.estimate-heading-actions{padding:8px!important}
-html #topHeader #estimateTopActions{display:block!important;width:min(390px,42vw);margin:0 14px 0 auto!important;padding:0!important}
-html #topHeader #estimateTopActions .saved-estimate-menu{width:100%}
-html #topHeader #estimateTopActions :is(#estimateWorkflowStatus,.estimate-local-file-help){display:none!important}
-html #topHeader #estimateTopActions summary{font-size:11px!important;min-height:34px!important;padding:8px 14px!important}
 html #mainContent #customerPickerBar{flex-wrap:wrap}
-html #mainContent .desktop-estimate-number{display:inline!important;font-size:11px;font-weight:800;margin-left:10px;white-space:nowrap;color:#273b50}
 }
-@media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))){.desktop-estimate-number{display:none!important}}
-@media print{.desktop-estimate-number{display:none!important}}
 }</style><style>@media screen and (orientation:portrait) and (min-width:768px) and (max-width:1366px){html #sidebar,html #mobileOverlay,html #desktopRightWorkspace:empty{display:none!important}html #mainWrapper{width:100%!important;max-width:100%!important;margin:0!important}html #mainContent{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding-inline:clamp(12px,2vw,24px)!important}html #mainContent>#estimateContainer:not(.pdf-export){width:100%!important;max-width:100%!important;min-width:0!important;margin-inline:auto!important}html #estimateContainer:not(.pdf-export) #roofingEstimator{max-width:100%;box-sizing:border-box}html #mainContent :is(#invoiceContainer,#projectsContainer,#adminDashboardContainer,#customerLedgerContainer,#materialsContainer,#ledgerContainer,#form1099Container){max-width:100%!important;min-width:0!important;box-sizing:border-box}html #mainContent .mat-scroll{max-width:100%;overflow-x:auto}html #topHeader #invoiceHeaderSearch{width:clamp(160px,35vw,380px)!important}}</style><link rel="stylesheet" href="estimate-type-glass.css?v=workspace-refine-1"><style>@media screen {
 html #estimateCategoryRow[hidden]{display:none!important}
 html #estimateCategoryRow{grid-column:1/-1;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:center;gap:10px;margin:-4px 0 0!important}
@@ -3296,12 +3348,7 @@ html #estimateCategoryRow select{width:100%!important;min-width:0!important;back
                                             <input type="text" id="inputEstNum" value="PN-100001" class="text-[9px] md:text-sm font-bold text-white border-b border-gray-700 focus:outline-none focus:border-orange-500 w-24 md:w-32 text-right bg-transparent print:text-slate-700 print:border-gray-300">
                                         </div>
                                     </div>
-                                </div><div class="estimate-heading-actions"><div id="estimateTopActions" class="mb-4 no-print">
-                                    <p id="estimateWorkflowStatus" role="status" class="text-xs text-slate-600 mb-3 text-center"></p>
-                                    <label class="sr-only" for="savedLocalEstimates">Open finalized estimate / Abrir presupuesto finalizado</label>
-                                    <select id="savedLocalEstimates" onchange="openFinalizedLocalEstimate()" class="w-full border border-slate-300 rounded-lg p-2 mb-4 text-sm"></select>
-                                    <p class="estimate-local-file-help text-xs text-slate-400 mt-3" data-i18n="local_file_help">Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.</p>
-                                </div><div id="estimateActionToolbar" class="no-print">
+                                </div><div class="estimate-heading-actions"><div id="estimateActionToolbar" class="no-print">
                                     <div class="estimate-file-actions mb-4" role="group" aria-label="Files / Archivos">
                                       <div class="flex flex-col md:flex-row justify-center gap-3">
                                         <button type="button" id="estimateCustomerButton" onclick="cambiarSeccion('customerLedger')" aria-label="Customer" title="Customer"><span>Customer</span></button>
@@ -3359,12 +3406,19 @@ html #estimateCategoryRow select{width:100%!important;min-width:0!important;back
         
                                 <div class="px-3 md:px-8 pt-3 md:pt-6 print:px-0 print:pt-4">
                                 
-                                    <div id="estimateCustomerPanel" class="workspace-dark-panel flex flex-wrap bg-slate-50 p-3 md:p-4 rounded-lg print:bg-transparent print:p-0 print-border-none">
-                                        <div id="customerPickerBar" class="w-full mb-2 pb-2 border-b border-gray-200 print:hidden flex justify-between items-center">
-                                            <label for="selectCustomerDir" class="text-[9px] md:text-xs font-bold text-slate-500 uppercase" data-i18n="customer_picker">Customer</label>
-                                            <select id="selectCustomerDir" onchange="loadCustomerToEstimate()" class="border-gray-300 rounded text-[10px] md:text-sm p-1 max-w-[150px] md:max-w-[200px] border focus:outline-none focus:border-orange-500">
+                                    <div id="estimateTopActions" class="workspace-dark-panel no-print">
+                                    <p id="estimateWorkflowStatus" role="status" class="text-xs text-slate-600 mb-3 text-center"></p>
+                                    <label class="sr-only" for="savedLocalEstimates">Open finalized estimate / Abrir presupuesto finalizado</label>
+                                    <select id="savedLocalEstimates" onchange="openFinalizedLocalEstimate()" class="w-full"></select>
+                                    <p class="estimate-local-file-help text-xs text-slate-400 mt-3" data-i18n="local_file_help">Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.</p>
+                                    <label class="sr-only" for="selectCustomerDir" data-i18n="select_customer_label">Select customer</label>
+                                    <select id="selectCustomerDir" onchange="loadCustomerToEstimate()" class="w-full">
                                                 <option value="">-- Select --</option>
                                             </select>
+                                </div>
+                                    <div id="estimateCustomerPanel" class="workspace-dark-panel flex flex-wrap bg-slate-50 p-3 md:p-4 rounded-lg print:bg-transparent print:p-0 print-border-none">
+                                        <div id="customerPickerBar" class="w-full mb-2 pb-2 border-b border-gray-200 print:hidden flex justify-between items-center">
+                                            <h2 class="customer-title"><span data-i18n="customer_picker">Customer</span> <span class="est-display">PN-100001</span></h2>
                                         </div>
                                         <div class="w-full md:w-2/3 print:w-2/3 print:pr-4 pr-0 md:pr-4 mb-2 print:mb-1">
                                             <label class="block text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5"><span data-i18n="client">Client / Project Name</span> <span class="text-red-500 no-print">*</span></label>
@@ -4032,7 +4086,7 @@ html[data-workspace-theme=night] #invoiceApprovalDepositDialog [role=alert]{colo
                 doc_estimate: "Estimate", page_continuation: "Continued Document", valid_doc: "Official Document",
                 save_local_file: "Save on this device", open_local_file: "Open file", local_file_help: "Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.", finalize_estimate: "Finalize estimate", clear_estimate: "Clear content", btn_save: "Save", btn_open: "Load", btn_radar: "Demo Radar", radar_title: "Demo Bid Radar - Austin Area", toast_saved: "File downloaded successfully!",
                 btn_lang: "🌐 ES", btn_contract: "Subcontractor Doc", btn_estimate_view: "Estimate Tool", btn_ledger: "1099 Ledger",
-                customer_picker: "Customer Project", menu_customers: "Customers", menu_team: "Vendors & Team", btn_customer_dir: "Directory"
+                customer_picker: "Customer", select_customer_label: "Select customer", menu_customers: "Customers", menu_team: "Vendors & Team", btn_customer_dir: "Directory"
             },
             es: {discount_percent:"Descuento (%)",discount:"Descuento",referral_commission:"Comisión por referido (%) · Solo uso interno",commission_amount:"Importe de la comisión",commission_help:"Se calcula después del descuento, sin impuestos. No aparece en documentos del cliente.",add_group:"+ Agregar habitación / zona",group_title:"Nueva habitación / zona",group_name:"Nombre de habitación / zona",group_help:"Ejemplos: Kitchen, comedor, habitación principal. Las nuevas partidas usarán este grupo hasta que agregues otro.",group_create:"Crear grupo",group_cancel:"Cancelar",
                 title: "Presupuesto", est_num: "Folio:", client: "Nombre del Cliente / Proyecto", date: "Fecha",
@@ -4058,7 +4112,7 @@ html[data-workspace-theme=night] #invoiceApprovalDepositDialog [role=alert]{colo
                 doc_estimate: "Presupuesto", page_continuation: "Documento Continuo", valid_doc: "Documento Oficial",
                 save_local_file: "Guardar en este equipo", open_local_file: "Abrir archivo", local_file_help: "Guardar descarga una copia editable con el número y nombre del cliente. Abrir archivo permite recuperarla. Las copias de diferentes equipos no se sincronizan.", finalize_estimate: "Finalizar presupuesto", clear_estimate: "Borrar contenido", btn_save: "Guardar", btn_open: "Cargar", btn_radar: "Radar de demostración", radar_title: "Radar de demostración - Austin", toast_saved: "¡Archivo descargado con éxito!",
                 btn_lang: "🌐 EN", btn_contract: "Contrato 1099", btn_estimate_view: "Presupuesto", btn_ledger: "Directorio 1099",
-                customer_picker: "Cliente / Proyecto", menu_customers: "Clientes", menu_team: "Proveedores", btn_customer_dir: "Directorio"
+                customer_picker: "Cliente", select_customer_label: "Seleccionar cliente", menu_customers: "Clientes", menu_team: "Proveedores", btn_customer_dir: "Directorio"
             }
         };
 
@@ -6147,7 +6201,7 @@ function validEstimateForFinalizing() {
             syncPrintedName();
             document.getElementById('inputAddress').value = project.address;
             document.getElementById('inputDuration').value = project.duration;
-            document.getElementById('inputEstNum').value = project.id;
+            setEstimateNumber(project.id);
             document.getElementById('inputClientEmail').value = ''; document.getElementById('inputPhone').value = '';
             document.getElementById('listaItems').innerHTML = '';activeEstimateGroup=null;
             project.items.forEach(item => { agregarFila(); const row = document.getElementById('listaItems').lastElementChild; row.querySelector('select').innerHTML = `<option value="0" disabled>Select service</option>${generarOpcionesCatalogo(item.id)}`; row.querySelector('.qty').value = item.qty; row.querySelector('.price').value = item.price; row.querySelector('.estimate-group-input').value = item.group || ''; row.querySelector('.nota-input').value = item.nota; restoreEstimateUnit(row,item); }); calcularTotales();
@@ -7497,28 +7551,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
   requestAnimationFrame(()=>requestAnimationFrame(()=>{viewport.content=normal;}));
  });
 })();
-</script><script>
-(()=>{
- const media=matchMedia('((min-width:1024px) and ((orientation:landscape) or (min-width:1367px)))');
- const actions=document.getElementById('estimateTopActions'),anchor=document.createComment('estimate selector location');
- actions.before(anchor);
- const header=document.getElementById('topHeader'),language=document.getElementById('langBtn').parentElement;
- const label=document.querySelector('label[for="selectCustomerDir"]');
- const number=document.createElement('span');number.className='desktop-estimate-number';label.append(number);
- function syncNumber(){number.textContent=document.getElementById('inputEstNum').value;}
- function layout(){
-  if(media.matches)document.getElementById('topBarTitle').after(actions);else anchor.after(actions);
-  syncNumber();
- }
- media.addEventListener('change',layout);
- const input=document.getElementById('inputEstNum');
- new MutationObserver(syncNumber).observe(input,{attributes:true});
- document.addEventListener('input',syncNumber);
- document.addEventListener('change',syncNumber);
- new MutationObserver(syncNumber).observe(document.querySelector('.est-display'),{childList:true,subtree:true,characterData:true});
- new MutationObserver(()=>{if(!label.contains(number))label.append(number);syncNumber();}).observe(label,{childList:true});
- layout();
-})();
 </script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function sync(){const s=getComputedStyle(panel);bar.style.setProperty('--customer-panel-background',s.background);bar.style.setProperty('--customer-panel-color',s.backgroundColor);bar.style.setProperty('--customer-panel-border',s.border);bar.style.setProperty('--customer-panel-radius',s.borderRadius);bar.style.setProperty('--customer-panel-shadow',s.boxShadow);}window.addEventListener('load',sync);window.addEventListener('resize',sync,{passive:true});new ResizeObserver(sync).observe(panel);sync();})();</script><script>(()=>{const main=document.getElementById('mainContent'),bar=document.getElementById('estimateActionToolbar'),directory=document.getElementById('customerLedgerContainer');function align(){if(matchMedia('((max-width:1023px) or ((orientation:portrait) and (max-width:1366px)))').matches||document.getElementById('estimateContainer').classList.contains('hidden'))return;const offset=Math.max(0,bar.getBoundingClientRect().top-main.getBoundingClientRect().top);directory.style.setProperty('--directory-align-offset',offset+'px');}new ResizeObserver(align).observe(bar);window.addEventListener('resize',align,{passive:true});window.addEventListener('kn3x:viewchange',align);window.addEventListener('load',align);align();})();</script><script>(()=>{const desktop=document.getElementById('menuVendors'),mobile=document.getElementById('estimate-team-panel'),desktopToggle=document.getElementById('desktop-team-toggle'),mobileToggle=document.getElementById('estimate-team-toggle');function closeDesktop(){desktop.classList.remove('open');desktopToggle.setAttribute('aria-expanded','false');document.getElementById('iconVendors').classList.remove('rotate-180');}function closeMobile(){mobile.hidden=true;mobileToggle.setAttribute('aria-expanded','false');}document.addEventListener('click',event=>{const target=event.target;if(!target.closest('#desktop-team-toggle')&&(!desktop.contains(target)||target.closest('button,a')))closeDesktop();if(!target.closest('#estimate-team-toggle')&&(!mobile.contains(target)||target.closest('button,a')))closeMobile();});document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeDesktop();closeMobile();}});})();</script><script>(()=>{const panel=document.getElementById('estimateCustomerPanel'),bar=document.getElementById('estimateActionToolbar');function match(){const color=getComputedStyle(panel).backgroundColor;const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d');context.fillStyle='#d3d5d8';context.fillRect(0,0,1,1);context.fillStyle=color;context.fillRect(0,0,1,1);const pixel=context.getImageData(0,0,1,1).data;bar.style.setProperty('--customer-panel-solid','rgb('+pixel[0]+','+pixel[1]+','+pixel[2]+')');}window.addEventListener('load',match);match();})();</script><script>(()=>{const main=document.getElementById('mainContent'),directory=document.getElementById('customerLedgerContainer'),materials=document.getElementById('materialsContainer'),estimate=document.getElementById('estimateContainer');const dirAnchor=document.createComment('directory location'),matAnchor=document.createComment('materials location');directory.before(dirAnchor);materials.before(matAnchor);const stack=document.createElement('section');stack.id='desktopRightWorkspace';main.append(stack);const media=matchMedia('((min-width:1024px) and ((orientation:landscape) or (min-width:1367px)))');function layout(){if(media.matches&&!estimate.classList.contains('hidden')){stack.append(directory,materials);materials.classList.remove('hidden');const offset=directory.style.getPropertyValue('--directory-align-offset')||'10px';stack.style.setProperty('--directory-align-offset',offset);window.dispatchEvent(new Event('kn3x:embedded-materials'));}else{dirAnchor.after(directory);matAnchor.after(materials);if(!estimate.classList.contains('hidden'))materials.classList.add('hidden');}}media.addEventListener('change',layout);window.addEventListener('kn3x:viewchange',layout);window.addEventListener('load',layout);layout();})();</script><script>(()=>{const bar=document.getElementById('estimateActionToolbar'),anchor=document.createComment('command toolbar location');bar.before(anchor);const rail=document.createElement('aside');rail.id='desktopCommandRail';rail.setAttribute('aria-label','Estimate commands');document.getElementById('mainWrapper').append(rail);const desktop=matchMedia('((min-width:1024px) and ((orientation:landscape) or (min-width:1367px)))');function layout(){if(desktop.matches){rail.append(bar);rail.hidden=document.getElementById('estimateContainer').classList.contains('hidden');}else{anchor.after(bar);rail.hidden=true;}}desktop.addEventListener('change',layout);window.addEventListener('kn3x:viewchange',layout);layout();})();</script><script>document.querySelectorAll('#estimateActionToolbar button').forEach(button=>{if(button.id==='generateEstimatePdfButton'){const label=document.createElement('b');label.className='rail-pdf';label.textContent='PDF';button.append(label);return;}const raw=getComputedStyle(button).getPropertyValue('--action-symbol').trim();if(!raw.startsWith('url('))return;const img=document.createElement('img');img.className='rail-symbol';img.alt='';img.setAttribute('aria-hidden','true');img.src=raw.slice(4,-1).replace(/^["']|["']$/g,'');button.append(img);});</script><style>@media((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))),print{.rail-symbol,.rail-pdf{display:none!important}}</style><script>(()=>{const media=matchMedia('((min-width:1024px) and ((orientation:landscape) or (min-width:1367px)))'),side=document.getElementById('sidebar'),rail=document.getElementById('desktopCommandRail');function join(){if(media.matches){side.style.setProperty('border-right','0','important');side.style.setProperty('box-shadow','none','important');rail.style.setProperty('left','-1px','important');}else{side.style.removeProperty('border-right');side.style.removeProperty('box-shadow');rail.style.removeProperty('left');}}media.addEventListener('change',join);join();})();</script>
 <script>
 (()=>{
@@ -7663,7 +7695,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  window.addEventListener('kn3x:viewchange',()=>{results.hidden=true;});
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
-</script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=status-label-1" defer></script><script src="finalized-selector.js?v=tablet-portrait-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
+</script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=status-label-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=customer-heading-1" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
 <script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-multi-2"></script><script src="roofing-visual-guide.js?v=shed-multi-2"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=dialog-top-layer-1"></script><script src="quantity-stepper.js?v=9" defer></script></body>
 </html>
 
