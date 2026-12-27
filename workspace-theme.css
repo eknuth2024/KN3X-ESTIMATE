@@ -15,7 +15,7 @@ html #sidebar .workspace-theme-switch[aria-checked="true"] .workspace-theme-moon
 html #sidebar .workspace-theme-caption{font-size:10px!important;line-height:14px!important;letter-spacing:.03em!important;color:#e0e5ed!important;text-shadow:0 1px 3px #000!important}
 html[data-workspace-theme="night"]{color-scheme:dark}
 html[data-workspace-theme="night"] :is(body,#mainWrapper,#mainContent){background:#151b24!important;color:#e2eaf3!important}
-html[data-workspace-theme="night"] #topHeader{background:#202833!important;border-color:#45515e!important}
+html[data-workspace-theme="night"] #topHeader{background:var(--workspace-banner-blue,#19283a)!important;border-color:var(--workspace-banner-blue,#19283a)!important}
 html[data-workspace-theme="night"] #mainContent :is(.workspace-dark-panel,.service-editor-panel,.estimate-acceptance-panel,.admin-card,.admin-kpi,.admin-chart,.project-card,.accounting-panel){background:#242e3b!important;background-image:none!important;border-color:#435164!important;color:#e1e9f3!important;box-shadow:inset 0 1px 0 #ffffff12,0 6px 18px #0002!important}
 html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#customerHubContainer,#materialsContainer,#invoiceContainer,#projectsContainer,#adminDashboardContainer){background-color:transparent!important;color:#e1e9f3!important}
 html[data-workspace-theme="night"] #mainContent :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-gray-100,.bg-gray-200,.bg-slate-100){background-color:#242e3b!important;background-image:none!important}
@@ -223,7 +223,7 @@ html #topHeader #mobileThemeControl .workspace-theme-moon{right:9px!important}
 html #topHeader #mobileThemeControl .workspace-theme-switch[aria-checked="true"] .workspace-theme-lens{transform:translateX(32px)!important}
 html #topHeader #langBtn{flex:0 0 42px!important}
 html[data-workspace-theme="night"] :is(body,#mainWrapper,#mainContent){background:#151b24!important;color:#e2eaf3!important}
-html[data-workspace-theme="night"] #topHeader{background:#202833!important;border-color:#45515e!important}
+html[data-workspace-theme="night"] #topHeader{background:var(--workspace-banner-blue,#19283a)!important;border-color:var(--workspace-banner-blue,#19283a)!important}
 html[data-workspace-theme="night"] #mainContent :is(.workspace-dark-panel,.service-editor-panel,.estimate-acceptance-panel,.admin-card,.admin-kpi,.admin-chart,.project-card,.accounting-panel){background:#242e3b!important;background-image:none!important;border-color:#435164!important;color:#e1e9f3!important;box-shadow:inset 0 1px 0 #ffffff12,0 6px 18px #0002!important}
 html[data-workspace-theme="night"] #mainContent :is(#estimateContainer,#customerHubContainer,#materialsContainer,#invoiceContainer,#projectsContainer,#adminDashboardContainer){background-color:transparent!important;color:#e1e9f3!important}
 html[data-workspace-theme="night"] #mainContent :is(.bg-white,.bg-slate-50,.bg-gray-50,.bg-gray-100,.bg-gray-200,.bg-slate-100){background-color:#242e3b!important;background-image:none!important}
