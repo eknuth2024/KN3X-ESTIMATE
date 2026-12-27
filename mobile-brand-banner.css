@@ -1,5 +1,6 @@
 @layer mobileBrandBanner {
  @media screen {
+  html {--workspace-banner-blue:#19283a;}
   html #mainWrapper:has(#estimateContainer.hidden) #estimateTopActions {display:none!important;}
 
   html #mainWrapper #topHeader #invoiceHeaderSearch,
@@ -20,7 +21,7 @@
    background:#ffeb3b!important;background-image:none!important;
    color:#24272b!important;-webkit-text-fill-color:#24272b!important;border-color:#eed52b!important;
   }
-  html #mainWrapper #topHeader {background:#35383c!important;background-image:none!important;border-color:#35383c!important;}
+  html #mainWrapper #topHeader, html[data-workspace-theme="night"] #mainWrapper #topHeader {background:var(--workspace-banner-blue)!important;background-image:none!important;border-color:var(--workspace-banner-blue)!important;}
   html #topHeader #workspaceGreeting {color:#fff!important;}
   html #topHeader #workspaceGreetingContext {color:#d1d5db!important;}
   html #mobileBrandBanner,html .mobile-estimate-number {display:none!important;}
@@ -29,7 +30,7 @@
   html #mainWrapper #topHeader {
    display:flex!important;align-items:center!important;gap:6px!important;
    height:56px!important;min-height:56px!important;padding:8px 4px!important;
-   background:#35383c!important;background-image:none!important;border:0!important;box-shadow:none!important;
+   background:var(--workspace-banner-blue)!important;background-image:none!important;border:0!important;box-shadow:none!important;
   }
   html #topHeader #langBtn,html #topHeader #langBtn:hover {
    background:#ffeb3b!important;background-image:none!important;
