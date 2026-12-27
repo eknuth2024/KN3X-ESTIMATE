@@ -1,6 +1,8 @@
 @layer uniformSelectorTypography {
  @media screen {
   html {--kn-selector-font-size:13px;}
+  html body :is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="file"],[type="range"],[type="color"],[type="button"],[type="submit"],[type="reset"],[type="image"]),textarea):not(.pdf-export *),
+  html body :is(input:not([type="hidden"],[type="checkbox"],[type="radio"],[type="file"],[type="range"],[type="color"],[type="button"],[type="submit"],[type="reset"],[type="image"]),textarea):not(.pdf-export *)::placeholder,
   html body select,
   html body select option,
   html body .mobile-service-trigger,
@@ -15,6 +17,14 @@
   html body .saved-estimate-option > button:first-child,
   html body .mobile-service-list button {
    font-size:var(--kn-selector-font-size)!important;
+  }
+  html body input:is([type="date"],[type="datetime-local"],[type="time"]):not(.pdf-export *)::-webkit-calendar-picker-indicator {
+   width:18px!important;
+   height:18px!important;
+   font-size:18px!important;
+   padding:0!important;
+   flex-shrink:0!important;
+   cursor:pointer;
   }
  }
  @media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))) {
