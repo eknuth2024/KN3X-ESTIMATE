@@ -315,9 +315,11 @@ html #desktopRightWorkspace #materialsContainer .materials-category>h3{
  display:flex!important;align-items:center!important;justify-content:center!important;
  width:100%!important;margin-left:0!important;margin-right:0!important;font-size:14px!important;line-height:1.3!important;
 }
-html #mainContent #customerPickerBar{width:100%!important;align-items:center!important}
+html #mainContent #customerPickerBar{
+ width:100%!important;align-items:center!important;
+ height:auto!important;min-height:50px!important;padding-block:5px!important;
+}
 html #mainContent #customerPickerBar>label{margin:0!important}
-html #mainContent #customerPickerBar #selectCustomerDir{height:30px!important;min-height:30px!important}
 html #mainContent #tablaPresupuesto thead th{padding-top:8px!important;padding-bottom:8px!important;height:42px!important;box-sizing:border-box!important}
 html #mainContent #tablaPresupuesto thead .estimate-column-title{min-height:24px!important;line-height:24px!important}
 }}</style><style>@layer desktopUnifiedTitles{@media screen and ((min-width:1024px) and ((orientation:landscape) or (min-width:1367px))){
@@ -2328,11 +2330,10 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
 .saved-estimate-menu summary{cursor:pointer;list-style:none;background:#f5e5bb;border-radius:24px;padding:10px 16px;font-size:13px}@media print{.saved-estimate-menu summary{font-size:14px;}}
 @media screen{
  #adminMovementDialog .admin-category-trigger b{display:none}
- #adminMovementDialog :is(select,.admin-category-trigger),#materialsContainer select{--dropdown-size:24px;--dropdown-gap:5px}
+ :root{--dropdown-height:40px;--dropdown-size:30px;--dropdown-gap:calc((var(--dropdown-height) - var(--dropdown-size)) / 2)}
 }
 @media screen and ((max-width:1023px) or ((orientation:portrait) and (max-width:1366px))){
- .saved-estimate-menu summary{--dropdown-size:24px;--dropdown-gap:4px;--dropdown-start:12px}
- select,.mobile-service-trigger{--dropdown-size:26px;--dropdown-gap:5px}
+ .saved-estimate-menu summary{--dropdown-start:10px}
 }
 .saved-estimate-options{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:100;max-height:45dvh;overflow:auto;background:#f5e5bb;border:1px solid #cbbd97;border-radius:14px;box-shadow:0 8px 20px #0003}
 .saved-estimate-option{display:flex;border-bottom:1px solid #d7c9a5}
@@ -7275,13 +7276,20 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  function decorate(field){
   if(field.closest('.pdf-export')||field.size>1)return;
   const style=field.style;
+  for(const key of ['height','min-height','max-height'])style.setProperty(key,'var(--dropdown-height)','important');
+  style.setProperty('box-sizing','border-box','important');
+  style.setProperty('border-radius','calc(var(--dropdown-height) / 2)','important');
+  style.setProperty('padding-block','0','important');
+  style.setProperty('line-height','20px','important');
+  style.setProperty('background-origin','border-box','important');
   style.setProperty('background-image',image,'important');
-  style.setProperty('background-size','var(--dropdown-size, 30px)','important');
-  style.setProperty('background-position','right var(--dropdown-gap, 7px) center','important');
+  style.setProperty('background-size','var(--dropdown-size)','important');
+  style.setProperty('background-position','right var(--dropdown-gap) center','important');
   style.setProperty('background-repeat','no-repeat','important');
-  style.setProperty('padding-right','calc(var(--dropdown-size, 30px) + var(--dropdown-gap, 7px) + 6px)','important');
+  style.setProperty('padding-right','calc(var(--dropdown-size) + 2 * var(--dropdown-gap))','important');
   if(field.matches('.saved-estimate-menu>summary')){
    style.setProperty('padding-left','var(--dropdown-start, 20px)','important');
+   style.setProperty('line-height','calc(var(--dropdown-height) - 2px)','important');
   }
   if(field.matches('select')){
    style.setProperty('appearance','none');
