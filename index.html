@@ -33,11 +33,14 @@
     box-shadow:none!important;
     border-radius:0 999px 999px 0!important;
     overflow:hidden!important;
+    clip-path:inset(0 round 0 999px 999px 0)!important;
+    isolation:isolate;
   }
   .quantity-stepper > .quantity-arrows > button[data-direction] {
     all:unset!important;
     display:grid!important;
     place-items:center!important;
+    position:relative!important;
     cursor:pointer!important;
     touch-action:manipulation!important;
     -webkit-tap-highlight-color:transparent!important;
@@ -47,15 +50,19 @@
   .quantity-stepper > .quantity-arrows > button[data-direction]::before {
     content:""!important;
     display:block!important;
-    width:6px!important;
+    position:absolute!important;
+    inset:50% auto auto 50%!important;
+    width:10px!important;
     height:6px!important;
-    box-sizing:border-box!important;
-    border:solid currentColor!important;
-    border-width:2px 2px 0 0!important;
-    transform:translateY(1px) rotate(-45deg)!important;
+    margin:0!important;
+    padding:0!important;
+    border:0!important;
+    background:#000!important;
+    clip-path:polygon(0 75%,50% 0,100% 75%,84% 100%,50% 47%,16% 100%)!important;
+    transform:translate(-50%,-50%)!important;
   }
   .quantity-stepper > .quantity-arrows > button[data-direction=down]::before {
-    transform:translateY(-1px) rotate(135deg)!important;
+    transform:translate(-50%,-50%) rotate(180deg)!important;
   }
   .quantity-stepper > .quantity-arrows > button[data-direction]:is(:hover,:focus-visible,:active) {
     filter:brightness(1.28)!important;
@@ -7602,6 +7609,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=status-label-1" defer></script><script src="finalized-selector.js?v=tablet-portrait-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-join-2"></script><script src="roofing-visual-guide.js?v=shed-join-3"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=desktop-service-width-1"></script><script src="quantity-stepper.js?v=5" defer></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-join-2"></script><script src="roofing-visual-guide.js?v=shed-join-3"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=desktop-service-width-1"></script><script src="quantity-stepper.js?v=6" defer></script></body>
 </html>
 

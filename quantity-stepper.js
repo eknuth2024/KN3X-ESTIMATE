@@ -23,12 +23,12 @@
     wrap.className='quantity-stepper';
     const arrows=document.createElement('span');
     arrows.className='quantity-arrows no-print';
-    arrows.style.cssText='display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:1px;position:absolute;top:2px;bottom:2px;right:2px;width:var(--arrow-width);border-radius:0 999px 999px 0!important;overflow:hidden!important;';
+    arrows.style.cssText='display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:1px;position:absolute;top:2px;bottom:2px;right:2px;width:var(--arrow-width);border-radius:0 999px 999px 0!important;overflow:hidden!important;clip-path:inset(0 round 0 999px 999px 0)!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;';
     for(const direction of [1,-1]){
       const button=document.createElement('button');
       button.type='button';
       // Keep workspace button themes from stretching the two half-height targets.
-      button.style.cssText='display:grid!important;place-items:center!important;min-height:0!important;height:100%!important;min-width:0!important;width:100%!important;border-radius:0!important;padding:0!important;margin:0!important;background:#c8cbd0!important;color:#000000!important;box-shadow:none!important;transform:none!important;border:none!important;';
+      button.style.cssText='display:grid!important;place-items:center!important;position:relative!important;min-height:0!important;height:100%!important;min-width:0!important;width:100%!important;border-radius:0!important;padding:0!important;margin:0!important;background:#c8cbd0!important;color:#000000!important;box-shadow:none!important;transform:none!important;border:none!important;backdrop-filter:none!important;';
       button.dataset.direction=direction>0?'up':'down';
       button.addEventListener('click',()=>change(input,direction));
       arrows.append(button);
