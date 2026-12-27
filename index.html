@@ -1,6 +1,84 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><link rel="stylesheet" href="roofing-estimator.css?v=toolbar-labels-2"><link rel="stylesheet" href="workspace-search-glass.css?v=tablet-portrait-1"><link rel="stylesheet" href="workspace-theme.css?v=desktop-toggle-compact-2"><script>try{document.documentElement.dataset.workspaceTheme=localStorage.getItem("kn3x:desktop-theme")==="night"?"night":"day"}catch(_){document.documentElement.dataset.workspaceTheme="day"}</script><link rel="stylesheet" href="finalized-menu-glass.css?v=liquid-glass-match-1"><link rel="stylesheet" href="invoice-document.css?v=20261212-compact-9pt"><link rel="stylesheet" href="admin-bubble-menu.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-photo-actions.css?v=20261213-stable-surface"><link rel="stylesheet" href="mobile-brand-banner.css?v=tablet-portrait-1"><link rel="stylesheet" href="selector-typography.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-service-fields.css?v=tablet-portrait-1"><link rel="stylesheet" href="application-white-fields.css?v=20261210-all-screens"><link rel="stylesheet" href="admin-mobile-menu.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-form-fields.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-estimate-menu.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-dock-selection.css?v=tablet-portrait-1"><link rel="stylesheet" href="selector-depth.css?v=20261207-all-selectors"><link rel="stylesheet" href="finalized-selector.css?v=tablet-portrait-1"><link rel="stylesheet" href="estimate-adjustments.css?v=tablet-portrait-1"><link rel="stylesheet" href="projects-dashboard.css?v=status-label-1"><style id="screenTypographyUtilities">@media screen{[class~="text-xs"]{font-size:11px!important}@media(min-width:768px){[class~="md:text-sm"]{font-size:13px!important}}[class~="text-sm"]{font-size:13px!important}@media(min-width:768px){[class~="md:text-xs"]{font-size:11px!important}}[class~="text-[13px]"]{font-size:12px!important}@media(min-width:768px){[class~="md:text-lg"]{font-size:16px!important}}[class~="text-[11px]"]{font-size:10px!important}@media(min-width:768px){[class~="md:text-[11px]"]{font-size:10px!important}}@media(min-width:768px){[class~="md:text-2xl"]{font-size:22px!important}}[class~="text-base"]{font-size:15px!important}@media(min-width:768px){[class~="md:text-xl"]{font-size:18px!important}}[class~="text-lg"]{font-size:16px!important}@media(min-width:768px){[class~="md:text-base"]{font-size:15px!important}}[class~="text-xl"]{font-size:18px!important}@media(min-width:768px){[class~="md:text-3xl"]{font-size:28px!important}}}</style><style>@layer personalWorkspaceGreeting{@media screen{
+<head><style>@media screen {
+  .quantity-stepper {
+    display:block!important;
+    position:relative!important;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    line-height:0;
+    --arrow-width:30px;
+  }
+  #listaItems .quantity-stepper {--arrow-width:18px}
+  #materialsContainer .quantity-stepper {
+    --arrow-width:20px;
+    width:calc(6ch + 26px);
+    font-size:11px!important;
+    margin-inline:auto;
+  }
+  .quantity-stepper > input:not(:read-only) {padding-right:calc(var(--arrow-width) + 2px)!important}
+  .quantity-stepper > input:is(:disabled,:read-only) + .quantity-arrows {display:none!important}
+  .quantity-stepper > .quantity-arrows {
+    display:grid!important;
+    grid-template-rows:1fr 1fr;
+    position:absolute!important;
+    top:1px;
+    bottom:1px;
+    right:1px;
+    width:var(--arrow-width);
+    overflow:hidden;
+    border-radius:0 18px 18px 0;
+    background:rgba(112,146,180,.12);
+    border-left:1px solid rgba(116,143,169,.34);
+    color:#385574!important;
+  }
+  html[data-workspace-theme=night] .quantity-stepper > .quantity-arrows {
+    background:#30455d;
+    color:#eef7ff!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction] {
+    all:unset!important;
+    display:grid!important;
+    place-items:center!important;
+    cursor:pointer!important;
+    touch-action:manipulation!important;
+    -webkit-tap-highlight-color:transparent!important;
+    color:inherit!important;
+    min-height:0!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction]::before {
+    content:""!important;
+    display:block!important;
+    width:6px!important;
+    height:6px!important;
+    box-sizing:border-box!important;
+    border:solid currentColor!important;
+    border-width:1.8px 1.8px 0 0!important;
+    transform:translateY(1px) rotate(-45deg)!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction=down] {
+    border-top:1px solid rgba(116,143,169,.34)!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction=down]::before {
+    transform:translateY(-1px) rotate(135deg)!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction]:is(:hover,:focus-visible,:active) {
+    background:#23669a!important;
+    color:white!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction]::after {content:none!important}
+  #estimateContainer.pdf-export .quantity-arrows {display:none!important}
+  #estimateContainer.pdf-export .quantity-stepper {display:contents!important}
+  @media (max-width:600px) {
+    .quantity-stepper {--arrow-width:32px}
+    #listaItems .quantity-stepper {--arrow-width:17px}
+  }
+}
+@media print {
+  .quantity-stepper {display:contents!important}
+  .quantity-arrows {display:none!important}
+}</style><link rel="stylesheet" href="roofing-estimator.css?v=toolbar-labels-2"><link rel="stylesheet" href="workspace-search-glass.css?v=tablet-portrait-1"><link rel="stylesheet" href="workspace-theme.css?v=desktop-toggle-compact-2"><script>try{document.documentElement.dataset.workspaceTheme=localStorage.getItem("kn3x:desktop-theme")==="night"?"night":"day"}catch(_){document.documentElement.dataset.workspaceTheme="day"}</script><link rel="stylesheet" href="finalized-menu-glass.css?v=liquid-glass-match-1"><link rel="stylesheet" href="invoice-document.css?v=20261212-compact-9pt"><link rel="stylesheet" href="admin-bubble-menu.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-photo-actions.css?v=20261213-stable-surface"><link rel="stylesheet" href="mobile-brand-banner.css?v=tablet-portrait-1"><link rel="stylesheet" href="selector-typography.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-service-fields.css?v=tablet-portrait-1"><link rel="stylesheet" href="application-white-fields.css?v=20261210-all-screens"><link rel="stylesheet" href="admin-mobile-menu.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-form-fields.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-estimate-menu.css?v=tablet-portrait-1"><link rel="stylesheet" href="mobile-dock-selection.css?v=tablet-portrait-1"><link rel="stylesheet" href="selector-depth.css?v=20261207-all-selectors"><link rel="stylesheet" href="finalized-selector.css?v=tablet-portrait-1"><link rel="stylesheet" href="estimate-adjustments.css?v=tablet-portrait-1"><link rel="stylesheet" href="projects-dashboard.css?v=status-label-1"><style id="screenTypographyUtilities">@media screen{[class~="text-xs"]{font-size:11px!important}@media(min-width:768px){[class~="md:text-sm"]{font-size:13px!important}}[class~="text-sm"]{font-size:13px!important}@media(min-width:768px){[class~="md:text-xs"]{font-size:11px!important}}[class~="text-[13px]"]{font-size:12px!important}@media(min-width:768px){[class~="md:text-lg"]{font-size:16px!important}}[class~="text-[11px]"]{font-size:10px!important}@media(min-width:768px){[class~="md:text-[11px]"]{font-size:10px!important}}@media(min-width:768px){[class~="md:text-2xl"]{font-size:22px!important}}[class~="text-base"]{font-size:15px!important}@media(min-width:768px){[class~="md:text-xl"]{font-size:18px!important}}[class~="text-lg"]{font-size:16px!important}@media(min-width:768px){[class~="md:text-base"]{font-size:15px!important}}[class~="text-xl"]{font-size:18px!important}@media(min-width:768px){[class~="md:text-3xl"]{font-size:28px!important}}}</style><style>@layer personalWorkspaceGreeting{@media screen{
 html #topHeader #topBarTitle{display:none!important}
 html #topHeader #workspaceGreetingBlock{display:flex!important;flex-direction:column!important;justify-content:center!important;min-width:0!important;flex:1 1 auto!important;gap:3px!important}
 html #topHeader #workspaceGreeting{margin:0!important;padding:0!important;font-size:15px!important;font-weight:750!important;line-height:1.15!important;letter-spacing:0!important;text-transform:none!important;color:#253447!important;white-space:normal!important;overflow-wrap:anywhere!important}
@@ -3117,84 +3195,6 @@ html #estimateCategoryRow{grid-column:1/-1;display:grid!important;grid-template-
 html #estimateContainer[data-estimate-mode=general] #estimateServiceModeHint{display:none!important}
 html #estimateCategoryRow label{margin:0!important;color:inherit!important;min-width:0;text-align:right!important;justify-self:end!important}
 html #estimateCategoryRow select{width:100%!important;min-width:0!important;background-color:#f5e5bb!important;color:#30291b!important;-webkit-text-fill-color:#30291b!important;border-radius:999px!important}
-}</style><style>@media screen {
-  .quantity-stepper {
-    display:block!important;
-    position:relative!important;
-    width:100%;
-    min-width:0;
-    max-width:100%;
-    line-height:0;
-    --arrow-width:30px;
-  }
-  #listaItems .quantity-stepper {--arrow-width:18px}
-  #materialsContainer .quantity-stepper {
-    --arrow-width:20px;
-    width:calc(6ch + 26px);
-    font-size:11px!important;
-    margin-inline:auto;
-  }
-  .quantity-stepper > input:not(:read-only) {padding-right:calc(var(--arrow-width) + 2px)!important}
-  .quantity-stepper > input:is(:disabled,:read-only) + .quantity-arrows {display:none!important}
-  .quantity-stepper > .quantity-arrows {
-    display:grid!important;
-    grid-template-rows:1fr 1fr;
-    position:absolute!important;
-    top:1px;
-    bottom:1px;
-    right:1px;
-    width:var(--arrow-width);
-    overflow:hidden;
-    border-radius:0 18px 18px 0;
-    background:rgba(112,146,180,.12);
-    border-left:1px solid rgba(116,143,169,.34);
-    color:#385574!important;
-  }
-  html[data-workspace-theme=night] .quantity-stepper > .quantity-arrows {
-    background:#30455d;
-    color:#eef7ff!important;
-  }
-  .quantity-stepper > .quantity-arrows > button[data-direction] {
-    all:unset!important;
-    display:grid!important;
-    place-items:center!important;
-    cursor:pointer!important;
-    touch-action:manipulation!important;
-    -webkit-tap-highlight-color:transparent!important;
-    color:inherit!important;
-    min-height:0!important;
-  }
-  .quantity-stepper > .quantity-arrows > button[data-direction]::before {
-    content:""!important;
-    display:block!important;
-    width:6px!important;
-    height:6px!important;
-    box-sizing:border-box!important;
-    border:solid currentColor!important;
-    border-width:1.8px 1.8px 0 0!important;
-    transform:translateY(1px) rotate(-45deg)!important;
-  }
-  .quantity-stepper > .quantity-arrows > button[data-direction=down] {
-    border-top:1px solid rgba(116,143,169,.34)!important;
-  }
-  .quantity-stepper > .quantity-arrows > button[data-direction=down]::before {
-    transform:translateY(-1px) rotate(135deg)!important;
-  }
-  .quantity-stepper > .quantity-arrows > button[data-direction]:is(:hover,:focus-visible,:active) {
-    background:#23669a!important;
-    color:white!important;
-  }
-  .quantity-stepper > .quantity-arrows > button[data-direction]::after {content:none!important}
-  #estimateContainer.pdf-export .quantity-arrows {display:none!important}
-  #estimateContainer.pdf-export .quantity-stepper {display:contents!important}
-  @media (max-width:600px) {
-    .quantity-stepper {--arrow-width:32px}
-    #listaItems .quantity-stepper {--arrow-width:17px}
-  }
-}
-@media print {
-  .quantity-stepper {display:contents!important}
-  .quantity-arrows {display:none!important}
 }</style></head>
 <body class="bg-gray-100 text-gray-800 font-sans h-screen overflow-hidden flex text-xs md:text-sm">
 
