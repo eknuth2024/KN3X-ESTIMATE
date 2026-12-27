@@ -23,21 +23,21 @@
     wrap.className='quantity-stepper';
     const arrows=document.createElement('span');
     arrows.className='quantity-arrows no-print';
+    arrows.style.cssText='display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;position:absolute;top:3px;bottom:3px;right:5px;width:var(--arrow-width);';
     for(const direction of [1,-1]){
       const button=document.createElement('button');
       button.type='button';
       // Keep workspace button themes from stretching the two half-height targets.
-      button.style.cssText='display:grid!important;place-items:center!important;min-height:0!important;height:100%!important;min-width:0!important;width:100%!important;border-radius:0!important;padding:0!important;margin:0!important;background:transparent!important;color:inherit!important;box-shadow:none!important;transform:none!important;border:none!important;';
+      button.style.cssText='display:grid!important;place-items:center!important;min-height:0!important;height:100%!important;min-width:0!important;width:100%!important;border-radius:4px!important;padding:0!important;margin:0!important;background:#154b80!important;color:#ffffff!important;box-shadow:none!important;transform:none!important;border:none!important;';
       button.dataset.direction=direction>0?'up':'down';
       button.addEventListener('click',()=>change(input,direction));
-      if(direction<0)button.style.setProperty('border-top','1px solid rgba(116,143,169,.4)','important');
       arrows.append(button);
     }
     if(input.matches('.qty,[data-key="qty"]')){
       input.style.setProperty('padding-left','2px','important');
       input.style.setProperty('width','100%','important');
     }
-    input.style.setProperty('padding-right','calc(var(--arrow-width, 0px) + 2px)','important');
+    input.style.setProperty('padding-right','calc(var(--arrow-width, 0px) + 6px)','important');
     input.before(wrap);
     wrap.append(input,arrows);
     localize(wrap);

@@ -8,11 +8,11 @@
     min-width:0;
     max-width:100%;
     line-height:0;
-    --arrow-width:30px;
+    --arrow-width:22px;
   }
-  #listaItems .quantity-stepper {--arrow-width:20px}
+  #listaItems .quantity-stepper {--arrow-width:19px}
   #materialsContainer .quantity-stepper {
-    --arrow-width:20px;
+    --arrow-width:19px;
     width:calc(6ch + 26px);
     font-size:11px!important;
     margin-inline:auto;
@@ -23,19 +23,15 @@
     display:grid!important;
     grid-template-rows:repeat(2,minmax(0,1fr));
     position:absolute!important;
-    top:1px;
-    bottom:1px;
-    right:1px;
+    top:3px;
+    bottom:3px;
+    right:5px;
+    gap:3px;
     width:var(--arrow-width);
-    overflow:hidden;
-    border-radius:0 18px 18px 0;
-    background:rgba(112,146,180,.12);
-    border-left:1px solid rgba(116,143,169,.34);
-    color:#385574!important;
-  }
-  html[data-workspace-theme=night] .quantity-stepper > .quantity-arrows {
-    background:#30455d;
-    color:#eef7ff!important;
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+    overflow:visible!important;
   }
   .quantity-stepper > .quantity-arrows > button[data-direction] {
     all:unset!important;
@@ -54,23 +50,25 @@
     height:6px!important;
     box-sizing:border-box!important;
     border:solid currentColor!important;
-    border-width:1.8px 1.8px 0 0!important;
+    border-width:2px 2px 0 0!important;
     transform:translateY(1px) rotate(-45deg)!important;
   }
   .quantity-stepper > .quantity-arrows > button[data-direction=down]::before {
     transform:translateY(-1px) rotate(135deg)!important;
   }
   .quantity-stepper > .quantity-arrows > button[data-direction]:is(:hover,:focus-visible,:active) {
-    filter:brightness(1.35)!important;
-    outline:1px solid currentColor!important;
-    outline-offset:-2px!important;
+    filter:brightness(1.28)!important;
+  }
+  .quantity-stepper > .quantity-arrows > button[data-direction]:focus-visible {
+    outline:2px solid #70b8f5!important;
+    outline-offset:1px!important;
   }
   .quantity-stepper > .quantity-arrows > button[data-direction]::after {content:none!important}
   #estimateContainer.pdf-export .quantity-arrows {display:none!important}
   #estimateContainer.pdf-export .quantity-stepper {display:contents!important}
   @media (max-width:600px) {
-    .quantity-stepper {--arrow-width:32px}
-    #listaItems .quantity-stepper {--arrow-width:22px}
+    .quantity-stepper {--arrow-width:22px}
+    #listaItems .quantity-stepper {--arrow-width:20px}
   }
 }
 @media print {
@@ -7603,6 +7601,6 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=status-label-1" defer></script><script src="finalized-selector.js?v=tablet-portrait-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=20261211-unified-header" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-join-2"></script><script src="roofing-visual-guide.js?v=shed-join-3"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=desktop-service-width-1"></script><script src="quantity-stepper.js?v=2" defer></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-join-2"></script><script src="roofing-visual-guide.js?v=shed-join-3"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=workspace-refine-1"></script><script src="roofing-client-quote.js?v=roof-text-1"></script><script src="roofing-estimator.js?v=shed-join-3"></script><script src="estimate-type-glass.js?v=desktop-service-width-1"></script><script src="quantity-stepper.js?v=3" defer></script></body>
 </html>
 
