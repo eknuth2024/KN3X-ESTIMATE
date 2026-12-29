@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="en" class="kn3x-workspace-shell">
-<head><style>@layer uniformSelectorTypography;
+<head><style>
+@media screen {
+ #serverEstimateList {width:min(580px,calc(100vw - 24px));max-height:86dvh;margin:auto;padding:20px;border:1px solid #acb6c5;border-radius:24px;background:#edf0f3;color:#20354b}
+ #serverEstimateList::backdrop {background:#15233880;backdrop-filter:blur(4px)}
+ #serverEstimateList header {display:flex;justify-content:space-between;align-items:center;gap:10px}
+ #serverEstimateList h2 {font-size:18px;font-weight:800}
+ #serverEstimateList input {display:block;width:100%;border:1px solid #acb6c5;border-radius:22px;padding:10px 14px;margin:14px 0;background:white;color:#20354b}
+ #serverEstimateList section {display:grid;gap:6px;max-height:56dvh;overflow:auto}
+ #serverEstimateList button {text-align:left;padding:10px 14px;border-radius:14px;background:#dde5ef;color:#20354b;overflow-wrap:anywhere}
+ #serverEstimateList button:is(:hover,:focus-visible) {background:#c3d9f1}
+ html[data-workspace-theme="night"] #serverEstimateList {background:#242e3b;color:#fff}
+ @layer estimateCustomerControls {
+  #estimateTopActions .saved-estimate-option>button:only-child {
+   flex:1 1 auto!important;font-size:var(--kn-selector-font-size)!important;
+   color:#fff!important;-webkit-text-fill-color:#fff!important;text-align:left!important;
+   padding:12px 16px!important;overflow-wrap:anywhere;
+  }
+ }
+}
+</style><style>@layer uniformSelectorTypography;
 @layer estimateCustomerControls {
  @media screen {
   #estimateContainer:not(.pdf-export) #estimateTopActions {
@@ -2410,7 +2429,7 @@ if(new URLSearchParams(location.search).get('design')!=='classic'){
 .saved-estimate-option{display:flex;border-bottom:1px solid #d7c9a5}
 html.glass-preview #mainContent .saved-estimate-option button{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;color:#30291b!important;padding:12px!important;text-align:left;font-size:13px!important}@media print{html.glass-preview #mainContent .saved-estimate-option button{font-size:14px!important;}}
 html.glass-preview #mainContent .saved-estimate-option button:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
-html.glass-preview #mainContent .saved-estimate-option button:last-child{flex:0 0 44px;color:#b42323!important;font-size:24px!important;text-align:center}@media print{html.glass-preview #mainContent .saved-estimate-option button:last-child{font-size:26px!important;}}
+html.glass-preview #mainContent .saved-estimate-option button:last-child:not(:only-child){flex:0 0 44px;color:#b42323!important;font-size:24px!important;text-align:center}@media print{html.glass-preview #mainContent .saved-estimate-option button:last-child{font-size:26px!important;}}
 html.glass-preview #mainContent .saved-estimate-option button::after{display:none!important}
 </style><style>
 .accounting-panel{margin-top:20px;padding:18px;border:1px solid #aab1bb;border-radius:20px}
@@ -3329,7 +3348,7 @@ html #estimateCategoryRow select{width:100%!important;min-width:0!important;back
             
             <h1 id="topBarTitle" class="text-[13px] md:text-lg font-black text-slate-800 ml-3 lg:ml-0 truncate">KN3X Workspace</h1>
             <div class="flex items-center gap-1.5 md:gap-2">
-                <input type="file" id="fileImport" accept=".json" class="hidden" onchange="importarArchivo(event)">
+
                 
                 
                 
@@ -3364,7 +3383,7 @@ html #estimateCategoryRow select{width:100%!important;min-width:0!important;back
                                     <div class="estimate-file-actions mb-4" role="group" aria-label="Files / Archivos">
                                       <div class="flex flex-col md:flex-row justify-center gap-3">
                                         <button type="button" id="estimateCustomerButton" onclick="cambiarSeccion('customerLedger')" aria-label="Customer" title="Customer"><span>Customer</span></button>
-<button type="button" id="openLocalEstimateFileButton" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open file</button>
+<button type="button" id="openLocalEstimateFileButton" onclick="openLocalEstimateFile()" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="open_local_file">Open all server estimates</button>
                                         <button type="button" id="saveLocalEstimateFile" onclick="saveLocalEstimateFile()" class="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-3 px-5 rounded-full w-full md:w-auto" data-i18n="save_local_file">Save on this device</button>
                                       </div>
                                       
@@ -3971,7 +3990,7 @@ html[data-workspace-theme=night] #invoiceApprovalDepositDialog [role=alert]{colo
  root.KN3XInvoiceDeposit=api;if(typeof module==='object')module.exports=api;
 })(typeof window==='object'?window:globalThis);
 </script>
-<script src="estimate-pricing.js?v=20261207-adjustments"></script><script src="estimate-storage.js?v=1"></script>
+<script src="estimate-pricing.js?v=20261207-adjustments"></script><script src="estimate-storage.js?v=server-list-1"></script>
 <script>
         document.getElementById('fechaActual').value = localDate();
         document.getElementById('subDate').value = localDate();
@@ -4096,7 +4115,7 @@ html[data-workspace-theme=night] #invoiceApprovalDepositDialog [role=alert]{colo
                 digital_sign_note: "* Please return this approved document physically or digitally (e.g., via DocuSign).",
                 sign_signature: "Client Signature", sign_name: "Printed Name", sign_date: "Date",
                 doc_estimate: "Estimate", page_continuation: "Continued Document", valid_doc: "Official Document",
-                save_local_file: "Save on this device", open_local_file: "Open file", local_file_help: "Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.", finalize_estimate: "Finalize estimate", clear_estimate: "Clear content", btn_save: "Save", btn_open: "Load", btn_radar: "Demo Radar", radar_title: "Demo Bid Radar - Austin Area", toast_saved: "File downloaded successfully!",
+                save_local_file: "Save on this device", open_local_file: "Open all server estimates", local_file_help: "Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.", finalize_estimate: "Finalize estimate", clear_estimate: "Clear content", btn_save: "Save", btn_open: "Load", btn_radar: "Demo Radar", radar_title: "Demo Bid Radar - Austin Area", toast_saved: "File downloaded successfully!",
                 btn_lang: "🌐 ES", btn_contract: "Subcontractor Doc", btn_estimate_view: "Estimate Tool", btn_ledger: "1099 Ledger",
                 customer_picker: "Customer", select_customer_label: "Select customer", menu_customers: "Customers", menu_team: "Vendors & Team", btn_customer_dir: "Directory"
             },
@@ -4122,7 +4141,7 @@ html[data-workspace-theme=night] #invoiceApprovalDepositDialog [role=alert]{colo
                 digital_sign_note: "* Por favor, devuelva este documento aprobado en físico o vía digital (ej. DocuSign).",
                 sign_signature: "Firma del Cliente", sign_name: "Nombre en Letra de Molde", sign_date: "Fecha",
                 doc_estimate: "Presupuesto", page_continuation: "Documento Continuo", valid_doc: "Documento Oficial",
-                save_local_file: "Guardar en este equipo", open_local_file: "Abrir archivo", local_file_help: "Guardar descarga una copia editable con el número y nombre del cliente. Abrir archivo permite recuperarla. Las copias de diferentes equipos no se sincronizan.", finalize_estimate: "Finalizar presupuesto", clear_estimate: "Borrar contenido", btn_save: "Guardar", btn_open: "Cargar", btn_radar: "Radar de demostración", radar_title: "Radar de demostración - Austin", toast_saved: "¡Archivo descargado con éxito!",
+                save_local_file: "Guardar en este equipo", open_local_file: "Abrir todos los presupuestos del servidor", local_file_help: "Guardar descarga una copia editable con el número y nombre del cliente. Abrir archivo permite recuperarla. Las copias de diferentes equipos no se sincronizan.", finalize_estimate: "Finalizar presupuesto", clear_estimate: "Borrar contenido", btn_save: "Guardar", btn_open: "Cargar", btn_radar: "Radar de demostración", radar_title: "Radar de demostración - Austin", toast_saved: "¡Archivo descargado con éxito!",
                 btn_lang: "🌐 EN", btn_contract: "Contrato 1099", btn_estimate_view: "Presupuesto", btn_ledger: "Directorio 1099",
                 customer_picker: "Cliente", select_customer_label: "Seleccionar cliente", menu_customers: "Clientes", menu_team: "Proveedores", btn_customer_dir: "Directorio"
             }
@@ -5158,8 +5177,8 @@ function validateEstimateAdjustments(){
 
         // Temporary local repository; the central server will own this sequence later.
         const ESTIMATE_STORE = 'kn3x_finalized_estimates_v1';
-        const estimateDocumentStorage = new EstimateDocumentStorage(ESTIMATE_STORE);
-        let estimateStorageLoading = true;
+        const estimateDocumentStorage = document.documentElement.hasAttribute('data-server-estimates')
+            ? new ServerEstimateStorage() : new EstimateDocumentStorage(ESTIMATE_STORE);
         let estimatePhotoContext = 0;
         let estimatePhotosProcessing = 0;
         let estimatePdfDraft = false;
@@ -5271,55 +5290,124 @@ function validEstimateForFinalizing() {
             }
             return true;
         }
+        const onServer = estimateDocumentStorage instanceof ServerEstimateStorage;
+        const savedEstimates = () => readEstimateStore().estimates.filter(r=>!r.hiddenFromPicker && (!onServer || r.finalizedAt));
+        const serverMessage = () => estimateMessage('Open the private KN3X server to access estimates.','Entra al servidor privado de KN3X para consultar presupuestos.');
+        let pendingEstimateId = null;
+        function currentRecord(){
+            if(onServer) return estimateDocumentStorage.active?.id===activeEstimateId ? estimateDocumentStorage.active : null;
+            return readEstimateStore().estimates.find(r=>r.id===activeEstimateId);
+        }
+        function estimateLabel(record){
+            const status=record.finalizedAt ? estimateMessage('Finalized','Finalizado') : estimateMessage('Pending','Pendiente');
+            return [estimateRecordNumber(record),record.document.clientName || estimateMessage('No client','Sin cliente'),status].join(' · ');
+        }
         function refreshEstimateControls() {
-            const status = document.getElementById('estimateWorkflowStatus'), selector = document.getElementById('savedLocalEstimates');
-            if (!status || !selector) return;
-            if (estimateStorageLoading) {status.textContent = estimateMessage('Loading estimates on this device…','Cargando presupuestos de este dispositivo…');return;}
-            try {
-                const store = readEstimateStore();
-                const record = store.estimates.find(record => record.id === activeEstimateId);
-                const selectedId = selector.value;
-                selector.replaceChildren();
-                const empty = document.createElement('option'); empty.value = '';
-                empty.textContent = estimateMessage('Recent estimate','Presupuesto reciente');
-                selector.appendChild(empty);
-                [...store.estimates].filter(record => !record.hiddenFromPicker).sort((a,b) => b.number-a.number).forEach(record => {
-                    const option = document.createElement('option'); option.value = record.id;
-                    option.textContent = estimateRecordNumber(record) + ' — ' + record.document.clientName;
-                    selector.appendChild(option);
-                });
-                selector.value = selectedId;
-                const changed = record && estimateDocumentFingerprint(record.document) !== estimateDocumentFingerprint(collectEstimateDocument());
-                status.textContent = record ? estimateMessage(
-                    estimateRecordNumber(record) + (changed ? ' reserved — changes pending. Finalize to save, or generate a draft PDF.' : ' finalized and reserved.'),
-                    estimateRecordNumber(record) + (changed ? ' reservado — cambios pendientes. Finaliza para guardar o genera un PDF borrador.' : ' finalizado y reservado.')
-                ) : estimateMessage('Draft — number reserved only when you finalize. Saved on this device only.','Borrador — el número se reserva al finalizar. Se guarda solo en este dispositivo.');
-            } catch {
-                status.textContent = estimateMessage('Local storage unavailable. Keep a JSON backup; a draft PDF is still available.','Almacenamiento local no disponible. Conserva una copia JSON; puedes generar un PDF borrador.');
+            const selector=document.getElementById('savedLocalEstimates');
+            if(!selector)return;
+            const title=estimateMessage('Recent estimate','Presupuesto reciente');
+            const store=onServer?estimateDocumentStorage.cache:null;
+            const byId=new Map((store?.estimates||[]).map(r=>[r.id,r]));
+            const recent=(store?.recent||[]).map(id=>byId.get(id)).filter(Boolean);
+            const options=[new Option(title,'')];
+            for(const record of recent)options.push(new Option(estimateLabel(record),record.id));
+            if(selector.options.length!==options.length || options.some((o,i)=>o.value!==selector.options[i].value||o.text!==selector.options[i].text)){
+                selector.replaceChildren(...options);
             }
         }
+        async function saveServerEstimate(finalized){
+            if(estimateFinalizing||!photosReadyForEstimate()||(finalized&&!validEstimateForFinalizing()))return false;
+            estimateFinalizing=true;
+            const button=document.getElementById(finalized?'finalizeEstimateButton':'saveLocalEstimateFile');
+            button.disabled=true;
+            try{
+                await estimateDocumentStorage.initialize();
+                const record=currentRecord();
+                if(record?.finalizedAt&&!finalized){
+                    alert(estimateMessage('Use Finalize to update this finalized estimate.','Usa Finalizar para actualizar este presupuesto finalizado.'));
+                    return false;
+                }
+                const doc=collectEstimateDocument();
+                if(!finalized&&!doc.clientName&&!doc.items.some(i=>i.serviceId||i.nota||i.qty)&&!doc.photos.length&&!doc.roofing?.facets?.length){
+                    alert(estimateMessage('Enter a client, an item or roof measurements first.','Introduce un cliente, una partida o medidas del techo antes de guardar.'));
+                    return false;
+                }
+                const id=record?.id||(pendingEstimateId??=crypto.randomUUID());
+                const saved=await estimateDocumentStorage.save(doc,finalized,id,record?.revision||0);
+                activeEstimateId=saved.id;
+                pendingEstimateId=null;
+                setEstimateNumber(saved.number);
+                refreshEstimateControls();
+                estimateStorageChannel?.postMessage('updated');
+                alert(estimateLabel(saved)+' · '+estimateMessage('Saved on server','Guardado en el servidor'));
+                return true;
+            }catch(error){
+                alert(estimateMessage('Could not save on server.','No se pudo guardar en el servidor.')+' '+error.message);
+                return false;
+            }finally{estimateFinalizing=false;button.disabled=false;}
+        }
         async function saveLocalEstimateFile() {
+            if(onServer)return saveServerEstimate(false);
             const button = document.getElementById('saveLocalEstimateFile');
             if (estimateFinalizing || button.disabled || !photosReadyForEstimate()) return;
             button.disabled = true;
             try {
                 let saved = false;
                 try {
-                    const record = readEstimateStore().estimates.find(r => r.id === activeEstimateId);
+                    const record = currentRecord();
                     saved = !!record && estimateDocumentFingerprint(record.document) === estimateDocumentFingerprint(collectEstimateDocument());
                 } catch {}
                 if (!saved && !await finalizeEstimate()) return;
                 exportarArchivo();
             } finally { button.disabled = false; }
         }
-        function openLocalEstimateFile() {
-            if (estimateFinalizing) return;
-            if (!confirm(estimateMessage('Open a saved estimate file? It will replace the current form. Save your current changes first.','¿Abrir un archivo de presupuesto guardado? Reemplazará el formulario actual. Guarda antes los cambios pendientes.'))) return;
-            const input = document.getElementById('fileImport');
-            input.value = '';
-            input.click();
+        async function openLocalEstimateFile() {
+            if(estimateFinalizing)return;
+            if(!onServer){alert(serverMessage());return;}
+            const dialog=document.getElementById('serverEstimateList');
+            if(dialog.open)return;
+            const field=dialog.querySelector('input'),list=dialog.querySelector('section');
+            const render=()=>{
+                const term=field.value.toLowerCase().trim();
+                list.replaceChildren();
+                const records=readEstimateStore().estimates.filter(r=>estimateLabel(r).toLowerCase().includes(term));
+                for(const record of records){
+                    const item=document.createElement('button');
+                    item.type='button';item.textContent=estimateLabel(record);
+                    item.onclick=()=>openServerEstimate(record.id,dialog);
+                    list.append(item);
+                }
+                if(!records.length)list.textContent=estimateMessage('No matching estimates.','No hay presupuestos que coincidan.');
+            };
+            dialog.querySelector('h2').textContent=estimateMessage('All estimates','Todos los presupuestos');
+            dialog.querySelector('[data-close]').textContent=estimateMessage('Close','Cerrar');
+            field.value='';field.placeholder=estimateMessage('Search client or number','Buscar cliente o número');
+            field.setAttribute('aria-label',field.placeholder);
+            field.disabled=true;
+            field.oninput=render;
+            list.textContent=estimateMessage('Loading…','Cargando…');
+            dialog.showModal();
+            try{await estimateDocumentStorage.reload();field.disabled=false;render();refreshEstimateControls();}
+            catch{list.textContent=estimateMessage('Server unavailable.','Servidor no disponible.');}
+        }
+        async function openServerEstimate(id,dialog){
+            if(!id||estimateFinalizing)return;
+            if(!confirm(estimateMessage('Open this estimate? Unsaved changes will be replaced.','¿Abrir este presupuesto? Se reemplazarán los cambios sin guardar.')))return;
+            estimateFinalizing=true;
+            try{
+                const record=await estimateDocumentStorage.open(id);
+                loadEstimateData(record.document);
+                dialog?.close();
+                refreshEstimateControls();
+                estimateStorageChannel?.postMessage('updated');
+                const view=document.getElementById('estimateContainer');
+                view.scrollTop=0;
+                document.getElementById('estimateFormScroll').scrollTop=0;
+            }catch(error){alert(estimateMessage('Could not open estimate.','No se pudo abrir el presupuesto.')+' '+error.message);}
+            finally{estimateFinalizing=false;}
         }
         async function finalizeEstimate() {
+            if(onServer)return saveServerEstimate(true);
             if (estimateFinalizing || !validEstimateForFinalizing()) return false;
             estimateFinalizing = true;
             const button = document.getElementById('finalizeEstimateButton'); button.disabled = true;
@@ -5360,8 +5448,8 @@ function validEstimateForFinalizing() {
         function finalizedEstimateReadyForPdf() {
             estimatePdfDraft = false;
             try {
-                const record = readEstimateStore().estimates.find(r => r.id === activeEstimateId);
-                if (record && estimateDocumentFingerprint(record.document) === estimateDocumentFingerprint(collectEstimateDocument())) return true;
+                const record = currentRecord();
+                if (record && (!onServer||record.finalizedAt) && estimateDocumentFingerprint(record.document) === estimateDocumentFingerprint(collectEstimateDocument())) return true;
             } catch {}
             const approved = confirm(estimateMessage(
                 'This version has not been finalized and saved. Generate a DRAFT PDF with photos anyway? It will be marked as a draft and will not reserve a new estimate number. You can also save a JSON backup.',
@@ -5376,6 +5464,7 @@ function validEstimateForFinalizing() {
                 '¿Borrar este formulario e iniciar un presupuesto nuevo? Se perderán los cambios no finalizados. Los presupuestos finalizados y sus números reservados se conservarán.'))) return;
             let number; try { number = nextEstimateNumber(readEstimateStore()); } catch { alert(estimateMessage('Cannot read local numbering. Save a JSON backup before clearing.','No se puede leer la numeración local. Guarda una copia JSON antes de borrar.')); return; }
             activeEstimateId = null;
+            pendingEstimateId = null;
             window.KN3XRoofing?.reset();
             estimateServiceMode = '';
             estimateServiceCategory = '';
@@ -5397,21 +5486,17 @@ function validEstimateForFinalizing() {
             setEstimateNumber(number);calcularTotales();refreshEstimateControls();
         }
         function openFinalizedLocalEstimate() {
-            if (estimateFinalizing) return;
-            const selector = document.getElementById('savedLocalEstimates');
-            if (!selector.value) return;
-            if (!confirm(estimateMessage('Replace the current form with this finalized estimate? Save any unfinished changes first.','¿Reemplazar el formulario con este presupuesto finalizado? Guarda antes los cambios pendientes.'))) {selector.value='';return;}
-            try {
-                const record = readEstimateStore().estimates.find(r => r.id === selector.value);
-                if (!record) throw new Error('Estimate not found');
-                importarArchivo({target:{files:[new File([JSON.stringify(record.document)],'estimate.json',{type:'application/json'})],value:''}});
-            } catch {alert(estimateMessage('Unable to open the local estimate.','No se pudo abrir el presupuesto local.'));}
+            const selector=document.getElementById('savedLocalEstimates');
+            const id=selector.value;
+            selector.value='';
+            if(onServer) return openServerEstimate(id);
         }
         function restoreEstimateWorkflow(data) {
             activeEstimateId = null;
+            pendingEstimateId = null;
             try {
-                const record = readEstimateStore().estimates.find(r => r.id === data.localEstimateId && estimateRecordNumber(r) === data.estNum);
-                if (record) activeEstimateId = record.id;
+                const record = onServer ? estimateDocumentStorage.active : readEstimateStore().estimates.find(r=>r.id===data.localEstimateId);
+                if (record?.id===data.localEstimateId) activeEstimateId = record.id;
             } catch {}
             document.querySelectorAll('.est-display').forEach(el => el.textContent = document.getElementById('inputEstNum').value);
             refreshEstimateControls();
@@ -5433,7 +5518,7 @@ function validEstimateForFinalizing() {
                 }
                 window.addEventListener('focus',reload);
             } catch (error) { console.error('Estimate storage initialization failed',error); }
-            finally { estimateStorageLoading = false; refreshEstimateControls(); }
+            finally { refreshEstimateControls(); }
         }
 
         function validarEImprimirPresupuesto() {
@@ -6167,55 +6252,46 @@ function validEstimateForFinalizing() {
             setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 3000);
         }
 
-        function importarArchivo(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (!data || !Array.isArray(data.items) || data.items.length > 1000 || data.items.some(item => !item || !Number.isFinite(Number(item.qty)) || Number(item.qty) < 0 || !Number.isFinite(Number(item.price)) || Number(item.price) < 0)) throw new Error('Invalid estimate');
-                    if (data.photos && (!Array.isArray(data.photos) || data.photos.some(p => !p || !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.src)))) throw new Error('Invalid photos');
-                    if (data.signatures && (!Array.isArray(data.signatures) || data.signatures.some(src => src && !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src)))) throw new Error('Invalid signatures');
-                    window.KN3XRoofing?.restore(data.roofing);
-                    estimateServiceMode = resolveEstimateServiceMode(data);
-                    estimateServiceCategory=estimateServiceMode==='general'&&Object.hasOwn(projectServiceCategories,data.estimateCategory)?data.estimateCategory:'';
-                    loadedEstimateTerms = data.termsProposal && data.termsProposal.mode === estimateServiceMode && ['en','es'].every(lang => Array.isArray(data.termsProposal[lang]?.clauses) && typeof data.termsProposal[lang]?.title === 'string' && typeof data.termsProposal[lang]?.notice === 'string' && data.termsProposal[lang].clauses.every(c => Array.isArray(c) && c.length===2 && c.every(v=>typeof v==='string'))) ? data.termsProposal : null;
-                    syncEstimateServiceModeUI();
-                    estimatePhotoContext++;
-                    document.getElementById('inputEstNum').value = data.estNum || ''; document.querySelectorAll('.est-display').forEach(el => el.innerText = data.estNum || '');
-                    document.getElementById('inputClientName').value = data.clientName || '';
-                    syncPrintedName();
-                    document.getElementById('fechaActual').value = data.fecha || '';
-                    document.getElementById('inputClientEmail').value = data.email || ''; document.getElementById('inputPhone').value = data.phone || '';
-                    document.getElementById('inputAddress').value = data.address || ''; document.getElementById('validezSelect').value = data.validez || '15d';
-                    document.getElementById('pagoSelect').value = data.pagoPlan || 'thirds'; document.getElementById('inputDuration').value = data.duration || '';
-                    document.getElementById('estimateDiscountPercent').value=kn3xEstimatePricing.percent(data.discountPercent);document.getElementById('estimateCommissionPercent').value=kn3xEstimatePricing.percent(data.internalReferral?.percent);
-                    const tbody = document.getElementById('listaItems'); tbody.innerHTML = '';
-                    (data.items.length ? data.items : [{}]).forEach(item => {
-                        agregarFila(); const tr = tbody.lastElementChild; const sel = tr.querySelector('select');
-                        const serviceId = item.serviceId || (Number.isInteger(item.selectIndex) && item.selectIndex > 0 ? legacyCatalogIds[item.selectIndex - 1] : null);
-                        if (serviceId) {
-                            sel.innerHTML = `<option value="0" disabled>${i18n[currentLang].select}</option>${generarOpcionesCatalogo(serviceId)}`;
-                            const option = Array.from(sel.options).find(o => o.dataset.id === serviceId);
-                            sel.selectedIndex = option ? option.index : 0;
-                        } else sel.selectedIndex = 0;
-                        tr.querySelector('.estimate-group-input').value = item.group || '';
-                        tr.querySelector('.nota-input').value = item.nota || '';
-                        tr.querySelector('.qty').value = item.qty ?? ''; tr.querySelector('.price').value = item.price ?? 0;
-                        restoreEstimateUnit(tr,item);
-                        if(item.roofLineKey && /^roof_/.test(serviceId||'')) tr.dataset.roofLine=item.roofLineKey;
-                        syncRoofPriceField(tr);
-                    });
-                    document.getElementById('photoGrid').innerHTML = '';
-                    (data.photos || []).forEach(photo => { agregarTarjetaFoto(photo.src); const card = document.getElementById('photoGrid').lastElementChild; card.querySelector('.photo-title-input').value = photo.title || ''; card.querySelector('.photo-desc-input').value = photo.description || ''; });
-                    document.getElementById('trFotos').style.display = data.photos?.length ? 'table-row' : 'none';
-                    document.querySelectorAll('#estimateContainer .signature-img').forEach((img, index) => { if (data.signatures?.[index]) img.src = data.signatures[index]; else img.removeAttribute("src"); const canvas = img.previousElementSibling.querySelector('canvas'); const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); if (data.signatures?.[index]) { const image = new Image(); image.onload = () => ctx.drawImage(image,0,0,canvas.width,canvas.height); image.src = data.signatures[index]; } });
-                    calcularTotales();
-                    restoreEstimateWorkflow(data);
-                } catch(error) { alert("Error al cargar el archivo."); }
-            };
-            reader.readAsText(file); event.target.value = ''; 
+        function loadEstimateData(data) {
+            if (!data || !Array.isArray(data.items) || data.items.length > 1000 || data.items.some(item => !item || !Number.isFinite(Number(item.qty)) || Number(item.qty) < 0 || !Number.isFinite(Number(item.price)) || Number(item.price) < 0)) throw new Error('Invalid estimate');
+            if (data.photos && (!Array.isArray(data.photos) || data.photos.some(p => !p || !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(p.src)))) throw new Error('Invalid photos');
+            if (data.signatures && (!Array.isArray(data.signatures) || data.signatures.some(src => src && !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(src)))) throw new Error('Invalid signatures');
+            window.KN3XRoofing?.restore(data.roofing);
+            estimateServiceMode = data.estimateMode==='' ? '' : resolveEstimateServiceMode(data);
+            estimateServiceCategory=estimateServiceMode==='general'&&Object.hasOwn(projectServiceCategories,data.estimateCategory)?data.estimateCategory:'';
+            loadedEstimateTerms = data.termsProposal && data.termsProposal.mode === estimateServiceMode && ['en','es'].every(lang => Array.isArray(data.termsProposal[lang]?.clauses) && typeof data.termsProposal[lang]?.title === 'string' && typeof data.termsProposal[lang]?.notice === 'string' && data.termsProposal[lang].clauses.every(c => Array.isArray(c) && c.length===2 && c.every(v=>typeof v==='string'))) ? data.termsProposal : null;
+            syncEstimateServiceModeUI();
+            estimatePhotoContext++;
+            document.getElementById('inputEstNum').value = data.estNum || ''; document.querySelectorAll('.est-display').forEach(el => el.innerText = data.estNum || '');
+            document.getElementById('inputClientName').value = data.clientName || '';
+            syncPrintedName();
+            document.getElementById('fechaActual').value = data.fecha || '';
+            document.getElementById('inputClientEmail').value = data.email || ''; document.getElementById('inputPhone').value = data.phone || '';
+            document.getElementById('inputAddress').value = data.address || ''; document.getElementById('validezSelect').value = data.validez || '15d';
+            document.getElementById('pagoSelect').value = data.pagoPlan || 'thirds'; document.getElementById('inputDuration').value = data.duration || '';
+            document.getElementById('estimateDiscountPercent').value=kn3xEstimatePricing.percent(data.discountPercent);document.getElementById('estimateCommissionPercent').value=kn3xEstimatePricing.percent(data.internalReferral?.percent);
+            const tbody = document.getElementById('listaItems'); tbody.innerHTML = '';
+            (data.items.length ? data.items : [{}]).forEach(item => {
+                agregarFila(); const tr = tbody.lastElementChild; const sel = tr.querySelector('select');
+                const serviceId = item.serviceId || (Number.isInteger(item.selectIndex) && item.selectIndex > 0 ? legacyCatalogIds[item.selectIndex - 1] : null);
+                if (serviceId) {
+                    sel.innerHTML = `<option value="0" disabled>${i18n[currentLang].select}</option>${generarOpcionesCatalogo(serviceId)}`;
+                    const option = Array.from(sel.options).find(o => o.dataset.id === serviceId);
+                    sel.selectedIndex = option ? option.index : 0;
+                } else sel.selectedIndex = 0;
+                tr.querySelector('.estimate-group-input').value = item.group || '';
+                tr.querySelector('.nota-input').value = item.nota || '';
+                tr.querySelector('.qty').value = item.qty ?? ''; tr.querySelector('.price').value = item.price ?? 0;
+                restoreEstimateUnit(tr,item);
+                if(item.roofLineKey && /^roof_/.test(serviceId||'')) tr.dataset.roofLine=item.roofLineKey;
+                syncRoofPriceField(tr);
+            });
+            document.getElementById('photoGrid').innerHTML = '';
+            (data.photos || []).forEach(photo => { agregarTarjetaFoto(photo.src); const card = document.getElementById('photoGrid').lastElementChild; card.querySelector('.photo-title-input').value = photo.title || ''; card.querySelector('.photo-desc-input').value = photo.description || ''; });
+            document.getElementById('trFotos').style.display = data.photos?.length ? 'table-row' : 'none';
+            document.querySelectorAll('#estimateContainer .signature-img').forEach((img, index) => { if (data.signatures?.[index]) img.src = data.signatures[index]; else img.removeAttribute("src"); const canvas = img.previousElementSibling.querySelector('canvas'); const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); if (data.signatures?.[index]) { const image = new Image(); image.onload = () => ctx.drawImage(image,0,0,canvas.width,canvas.height); image.src = data.signatures[index]; } });
+            calcularTotales();
+            restoreEstimateWorkflow(data);
         }
 
         // ==========================================
@@ -6236,6 +6312,7 @@ function validEstimateForFinalizing() {
             const project = window.radarProjects?.find(p => p.id === id); if (!project) return;
             if (!confirm(currentLang === 'es' ? 'Cargar este ejemplo reemplazará el presupuesto en pantalla. ¿Continuar?' : 'Load this demo and replace the current estimate?')) return;
             activeEstimateId = null;
+            pendingEstimateId = null;
             window.KN3XRoofing?.reset(); estimateServiceMode = 'general'; estimateServiceCategory=''; loadedEstimateTerms = null; syncEstimateServiceModeUI();
             document.getElementById('inputClientName').value = project.client;
             syncPrintedName();
@@ -6903,7 +6980,8 @@ async function render(){
 view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Loading…','Cargando…')+'</p>';
 try{
 await estimateDocumentStorage.initialize();invoices=await records();
-const estimates=readEstimateStore().estimates.filter(record=>!record.hiddenFromPicker);
+if(onServer)await estimateDocumentStorage.reload();
+const estimates=savedEstimates();
 view.innerHTML='<h2>'+t('INVOICE','FACTURA')+'</h2><p>'+t('Choose a finalized estimate. Record client approval to issue its invoice. Approval is recorded by you; it is not a client digital signature or a payment receipt.','Selecciona un presupuesto finalizado. Registra la aprobación del cliente para emitir su factura. Tú registras la aprobación; no es una firma digital del cliente ni un recibo de pago.')+'</p><label for="invoiceEstimate">'+t('Finalized estimate','Presupuesto finalizado')+'</label><select id="invoiceEstimate"><option value="">'+t('Select estimate…','Seleccionar presupuesto…')+'</option>'+estimates.map(r=>'<option value="'+escape(r.id)+'">'+escape(estimateRecordNumber(r)+' — '+r.document.clientName)+'</option>').join('')+'</select><button id="approveInvoice" disabled>'+t('Approved by client','Aprobado por el cliente')+'</button><p id="invoiceStatus" role="status"></p><section id="invoiceRecent" class="no-print" aria-label="'+t('Recent invoices','Facturas recientes')+'"></section><div id="invoicePreview"></div>';
 const select=view.querySelector('#invoiceEstimate'),button=view.querySelector('#approveInvoice');
 select.onchange=()=>{button.disabled=!select.value||busy;const existing=invoices.find(x=>x.id===select.value);button.textContent=existing?t('Open invoice','Abrir factura'):t('Approved by client','Aprobado por el cliente');};
@@ -6914,7 +6992,9 @@ busy=true;button.disabled=true;
 try{
 let invoice=invoices.find(x=>x.id===estimate.id),initialReceiptId=null;
 if(!invoice){
-const d=estimate.document;
+const current=onServer?await estimateDocumentStorage.read(estimate.id):estimate;
+if(onServer&&(!current.finalizedAt||current.revision!==estimate.revision))throw Error('Estimate changed');
+const d=current.document;
 const clientItems=d.items.some(x=>String(x.serviceId||'').startsWith('roof_'))&&window.KN3XRoofClient?window.KN3XRoofClient.project(d.items,currentLang):d.items;const items=clientItems.map(item=>{const catalog=catalogoPrecios.find(x=>x.id===item.serviceId);return {serviceId:item.serviceId||'',group:item.group||'',description_en:catalog?.nom_en||item.nota||'Service',description_es:catalog?.nom_es||item.nota||'Servicio',note:item.nota,quantity:Number(item.qty),unit:item.unit||inferEstimateUnit(item.serviceId),price:Number(item.price)};});
 if(!items.length||items.some(x=>!Number.isFinite(x.quantity)||x.quantity<=0||!Number.isFinite(x.price)||x.price<0))throw Error('Invalid line items');
 const pricing=kn3xEstimatePricing.calculate(items,d.discountPercent),{subtotal,tax}=pricing;
@@ -7124,7 +7204,7 @@ window.kn3xAdminAccounting={
  records,expenses,categoryLabel,parseCents,localDate,
  paymentOptions:r=>{const plan=planFor(r)||'same-day';return stages(r.total,plan).map((s,stage)=>({...s,stage,remaining:Math.max(0,s.amount-paidFor(r,stage))})).filter(s=>s.remaining>0);},
  recordPayment:async(id,payment)=>{const invoice=(await records()).find(r=>r.id===id);if(!invoice)throw Error('Invoice unavailable');return savePayment(id,payment,planFor(invoice)||'same-day');},
- projects:async(includeHidden=false)=>{await estimateDocumentStorage.initialize();return readEstimateStore().estimates.filter(r=>includeHidden||!r.hiddenFromPicker).map(r=>({id:r.id,number:estimateRecordNumber(r),clientName:r.document.clientName||'',name:r.document.clientName||'',address:r.document.address||'',...projectServiceProfile(r.document)}));},
+ projects:async(includeHidden=false)=>{await estimateDocumentStorage.initialize();if(onServer)await estimateDocumentStorage.reload();return readEstimateStore().estimates.filter(r=>(!onServer||r.finalizedAt)&&(includeHidden||!r.hiddenFromPicker)).map(r=>({id:r.id,number:estimateRecordNumber(r),clientName:r.document.clientName||'',name:r.document.clientName||'',address:r.document.address||'',...projectServiceProfile(r.document)}));},
 
  attachImages:async(id,images)=>{
   if(!Array.isArray(images)||!images.length||images.length>5||images.some(image=>!image||typeof image.dataUrl!=='string'||image.dataUrl.length>1800000||!/^data:image\/(?:jpeg|png|webp);base64,/.test(image.dataUrl)))throw Error('Invalid receipt images');
@@ -7412,7 +7492,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
 <script src="agreement-workflow.js?v=20261207-discount" defer></script>
 <script>
 (function(){
- const labels={saveLocalEstimateFile:['Save on this device','Guardar en este equipo'],openLocalEstimateFileButton:['Open file','Abrir archivo'],finalizeEstimateButton:['Finalize estimate','Finalizar presupuesto'],generateEstimatePdfButton:['Generate PDF','Generar PDF'],clearEstimateContentButton:['Clear content','Borrar contenido'],estimateCustomerButton:['Customer','Clientes'],estimateMaterialsButton:['Materials','Materiales'],uploadPlanButton:['Upload plan','Subir plano']};
+ const labels={saveLocalEstimateFile:onServer?['Save pending estimate','Guardar presupuesto pendiente']:['Save on this device','Guardar en este equipo'],openLocalEstimateFileButton:['Open all server estimates','Abrir todos los presupuestos del servidor'],finalizeEstimateButton:['Finalize estimate','Finalizar presupuesto'],generateEstimatePdfButton:['Generate PDF','Generar PDF'],clearEstimateContentButton:['Clear content','Borrar contenido'],estimateCustomerButton:['Customer','Clientes'],estimateMaterialsButton:['Materials','Materiales'],uploadPlanButton:['Upload plan','Subir plano']};
  function sync(){const es=document.documentElement.lang==='es';for(const [id,text]of Object.entries(labels)){const button=document.getElementById(id);if(button){button.setAttribute('aria-label',text[es?1:0]);button.title=text[es?1:0];}}}
  sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
@@ -7478,30 +7558,12 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  function render(){
   summary.textContent=select.options[0]?.textContent||'Recent estimate';
   list.replaceChildren();
-  if(select.options.length<=1){const empty=document.createElement('p');empty.className='saved-estimate-empty';empty.textContent=estimateMessage('No finalized estimates yet.','Todavía no hay presupuestos finalizados.');list.append(empty);}
+  if(select.options.length<=1){const empty=document.createElement('p');empty.className='saved-estimate-empty';empty.textContent=!onServer?serverMessage():estimateMessage('No recent estimates yet.','Todavía no hay presupuestos recientes.');list.append(empty);}
   for(const option of Array.from(select.options).slice(1)){
    const row=document.createElement('div');row.className='saved-estimate-option';
    const open=document.createElement('button');open.type='button';open.textContent=option.textContent;
    open.onclick=()=>{select.value=option.value;menu.open=false;openFinalizedLocalEstimate();};
-   const remove=document.createElement('button');remove.type='button';remove.textContent='×';
-   remove.setAttribute('aria-label',estimateMessage('Permanently delete ','Eliminar definitivamente ')+option.textContent);
-   remove.onclick=async()=>{
-    if(!confirm(estimateMessage('Permanently delete '+option.textContent+' and its saved photos from this browser? This cannot be undone. Existing invoices and exported files remain separate.','¿Eliminar definitivamente '+option.textContent+' y sus fotos guardadas de este navegador? No se puede deshacer. Las facturas existentes y los archivos exportados se conservan por separado.')))return;
-    remove.disabled=true;
-    try{
-     await estimateDocumentStorage.update(store=>{
-      store.lastReservedNumber=store.estimates.reduce((max,record)=>Math.max(max,record.number),Math.max(100000,store.lastReservedNumber||0));
-      store.estimates=store.estimates.filter(record=>record.id!==option.value);
-      return store;
-     });
-     if(activeEstimateId===option.value){
-      activeEstimateId=null;
-      setEstimateNumber(nextEstimateNumber(readEstimateStore()));
-     }
-     estimateStorageChannel?.postMessage('updated');refreshEstimateControls();
-    }catch{alert(estimateMessage('Unable to remove estimate.','No se pudo quitar el presupuesto.'));remove.disabled=false;}
-   };
-   row.append(open,remove);list.append(row);
+   row.append(open);list.append(row);
   }
  }
  new MutationObserver(render).observe(select,{childList:true,subtree:true,characterData:true});
@@ -7662,8 +7724,8 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
    if(row.recordId!=null){
     const record=readEstimateStore().estimates.find(r=>String(r.id)===String(row.recordId));
     if(!record)throw missing();
-    const select=document.getElementById('savedLocalEstimates');
-    select.value=record.id;openFinalizedLocalEstimate();
+    if(onServer)await openServerEstimate(record.id);
+    else loadEstimateData(record.document);
    }
    document.getElementById('mainContent').scrollTo({top:0,behavior:'smooth'});return;
   }
@@ -7737,6 +7799,11 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  new MutationObserver(translate).observe(language,{childList:true,subtree:true,characterData:true});translate();
 })();
 </script><script src="admin-dashboard.js?v=tablet-portrait-1" defer></script><script src="projects-dashboard.js?v=status-label-1" defer></script><script src="mobile-estimate-menu.js?v=tablet-portrait-1" defer></script><script src="mobile-brand-banner.js?v=customer-heading-1" defer></script><script src="mobile-photo-actions.js?v=20261211-all-devices" defer></script><script src="admin-bubble-menu.js?v=tablet-portrait-1" defer></script><script src="field-title-placeholders.js?v=20261213-matching-labels" defer></script><script defer src="workspace-theme.js?v=20261214-mobile-header-toggle"></script>
-<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-multi-2"></script><script src="roofing-visual-guide.js?v=shed-multi-2"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=manual-roof-1"></script><script src="roofing-client-quote.js?v=manual-roof-1"></script><script src="roofing-estimator.js?v=manual-roof-1"></script><script src="estimate-type-glass.js?v=dialog-top-layer-1"></script><script src="quantity-stepper.js?v=9" defer></script></body>
+<script defer src="workspace-search-glass.js?v=20261215-readable-search-details"></script><script src="roofing-calculator.js?v=shed-multi-2"></script><script src="roofing-visual-guide.js?v=shed-multi-2"></script><script src="roofing-products.js?v=20261216-roofing-field-guides"></script><script src="roofing-reference-prices.js?v=manual-roof-1"></script><script src="roofing-client-quote.js?v=manual-roof-1"></script><script src="roofing-estimator.js?v=manual-roof-1"></script><script src="estimate-type-glass.js?v=dialog-top-layer-1"></script><script src="quantity-stepper.js?v=9" defer></script><dialog id="serverEstimateList" aria-labelledby="serverEstimateTitle">
+  <header><h2 id="serverEstimateTitle"></h2><button type="button" data-close onclick="this.closest('dialog').close()"></button></header>
+  <input type="search" autocomplete="off">
+  <section aria-live="polite"></section>
+</dialog>
+</body>
 </html>
 

@@ -4,7 +4,7 @@ Este cambio añade usuario y contraseña reales al servidor y una pantalla de ad
 
 ## Preparación en la NUC (Windows 11)
 
-1. Actualiza la copia de `eknuth2024/KN3X-ESTIMATE` en la NUC. Necesita Node.js 22 o posterior. No requiere instalar paquetes ni contratar servicios.
+1. Actualiza la copia de `eknuth2024/KN3X-ESTIMATE` en la NUC. Necesita Node.js 22.13 o posterior. No requiere instalar paquetes ni contratar servicios.
 2. Abre una terminal dentro de esa carpeta y ejecuta `npm run create-admin` **una sola vez, antes de arrancar el servidor**. Introduce tu nombre, usuario y una contraseña de al menos 12 caracteres. La contraseña no se muestra ni se incluye en el repositorio.
 3. Ejecuta `npm start`.
 4. En esa misma NUC abre `http://127.0.0.1:3080`. Verás la pantalla de acceso. Al entrar, abre **Mi cuenta y usuarios** en el menú lateral.
@@ -21,7 +21,7 @@ Todos pueden cambiar su propia contraseña y cerrar sesión. Si alguien olvida s
 
 Las cuentas se guardan en `%USERPROFILE%\.kn3x-estimate\users.json`, fuera del sitio web. Se guardan hashes de contraseña con sal aleatoria; el servidor no sirve ese archivo. Puedes elegir otra carpeta con `DATA_DIR`. Guarda una copia privada de esa carpeta en el Synology. Mantén `DATA_DIR` en un disco local de la NUC para las escrituras, y copia al NAS como respaldo. Nunca subas ese archivo a GitHub.
 
-**Esta entrega añade acceso y permisos de usuarios; todavía no sincroniza clientes, empleados ni presupuestos.** La herramienta mantiene su almacenamiento actual del navegador y sus botones Cargar/Guardar. Crear cuentas no migra esos datos al servidor ni cambia la numeración de presupuestos. No borres los datos del navegador; exporta antes con Guardar. Si cambias de dirección web, el navegador no comparte automáticamente los datos de la dirección anterior.
+**Los presupuestos se guardan en la NUC.** La cuenta activa determina el historial de los últimos diez presupuestos abiertos o creados. La carpeta muestra todos los presupuestos de la empresa. El archivo de datos es `estimates.sqlite` en la misma carpeta de usuarios. La numeración comienza en PN-100001. Los datos de prueba y las copias del navegador se conservan en su ubicación anterior. Los clientes y empleados siguen usando el almacenamiento del navegador.
 
 ## iPhone, iPad y otras computadoras
 

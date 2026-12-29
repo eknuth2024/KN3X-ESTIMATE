@@ -1,3 +1,4 @@
+import { openEstimates } from './estimates.mjs';
 import { createServer } from 'node:http';
 import { randomBytes, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -13,11 +14,59 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const cookieName = 'kn3x_session';
 const publicFiles = new Set(['/login.html','/access.css','/login.js','/logo.PNG','/favicon.ico','/favicon-32.png','/apple-touch-icon.png','/icon-192.png','/icon-512.png','/site.webmanifest']);
 const privateFiles = new Set(['/index.html','/account.html','/account.js','/workspace-account.js','/estimate-storage.js']);
+// Only serve the bundled workspace assets, never files from the data directory.
+for (const asset of [
+  'roofing-estimator.css',
+  'workspace-search-glass.css',
+  'workspace-theme.css',
+  'finalized-menu-glass.css',
+  'invoice-document.css',
+  'admin-bubble-menu.css',
+  'mobile-photo-actions.css',
+  'mobile-brand-banner.css',
+  'selector-typography.css',
+  'mobile-service-fields.css',
+  'application-white-fields.css',
+  'admin-mobile-menu.css',
+  'mobile-form-fields.css',
+  'mobile-estimate-menu.css',
+  'mobile-dock-selection.css',
+  'selector-depth.css',
+  'finalized-selector.css',
+  'estimate-adjustments.css',
+  'projects-dashboard.css',
+  'admin-dashboard.css',
+  'glass-preview.css',
+  'estimate-type-glass.css',
+  'estimate-pricing.js',
+  'estimate-storage.js',
+  'workspace-account.js',
+  'agreement-workflow.js',
+  'admin-dashboard.js',
+  'projects-dashboard.js',
+  'mobile-estimate-menu.js',
+  'mobile-brand-banner.js',
+  'mobile-photo-actions.js',
+  'admin-bubble-menu.js',
+  'field-title-placeholders.js',
+  'workspace-theme.js',
+  'workspace-search-glass.js',
+  'roofing-calculator.js',
+  'roofing-visual-guide.js',
+  'roofing-products.js',
+  'roofing-reference-prices.js',
+  'roofing-client-quote.js',
+  'roofing-estimator.js',
+  'estimate-type-glass.js',
+  'quantity-stepper.js'
+]) privateFiles.add('/'+asset);
 const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.png':'image/png', '.ico':'image/x-icon', '.webmanifest':'application/manifest+json' };
 
 export async function buildServer({ dataDir, root = sourceRoot, origin = 'http://127.0.0.1:3080', secureCookies = origin.startsWith('https:') } = {}) {
   const expectedOrigin = new URL(origin).origin;
-  const store = await openStore(dataDir || join(homedir(), '.kn3x-estimate'));
+  const directory = dataDir || join(homedir(), '.kn3x-estimate');
+  const store = await openStore(directory);
+  const estimates = openEstimates(directory);
   const sessions = new Map();
   const attempts = new Map();
   const dummyHash = await hashPassword(randomBytes(24).toString('hex'));
@@ -40,10 +89,10 @@ export async function buildServer({ dataDir, root = sourceRoot, origin = 'http:/
     res.end(JSON.stringify(data));
   }
   function redirect(res, target) { res.writeHead(303, { Location:target }); res.end(); }
-  async function body(req) {
+  async function body(req, limit=8192) {
     if (!String(req.headers['content-type'] || '').startsWith('application/json')) throw Object.assign(new Error('Envía JSON.'), { status:415 });
     let size = 0, chunks = [];
-    for await (const part of req) { size += part.length; if (size > 8192) throw Object.assign(new Error('Solicitud demasiado grande.'), { status:413 }); chunks.push(part); }
+    for await (const part of req) { size += part.length; if (size > limit) throw Object.assign(new Error('Solicitud demasiado grande.'), { status:413 }); chunks.push(part); }
     let data;
     try { data = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw Object.assign(new Error('Solicitud inválida.'), { status:400 }); }
     if (!data || Array.isArray(data) || typeof data !== 'object') throw Object.assign(new Error('Solicitud inválida.'), { status:400 });
@@ -97,6 +146,20 @@ export async function buildServer({ dataDir, root = sourceRoot, origin = 'http:/
           return send(res,200,{ ok:true });
         }
         if (auth.user.mustChangePassword) return send(res,403,{ error:'Cambia tu contraseña temporal antes de continuar.' });
+        if (path === '/api/estimates') {
+          if (req.method === 'GET') return send(res,200,estimates.list(auth.user.id));
+          if (req.method === 'POST') {
+            const data = await body(req, 64 * 1024 * 1024);
+            if (!session(req)) return send(res,401,{ error:'Inicia sesión para continuar.' });
+            return send(res,200,estimates.save(auth.user.id,data));
+          }
+        }
+        const estimatePath = path.match(/^\/api\/estimates\/([a-f0-9-]{36})(\/open)?$/i);
+        if (estimatePath) {
+          const [,id,opening] = estimatePath;
+          if (opening && req.method === 'POST') return send(res,200,estimates.open(auth.user.id,id));
+          if (!opening && req.method === 'GET') return send(res,200,estimates.read(id));
+        }
         if (path === '/api/users' || path.startsWith('/api/users/')) {
           if (auth.user.role !== 'admin') return send(res,403,{ error:'Solo el administrador puede gestionar usuarios.' });
           if (path === '/api/users' && req.method === 'GET') return send(res,200,{ users:store.users().map(publicUser) });
@@ -122,7 +185,8 @@ export async function buildServer({ dataDir, root = sourceRoot, origin = 'http:/
         if (!auth) return redirect(res,'/login.html');
         if (auth.user.mustChangePassword && file !== '/account.html' && file !== '/account.js') return redirect(res,'/account.html');
       } else if (!publicFiles.has(file)) return send(res,404,{ error:'Archivo no encontrado.' });
-      const content = await readFile(join(root,file.slice(1)));
+      let content = await readFile(join(root,file.slice(1)));
+      if (file === '/index.html') content = content.toString('utf8').replace('<html ', '<html data-server-estimates ');
       const ext = file.slice(file.lastIndexOf('.')).toLowerCase();
       res.writeHead(200,{ 'Content-Type':mime[ext] || 'application/octet-stream' });
       res.end(req.method === 'HEAD' ? undefined : content);
@@ -136,7 +200,7 @@ export async function buildServer({ dataDir, root = sourceRoot, origin = 'http:/
     const now = Date.now();
     for (const [key,value] of sessions) if (now > value.expires || now - value.lastSeen > IDLE) sessions.delete(key);
   },60000);
-  cleanup.unref(); server.on('close',() => clearInterval(cleanup));
+  cleanup.unref(); server.on('close',() => { clearInterval(cleanup); estimates.close(); });
   return { server, store };
 }
 

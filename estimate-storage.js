@@ -65,3 +65,59 @@ class EstimateDocumentStorage {
     async update(mutator) { await this.initialize(); return this.transact(mutator); }
     async reload() { await this.initialize(); return this.transact(null); }
 }
+
+class ServerEstimateStorage {
+    constructor() {
+        this.cache = null;
+        this.active = null;
+        this.requestNumber = 0;
+        this.loading = null;
+    }
+    async request(path='', data) {
+        const response = await fetch('/api/estimates'+path, {
+            credentials:'same-origin', cache:'no-store',
+            ...(data === undefined ? {} : {
+                method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)
+            })
+        });
+        if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Servidor no disponible.');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Servidor no disponible.');
+        return result;
+    }
+    initialize() {
+        if (this.cache) return Promise.resolve(this);
+        if (!this.loading) this.loading = this.reload().then(()=>this).finally(()=>{this.loading=null;});
+        return this.loading;
+    }
+    async reload() {
+        const ticket = ++this.requestNumber;
+        const data = await this.request();
+        if (ticket === this.requestNumber) this.cache = data;
+        return this.cache;
+    }
+    snapshot() {
+        if (!this.cache) throw new Error('Servidor no disponible.');
+        return this.cache;
+    }
+    async open(id) {
+        const record = await this.request('/'+encodeURIComponent(id)+'/open', {});
+        this.remember(record,true);
+        return record;
+    }
+    async read(id) { return this.request('/'+encodeURIComponent(id)); }
+    async save(document,finalized,id,revision) {
+        const record = await this.request('',{document,finalized,id,revision});
+        this.remember(record,revision===0);
+        return record;
+    }
+    remember(record,recent) {
+        this.requestNumber++;
+        const {document,...metadata}=record;
+        const {clientName,address,estimateMode,estimateCategory,serviceCategories,pagoPlan,estNum}=document;
+        const row={...metadata,document:{clientName,address,estimateMode,estimateCategory,serviceCategories,pagoPlan,estNum}};
+        this.cache.estimates=[row,...this.cache.estimates.filter(r=>r.id!==record.id)].sort((a,b)=>b.number-a.number);
+        if(recent)this.cache.recent=[record.id,...this.cache.recent.filter(id=>id!==record.id)].slice(0,10);
+        this.active=record;
+    }
+}
