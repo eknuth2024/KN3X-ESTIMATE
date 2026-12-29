@@ -3420,7 +3420,7 @@ html #estimateCategoryRow select{width:100%!important;min-width:0!important;back
                                 
                                     <div id="estimateTopActions" class="workspace-dark-panel no-print">
                                     <p id="estimateWorkflowStatus" role="status" class="text-xs text-slate-600 mb-3 text-center"></p>
-                                    <label class="sr-only" for="savedLocalEstimates">Open finalized estimate / Abrir presupuesto finalizado</label>
+                                    <label class="sr-only" for="savedLocalEstimates">Recent estimate / Presupuesto reciente</label>
                                     <select id="savedLocalEstimates" onchange="openFinalizedLocalEstimate()" class="w-full"></select>
                                     <p class="estimate-local-file-help text-xs text-slate-400 mt-3" data-i18n="local_file_help">Save downloads an editable backup with its estimate number and client name. Open file restores it. Copies on different devices are not synchronized.</p>
                                     <label class="sr-only" for="selectCustomerDir" data-i18n="select_customer_label">Select customer</label>
@@ -5281,7 +5281,7 @@ function validEstimateForFinalizing() {
                 const selectedId = selector.value;
                 selector.replaceChildren();
                 const empty = document.createElement('option'); empty.value = '';
-                empty.textContent = estimateMessage('Open a finalized estimate','Abrir presupuesto finalizado');
+                empty.textContent = estimateMessage('Recent estimate','Presupuesto reciente');
                 selector.appendChild(empty);
                 [...store.estimates].filter(record => !record.hiddenFromPicker).sort((a,b) => b.number-a.number).forEach(record => {
                     const option = document.createElement('option'); option.value = record.id;
@@ -7476,7 +7476,7 @@ new MutationObserver(()=>{if(!hub.classList.contains('hidden'))hubRender();if(!v
  const list=document.createElement('div');list.className='saved-estimate-options';
  menu.append(summary,list);select.after(menu);select.hidden=true;select.style.setProperty('display','none','important');
  function render(){
-  summary.textContent=select.options[0]?.textContent||'Open a finalized estimate';
+  summary.textContent=select.options[0]?.textContent||'Recent estimate';
   list.replaceChildren();
   if(select.options.length<=1){const empty=document.createElement('p');empty.className='saved-estimate-empty';empty.textContent=estimateMessage('No finalized estimates yet.','Todavía no hay presupuestos finalizados.');list.append(empty);}
   for(const option of Array.from(select.options).slice(1)){
